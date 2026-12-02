@@ -26,15 +26,24 @@ describe('readCards', () => {
 });
 
 describe('writePlacement', () => {
-	it('changes only the activity, slice and rank lines', () => {
+	it('changes only the activity, slice and rank lines, and adds a step line', () => {
 		backlog = copyFixtureBacklog();
 		const path = join(backlog.dir, 'pay-by-card.md');
 		const before = readFileSync(path, 'utf8');
-		writePlacement(path, { activity: 'Sign up', slice: 'later', rank: 15 });
+		writePlacement(path, { activity: 'Sign up', step: 'Confirm email', slice: 'later', rank: 15 });
 		const expected = before
-			.replace('activity: Pay', 'activity: Sign up')
+			.replace('activity: Pay', 'activity: Sign up\nstep: Confirm email')
 			.replace('slice: first', 'slice: later')
 			.replace('rank: 10', 'rank: 15');
+		expect(readFileSync(path, 'utf8')).toBe(expected);
+	});
+
+	it('removes the step line when the card moves to an activity with no steps', () => {
+		backlog = copyFixtureBacklog();
+		const path = join(backlog.dir, 'sign-up-with-email.md');
+		const before = readFileSync(path, 'utf8');
+		writePlacement(path, { activity: 'Pay', step: null, slice: 'first', rank: 10 });
+		const expected = before.replace('activity: Sign up\nstep: Create an account', 'activity: Pay');
 		expect(readFileSync(path, 'utf8')).toBe(expected);
 	});
 });

@@ -1,5 +1,7 @@
 activities:
-  - Sign up
+  - Sign up:
+      - Create an account
+      - Confirm email
   - Pay
 slices:
   - first

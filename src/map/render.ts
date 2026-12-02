@@ -1,8 +1,16 @@
+// Draws the story map: activities, user steps, then one row of cards per slice.
+// Colours match the story map in the "Oversized Product Backlog" blog post.
+
 import { basename } from 'node:path';
 import type { PlacedCard, StoryMap } from '../backlog/cards.ts';
 import { isInCell } from './planMove.ts';
 
 export const CLIENT_SCRIPT_PATH = '/map.js';
+
+interface Column {
+	activity: string;
+	step: string | null;
+}
 
 export function escapeHtml(text: unknown): string {
 	return String(text)
@@ -15,22 +23,45 @@ export function escapeHtml(text: unknown): string {
 function storyCard(card: PlacedCard): string {
 	const { title, status } = card.frontMatter;
 	const file = escapeHtml(basename(card.path));
-	return `<a class="story ${escapeHtml(status)}" draggable="true" data-card="${file}" href="/card/${file}" title="${escapeHtml(status)}">${escapeHtml(title)}</a>`;
+	return `<a class="note story" draggable="true" data-card="${file}" href="/card/${file}"><span>${escapeHtml(title)}</span><span class="status ${escapeHtml(status)}">${escapeHtml(status)}</span></a>`;
+}
+
+function columnsOf(storyMap: StoryMap): Column[] {
+	return storyMap.activities.flatMap(({ name, steps }): Column[] =>
+		steps.length === 0
+			? [{ activity: name, step: null }]
+			: steps.map((step) => ({ activity: name, step }))
+	);
+}
+
+function backbone(storyMap: StoryMap): string {
+	const activities = storyMap.activities
+		.map(
+			({ name, steps }) =>
+				`<div class="lane" style="grid-column: span ${Math.max(steps.length, 1)}"><div class="note activity">${escapeHtml(name)}</div></div>`
+		)
+		.join('');
+	const steps = columnsOf(storyMap)
+		.map(({ step }) =>
+			step === null
+				? '<div class="lane"></div>'
+				: `<div class="lane"><div class="note step">${escapeHtml(step)}</div></div>`
+		)
+		.join('');
+	return `<div class="backbone"><div class="lane corner"></div>${activities}${steps}</div>`;
 }
 
 export function renderPage(storyMap: StoryMap, cards: PlacedCard[]): string {
-	const cell = (slice: string, activity: string) =>
-		`<div class="cell" data-slice="${escapeHtml(slice)}" data-activity="${escapeHtml(activity)}">${cards
-			.filter((card) => isInCell(card, slice, activity))
-			.map(storyCard)
-			.join('')}</div>`;
-	const backbone = storyMap.activities
-		.map((activity) => `<div class="activity">${escapeHtml(activity)}</div>`)
-		.join('');
+	const columns = columnsOf(storyMap);
+	const cell = (slice: string, { activity, step }: Column) => {
+		const stepAttribute = step === null ? '' : ` data-step="${escapeHtml(step)}"`;
+		const stories = cards.filter((card) => isInCell(card, slice, activity, step));
+		return `<div class="cell" data-slice="${escapeHtml(slice)}" data-activity="${escapeHtml(activity)}"${stepAttribute}>${stories.map(storyCard).join('')}</div>`;
+	};
 	const sliceRows = storyMap.slices
 		.map(
 			(slice) =>
-				`<div class="slice">${escapeHtml(slice)}</div>${storyMap.activities.map((activity) => cell(slice, activity)).join('')}`
+				`<div class="slice">${escapeHtml(slice)}</div>${columns.map((column) => cell(slice, column)).join('')}`
 		)
 		.join('');
 
@@ -40,27 +71,43 @@ export function renderPage(storyMap: StoryMap, cards: PlacedCard[]): string {
 <meta charset="utf-8">
 <title>Story map</title>
 <style>
-	body { margin: 0; padding: 24px; font: 13px/1.35 system-ui, sans-serif; background: #f4f1ea; color: #222; }
-	h1 { font-size: 18px; margin: 0 0 4px; }
-	.legend { margin: 0 0 16px; color: #555; }
-	.legend span { display: inline-block; width: 12px; height: 12px; margin: 0 4px 0 12px; vertical-align: -2px; border-radius: 2px; }
-	.map { display: grid; grid-template-columns: 90px repeat(${storyMap.activities.length}, 180px); gap: 10px; align-items: start; }
-	.corner { position: sticky; top: 0; }
-	.activity { position: sticky; top: 0; z-index: 1; background: #f59e0b; color: #fff; font-weight: 600; padding: 10px; border-radius: 4px; min-height: 36px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); }
-	.slice { grid-column: 1; font-weight: 600; text-transform: uppercase; color: #555; padding-top: 8px; border-top: 2px dashed #bbb; align-self: stretch; }
-	.cell { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 2px dashed #bbb; min-height: 40px; align-self: stretch; }
-	.story { display: block; padding: 8px 10px; border-radius: 3px; color: inherit; text-decoration: none; box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); cursor: grab; }
-	.story:hover { outline: 2px solid #333; }
+	:root {
+		--activity: #a9ed92;
+		--step: #86e6d9;
+		--story: #9edcfa;
+		--ink: hsl(210 68% 15%);
+		--ink-muted: hsl(210 14% 45%);
+		--hairline: #d4d4d4;
+		--accent: hsl(5 86% 45%);
+		--radius: 0.5rem;
+		--column: 180px;
+		--gutter: 12px;
+	}
+	body { margin: 0; padding: 24px 32px; font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; background: #fff; color: var(--ink); }
+	h1 { font: 600 28px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; margin: 0 0 4px; }
+	.legend { margin: 0 0 20px; color: var(--ink-muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+	.swatch { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -3px; border-radius: 3px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.15); }
+	.map { display: grid; grid-template-columns: 108px repeat(${columns.length}, var(--column)); align-items: start; width: max-content; }
+	.backbone { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; grid-template-rows: auto auto; position: sticky; top: 0; z-index: 1; background: #fff; }
+	.lane, .cell, .slice { box-sizing: border-box; padding: 12px var(--gutter) 12px 0; border-bottom: 1px solid var(--hairline); }
+	.corner { grid-row: span 2; }
+	.note { display: flex; flex-direction: column; justify-content: center; min-height: 64px; box-sizing: border-box; padding: 10px 12px; border-radius: var(--radius); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.08); overflow-wrap: anywhere; }
+	.activity { width: calc(var(--column) - var(--gutter)); background: var(--activity); font-weight: 600; text-align: center; }
+	.step { background: var(--step); text-align: center; }
+	.slice { grid-column: 1; align-self: stretch; font: 600 18px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; text-transform: capitalize; }
+	.cell { display: flex; flex-direction: column; gap: 10px; align-self: stretch; min-height: 64px; }
+	.story { justify-content: space-between; gap: 8px; background: var(--story); text-decoration: none; cursor: grab; }
+	.story:hover, .story:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 	.story.dragging { opacity: 0.4; }
-	.raw, .legend .raw { background: #fef3c7; }
-	.refined, .legend .refined { background: #fde68a; }
-	.ready, .legend .ready { background: #bbf7d0; }
+	.status { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgb(255 255 255 / 0.7); color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--hairline); }
+	.status.refined { background: hsl(36 84% 93%); color: hsl(28 78% 24%); }
+	.status.ready { background: hsl(120 17% 90%); color: hsl(120 17% 15%); }
 </style>
 </head>
 <body>
 <h1>Story map</h1>
-<p class="legend">${cards.length} cards. Drag a card to move it. Status:<span class="raw"></span>raw<span class="refined"></span>refined<span class="ready"></span>ready</p>
-<div class="map"><div class="corner"></div>${backbone}${sliceRows}</div>
+<p class="legend"><span>${cards.length} cards. Drag a card to move it.</span><span><span class="swatch" style="background: var(--activity)"></span>Activity</span><span><span class="swatch" style="background: var(--step)"></span>User step</span><span><span class="swatch" style="background: var(--story)"></span>Card</span><span>Status: <span class="status raw">raw</span> <span class="status refined">refined</span> <span class="status ready">ready</span></span></p>
+<div class="map">${backbone(storyMap)}${sliceRows}</div>
 <script type="module" src="${CLIENT_SCRIPT_PATH}"></script>
 </body>
 </html>

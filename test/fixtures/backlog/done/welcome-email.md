@@ -1,6 +1,7 @@
 ---
 title: Welcome email
 activity: Sign up
+step: Confirm email
 status: ready
 ---
 

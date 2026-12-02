@@ -4,6 +4,7 @@ interface Move {
 	card: string;
 	slice: string;
 	activity: string;
+	step: string | null;
 	before: string | null;
 }
 
@@ -53,6 +54,7 @@ document.addEventListener('drop', (event) => {
 		card: dragged.dataset.card ?? '',
 		slice: cell.dataset.slice ?? '',
 		activity: cell.dataset.activity ?? '',
+		step: cell.dataset.step ?? null,
 		before: next instanceof HTMLElement ? (next.dataset.card ?? null) : null
 	});
 });

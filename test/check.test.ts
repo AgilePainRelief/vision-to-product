@@ -61,6 +61,27 @@ describe('checkBacklog', () => {
 			/sections say "ready"/
 		],
 		[
+			'a step that is not in its activity',
+			'sign-up-with-email.md',
+			'step: Create an account',
+			'step: Pay later',
+			/step "Pay later" is not a step of "Sign up"/
+		],
+		[
+			'a missing step when the activity has steps',
+			'sign-up-with-email.md',
+			'step: Create an account\n',
+			'',
+			/has steps, so "step" is missing/
+		],
+		[
+			'a step on an activity with no steps',
+			'pay-by-card.md',
+			'activity: Pay',
+			'activity: Pay\nstep: Card',
+			/has no steps, so "step" is not allowed/
+		],
+		[
 			'a rank another card in the cell uses',
 			'sign-up-with-google.md',
 			'rank: 20',
@@ -78,6 +99,15 @@ describe('checkBacklog', () => {
 			'status: ready\nrank: 10'
 		);
 		expect(problems).toEqual([expect.stringMatching(/"rank" is not allowed/)]);
+	});
+
+	it.each([
+		['an activity with an empty list of steps', '  - Pay\n', '  - Pay: []\n', /non-empty list/],
+		['a step listed twice', 'Confirm email', 'Create an account', /lists a value twice/]
+	])('reports %s in story-map.yml', (_name, from, to, expected) => {
+		expect(problemsAfter('story-map.yml', from, to)).toContainEqual(
+			expect.stringMatching(expected)
+		);
 	});
 
 	it('reports an Obsidian base whose columns differ from story-map.yml', () => {

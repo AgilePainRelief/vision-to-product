@@ -13,13 +13,17 @@ This is version 1 of the format.
 
 ## story-map.yml
 
-`story-map.yml` lists the columns and rows of the map, in map order. The activities are the columns. The slices are the rows.
+`story-map.yml` lists the columns and rows of the map, in map order. The activities and their user steps are the columns. The slices are the rows.
+
+An activity can list the user steps inside it. Each step is one column under its activity. An activity with no steps is one column. Leave the steps out of an activity that is months away: the activity is enough until then.
 
 A slice is any cut across the map that you choose. Give each slice whatever name suits you. I name mine "next", "medium term" and "long term". Others name them after releases or goals.
 
 ```yaml
 activities:
-  - Sign up
+  - Sign up:
+      - Create an account
+      - Confirm email
   - Pay
 slices:
   - first
@@ -27,8 +31,9 @@ slices:
 ```
 
 - `activities` and `slices` are each a list with at least one value.
-- Each value is plain words, as in [Rules for values](#rules-for-values).
-- A list names each value once.
+- An activity is a name, or a name followed by a colon and a list of its steps. That list has at least one step.
+- Each name is plain words, as in [Rules for values](#rules-for-values).
+- A list names each value once. Two activities can have a step with the same name.
 
 ## Front matter
 
@@ -36,11 +41,13 @@ slices:
 | ---------- | ------ | ---------------------------------------------------- |
 | `title`    | text   | Free text.                                           |
 | `activity` | text   | One of the `activities` in `story-map.yml`.          |
+| `step`     | text   | One of the steps of that activity.                   |
 | `slice`    | text   | One of the `slices` in `story-map.yml`.              |
 | `rank`     | number | Order inside one slice and one activity. Gaps of 10. |
 | `status`   | text   | `raw`, `refined` or `ready`.                         |
 
-A card in `done/` has `title`, `activity` and `status` only. It drops `slice` and `rank`.
+- `step` is required when the card's activity has steps, and not allowed when it has none.
+- A card in `done/` has `title`, `activity`, `step` and `status` only. It drops `slice` and `rank`. Its `step` is optional.
 
 No other property is allowed.
 
@@ -60,7 +67,7 @@ The status follows the body:
 
 ## Rank
 
-- `rank` orders the cards inside one cell of the map: one slice and one activity.
+- `rank` orders the cards inside one cell of the map: one slice and one column. A column is one step, or one activity with no steps.
 - Two active cards in the same cell cannot have the same `rank`.
 - To move a card by hand, type a new `rank` between its neighbours, for example `15` between `10` and `20`.
 - A drag on the story map takes the whole number halfway between the neighbours. When no whole number is left, every card in that cell gets a new `rank` in gaps of 10.

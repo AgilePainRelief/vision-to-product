@@ -1,6 +1,7 @@
 ---
 title: Scale servings
 activity: Cook
+step: Adjust the recipe
 slice: first
 rank: 20
 status: refined

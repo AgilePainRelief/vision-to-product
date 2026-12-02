@@ -13,8 +13,13 @@ const DONE_FOLDER = 'done';
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
 const SECTION_HEADING = /^## (.+)$/gm;
 
+export interface Activity {
+	name: string;
+	steps: string[];
+}
+
 export interface StoryMap {
-	activities: string[];
+	activities: Activity[];
 	slices: string[];
 }
 
@@ -33,13 +38,15 @@ export interface Card {
 
 export interface Placement {
 	activity: string;
+	step: string | null;
 	slice: string;
 	rank: number;
 }
 
-export interface PlacedFrontMatter extends Placement {
+export interface PlacedFrontMatter extends Omit<Placement, 'step'> {
 	title: string;
 	status: Status;
+	step?: string;
 }
 
 export interface PlacedCard extends Card {
@@ -48,6 +55,33 @@ export interface PlacedCard extends Card {
 
 export function readStoryMap(backlogDir: string): unknown {
 	return parse(readFileSync(join(backlogDir, STORY_MAP_FILE), 'utf8'));
+}
+
+function isTextList(value: unknown): value is string[] {
+	return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
+// An entry is an activity name, or a one-key map from the name to its steps.
+export function toActivity(entry: unknown): Activity | null {
+	if (typeof entry === 'string') return { name: entry, steps: [] };
+	if (!isPlainObject(entry)) return null;
+	const [name, ...others] = Object.keys(entry);
+	const steps = name === undefined ? undefined : entry[name];
+	if (name === undefined || others.length > 0 || !isTextList(steps)) return null;
+	return { name, steps };
+}
+
+export function toStoryMap(raw: unknown): StoryMap {
+	const activities = isPlainObject(raw) && Array.isArray(raw.activities) ? raw.activities : [];
+	const parsed = activities.map(toActivity);
+	if (!isPlainObject(raw) || !isTextList(raw.slices) || parsed.some((entry) => !entry)) {
+		throw new Error(`${STORY_MAP_FILE} needs "activities" and "slices" as lists`);
+	}
+	return { activities: parsed.filter((entry) => entry !== null), slices: raw.slices };
+}
+
+export function stepOf(card: PlacedCard): string | null {
+	return card.frontMatter.step ?? null;
 }
 
 function markdownFilesIn(dir: string): string[] {
@@ -89,6 +123,16 @@ export function readCards(backlogDir: string): Card[] {
 	];
 }
 
+function withStepLine(frontMatter: string, step: string | null): string {
+	const stepLine = /^step: .*$/m;
+	if (stepLine.test(frontMatter)) {
+		return step
+			? frontMatter.replace(stepLine, `step: ${step}`)
+			: frontMatter.replace(/^step: .*\n?/m, '');
+	}
+	return step ? frontMatter.replace(/^(activity: .*)$/m, `$1\nstep: ${step}`) : frontMatter;
+}
+
 // Replaces only these lines, so the rest of the file stays byte for byte.
 export function writePlacement(path: string, placement: Placement): void {
 	const match = FRONT_MATTER.exec(readFileSync(path, 'utf8'));
@@ -99,6 +143,7 @@ export function writePlacement(path: string, placement: Placement): void {
 		if (!line.test(frontMatter)) throw new Error(`${path} has no "${key}" line`);
 		frontMatter = frontMatter.replace(line, `${key}: ${placement[key]}`);
 	}
+	frontMatter = withStepLine(frontMatter, placement.step);
 	writeFileSync(path, `---\n${frontMatter}\n---\n${match[2] ?? ''}`);
 }
 

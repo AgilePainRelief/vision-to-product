@@ -6,11 +6,10 @@ import { type IncomingMessage, type Server, type ServerResponse, createServer } 
 import { basename, join } from 'node:path';
 import {
 	type PlacedCard,
-	type StoryMap,
 	isPlaced,
-	isPlainObject,
 	readCards,
 	readStoryMap,
+	toStoryMap,
 	writePlacement
 } from '../backlog/cards.ts';
 import { MoveRefused, parseMove, planMove } from './planMove.ts';
@@ -27,15 +26,6 @@ export interface MapServerOptions {
 	host?: string;
 	port?: number;
 	fixHint?: string;
-}
-
-function toStoryMap(raw: unknown): StoryMap {
-	const isTextList = (value: unknown): value is string[] =>
-		Array.isArray(value) && value.every((item) => typeof item === 'string');
-	if (!isPlainObject(raw) || !isTextList(raw.activities) || !isTextList(raw.slices)) {
-		throw new Error('story-map.yml needs "activities" and "slices" as lists of text');
-	}
-	return { activities: raw.activities, slices: raw.slices };
 }
 
 function activeCards(backlogDir: string): PlacedCard[] {

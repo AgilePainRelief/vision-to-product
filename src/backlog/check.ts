@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { parse } from 'yaml';
 import {
+	type Activity,
 	type Card,
 	SECTIONS,
 	STATUSES,
@@ -11,13 +12,15 @@ import {
 	isPlainObject,
 	readCards,
 	readStoryMap,
-	statusFromBody
+	statusFromBody,
+	toActivity
 } from './cards.ts';
 
-const ACTIVE_PROPERTIES = ['title', 'activity', 'slice', 'rank', 'status'];
-const DONE_PROPERTIES = ['title', 'activity', 'status'];
+const ACTIVE_PROPERTIES = ['title', 'activity', 'step', 'slice', 'rank', 'status'];
+const ACTIVE_REQUIRED = ['title', 'activity', 'slice', 'rank', 'status'];
+const DONE_PROPERTIES = ['title', 'activity', 'step', 'status'];
 const DONE_REQUIRED = ['title', 'activity'];
-const TEXT_PROPERTIES = ['title', 'activity', 'slice', 'status'];
+const TEXT_PROPERTIES = ['title', 'activity', 'step', 'slice', 'status'];
 const OBSIDIAN_BASE_FILE = 'backlog.base';
 const SLUG_FILENAME = /^[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 // Plain words only, so Obsidian's YAML writer and Prettier cannot disagree on quoting.
@@ -29,10 +32,45 @@ export interface CheckResult {
 }
 
 type Report = (message: string) => void;
-type Lists = Partial<Record<'activities' | 'slices', string[]>>;
-
 function isPlainWords(value: unknown): boolean {
 	return typeof value === 'string' && UNQUOTED_VALUE.test(value);
+}
+
+interface Lists {
+	activities?: Map<string, string[]>;
+	slices?: string[];
+}
+
+function checkList(name: string, values: unknown[], problems: string[]): void {
+	for (const value of values) {
+		if (!isPlainWords(value)) {
+			problems.push(`${STORY_MAP_FILE}: "${String(value)}" in ${name} is not plain words`);
+		}
+	}
+	if (new Set(values).size !== values.length) {
+		problems.push(`${STORY_MAP_FILE}: ${name} lists a value twice`);
+	}
+}
+
+function checkActivities(values: unknown[], problems: string[]): Map<string, string[]> {
+	const activities: Activity[] = [];
+	for (const value of values) {
+		const activity = toActivity(value);
+		if (!activity || (activity.steps.length === 0 && typeof value !== 'string')) {
+			problems.push(
+				`${STORY_MAP_FILE}: each activity is a name, or a name with a non-empty list of steps`
+			);
+			continue;
+		}
+		checkList(`the steps of "${activity.name}"`, activity.steps, problems);
+		activities.push(activity);
+	}
+	checkList(
+		'"activities"',
+		activities.map((activity) => activity.name),
+		problems
+	);
+	return new Map(activities.map((activity) => [activity.name, activity.steps]));
 }
 
 function checkStoryMap(storyMap: unknown, problems: string[]): Lists {
@@ -43,15 +81,12 @@ function checkStoryMap(storyMap: unknown, problems: string[]): Lists {
 			problems.push(`${STORY_MAP_FILE}: "${key}" must be a non-empty list`);
 			continue;
 		}
-		for (const value of values) {
-			if (!isPlainWords(value)) {
-				problems.push(`${STORY_MAP_FILE}: "${String(value)}" in ${key} is not plain words`);
-			}
+		if (key === 'activities') {
+			lists.activities = checkActivities(values, problems);
+		} else {
+			checkList(`"${key}"`, values, problems);
+			lists.slices = values.map(String);
 		}
-		if (new Set(values).size !== values.length) {
-			problems.push(`${STORY_MAP_FILE}: "${key}" lists a value twice`);
-		}
-		lists[key] = values.map(String);
 	}
 	return lists;
 }
@@ -61,7 +96,7 @@ function checkObsidianBase(backlogDir: string, lists: Lists, problems: string[])
 	if (!existsSync(path)) return;
 	const base: unknown = parse(readFileSync(path, 'utf8'));
 	const views = isPlainObject(base) && Array.isArray(base.views) ? base.views : [];
-	const expected = lists.activities?.join(' | ');
+	const expected = [...(lists.activities?.keys() ?? [])].join(' | ');
 	for (const view of views) {
 		if (!isPlainObject(view) || view.type !== 'kanban') continue;
 		const groupOrder = Array.isArray(view.groupOrder) ? view.groupOrder : [];
@@ -83,7 +118,7 @@ function checkProperties(
 	for (const key of Object.keys(frontMatter)) {
 		if (!allowed.includes(key)) report(`property "${key}" is not allowed here`);
 	}
-	const required = card.isDone ? DONE_REQUIRED : ACTIVE_PROPERTIES;
+	const required = card.isDone ? DONE_REQUIRED : ACTIVE_REQUIRED;
 	for (const key of required) {
 		if (!(key in frontMatter)) report(`property "${key}" is missing`);
 	}
@@ -96,14 +131,37 @@ function checkProperties(
 		report('"rank" must be a whole number, written without quotes');
 	}
 	const { activity, slice, status } = frontMatter;
-	if ('activity' in frontMatter && !lists.activities?.includes(String(activity))) {
+	if ('activity' in frontMatter && !lists.activities?.has(String(activity))) {
 		report(`activity "${String(activity)}" is not in ${STORY_MAP_FILE}`);
 	}
+	checkStep(card, frontMatter, lists, report);
 	if ('slice' in frontMatter && !lists.slices?.includes(String(slice))) {
 		report(`slice "${String(slice)}" is not in ${STORY_MAP_FILE}`);
 	}
 	if ('status' in frontMatter && !STATUSES.some((allowedStatus) => allowedStatus === status)) {
 		report(`status "${String(status)}" is not one of ${STATUSES.join(', ')}`);
+	}
+}
+
+function checkStep(
+	card: Card,
+	frontMatter: Record<string, unknown>,
+	lists: Lists,
+	report: Report
+): void {
+	const activity = String(frontMatter.activity);
+	const steps = lists.activities?.get(activity);
+	if (!steps) return;
+	if (!('step' in frontMatter)) {
+		if (!card.isDone && steps.length > 0)
+			report(`activity "${activity}" has steps, so "step" is missing`);
+		return;
+	}
+	if (steps.length === 0) report(`activity "${activity}" has no steps, so "step" is not allowed`);
+	else if (!steps.includes(String(frontMatter.step))) {
+		report(
+			`step "${String(frontMatter.step)}" is not a step of "${activity}" in ${STORY_MAP_FILE}`
+		);
 	}
 }
 
@@ -125,8 +183,9 @@ function checkRanks(cards: Card[], problems: string[]): void {
 	const seen = new Map<string, string>();
 	for (const card of cards) {
 		if (card.isDone || !isPlainObject(card.frontMatter)) continue;
-		const { slice, activity, rank } = card.frontMatter;
-		const cell = `${String(slice)} / ${String(activity)} / ${String(rank)}`;
+		const { slice, activity, step, rank } = card.frontMatter;
+		const column = step === undefined ? String(activity) : `${String(activity)} / ${String(step)}`;
+		const cell = `${String(slice)} / ${column} / ${String(rank)}`;
 		const other = seen.get(cell);
 		if (other)
 			problems.push(`${card.path}: rank ${String(rank)} is also used by ${other} (${cell})`);
