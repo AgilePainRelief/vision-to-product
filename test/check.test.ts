@@ -1,8 +1,10 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkBacklog } from '../src/backlog/check.ts';
 import { copyFixtureBacklog } from './support/backlogCopy.ts';
+
+const EXAMPLE_BACKLOG = resolve(import.meta.dirname, '../examples/backlog');
 
 let backlog: ReturnType<typeof copyFixtureBacklog>;
 afterEach(() => backlog?.remove());
@@ -22,6 +24,10 @@ describe('checkBacklog', () => {
 	it('passes the fixture backlog', () => {
 		backlog = copyFixtureBacklog();
 		expect(checkBacklog(backlog.dir)).toEqual({ cardCount: 5, problems: [] });
+	});
+
+	it('passes the example backlog', () => {
+		expect(checkBacklog(EXAMPLE_BACKLOG).problems).toEqual([]);
 	});
 
 	it.each([

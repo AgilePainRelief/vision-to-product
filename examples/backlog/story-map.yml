@@ -1,0 +1,9 @@
+activities:
+  - Collect recipes
+  - Find a recipe
+  - Cook
+  - Plan meals
+releases:
+  - first
+  - next
+  - later

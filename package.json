@@ -1,6 +1,6 @@
 {
 	"name": "product-owner-tools",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Tools for a product backlog kept as Markdown cards: a story map you can drag, and a card checker.",
 	"license": "Apache-2.0",
 	"type": "module",
@@ -21,6 +21,8 @@
 		"lint": "eslint . --max-warnings 0 && prettier --check .",
 		"format": "prettier --write .",
 		"test": "vitest run",
+		"map": "npm run build && node dist/cli.js map",
+		"check": "npm run build && node dist/cli.js check",
 		"verify": "npm run typecheck && npm run lint && npm test && npm run build",
 		"prepublishOnly": "npm run verify"
 	},

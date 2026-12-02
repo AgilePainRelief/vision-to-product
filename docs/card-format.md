@@ -20,6 +20,10 @@ releases:
   - later
 ```
 
+- `activities` and `releases` are each a list with at least one value.
+- Each value is plain words, as in [Rules for values](#rules-for-values).
+- A list names each value once.
+
 ## Front matter
 
 | Property   | Type   | Values                                                 |
