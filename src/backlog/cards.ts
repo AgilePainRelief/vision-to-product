@@ -1,0 +1,121 @@
+// Reads backlog cards and the story map config. Format: docs/card-format.md
+
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parse } from 'yaml';
+
+export const SECTIONS = ['Card', 'Conversation', 'Confirmation'] as const;
+export const STATUSES = ['raw', 'refined', 'ready'] as const;
+export type Status = (typeof STATUSES)[number];
+
+export const STORY_MAP_FILE = 'story-map.yml';
+const DONE_FOLDER = 'done';
+const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
+const SECTION_HEADING = /^## (.+)$/gm;
+
+export interface StoryMap {
+	activities: string[];
+	releases: string[];
+}
+
+export interface Section {
+	name: string;
+	text: string;
+}
+
+export interface Card {
+	path: string;
+	isDone: boolean;
+	frontMatter: unknown;
+	parseError?: string;
+	sections: Section[];
+}
+
+export interface Placement {
+	activity: string;
+	release: string;
+	rank: number;
+}
+
+export interface PlacedFrontMatter extends Placement {
+	title: string;
+	status: Status;
+}
+
+export interface PlacedCard extends Card {
+	frontMatter: PlacedFrontMatter;
+}
+
+export function readStoryMap(backlogDir: string): unknown {
+	return parse(readFileSync(join(backlogDir, STORY_MAP_FILE), 'utf8'));
+}
+
+function markdownFilesIn(dir: string): string[] {
+	if (!existsSync(dir)) return [];
+	return readdirSync(dir)
+		.filter((entry) => entry.endsWith('.md'))
+		.sort()
+		.map((entry) => join(dir, entry));
+}
+
+function splitSections(body: string): Section[] {
+	const headings = [...body.matchAll(SECTION_HEADING)];
+	return headings.map((heading, position) => {
+		const start = heading.index + heading[0].length;
+		const end = headings[position + 1]?.index ?? body.length;
+		return { name: (heading[1] ?? '').trim(), text: body.slice(start, end).trim() };
+	});
+}
+
+function readCard(path: string, isDone: boolean): Card {
+	const match = FRONT_MATTER.exec(readFileSync(path, 'utf8'));
+	if (!match) return { path, isDone, frontMatter: null, sections: [] };
+	try {
+		return {
+			path,
+			isDone,
+			frontMatter: parse(match[1] ?? ''),
+			sections: splitSections(match[2] ?? '')
+		};
+	} catch (error) {
+		return { path, isDone, frontMatter: null, parseError: String(error), sections: [] };
+	}
+}
+
+export function readCards(backlogDir: string): Card[] {
+	return [
+		...markdownFilesIn(backlogDir).map((path) => readCard(path, false)),
+		...markdownFilesIn(join(backlogDir, DONE_FOLDER)).map((path) => readCard(path, true))
+	];
+}
+
+// Replaces only these lines, so the rest of the file stays byte for byte.
+export function writePlacement(path: string, placement: Placement): void {
+	const match = FRONT_MATTER.exec(readFileSync(path, 'utf8'));
+	if (!match) throw new Error(`${path} has no front matter`);
+	let frontMatter = match[1] ?? '';
+	for (const key of ['activity', 'release', 'rank'] as const) {
+		const line = new RegExp(`^${key}: .*$`, 'm');
+		if (!line.test(frontMatter)) throw new Error(`${path} has no "${key}" line`);
+		frontMatter = frontMatter.replace(line, `${key}: ${placement[key]}`);
+	}
+	writeFileSync(path, `---\n${frontMatter}\n---\n${match[2] ?? ''}`);
+}
+
+function sectionText(card: Card, name: string): string {
+	return card.sections.find((section) => section.name === name)?.text ?? '';
+}
+
+export function statusFromBody(card: Card): Status {
+	if (sectionText(card, 'Confirmation')) return 'ready';
+	if (sectionText(card, 'Conversation')) return 'refined';
+	return 'raw';
+}
+
+export function isPlainObject(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export function isPlaced(card: Card): card is PlacedCard {
+	return !card.isDone && isPlainObject(card.frontMatter);
+}

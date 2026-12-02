@@ -1,0 +1,84 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { checkBacklog } from '../src/backlog/check.ts';
+import { copyFixtureBacklog } from './support/backlogCopy.ts';
+
+let backlog: ReturnType<typeof copyFixtureBacklog>;
+afterEach(() => backlog?.remove());
+
+function editCard(file: string, from: string, to: string): void {
+	const path = join(backlog.dir, file);
+	writeFileSync(path, readFileSync(path, 'utf8').replace(from, to));
+}
+
+function problemsAfter(file: string, from: string, to: string): string[] {
+	backlog = copyFixtureBacklog();
+	editCard(file, from, to);
+	return checkBacklog(backlog.dir).problems;
+}
+
+describe('checkBacklog', () => {
+	it('passes the fixture backlog', () => {
+		backlog = copyFixtureBacklog();
+		expect(checkBacklog(backlog.dir)).toEqual({ cardCount: 5, problems: [] });
+	});
+
+	it.each([
+		[
+			'an activity not in story-map.yml',
+			'pay-by-card.md',
+			'activity: Pay',
+			'activity: Refund',
+			/activity "Refund"/
+		],
+		['a quoted rank', 'pay-by-card.md', 'rank: 10', 'rank: "10"', /whole number/],
+		[
+			'an unknown property',
+			'pay-by-card.md',
+			'status: ready',
+			'status: ready\nowner: Sam',
+			/"owner" is not allowed/
+		],
+		[
+			'a value in quotes',
+			'pay-by-card.md',
+			'title: Pay by card',
+			'title: "Pay # card"',
+			/plain words/
+		],
+		[
+			'a status the sections contradict',
+			'pay-by-card.md',
+			'status: ready',
+			'status: raw',
+			/sections say "ready"/
+		],
+		[
+			'a rank another card in the cell uses',
+			'sign-up-with-google.md',
+			'rank: 20',
+			'rank: 10',
+			/also used by/
+		]
+	])('reports %s', (_name, file, from, to, expected) => {
+		expect(problemsAfter(file, from, to)).toEqual([expect.stringMatching(expected)]);
+	});
+
+	it('reports a done card that keeps its rank', () => {
+		const problems = problemsAfter(
+			'done/welcome-email.md',
+			'status: ready',
+			'status: ready\nrank: 10'
+		);
+		expect(problems).toEqual([expect.stringMatching(/"rank" is not allowed/)]);
+	});
+
+	it('reports an Obsidian base whose columns differ from story-map.yml', () => {
+		backlog = copyFixtureBacklog();
+		const base =
+			'views:\n  - type: kanban\n    name: First\n    groupOrder:\n      - Pay\n      - Sign up\n';
+		writeFileSync(join(backlog.dir, 'backlog.base'), base);
+		expect(checkBacklog(backlog.dir).problems).toEqual([expect.stringMatching(/view "First"/)]);
+	});
+});
