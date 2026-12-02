@@ -1,7 +1,7 @@
 ---
 title: Sign up with Google
 activity: Sign up
-release: first
+slice: first
 rank: 20
 status: refined
 ---

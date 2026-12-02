@@ -1,7 +1,7 @@
 ---
 title: Pay by invoice
 activity: Pay
-release: later
+slice: later
 rank: 10
 status: raw
 ---

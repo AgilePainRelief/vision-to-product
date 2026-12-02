@@ -26,14 +26,14 @@ describe('readCards', () => {
 });
 
 describe('writePlacement', () => {
-	it('changes only the activity, release and rank lines', () => {
+	it('changes only the activity, slice and rank lines', () => {
 		backlog = copyFixtureBacklog();
 		const path = join(backlog.dir, 'pay-by-card.md');
 		const before = readFileSync(path, 'utf8');
-		writePlacement(path, { activity: 'Sign up', release: 'later', rank: 15 });
+		writePlacement(path, { activity: 'Sign up', slice: 'later', rank: 15 });
 		const expected = before
 			.replace('activity: Pay', 'activity: Sign up')
-			.replace('release: first', 'release: later')
+			.replace('slice: first', 'slice: later')
 			.replace('rank: 10', 'rank: 15');
 		expect(readFileSync(path, 'utf8')).toBe(expected);
 	});

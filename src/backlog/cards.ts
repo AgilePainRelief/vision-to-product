@@ -15,7 +15,7 @@ const SECTION_HEADING = /^## (.+)$/gm;
 
 export interface StoryMap {
 	activities: string[];
-	releases: string[];
+	slices: string[];
 }
 
 export interface Section {
@@ -33,7 +33,7 @@ export interface Card {
 
 export interface Placement {
 	activity: string;
-	release: string;
+	slice: string;
 	rank: number;
 }
 
@@ -94,7 +94,7 @@ export function writePlacement(path: string, placement: Placement): void {
 	const match = FRONT_MATTER.exec(readFileSync(path, 'utf8'));
 	if (!match) throw new Error(`${path} has no front matter`);
 	let frontMatter = match[1] ?? '';
-	for (const key of ['activity', 'release', 'rank'] as const) {
+	for (const key of ['activity', 'slice', 'rank'] as const) {
 		const line = new RegExp(`^${key}: .*$`, 'm');
 		if (!line.test(frontMatter)) throw new Error(`${path} has no "${key}" line`);
 		frontMatter = frontMatter.replace(line, `${key}: ${placement[key]}`);

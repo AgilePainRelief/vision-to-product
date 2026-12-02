@@ -1,7 +1,7 @@
 ---
 title: Scale servings
 activity: Cook
-release: first
+slice: first
 rank: 20
 status: refined
 ---

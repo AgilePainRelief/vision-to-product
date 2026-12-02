@@ -13,32 +13,34 @@ This is version 1 of the format.
 
 ## story-map.yml
 
-`story-map.yml` lists the columns and rows of the map, in map order. The activities are the columns. The releases are the rows.
+`story-map.yml` lists the columns and rows of the map, in map order. The activities are the columns. The slices are the rows.
+
+A slice is any cut across the map that you choose. Give each slice whatever name suits you. I name mine "next", "medium term" and "long term". Others name them after releases or goals.
 
 ```yaml
 activities:
   - Sign up
   - Pay
-releases:
+slices:
   - first
   - later
 ```
 
-- `activities` and `releases` are each a list with at least one value.
+- `activities` and `slices` are each a list with at least one value.
 - Each value is plain words, as in [Rules for values](#rules-for-values).
 - A list names each value once.
 
 ## Front matter
 
-| Property   | Type   | Values                                                 |
-| ---------- | ------ | ------------------------------------------------------ |
-| `title`    | text   | Free text.                                             |
-| `activity` | text   | One of the `activities` in `story-map.yml`.            |
-| `release`  | text   | One of the `releases` in `story-map.yml`.              |
-| `rank`     | number | Order inside one release and one activity. Gaps of 10. |
-| `status`   | text   | `raw`, `refined` or `ready`.                           |
+| Property   | Type   | Values                                               |
+| ---------- | ------ | ---------------------------------------------------- |
+| `title`    | text   | Free text.                                           |
+| `activity` | text   | One of the `activities` in `story-map.yml`.          |
+| `slice`    | text   | One of the `slices` in `story-map.yml`.              |
+| `rank`     | number | Order inside one slice and one activity. Gaps of 10. |
+| `status`   | text   | `raw`, `refined` or `ready`.                         |
 
-A card in `done/` has `title`, `activity` and `status` only. It drops `release` and `rank`.
+A card in `done/` has `title`, `activity` and `status` only. It drops `slice` and `rank`.
 
 No other property is allowed.
 
@@ -58,7 +60,7 @@ The status follows the body:
 
 ## Rank
 
-- `rank` orders the cards inside one cell of the map: one release and one activity.
+- `rank` orders the cards inside one cell of the map: one slice and one activity.
 - Two active cards in the same cell cannot have the same `rank`.
 - To move a card by hand, type a new `rank` between its neighbours, for example `15` between `10` and `20`.
 - A drag on the story map takes the whole number halfway between the neighbours. When no whole number is left, every card in that cell gets a new `rank` in gaps of 10.

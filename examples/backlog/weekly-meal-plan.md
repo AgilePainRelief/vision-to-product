@@ -1,7 +1,7 @@
 ---
 title: Weekly meal plan
 activity: Plan meals
-release: first
+slice: first
 rank: 10
 status: raw
 ---

@@ -1,7 +1,7 @@
 ---
 title: Pay by card
 activity: Pay
-release: first
+slice: first
 rank: 10
 status: ready
 ---

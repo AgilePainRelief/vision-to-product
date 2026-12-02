@@ -1,7 +1,7 @@
 ---
 title: Step by step cooking view
 activity: Cook
-release: first
+slice: first
 rank: 10
 status: ready
 ---

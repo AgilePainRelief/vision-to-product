@@ -1,7 +1,7 @@
 ---
 title: Import a recipe from a website
 activity: Collect recipes
-release: first
+slice: first
 rank: 10
 status: refined
 ---

@@ -14,10 +14,10 @@ import {
 	statusFromBody
 } from './cards.ts';
 
-const ACTIVE_PROPERTIES = ['title', 'activity', 'release', 'rank', 'status'];
+const ACTIVE_PROPERTIES = ['title', 'activity', 'slice', 'rank', 'status'];
 const DONE_PROPERTIES = ['title', 'activity', 'status'];
 const DONE_REQUIRED = ['title', 'activity'];
-const TEXT_PROPERTIES = ['title', 'activity', 'release', 'status'];
+const TEXT_PROPERTIES = ['title', 'activity', 'slice', 'status'];
 const OBSIDIAN_BASE_FILE = 'backlog.base';
 const SLUG_FILENAME = /^[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 // Plain words only, so Obsidian's YAML writer and Prettier cannot disagree on quoting.
@@ -29,7 +29,7 @@ export interface CheckResult {
 }
 
 type Report = (message: string) => void;
-type Lists = Partial<Record<'activities' | 'releases', string[]>>;
+type Lists = Partial<Record<'activities' | 'slices', string[]>>;
 
 function isPlainWords(value: unknown): boolean {
 	return typeof value === 'string' && UNQUOTED_VALUE.test(value);
@@ -37,7 +37,7 @@ function isPlainWords(value: unknown): boolean {
 
 function checkStoryMap(storyMap: unknown, problems: string[]): Lists {
 	const lists: Lists = {};
-	for (const key of ['activities', 'releases'] as const) {
+	for (const key of ['activities', 'slices'] as const) {
 		const values = isPlainObject(storyMap) ? storyMap[key] : undefined;
 		if (!Array.isArray(values) || values.length === 0) {
 			problems.push(`${STORY_MAP_FILE}: "${key}" must be a non-empty list`);
@@ -95,12 +95,12 @@ function checkProperties(
 	if ('rank' in frontMatter && !Number.isInteger(frontMatter.rank)) {
 		report('"rank" must be a whole number, written without quotes');
 	}
-	const { activity, release, status } = frontMatter;
+	const { activity, slice, status } = frontMatter;
 	if ('activity' in frontMatter && !lists.activities?.includes(String(activity))) {
 		report(`activity "${String(activity)}" is not in ${STORY_MAP_FILE}`);
 	}
-	if ('release' in frontMatter && !lists.releases?.includes(String(release))) {
-		report(`release "${String(release)}" is not in ${STORY_MAP_FILE}`);
+	if ('slice' in frontMatter && !lists.slices?.includes(String(slice))) {
+		report(`slice "${String(slice)}" is not in ${STORY_MAP_FILE}`);
 	}
 	if ('status' in frontMatter && !STATUSES.some((allowedStatus) => allowedStatus === status)) {
 		report(`status "${String(status)}" is not one of ${STATUSES.join(', ')}`);
@@ -125,8 +125,8 @@ function checkRanks(cards: Card[], problems: string[]): void {
 	const seen = new Map<string, string>();
 	for (const card of cards) {
 		if (card.isDone || !isPlainObject(card.frontMatter)) continue;
-		const { release, activity, rank } = card.frontMatter;
-		const cell = `${String(release)} / ${String(activity)} / ${String(rank)}`;
+		const { slice, activity, rank } = card.frontMatter;
+		const cell = `${String(slice)} / ${String(activity)} / ${String(rank)}`;
 		const other = seen.get(cell);
 		if (other)
 			problems.push(`${card.path}: rank ${String(rank)} is also used by ${other} (${cell})`);

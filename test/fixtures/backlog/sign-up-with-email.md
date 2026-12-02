@@ -1,7 +1,7 @@
 ---
 title: Sign up with email
 activity: Sign up
-release: first
+slice: first
 rank: 10
 status: raw
 ---

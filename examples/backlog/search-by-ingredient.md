@@ -1,7 +1,7 @@
 ---
 title: Search by ingredient
 activity: Find a recipe
-release: first
+slice: first
 rank: 10
 status: ready
 ---

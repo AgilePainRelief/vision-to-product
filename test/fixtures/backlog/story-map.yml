@@ -1,6 +1,6 @@
 activities:
   - Sign up
   - Pay
-releases:
+slices:
   - first
   - later

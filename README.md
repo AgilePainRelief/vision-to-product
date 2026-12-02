@@ -2,7 +2,7 @@
 
 Tools for a product backlog kept as Markdown cards in a Git repository. They work with or without an AI agent.
 
-- **`map`** serves a story map of the backlog on your own computer. Drag a card to move it. The drag writes the card's `activity`, `release` and `rank`, and changes no other line.
+- **`map`** serves a story map of the backlog on your own computer. Drag a card to move it. The drag writes the card's `activity`, `slice` and `rank`, and changes no other line.
 - **`check`** checks every card against [the card format](docs/card-format.md). It exits with an error when a card breaks a rule, so it can run in a quality gate.
 
 ## Why
@@ -11,7 +11,8 @@ Tools for a product backlog kept as Markdown cards in a Git repository. They wor
 - **One format for people, tools and AI agents.** You can open the same files in a text editor, in Obsidian, on the story map or with an AI agent. Nothing is locked inside a tool.
 - **Card, Conversation, Confirmation.** Each card has these three sections. The status follows from the sections that have text, so the status cannot drift away from the content.
 - **A change of order changes one line.** Filenames have no number. Ranks have gaps of 10, so a move usually rewrites only the card that moved.
-- **The story map shows the whole product.** Activities run across the top, and releases run down the side. You see what comes first and what can wait.
+- **The story map shows the whole product.** Activities run across the top, and slices run down the side. You see what comes first and what can wait. You name the slices: "next" and "later", releases, goals, or anything else.
+- **Every change can be reviewed.** A person, a script or an AI agent edits the card files. `git diff` shows each change before you commit it.
 
 ## Install
 
@@ -65,6 +66,16 @@ The map is not yet a full story map. These are the next steps:
 - **Two layers above the cards.** Today the map has one layer above the cards: the activities. A full story map has two: the activities, and the user steps inside each activity. Some people call these two layers themes and epics.
 - **Less detail further out, on purpose.** The next few Sprints need detailed cards. The next few months need only user steps. Beyond that, the activities are enough. The map will show a far-out area as sparse on purpose, so a thin area reads as a choice and not as a gap. [Drowning in an Oversized Product Backlog? Story Mapping Is Your Life Raft](https://agilepainrelief.com/blog/drowning-in-oversized-product-backlog-story-mapping-is-your-life-raft/) explains why.
 - **Open a card on the map.** Today a click on a card shows the raw file. The map will show the card's contents formatted, and later let you edit the card there.
+- **A lined grid.** Lines separate the activities and the slices, so you can see which cell each card is in.
+- **Header rows stay in view.** The activity rows stay at the top of the screen when you scroll down.
+- **Tags and filters.** You can tag a card. The map can show only the cards that match a filter.
+- **A goal for each slice.** `story-map.yml` can give each slice a goal. The map shows the goal on that slice.
+- **Changes since a date.** You choose a date or a commit. The map marks each card that was added, moved or finished since then.
+- **Static export.** The map can be saved as one HTML file. Anyone can open it with no server.
+
+Later:
+
+- **More views of the same cards.** The story map is the first view. Other views, such as a journey map, can read the same card files.
 
 ## Develop
 

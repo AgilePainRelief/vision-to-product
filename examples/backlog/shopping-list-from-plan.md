@@ -1,7 +1,7 @@
 ---
 title: Shopping list from the meal plan
 activity: Plan meals
-release: later
+slice: later
 rank: 10
 status: raw
 ---

@@ -19,18 +19,18 @@ function storyCard(card: PlacedCard): string {
 }
 
 export function renderPage(storyMap: StoryMap, cards: PlacedCard[]): string {
-	const cell = (release: string, activity: string) =>
-		`<div class="cell" data-release="${escapeHtml(release)}" data-activity="${escapeHtml(activity)}">${cards
-			.filter((card) => isInCell(card, release, activity))
+	const cell = (slice: string, activity: string) =>
+		`<div class="cell" data-slice="${escapeHtml(slice)}" data-activity="${escapeHtml(activity)}">${cards
+			.filter((card) => isInCell(card, slice, activity))
 			.map(storyCard)
 			.join('')}</div>`;
 	const backbone = storyMap.activities
 		.map((activity) => `<div class="activity">${escapeHtml(activity)}</div>`)
 		.join('');
-	const releaseRows = storyMap.releases
+	const sliceRows = storyMap.slices
 		.map(
-			(release) =>
-				`<div class="release">${escapeHtml(release)}</div>${storyMap.activities.map((activity) => cell(release, activity)).join('')}`
+			(slice) =>
+				`<div class="slice">${escapeHtml(slice)}</div>${storyMap.activities.map((activity) => cell(slice, activity)).join('')}`
 		)
 		.join('');
 
@@ -47,7 +47,7 @@ export function renderPage(storyMap: StoryMap, cards: PlacedCard[]): string {
 	.map { display: grid; grid-template-columns: 90px repeat(${storyMap.activities.length}, 180px); gap: 10px; align-items: start; }
 	.corner { position: sticky; top: 0; }
 	.activity { position: sticky; top: 0; z-index: 1; background: #f59e0b; color: #fff; font-weight: 600; padding: 10px; border-radius: 4px; min-height: 36px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); }
-	.release { grid-column: 1; font-weight: 600; text-transform: uppercase; color: #555; padding-top: 8px; border-top: 2px dashed #bbb; align-self: stretch; }
+	.slice { grid-column: 1; font-weight: 600; text-transform: uppercase; color: #555; padding-top: 8px; border-top: 2px dashed #bbb; align-self: stretch; }
 	.cell { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 2px dashed #bbb; min-height: 40px; align-self: stretch; }
 	.story { display: block; padding: 8px 10px; border-radius: 3px; color: inherit; text-decoration: none; box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); cursor: grab; }
 	.story:hover { outline: 2px solid #333; }
@@ -60,7 +60,7 @@ export function renderPage(storyMap: StoryMap, cards: PlacedCard[]): string {
 <body>
 <h1>Story map</h1>
 <p class="legend">${cards.length} cards. Drag a card to move it. Status:<span class="raw"></span>raw<span class="refined"></span>refined<span class="ready"></span>ready</p>
-<div class="map"><div class="corner"></div>${backbone}${releaseRows}</div>
+<div class="map"><div class="corner"></div>${backbone}${sliceRows}</div>
 <script type="module" src="${CLIENT_SCRIPT_PATH}"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 ---
 title: Cooking timers
 activity: Cook
-release: next
+slice: next
 rank: 10
 status: raw
 ---

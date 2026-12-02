@@ -2,7 +2,7 @@
 
 interface Move {
 	card: string;
-	release: string;
+	slice: string;
 	activity: string;
 	before: string | null;
 }
@@ -51,7 +51,7 @@ document.addEventListener('drop', (event) => {
 	const next = dragged.nextElementSibling;
 	void moveCard({
 		card: dragged.dataset.card ?? '',
-		release: cell.dataset.release ?? '',
+		slice: cell.dataset.slice ?? '',
 		activity: cell.dataset.activity ?? '',
 		before: next instanceof HTMLElement ? (next.dataset.card ?? null) : null
 	});

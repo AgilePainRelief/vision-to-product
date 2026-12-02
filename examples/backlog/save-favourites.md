@@ -1,7 +1,7 @@
 ---
 title: Save favourites
 activity: Find a recipe
-release: next
+slice: next
 rank: 10
 status: raw
 ---

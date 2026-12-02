@@ -1,5 +1,5 @@
 // Serves the story map on localhost and reloads it when a card file changes.
-// Dragging a card writes its activity, release and rank.
+// Dragging a card writes its activity, slice and rank.
 
 import { readFileSync, watch } from 'node:fs';
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
@@ -32,10 +32,10 @@ export interface MapServerOptions {
 function toStoryMap(raw: unknown): StoryMap {
 	const isTextList = (value: unknown): value is string[] =>
 		Array.isArray(value) && value.every((item) => typeof item === 'string');
-	if (!isPlainObject(raw) || !isTextList(raw.activities) || !isTextList(raw.releases)) {
-		throw new Error('story-map.yml needs "activities" and "releases" as lists of text');
+	if (!isPlainObject(raw) || !isTextList(raw.activities) || !isTextList(raw.slices)) {
+		throw new Error('story-map.yml needs "activities" and "slices" as lists of text');
 	}
-	return { activities: raw.activities, releases: raw.releases };
+	return { activities: raw.activities, slices: raw.slices };
 }
 
 function activeCards(backlogDir: string): PlacedCard[] {

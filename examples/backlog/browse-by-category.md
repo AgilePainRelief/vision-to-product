@@ -1,7 +1,7 @@
 ---
 title: Browse by category
 activity: Find a recipe
-release: first
+slice: first
 rank: 20
 status: refined
 ---

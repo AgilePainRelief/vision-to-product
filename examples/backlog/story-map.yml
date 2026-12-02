@@ -3,7 +3,7 @@ activities:
   - Find a recipe
   - Cook
   - Plan meals
-releases:
+slices:
   - first
   - next
   - later
