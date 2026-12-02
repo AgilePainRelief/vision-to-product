@@ -1,6 +1,6 @@
 {
 	"name": "product-owner-tools",
-	"version": "0.1.2",
+	"version": "0.1.3",
 	"description": "Tools for a product backlog kept as Markdown cards: a story map you can drag, and a card checker.",
 	"license": "Apache-2.0",
 	"type": "module",
