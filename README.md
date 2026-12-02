@@ -37,7 +37,7 @@ Open `http://127.0.0.1:5180` and drag a card. To undo your moves, run `git check
 
 ## Use
 
-Put your cards and a `story-map.yml` in a backlog folder, for example `docs/backlog/` in your project. [The card format](docs/card-format.md) says what goes in each file.
+Put your cards and a [`story-map.yml`](docs/card-format.md#story-mapyml) in a backlog folder, for example `docs/backlog/` in your project. [The card format](docs/card-format.md) says what goes in each file.
 
 Run each command from this repository's folder. `--dir` names your backlog folder, as a path from here or as an absolute path.
 

@@ -9,7 +9,11 @@ This is version 1 of the format.
 - The backlog folder holds the active cards. The default is `docs/backlog/`.
 - A finished card moves to `done/` inside the backlog folder.
 - The filename is a lowercase slug, for example `self-service-export.md`. The filename has no number, so a change of order never renames a file.
-- `story-map.yml` in the backlog folder lists the columns and rows of the map, in map order:
+- The backlog folder also holds [`story-map.yml`](#story-mapyml).
+
+## story-map.yml
+
+`story-map.yml` lists the columns and rows of the map, in map order. The activities are the columns. The releases are the rows.
 
 ```yaml
 activities:
