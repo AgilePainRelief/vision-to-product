@@ -13,6 +13,7 @@ Tools for a product backlog kept as Markdown cards in a Git repository. They wor
 - **Your own statuses.** You list the statuses your team uses, such as `blocked`, `committed` and `waiting`. `po-tools check` catches a status that is not on the list.
 - **A change of order changes one line.** Filenames have no number. Ranks have gaps of 10, so a move usually rewrites only the card that moved.
 - **The story map shows the whole product.** Activities run across the top, with the user steps of each activity below them. Slices run down the side. You see what comes first and what can wait. You name the slices: "next" and "later", releases, goals, or anything else.
+- **A story map stays small.** A map with 100 or more cards is too large to read, and a tool that hides cards does not fix that. So the map has no tags, filters or search. Put less detail further out instead: the next few Sprints need cards, and later work needs only activities and steps.
 - **Every change can be reviewed.** A person, a script or an AI agent edits the card files. `git diff` shows each change before you commit it.
 
 ## Install
@@ -41,7 +42,7 @@ The [online demo](https://mlevison.github.io/product-owner-tools/) shows the sam
 
 ## Use
 
-Put your cards and a [`story-map.yml`](docs/card-format.md#story-mapyml) in a backlog folder, for example `docs/backlog/` in your project. [The card format](docs/card-format.md) says what goes in each file.
+Put your cards and a [`story-map.yml`](docs/card-format.md#story-mapyml) in a backlog folder, for example `docs/backlog/` in your project. Cards can be in subfolders, for example to keep the cards of a large item together. [The card format](docs/card-format.md) says what goes in each file.
 
 Run each command from this repository's folder. `--dir` names your backlog folder, as a path from here or as an absolute path.
 
@@ -69,7 +70,6 @@ The map is not yet a full story map. These are the next steps:
 - **Less detail further out, on purpose.** The next few Sprints need detailed cards. The next few months need only user steps. Beyond that, the activities are enough. An activity can already leave out its steps. The map will show a far-out area as sparse on purpose, so a thin area reads as a choice and not as a gap. [Drowning in an Oversized Product Backlog? Story Mapping Is Your Life Raft](https://agilepainrelief.com/blog/drowning-in-oversized-product-backlog-story-mapping-is-your-life-raft/) explains why.
 - **Open a card on the map.** Today a click on a card shows the raw file. The map will show the card's contents formatted, and later let you edit the card there.
 - **A lined grid.** Lines separate the activities and the slices, so you can see which cell each card is in.
-- **Tags and filters.** You can tag a card. The map can show only the cards that match a filter.
 - **A goal for each slice.** `story-map.yml` can give each slice a goal. The map shows the goal on that slice.
 - **Changes since a date.** You choose a date or a commit. The map marks each card that was added, moved or finished since then.
 - **Static export.** The map can be saved as one HTML file. Anyone can open it with no server.

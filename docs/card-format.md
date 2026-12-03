@@ -2,13 +2,16 @@
 
 A backlog is a folder of Markdown files. Each file is one backlog item, called a **card**. `po-tools check` holds every card to the rules below, and `po-tools map` draws the cards as a story map.
 
-This is version 1.1 of the format.
+This is version 1.2 of the format.
 
 ## The folder
 
-- The backlog folder holds the active cards. The default is `docs/backlog/`.
-- A finished card moves to `done/` inside the backlog folder.
+- The backlog folder holds the cards. The default is `docs/backlog/`.
+- Cards can be in subfolders, at any depth. Use a subfolder to keep the cards of a large item together. Every `.md` file in the backlog folder and its subfolders is a card.
+- The tools skip folders whose name starts with a dot, such as `.obsidian` and `.trash`.
+- A finished card stays where it is. Its `done` property says it is finished.
 - The filename is a lowercase slug, for example `self-service-export.md`. The filename has no number, so a change of order never renames a file.
+- Each filename is used once in the whole backlog, subfolders included.
 - The backlog folder also holds [`story-map.yml`](#story-mapyml).
 
 ## story-map.yml
@@ -50,9 +53,11 @@ statuses:
 | `slice`    | text   | One of the `slices` in `story-map.yml`.              |
 | `rank`     | number | Order inside one slice and one activity. Gaps of 10. |
 | `status`   | text   | One of the `statuses` in `story-map.yml`. Optional.  |
+| `done`     | date   | The day the card was finished, as `YYYY-MM-DD`.      |
 
 - `step` is required when the card's activity has steps, and not allowed when it has none.
-- A card in `done/` has `title`, `activity`, `step` and `status` only. It drops `slice` and `rank`. Its `step` is optional.
+- An active card has no `done`. It needs `title`, `activity`, `slice` and `rank`.
+- A card with `done` is finished. The map does not show it. It needs only `title` and `activity`. It can keep its `step`, `slice` and `rank`.
 
 No other property is allowed.
 
@@ -67,7 +72,7 @@ Each card has these sections, in this order:
 ## Rank
 
 - `rank` orders the cards inside one cell of the map: one slice and one column. A column is one step, or one activity with no steps.
-- Two active cards in the same cell cannot have the same `rank`.
+- Two active cards in the same cell cannot have the same `rank`. A finished card's `rank` does not count.
 - To move a card by hand, type a new `rank` between its neighbours, for example `15` between `10` and `20`.
 - A drag on the story map takes the whole number halfway between the neighbours. When no whole number is left, every card in that cell gets a new `rank` in gaps of 10.
 

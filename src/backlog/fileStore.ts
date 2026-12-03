@@ -4,7 +4,8 @@ export interface FileStore {
 	exists(path: string): boolean;
 	read(path: string): string;
 	write(path: string, text: string): void;
-	listFiles(dir: string): string[];
+	/** Every file under dir, at any depth, as a path relative to dir. */
+	listFilesUnder(dir: string): string[];
 }
 
 export function joinPath(dir: string, name: string): string {
@@ -25,9 +26,9 @@ export function memoryFileStore(files: Map<string, string>): FileStore {
 			return text;
 		},
 		write: (path, text) => void files.set(path, text),
-		listFiles: (dir) =>
+		listFilesUnder: (dir) =>
 			[...files.keys()]
-				.filter((path) => path.startsWith(`${dir}/`) && !path.slice(dir.length + 1).includes('/'))
-				.map(fileName)
+				.filter((path) => path.startsWith(`${dir}/`))
+				.map((path) => path.slice(dir.length + 1))
 	};
 }

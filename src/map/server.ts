@@ -102,7 +102,7 @@ export function startMapServer(options: MapServerOptions): Server {
 	});
 
 	let reloadTimer: NodeJS.Timeout | undefined;
-	const watcher = watch(backlogDir, () => {
+	const watcher = watch(backlogDir, { recursive: true }, () => {
 		clearTimeout(reloadTimer);
 		reloadTimer = setTimeout(() => {
 			for (const listener of listeners) listener.write('data: changed\n\n');

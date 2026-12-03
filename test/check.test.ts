@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkBacklog } from '../src/backlog/check.ts';
@@ -92,13 +92,30 @@ describe('checkBacklog', () => {
 		expect(problemsAfter(file, from, to)).toEqual([expect.stringMatching(expected)]);
 	});
 
-	it('reports a done card that keeps its rank', () => {
-		const problems = problemsAfter(
-			'done/welcome-email.md',
-			'status: committed',
-			'status: committed\nrank: 10'
+	it('reports two cards with the same filename in different folders', () => {
+		backlog = copyFixtureBacklog();
+		mkdirSync(join(backlog.dir, 'payments'));
+		cpSync(join(backlog.dir, 'welcome-email.md'), join(backlog.dir, 'payments/welcome-email.md'));
+		expect(checkBacklog(backlog.dir).problems).toContainEqual(
+			expect.stringMatching(/welcome-email\.md: filename is also used by .*welcome-email\.md/)
 		);
-		expect(problems).toEqual([expect.stringMatching(/"rank" is not allowed/)]);
+	});
+
+	it('lets a done card keep its slice and a rank that an active card uses', () => {
+		backlog = copyFixtureBacklog();
+		editCard('welcome-email.md', 'step: Confirm email', 'step: Create an account');
+		editCard('welcome-email.md', 'done: 2026-11-20', 'done: 2026-11-20\nslice: first\nrank: 10');
+		expect(checkBacklog(backlog.dir).problems).toEqual([]);
+	});
+
+	it.each([
+		['a done date that is not a date', 'done: someday', /"done" must be a date/],
+		['a done date that does not exist', 'done: 2026-02-30', /"done" must be a date/],
+		['a done date with no such month', 'done: 2026-13-45', /"done" must be a date/]
+	])('reports %s', (_name, line, expected) => {
+		expect(problemsAfter('welcome-email.md', 'done: 2026-11-20', line)).toEqual([
+			expect.stringMatching(expected)
+		]);
 	});
 
 	it.each([

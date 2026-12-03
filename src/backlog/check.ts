@@ -14,10 +14,10 @@ import {
 	toActivity
 } from './cards.ts';
 
-const ACTIVE_PROPERTIES = ['title', 'activity', 'step', 'slice', 'rank', 'status'];
+const PROPERTIES = ['title', 'activity', 'step', 'slice', 'rank', 'status', 'done'];
 const ACTIVE_REQUIRED = ['title', 'activity', 'slice', 'rank'];
-const DONE_PROPERTIES = ['title', 'activity', 'step', 'status'];
 const DONE_REQUIRED = ['title', 'activity'];
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TEXT_PROPERTIES = ['title', 'activity', 'step', 'slice', 'status'];
 const OBSIDIAN_BASE_FILE = 'backlog.base';
 const SLUG_FILENAME = /^[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
@@ -124,9 +124,8 @@ function checkProperties(
 	lists: Lists,
 	report: Report
 ): void {
-	const allowed = card.isDone ? DONE_PROPERTIES : ACTIVE_PROPERTIES;
 	for (const key of Object.keys(frontMatter)) {
-		if (!allowed.includes(key)) report(`property "${key}" is not allowed here`);
+		if (!PROPERTIES.includes(key)) report(`property "${key}" is not allowed`);
 	}
 	const required = card.isDone ? DONE_REQUIRED : ACTIVE_REQUIRED;
 	for (const key of required) {
@@ -140,6 +139,9 @@ function checkProperties(
 	if ('rank' in frontMatter && !Number.isInteger(frontMatter.rank)) {
 		report('"rank" must be a whole number, written without quotes');
 	}
+	if ('done' in frontMatter && !isDate(frontMatter.done)) {
+		report('"done" must be a date, written as YYYY-MM-DD');
+	}
 	const { activity, slice, status } = frontMatter;
 	if ('activity' in frontMatter && !lists.activities?.has(String(activity))) {
 		report(`activity "${String(activity)}" is not in ${STORY_MAP_FILE}`);
@@ -151,6 +153,12 @@ function checkProperties(
 	if ('status' in frontMatter && !lists.statuses.includes(String(status))) {
 		report(`status "${String(status)}" is not in ${STORY_MAP_FILE}`);
 	}
+}
+
+function isDate(value: unknown): boolean {
+	if (typeof value !== 'string' || !ISO_DATE.test(value)) return false;
+	const date = new Date(`${value}T00:00:00Z`);
+	return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
 function checkStep(
@@ -198,6 +206,15 @@ function checkRanks(cards: Card[], problems: string[]): void {
 	}
 }
 
+function checkUniqueFilenames(cards: Card[], problems: string[]): void {
+	const seen = new Map<string, string>();
+	for (const card of cards) {
+		const other = seen.get(basename(card.path));
+		if (other) problems.push(`${card.path}: filename is also used by ${other}`);
+		else seen.set(basename(card.path), card.path);
+	}
+}
+
 export function checkBacklog(backlogDir: string): CheckResult {
 	const problems: string[] = [];
 	const lists = checkStoryMap(readStoryMap(backlogDir, diskFileStore), problems);
@@ -216,5 +233,6 @@ export function checkBacklog(backlogDir: string): CheckResult {
 		checkSections(card, report);
 	}
 	checkRanks(cards, problems);
+	checkUniqueFilenames(cards, problems);
 	return { cardCount: cards.length, problems };
 }

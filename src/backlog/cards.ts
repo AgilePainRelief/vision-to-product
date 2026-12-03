@@ -6,7 +6,6 @@ import { type FileStore, joinPath } from './fileStore.ts';
 export const SECTIONS = ['Card', 'Conversation', 'Confirmation'] as const;
 
 export const STORY_MAP_FILE = 'story-map.yml';
-const DONE_FOLDER = 'done';
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
 const SECTION_HEADING = /^## (.+)$/gm;
 
@@ -86,13 +85,12 @@ export function stepOf(card: PlacedCard): string | null {
 	return card.frontMatter.step ?? null;
 }
 
-function markdownFilesIn(dir: string, files: FileStore): string[] {
+function cardFilesUnder(dir: string, files: FileStore): string[] {
 	if (!files.exists(dir)) return [];
 	return files
-		.listFiles(dir)
-		.filter((name) => name.endsWith('.md'))
-		.sort()
-		.map((name) => joinPath(dir, name));
+		.listFilesUnder(dir)
+		.filter((path) => path.endsWith('.md') && !path.split('/').some((part) => part.startsWith('.')))
+		.sort();
 }
 
 function splitSections(body: string): Section[] {
@@ -104,27 +102,26 @@ function splitSections(body: string): Section[] {
 	});
 }
 
-function readCard(path: string, isDone: boolean, files: FileStore): Card {
+function readCard(path: string, files: FileStore): Card {
 	const match = FRONT_MATTER.exec(files.read(path));
-	if (!match) return { path, isDone, frontMatter: null, sections: [] };
+	if (!match) return { path, isDone: false, frontMatter: null, sections: [] };
 	try {
+		const frontMatter: unknown = parse(match[1] ?? '');
 		return {
 			path,
-			isDone,
-			frontMatter: parse(match[1] ?? ''),
+			isDone: isPlainObject(frontMatter) && 'done' in frontMatter,
+			frontMatter,
 			sections: splitSections(match[2] ?? '')
 		};
 	} catch (error) {
-		return { path, isDone, frontMatter: null, parseError: String(error), sections: [] };
+		return { path, isDone: false, frontMatter: null, parseError: String(error), sections: [] };
 	}
 }
 
 export function readCards(backlogDir: string, files: FileStore): Card[] {
-	const doneDir = joinPath(backlogDir, DONE_FOLDER);
-	return [
-		...markdownFilesIn(backlogDir, files).map((path) => readCard(path, false, files)),
-		...markdownFilesIn(doneDir, files).map((path) => readCard(path, true, files))
-	];
+	return cardFilesUnder(backlogDir, files).map((path) =>
+		readCard(joinPath(backlogDir, path), files)
+	);
 }
 
 function withStepLine(frontMatter: string, step: string | null): string {
