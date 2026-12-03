@@ -65,18 +65,11 @@ Options:
 
 ## Roadmap
 
-The map is not yet a full story map. These are the next steps:
+The roadmap is a story map of this product, kept as cards in [docs/backlog](docs/backlog).
 
-- **Less detail further out, on purpose.** The next few Sprints need detailed cards. The next few months need only user steps. Beyond that, the activities are enough. An activity can already leave out its steps. The map will show a far-out area as sparse on purpose, so a thin area reads as a choice and not as a gap. [Drowning in an Oversized Product Backlog? Story Mapping Is Your Life Raft](https://agilepainrelief.com/blog/drowning-in-oversized-product-backlog-story-mapping-is-your-life-raft/) explains why.
-- **Open a card on the map.** Today a click on a card shows the raw file. The map will show the card's contents formatted, and later let you edit the card there.
-- **A lined grid.** Lines separate the activities and the slices, so you can see which cell each card is in.
-- **A goal for each slice.** `story-map.yml` can give each slice a goal. The map shows the goal on that slice.
-- **Changes since a date.** You choose a date or a commit. The map marks each card that was added, moved or finished since then.
-- **Static export.** The map can be saved as one HTML file. Anyone can open it with no server.
+![The story map of this product](docs/story-map.png)
 
-Later:
-
-- **More views of the same cards.** The story map is the first view. Other views, such as a journey map, can read the same card files.
+`npm run map` serves it. `npm run screenshot` saves a new copy of this picture.
 
 ## Develop
 
@@ -84,7 +77,7 @@ Later:
 npm run verify
 ```
 
-`verify` runs the type check, ESLint, Prettier, the tests, the build and the demo build. Each fails on a warning.
+`verify` runs the type check, ESLint, Prettier, the tests, the build, the demo build and `po-tools check` on this repository's own backlog. Each fails on a warning.
 
 `npm run demo` serves the online demo locally. A push to `main` publishes it to GitHub Pages.
 

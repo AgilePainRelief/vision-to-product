@@ -23,9 +23,10 @@
 		"test": "vitest run",
 		"map": "npm run build && node dist/cli.js map",
 		"check": "npm run build && node dist/cli.js check",
+		"screenshot": "npm run build && bash scripts/screenshot.sh",
 		"demo": "vite --config vite.demo.config.ts",
 		"build:demo": "vite build --config vite.demo.config.ts",
-		"verify": "npm run typecheck && npm run lint && npm test && npm run build && npm run build:demo",
+		"verify": "npm run typecheck && npm run lint && npm test && npm run build && npm run build:demo && node dist/cli.js check",
 		"prepublishOnly": "npm run verify"
 	},
 	"dependencies": {

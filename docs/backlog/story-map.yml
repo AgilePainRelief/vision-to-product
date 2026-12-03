@@ -1,0 +1,10 @@
+activities:
+  - Story map
+  - User stories
+  - Other tools
+slices:
+  - next
+  - later
+statuses:
+  - raw
+  - refined
