@@ -4,7 +4,7 @@ activity: Cook
 step: Follow the recipe
 slice: first
 rank: 10
-status: ready
+status: committed
 ---
 
 ## Card

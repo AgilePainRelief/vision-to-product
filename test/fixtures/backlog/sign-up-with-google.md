@@ -4,7 +4,7 @@ activity: Sign up
 step: Create an account
 slice: first
 rank: 20
-status: refined
+status: waiting
 ---
 
 ## Card

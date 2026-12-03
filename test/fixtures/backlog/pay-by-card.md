@@ -3,7 +3,7 @@ title: Pay by card
 activity: Pay
 slice: first
 rank: 10
-status: ready
+status: committed
 ---
 
 ## Card

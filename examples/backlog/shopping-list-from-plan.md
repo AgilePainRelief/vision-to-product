@@ -3,7 +3,6 @@ title: Shopping list from the meal plan
 activity: Plan meals
 slice: later
 rank: 10
-status: raw
 ---
 
 ## Card

@@ -42,8 +42,8 @@ describe('checkBacklog', () => {
 		[
 			'an unknown property',
 			'pay-by-card.md',
-			'status: ready',
-			'status: ready\nowner: Sam',
+			'status: committed',
+			'status: committed\nowner: Sam',
 			/"owner" is not allowed/
 		],
 		[
@@ -54,11 +54,11 @@ describe('checkBacklog', () => {
 			/plain words/
 		],
 		[
-			'a status the sections contradict',
+			'a status not in story-map.yml',
 			'pay-by-card.md',
-			'status: ready',
-			'status: raw',
-			/sections say "ready"/
+			'status: committed',
+			'status: blokced',
+			/status "blokced" is not in story-map.yml/
 		],
 		[
 			'a step that is not in its activity',
@@ -95,15 +95,22 @@ describe('checkBacklog', () => {
 	it('reports a done card that keeps its rank', () => {
 		const problems = problemsAfter(
 			'done/welcome-email.md',
-			'status: ready',
-			'status: ready\nrank: 10'
+			'status: committed',
+			'status: committed\nrank: 10'
 		);
 		expect(problems).toEqual([expect.stringMatching(/"rank" is not allowed/)]);
 	});
 
 	it.each([
 		['an activity with an empty list of steps', '  - Pay\n', '  - Pay: []\n', /non-empty list/],
-		['a step listed twice', 'Confirm email', 'Create an account', /lists a value twice/]
+		['a step listed twice', 'Confirm email', 'Create an account', /lists a value twice/],
+		['a status listed twice', '  - waiting\n', '  - committed\n', /lists a value twice/],
+		[
+			'statuses that are not a list',
+			'  - committed\n  - waiting\n',
+			' committed\n',
+			/must be a list/
+		]
 	])('reports %s in story-map.yml', (_name, from, to, expected) => {
 		expect(problemsAfter('story-map.yml', from, to)).toContainEqual(
 			expect.stringMatching(expected)

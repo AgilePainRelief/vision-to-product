@@ -2,7 +2,6 @@
 title: Add a recipe by hand
 activity: Collect recipes
 step: Add by hand
-status: ready
 ---
 
 ## Card

@@ -14,3 +14,7 @@ slices:
   - first
   - next
   - later
+statuses:
+  - waiting
+  - committed
+  - blocked

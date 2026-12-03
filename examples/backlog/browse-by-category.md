@@ -4,7 +4,7 @@ activity: Find a recipe
 step: Browse
 slice: first
 rank: 20
-status: refined
+status: waiting
 ---
 
 ## Card

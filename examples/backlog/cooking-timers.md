@@ -4,7 +4,6 @@ activity: Cook
 step: Follow the recipe
 slice: next
 rank: 10
-status: raw
 ---
 
 ## Card

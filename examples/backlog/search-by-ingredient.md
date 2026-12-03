@@ -4,7 +4,7 @@ activity: Find a recipe
 step: Search
 slice: first
 rank: 10
-status: ready
+status: committed
 ---
 
 ## Card

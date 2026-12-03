@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { PlacedCard, Status, StoryMap } from '../src/backlog/cards.ts';
+import type { PlacedCard, StoryMap } from '../src/backlog/cards.ts';
 import { MoveRefused, parseMove, planMove } from '../src/map/planMove.ts';
 
 const storyMap: StoryMap = {
@@ -8,7 +8,8 @@ const storyMap: StoryMap = {
 		{ name: 'Sign up', steps: ['Create an account', 'Confirm email'] },
 		{ name: 'Pay', steps: [] }
 	],
-	slices: ['first', 'later']
+	slices: ['first', 'later'],
+	statuses: []
 };
 
 function placed(
@@ -18,12 +19,11 @@ function placed(
 	rank: number,
 	step?: string
 ): PlacedCard {
-	const status: Status = 'raw';
 	return {
 		path: join('backlog', file),
 		isDone: false,
 		sections: [],
-		frontMatter: { title: file, activity, slice, rank, status, ...(step ? { step } : {}) }
+		frontMatter: { title: file, activity, slice, rank, ...(step ? { step } : {}) }
 	};
 }
 

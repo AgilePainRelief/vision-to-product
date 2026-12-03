@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { readCards, statusFromBody, writePlacement } from '../src/backlog/cards.ts';
+import { readCards, writePlacement } from '../src/backlog/cards.ts';
 import { diskFileStore } from '../src/backlog/diskFileStore.ts';
 import { copyFixtureBacklog } from './support/backlogCopy.ts';
 
@@ -13,19 +13,6 @@ describe('readCards', () => {
 		backlog = copyFixtureBacklog();
 		const cards = readCards(backlog.dir, diskFileStore);
 		expect(cards.map((card) => card.isDone)).toEqual([false, false, false, false, true]);
-	});
-
-	it('derives the status from which sections have text', () => {
-		backlog = copyFixtureBacklog();
-		const statuses = Object.fromEntries(
-			readCards(backlog.dir, diskFileStore).map((card) => [
-				card.path.split('/').pop(),
-				statusFromBody(card)
-			])
-		);
-		expect(statuses['sign-up-with-email.md']).toBe('raw');
-		expect(statuses['sign-up-with-google.md']).toBe('refined');
-		expect(statuses['pay-by-card.md']).toBe('ready');
 	});
 });
 

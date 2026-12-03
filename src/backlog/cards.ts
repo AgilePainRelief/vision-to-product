@@ -4,8 +4,6 @@ import { parse } from 'yaml';
 import { type FileStore, joinPath } from './fileStore.ts';
 
 export const SECTIONS = ['Card', 'Conversation', 'Confirmation'] as const;
-export const STATUSES = ['raw', 'refined', 'ready'] as const;
-export type Status = (typeof STATUSES)[number];
 
 export const STORY_MAP_FILE = 'story-map.yml';
 const DONE_FOLDER = 'done';
@@ -20,6 +18,7 @@ export interface Activity {
 export interface StoryMap {
 	activities: Activity[];
 	slices: string[];
+	statuses: string[];
 }
 
 export interface Section {
@@ -44,7 +43,7 @@ export interface Placement {
 
 export interface PlacedFrontMatter extends Omit<Placement, 'step'> {
 	title: string;
-	status: Status;
+	status?: string;
 	step?: string;
 }
 
@@ -76,7 +75,11 @@ export function toStoryMap(raw: unknown): StoryMap {
 	if (!isPlainObject(raw) || !isTextList(raw.slices) || parsed.some((entry) => !entry)) {
 		throw new Error(`${STORY_MAP_FILE} needs "activities" and "slices" as lists`);
 	}
-	return { activities: parsed.filter((entry) => entry !== null), slices: raw.slices };
+	return {
+		activities: parsed.filter((entry) => entry !== null),
+		slices: raw.slices,
+		statuses: isTextList(raw.statuses) ? raw.statuses : []
+	};
 }
 
 export function stepOf(card: PlacedCard): string | null {
@@ -146,16 +149,6 @@ export function writePlacement(path: string, placement: Placement, files: FileSt
 	}
 	frontMatter = withStepLine(frontMatter, placement.step);
 	files.write(path, `---\n${frontMatter}\n---\n${match[2] ?? ''}`);
-}
-
-function sectionText(card: Card, name: string): string {
-	return card.sections.find((section) => section.name === name)?.text ?? '';
-}
-
-export function statusFromBody(card: Card): Status {
-	if (sectionText(card, 'Confirmation')) return 'ready';
-	if (sectionText(card, 'Conversation')) return 'refined';
-	return 'raw';
 }
 
 export function isPlainObject(value: unknown): value is Record<string, unknown> {

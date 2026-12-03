@@ -3,7 +3,6 @@ title: Pay by invoice
 activity: Pay
 slice: later
 rank: 10
-status: raw
 ---
 
 ## Card

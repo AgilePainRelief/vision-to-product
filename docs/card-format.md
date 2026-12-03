@@ -2,7 +2,7 @@
 
 A backlog is a folder of Markdown files. Each file is one backlog item, called a **card**. `po-tools check` holds every card to the rules below, and `po-tools map` draws the cards as a story map.
 
-This is version 1 of the format.
+This is version 1.1 of the format.
 
 ## The folder
 
@@ -13,7 +13,7 @@ This is version 1 of the format.
 
 ## story-map.yml
 
-`story-map.yml` lists the columns and rows of the map, in map order. The activities and their user steps are the columns. The slices are the rows.
+`story-map.yml` lists the columns and rows of the map, in map order. The activities and their user steps are the columns. The slices are the rows. It can also list the statuses a card can have.
 
 An activity can list the user steps inside it. Each step is one column under its activity. An activity with no steps is one column. Leave the steps out of an activity that is months away: the activity is enough until then.
 
@@ -28,9 +28,14 @@ activities:
 slices:
   - first
   - later
+statuses:
+  - blocked
+  - committed
+  - waiting
 ```
 
 - `activities` and `slices` are each a list with at least one value.
+- `statuses` is optional. Name the statuses that suit your team. The map lists them in this order and colours each one by its place in the list. Four colours repeat.
 - An activity is a name, or a name followed by a colon and a list of its steps. That list has at least one step.
 - Each name is plain words, as in [Rules for values](#rules-for-values).
 - A list names each value once. Two activities can have a step with the same name.
@@ -44,7 +49,7 @@ slices:
 | `step`     | text   | One of the steps of that activity.                   |
 | `slice`    | text   | One of the `slices` in `story-map.yml`.              |
 | `rank`     | number | Order inside one slice and one activity. Gaps of 10. |
-| `status`   | text   | `raw`, `refined` or `ready`.                         |
+| `status`   | text   | One of the `statuses` in `story-map.yml`. Optional.  |
 
 - `step` is required when the card's activity has steps, and not allowed when it has none.
 - A card in `done/` has `title`, `activity`, `step` and `status` only. It drops `slice` and `rank`. Its `step` is optional.
@@ -58,12 +63,6 @@ Each card has these sections, in this order:
 - `## Card`: one or two sentences that say what the item is. It must not be empty.
 - `## Conversation`: the decisions made, each under a dated heading.
 - `## Confirmation`: the acceptance criteria, or a link to the test that holds them.
-
-The status follows the body:
-
-- `raw` has text under Card only.
-- `refined` has text under Conversation.
-- `ready` has text under Confirmation.
 
 ## Rank
 

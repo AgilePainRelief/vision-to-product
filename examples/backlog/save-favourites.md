@@ -4,7 +4,7 @@ activity: Find a recipe
 step: Keep favourites
 slice: next
 rank: 10
-status: raw
+status: waiting
 ---
 
 ## Card

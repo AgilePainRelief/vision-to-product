@@ -20,10 +20,24 @@ export function escapeHtml(text: unknown): string {
 		.replaceAll('"', '&quot;');
 }
 
-function storyCard(card: PlacedCard): string {
+const STATUS_COLOURS = 4;
+
+function statusLabel(status: string, statuses: string[]): string {
+	const position = statuses.indexOf(status);
+	const colour = position === -1 ? '' : ` colour-${position % STATUS_COLOURS}`;
+	return `<span class="status${colour}">${escapeHtml(status)}</span>`;
+}
+
+function storyCard(card: PlacedCard, statuses: string[]): string {
 	const { title, status } = card.frontMatter;
 	const file = escapeHtml(fileName(card.path));
-	return `<a class="note story" draggable="true" data-card="${file}" href="/card/${file}"><span>${escapeHtml(title)}</span><span class="status ${escapeHtml(status)}">${escapeHtml(status)}</span></a>`;
+	const label = status === undefined ? '' : statusLabel(status, statuses);
+	return `<a class="note story" draggable="true" data-card="${file}" href="/card/${file}"><span>${escapeHtml(title)}</span>${label}</a>`;
+}
+
+function statusLegend(statuses: string[]): string {
+	if (statuses.length === 0) return '';
+	return `<span>Status: ${statuses.map((status) => statusLabel(status, statuses)).join(' ')}</span>`;
 }
 
 function columnsOf(storyMap: StoryMap): Column[] {
@@ -56,7 +70,7 @@ export function renderPage(storyMap: StoryMap, cards: PlacedCard[]): string {
 	const cell = (slice: string, { activity, step }: Column) => {
 		const stepAttribute = step === null ? '' : ` data-step="${escapeHtml(step)}"`;
 		const stories = cards.filter((card) => isInCell(card, slice, activity, step));
-		return `<div class="cell" data-slice="${escapeHtml(slice)}" data-activity="${escapeHtml(activity)}"${stepAttribute}>${stories.map(storyCard).join('')}</div>`;
+		return `<div class="cell" data-slice="${escapeHtml(slice)}" data-activity="${escapeHtml(activity)}"${stepAttribute}>${stories.map((story) => storyCard(story, storyMap.statuses)).join('')}</div>`;
 	};
 	const sliceRows = storyMap.slices
 		.map(
@@ -100,13 +114,15 @@ export function renderPage(storyMap: StoryMap, cards: PlacedCard[]): string {
 	.story:hover, .story:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 	.story.dragging { opacity: 0.4; }
 	.status { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgb(255 255 255 / 0.7); color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--hairline); }
-	.status.refined { background: hsl(36 84% 93%); color: hsl(28 78% 24%); }
-	.status.ready { background: hsl(120 17% 90%); color: hsl(120 17% 15%); }
+	.status.colour-0 { background: hsl(36 84% 93%); color: hsl(28 78% 24%); }
+	.status.colour-1 { background: hsl(120 17% 90%); color: hsl(120 17% 15%); }
+	.status.colour-2 { background: hsl(350 70% 94%); color: hsl(350 60% 30%); }
+	.status.colour-3 { background: hsl(265 50% 94%); color: hsl(265 40% 30%); }
 </style>
 </head>
 <body>
 <h1>Story map</h1>
-<p class="legend"><span>${cards.length} cards. Drag a card to move it.</span><span><span class="swatch" style="background: var(--activity)"></span>Activity</span><span><span class="swatch" style="background: var(--step)"></span>User step</span><span><span class="swatch" style="background: var(--story)"></span>Card</span><span>Status: <span class="status raw">raw</span> <span class="status refined">refined</span> <span class="status ready">ready</span></span></p>
+<p class="legend"><span>${cards.length} cards. Drag a card to move it.</span><span><span class="swatch" style="background: var(--activity)"></span>Activity</span><span><span class="swatch" style="background: var(--step)"></span>User step</span><span><span class="swatch" style="background: var(--story)"></span>Card</span>${statusLegend(storyMap.statuses)}</p>
 <div class="map">${backbone(storyMap)}${sliceRows}</div>
 <script type="module" src="${CLIENT_SCRIPT_PATH}"></script>
 </body>

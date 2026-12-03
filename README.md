@@ -9,7 +9,8 @@ Tools for a product backlog kept as Markdown cards in a Git repository. They wor
 
 - **The backlog lives next to the code.** Each backlog item is one Markdown file in the same Git repository. A change to an item has a history, a diff and a review, like a change to the code.
 - **One format for people, tools and AI agents.** You can open the same files in a text editor, in Obsidian, on the story map or with an AI agent. Nothing is locked inside a tool.
-- **Card, Conversation, Confirmation.** Each card has these three sections. The status follows from the sections that have text, so the status cannot drift away from the content.
+- **Card, Conversation, Confirmation.** Each card has these three sections.
+- **Your own statuses.** You list the statuses your team uses, such as `blocked`, `committed` and `waiting`. `po-tools check` catches a status that is not on the list.
 - **A change of order changes one line.** Filenames have no number. Ranks have gaps of 10, so a move usually rewrites only the card that moved.
 - **The story map shows the whole product.** Activities run across the top, with the user steps of each activity below them. Slices run down the side. You see what comes first and what can wait. You name the slices: "next" and "later", releases, goals, or anything else.
 - **Every change can be reviewed.** A person, a script or an AI agent edits the card files. `git diff` shows each change before you commit it.

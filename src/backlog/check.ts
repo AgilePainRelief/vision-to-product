@@ -7,17 +7,15 @@ import {
 	type Activity,
 	type Card,
 	SECTIONS,
-	STATUSES,
 	STORY_MAP_FILE,
 	isPlainObject,
 	readCards,
 	readStoryMap,
-	statusFromBody,
 	toActivity
 } from './cards.ts';
 
 const ACTIVE_PROPERTIES = ['title', 'activity', 'step', 'slice', 'rank', 'status'];
-const ACTIVE_REQUIRED = ['title', 'activity', 'slice', 'rank', 'status'];
+const ACTIVE_REQUIRED = ['title', 'activity', 'slice', 'rank'];
 const DONE_PROPERTIES = ['title', 'activity', 'step', 'status'];
 const DONE_REQUIRED = ['title', 'activity'];
 const TEXT_PROPERTIES = ['title', 'activity', 'step', 'slice', 'status'];
@@ -39,6 +37,7 @@ function isPlainWords(value: unknown): boolean {
 interface Lists {
 	activities?: Map<string, string[]>;
 	slices?: string[];
+	statuses: string[];
 }
 
 function checkList(name: string, values: unknown[], problems: string[]): void {
@@ -73,8 +72,19 @@ function checkActivities(values: unknown[], problems: string[]): Map<string, str
 	return new Map(activities.map((activity) => [activity.name, activity.steps]));
 }
 
+function checkStatuses(storyMap: unknown, problems: string[]): string[] {
+	const statuses = isPlainObject(storyMap) ? storyMap.statuses : undefined;
+	if (statuses === undefined) return [];
+	if (!Array.isArray(statuses)) {
+		problems.push(`${STORY_MAP_FILE}: "statuses" must be a list`);
+		return [];
+	}
+	checkList('"statuses"', statuses, problems);
+	return statuses.map(String);
+}
+
 function checkStoryMap(storyMap: unknown, problems: string[]): Lists {
-	const lists: Lists = {};
+	const lists: Lists = { statuses: checkStatuses(storyMap, problems) };
 	for (const key of ['activities', 'slices'] as const) {
 		const values = isPlainObject(storyMap) ? storyMap[key] : undefined;
 		if (!Array.isArray(values) || values.length === 0) {
@@ -138,8 +148,8 @@ function checkProperties(
 	if ('slice' in frontMatter && !lists.slices?.includes(String(slice))) {
 		report(`slice "${String(slice)}" is not in ${STORY_MAP_FILE}`);
 	}
-	if ('status' in frontMatter && !STATUSES.some((allowedStatus) => allowedStatus === status)) {
-		report(`status "${String(status)}" is not one of ${STATUSES.join(', ')}`);
+	if ('status' in frontMatter && !lists.statuses.includes(String(status))) {
+		report(`status "${String(status)}" is not in ${STORY_MAP_FILE}`);
 	}
 }
 
@@ -165,18 +175,13 @@ function checkStep(
 	}
 }
 
-function checkSections(card: Card, status: unknown, report: Report): void {
+function checkSections(card: Card, report: Report): void {
 	const names = card.sections.map((section) => section.name);
 	if (names.join('|') !== SECTIONS.join('|')) {
 		report(`sections must be exactly ## ${SECTIONS.join(', ## ')} in that order`);
 		return;
 	}
 	if (!card.sections[0]?.text) report('## Card is empty');
-	const expected = statusFromBody(card);
-	const isKnownStatus = STATUSES.some((allowedStatus) => allowedStatus === status);
-	if (!card.isDone && isKnownStatus && status !== expected) {
-		report(`status is "${String(status)}", but the sections say "${expected}"`);
-	}
 }
 
 function checkRanks(cards: Card[], problems: string[]): void {
@@ -208,7 +213,7 @@ export function checkBacklog(backlogDir: string): CheckResult {
 			continue;
 		}
 		checkProperties(card, card.frontMatter, lists, report);
-		checkSections(card, card.frontMatter.status, report);
+		checkSections(card, report);
 	}
 	checkRanks(cards, problems);
 	return { cardCount: cards.length, problems };
