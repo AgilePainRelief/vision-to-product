@@ -4,15 +4,10 @@
 import { readFileSync, watch } from 'node:fs';
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
 import { basename, join } from 'node:path';
-import {
-	type PlacedCard,
-	isPlaced,
-	readCards,
-	readStoryMap,
-	toStoryMap,
-	writePlacement
-} from '../backlog/cards.ts';
-import { MoveRefused, parseMove, planMove } from './planMove.ts';
+import { placedCardsByRank, readStoryMap, toStoryMap } from '../backlog/cards.ts';
+import { diskFileStore } from '../backlog/diskFileStore.ts';
+import { applyMove } from './applyMove.ts';
+import { MoveRefused } from './planMove.ts';
 import { CLIENT_SCRIPT_PATH, renderPage } from './render.ts';
 
 export const DEFAULT_HOST = '127.0.0.1';
@@ -26,12 +21,6 @@ export interface MapServerOptions {
 	host?: string;
 	port?: number;
 	fixHint?: string;
-}
-
-function activeCards(backlogDir: string): PlacedCard[] {
-	return readCards(backlogDir)
-		.filter(isPlaced)
-		.sort((first, second) => first.frontMatter.rank - second.frontMatter.rank);
 }
 
 function send(response: ServerResponse, status: number, contentType: string, body: string): void {
@@ -62,12 +51,9 @@ export function startMapServer(options: MapServerOptions): Server {
 		const isJson = request.headers['content-type'] === 'application/json';
 		if (!isSameOrigin || !isJson) return send(response, 403, 'text/plain', 'Forbidden');
 		try {
-			const move = parseMove(JSON.parse(await readBody(request)));
-			const writes = planMove(toStoryMap(readStoryMap(backlogDir)), activeCards(backlogDir), move);
-			for (const { path, placement } of writes) writePlacement(path, placement);
-			const moved = writes.map(({ path }) => basename(path)).join(', ');
-			console.log(`Moved: ${moved || 'nothing changed'}`);
-			send(response, 200, 'application/json', JSON.stringify({ written: writes.length }));
+			const moved = applyMove(backlogDir, diskFileStore, JSON.parse(await readBody(request)));
+			console.log(`Moved: ${moved.join(', ') || 'nothing changed'}`);
+			send(response, 200, 'application/json', JSON.stringify({ written: moved.length }));
 		} catch (error) {
 			const status = error instanceof MoveRefused || error instanceof SyntaxError ? 400 : 500;
 			send(response, status, 'text/plain', error instanceof Error ? error.message : String(error));
@@ -81,9 +67,11 @@ export function startMapServer(options: MapServerOptions): Server {
 	}
 
 	function handleCard(response: ServerResponse, file: string): void {
-		const card = activeCards(backlogDir).find((candidate) => basename(candidate.path) === file);
+		const card = placedCardsByRank(backlogDir, diskFileStore).find(
+			(candidate) => basename(candidate.path) === file
+		);
 		if (!card) return send(response, 404, 'text/plain', `No active card "${file}"`);
-		send(response, 200, 'text/plain', readFileSync(card.path, 'utf8'));
+		send(response, 200, 'text/plain', diskFileStore.read(card.path));
 	}
 
 	const server = createServer((request, response) => {
@@ -95,7 +83,8 @@ export function startMapServer(options: MapServerOptions): Server {
 			}
 			if (request.method !== 'GET') return send(response, 405, 'text/plain', 'Method not allowed');
 			if (pathname === '/') {
-				const page = renderPage(toStoryMap(readStoryMap(backlogDir)), activeCards(backlogDir));
+				const storyMap = toStoryMap(readStoryMap(backlogDir, diskFileStore));
+				const page = renderPage(storyMap, placedCardsByRank(backlogDir, diskFileStore));
 				return send(response, 200, 'text/html', page);
 			}
 			if (pathname === CLIENT_SCRIPT_PATH) {

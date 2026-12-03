@@ -1,8 +1,8 @@
 // Draws the story map: activities, user steps, then one row of cards per slice.
 // Colours match the story map in the "Oversized Product Backlog" blog post.
 
-import { basename } from 'node:path';
 import type { PlacedCard, StoryMap } from '../backlog/cards.ts';
+import { fileName } from '../backlog/fileStore.ts';
 import { isInCell } from './planMove.ts';
 
 export const CLIENT_SCRIPT_PATH = '/map.js';
@@ -22,7 +22,7 @@ export function escapeHtml(text: unknown): string {
 
 function storyCard(card: PlacedCard): string {
 	const { title, status } = card.frontMatter;
-	const file = escapeHtml(basename(card.path));
+	const file = escapeHtml(fileName(card.path));
 	return `<a class="note story" draggable="true" data-card="${file}" href="/card/${file}"><span>${escapeHtml(title)}</span><span class="status ${escapeHtml(status)}">${escapeHtml(status)}</span></a>`;
 }
 

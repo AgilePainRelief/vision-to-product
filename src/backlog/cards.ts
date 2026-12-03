@@ -1,8 +1,7 @@
 // Reads backlog cards and the story map config. Format: docs/card-format.md
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { parse } from 'yaml';
+import { type FileStore, joinPath } from './fileStore.ts';
 
 export const SECTIONS = ['Card', 'Conversation', 'Confirmation'] as const;
 export const STATUSES = ['raw', 'refined', 'ready'] as const;
@@ -53,8 +52,8 @@ export interface PlacedCard extends Card {
 	frontMatter: PlacedFrontMatter;
 }
 
-export function readStoryMap(backlogDir: string): unknown {
-	return parse(readFileSync(join(backlogDir, STORY_MAP_FILE), 'utf8'));
+export function readStoryMap(backlogDir: string, files: FileStore): unknown {
+	return parse(files.read(joinPath(backlogDir, STORY_MAP_FILE)));
 }
 
 function isTextList(value: unknown): value is string[] {
@@ -84,12 +83,13 @@ export function stepOf(card: PlacedCard): string | null {
 	return card.frontMatter.step ?? null;
 }
 
-function markdownFilesIn(dir: string): string[] {
-	if (!existsSync(dir)) return [];
-	return readdirSync(dir)
-		.filter((entry) => entry.endsWith('.md'))
+function markdownFilesIn(dir: string, files: FileStore): string[] {
+	if (!files.exists(dir)) return [];
+	return files
+		.listFiles(dir)
+		.filter((name) => name.endsWith('.md'))
 		.sort()
-		.map((entry) => join(dir, entry));
+		.map((name) => joinPath(dir, name));
 }
 
 function splitSections(body: string): Section[] {
@@ -101,8 +101,8 @@ function splitSections(body: string): Section[] {
 	});
 }
 
-function readCard(path: string, isDone: boolean): Card {
-	const match = FRONT_MATTER.exec(readFileSync(path, 'utf8'));
+function readCard(path: string, isDone: boolean, files: FileStore): Card {
+	const match = FRONT_MATTER.exec(files.read(path));
 	if (!match) return { path, isDone, frontMatter: null, sections: [] };
 	try {
 		return {
@@ -116,10 +116,11 @@ function readCard(path: string, isDone: boolean): Card {
 	}
 }
 
-export function readCards(backlogDir: string): Card[] {
+export function readCards(backlogDir: string, files: FileStore): Card[] {
+	const doneDir = joinPath(backlogDir, DONE_FOLDER);
 	return [
-		...markdownFilesIn(backlogDir).map((path) => readCard(path, false)),
-		...markdownFilesIn(join(backlogDir, DONE_FOLDER)).map((path) => readCard(path, true))
+		...markdownFilesIn(backlogDir, files).map((path) => readCard(path, false, files)),
+		...markdownFilesIn(doneDir, files).map((path) => readCard(path, true, files))
 	];
 }
 
@@ -134,8 +135,8 @@ function withStepLine(frontMatter: string, step: string | null): string {
 }
 
 // Replaces only these lines, so the rest of the file stays byte for byte.
-export function writePlacement(path: string, placement: Placement): void {
-	const match = FRONT_MATTER.exec(readFileSync(path, 'utf8'));
+export function writePlacement(path: string, placement: Placement, files: FileStore): void {
+	const match = FRONT_MATTER.exec(files.read(path));
 	if (!match) throw new Error(`${path} has no front matter`);
 	let frontMatter = match[1] ?? '';
 	for (const key of ['activity', 'slice', 'rank'] as const) {
@@ -144,7 +145,7 @@ export function writePlacement(path: string, placement: Placement): void {
 		frontMatter = frontMatter.replace(line, `${key}: ${placement[key]}`);
 	}
 	frontMatter = withStepLine(frontMatter, placement.step);
-	writeFileSync(path, `---\n${frontMatter}\n---\n${match[2] ?? ''}`);
+	files.write(path, `---\n${frontMatter}\n---\n${match[2] ?? ''}`);
 }
 
 function sectionText(card: Card, name: string): string {
@@ -163,4 +164,10 @@ export function isPlainObject(value: unknown): value is Record<string, unknown> 
 
 export function isPlaced(card: Card): card is PlacedCard {
 	return !card.isDone && isPlainObject(card.frontMatter);
+}
+
+export function placedCardsByRank(backlogDir: string, files: FileStore): PlacedCard[] {
+	return readCards(backlogDir, files)
+		.filter(isPlaced)
+		.sort((first, second) => first.frontMatter.rank - second.frontMatter.rank);
 }

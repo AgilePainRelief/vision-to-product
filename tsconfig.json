@@ -15,6 +15,6 @@
 		"rewriteRelativeImportExtensions": true,
 		"skipLibCheck": true
 	},
-	"include": ["src", "test"],
-	"exclude": ["src/map/client"]
+	"include": ["src", "test", "vite.demo.config.ts"],
+	"exclude": ["src/map/client", "src/demo"]
 }

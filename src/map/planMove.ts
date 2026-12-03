@@ -1,7 +1,7 @@
 // Works out which cards a drag rewrites. Takes the rank between the neighbours; renumbers the cell only when no whole number is left.
 
-import { basename } from 'node:path';
 import { type PlacedCard, type Placement, type StoryMap, stepOf } from '../backlog/cards.ts';
+import { fileName } from '../backlog/fileStore.ts';
 
 export const RANK_GAP = 10;
 
@@ -75,14 +75,14 @@ export function planMove(storyMap: StoryMap, cards: PlacedCard[], move: Move): W
 	const { card: file, slice, activity, step, before } = move;
 	if (!storyMap.slices.includes(slice)) throw new MoveRefused(`Unknown slice "${slice}"`);
 	checkStep(storyMap, activity, step);
-	const moving = cards.find((card) => basename(card.path) === file);
+	const moving = cards.find((card) => fileName(card.path) === file);
 	if (!moving) throw new MoveRefused(`No active card "${file}"`);
 
 	const cellCards = cards.filter(
 		(card) => card !== moving && isInCell(card, slice, activity, step)
 	);
 	const index = before
-		? cellCards.findIndex((card) => basename(card.path) === before)
+		? cellCards.findIndex((card) => fileName(card.path) === before)
 		: cellCards.length;
 	if (index === -1) throw new MoveRefused(`No card "${before}" in that cell`);
 

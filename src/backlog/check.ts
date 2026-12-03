@@ -1,8 +1,8 @@
 // Lists every way the backlog breaks the card format in docs/card-format.md.
 
-import { existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { parse } from 'yaml';
+import { diskFileStore } from './diskFileStore.ts';
 import {
 	type Activity,
 	type Card,
@@ -93,8 +93,8 @@ function checkStoryMap(storyMap: unknown, problems: string[]): Lists {
 
 function checkObsidianBase(backlogDir: string, lists: Lists, problems: string[]): void {
 	const path = join(backlogDir, OBSIDIAN_BASE_FILE);
-	if (!existsSync(path)) return;
-	const base: unknown = parse(readFileSync(path, 'utf8'));
+	if (!diskFileStore.exists(path)) return;
+	const base: unknown = parse(diskFileStore.read(path));
 	const views = isPlainObject(base) && Array.isArray(base.views) ? base.views : [];
 	const expected = [...(lists.activities?.keys() ?? [])].join(' | ');
 	for (const view of views) {
@@ -195,10 +195,10 @@ function checkRanks(cards: Card[], problems: string[]): void {
 
 export function checkBacklog(backlogDir: string): CheckResult {
 	const problems: string[] = [];
-	const lists = checkStoryMap(readStoryMap(backlogDir), problems);
+	const lists = checkStoryMap(readStoryMap(backlogDir, diskFileStore), problems);
 	checkObsidianBase(backlogDir, lists, problems);
 
-	const cards = readCards(backlogDir);
+	const cards = readCards(backlogDir, diskFileStore);
 	for (const card of cards) {
 		const report: Report = (message) => problems.push(`${card.path}: ${message}`);
 		if (!SLUG_FILENAME.test(basename(card.path))) report('filename must be a lowercase slug');

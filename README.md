@@ -36,6 +36,8 @@ npm run map -- --dir examples/backlog
 
 Open `http://127.0.0.1:5180` and drag a card. To undo your moves, run `git checkout examples`.
 
+The [online demo](https://mlevison.github.io/product-owner-tools/) shows the same example in your browser, with nothing to install. Your moves stay in that browser tab. They go away when you close the tab or select **Reset**.
+
 ## Use
 
 Put your cards and a [`story-map.yml`](docs/card-format.md#story-mapyml) in a backlog folder, for example `docs/backlog/` in your project. [The card format](docs/card-format.md) says what goes in each file.
@@ -81,7 +83,9 @@ Later:
 npm run verify
 ```
 
-`verify` runs the type check, ESLint, Prettier, the tests and the build. Each fails on a warning.
+`verify` runs the type check, ESLint, Prettier, the tests, the build and the demo build. Each fails on a warning.
+
+`npm run demo` serves the online demo locally. A push to `main` publishes it to GitHub Pages.
 
 ## License
 
