@@ -2,7 +2,7 @@
 
 A backlog is a folder of Markdown files. Each file is one backlog item, called a **card**. `po-tools check` holds every card to the rules below, and `po-tools map` draws the cards as a story map.
 
-This is version 1.2 of the format.
+This is version 1.3 of the format.
 
 ## The folder
 
@@ -11,23 +11,26 @@ This is version 1.2 of the format.
 - The tools skip folders whose name starts with a dot, such as `.obsidian` and `.trash`.
 - A finished card stays where it is. Its `done` property says it is finished.
 - The filename is a lowercase slug, for example `self-service-export.md`. The filename has no number, so a change of order never renames a file.
-- Each filename is used once in the whole backlog, subfolders included.
+- Each filename is used once in the whole backlog, subfolders included. Other cards name a card by its filename without `.md`.
 - The backlog folder also holds [`story-map.yml`](#story-mapyml).
+
+## Types
+
+Every item on the story map is a card. The `type` property says what the item is:
+
+- **`activity`**: something the user does, in the top row of the map.
+- **`step`**: one user step inside an activity, in the second row.
+- **`story`**: an item of work under a step, or under an activity with no steps. A card with no `type` is a story.
+
+The activities and steps are the columns of the map. An activity with no steps is one column. Leave the steps out of an activity that is months away: the activity is enough until then.
 
 ## story-map.yml
 
-`story-map.yml` lists the columns and rows of the map, in map order. The activities and their user steps are the columns. The slices are the rows. It can also list the statuses a card can have.
-
-An activity can list the user steps inside it. Each step is one column under its activity. An activity with no steps is one column. Leave the steps out of an activity that is months away: the activity is enough until then.
+`story-map.yml` lists the slices, the rows of the map, in map order. It can also list the statuses a card can have.
 
 A slice is any cut across the map that you choose. Give each slice whatever name suits you. I name mine "next", "medium term" and "long term". Others name them after releases or goals.
 
 ```yaml
-activities:
-  - Sign up:
-      - Create an account
-      - Confirm email
-  - Pay
 slices:
   - first
   - later
@@ -37,27 +40,29 @@ statuses:
   - waiting
 ```
 
-- `activities` and `slices` are each a list with at least one value.
+- `slices` is a list with at least one value.
 - `statuses` is optional. Name the statuses that suit your team. The map lists them in this order and colours each one by its place in the list. Four colours repeat.
-- An activity is a name, or a name followed by a colon and a list of its steps. That list has at least one step.
 - Each name is plain words, as in [Rules for values](#rules-for-values).
-- A list names each value once. Two activities can have a step with the same name.
+- A list names each value once.
 
 ## Front matter
 
-| Property   | Type   | Values                                               |
-| ---------- | ------ | ---------------------------------------------------- |
-| `title`    | text   | Free text.                                           |
-| `activity` | text   | One of the `activities` in `story-map.yml`.          |
-| `step`     | text   | One of the steps of that activity.                   |
-| `slice`    | text   | One of the `slices` in `story-map.yml`.              |
-| `rank`     | number | Order inside one slice and one activity. Gaps of 10. |
-| `status`   | text   | One of the `statuses` in `story-map.yml`. Optional.  |
-| `done`     | date   | The day the card was finished, as `YYYY-MM-DD`.      |
+| Property | Type   | Values                                                           |
+| -------- | ------ | ---------------------------------------------------------------- |
+| `title`  | text   | Free text.                                                       |
+| `type`   | text   | `activity`, `step` or `story`. Optional: the default is `story`. |
+| `parent` | link   | A link to the card one layer up, as `"[[filename]]"`, no `.md`.  |
+| `slice`  | text   | One of the `slices` in `story-map.yml`. Optional.                |
+| `rank`   | number | Order among the card's siblings. Gaps of 10.                     |
+| `status` | text   | One of the `statuses` in `story-map.yml`. Optional.              |
+| `done`   | date   | The day the card was finished, as `YYYY-MM-DD`.                  |
 
-- `step` is required when the card's activity has steps, and not allowed when it has none.
-- An active card has no `done`. It needs `title`, `activity`, `slice` and `rank`.
-- A card with `done` is finished. The map does not show it. It needs only `title` and `activity`. It can keep its `step`, `slice` and `rank`.
+- An activity has no `parent` and no `slice`.
+- A step's `parent` is an activity. A step has no `slice`.
+- A story's `parent` is a step, or an activity with no steps. A story with no `slice` is in the "No slice" row at the bottom of the map.
+- An active card has no `done`. It needs `title` and `rank`, and a `parent` unless it is an activity.
+- A card with `done` is finished. The map does not show it. It needs only `title`. It can keep its other properties.
+- A finished card cannot have active children. Finish them or move them first.
 
 No other property is allowed.
 
@@ -71,10 +76,20 @@ Each card has these sections, in this order:
 
 ## Rank
 
-- `rank` orders the cards inside one cell of the map: one slice and one column. A column is one step, or one activity with no steps.
-- Two active cards in the same cell cannot have the same `rank`. A finished card's `rank` does not count.
+- `rank` orders a card among its siblings. Activities are ordered among all activities. Steps are ordered among the steps of their activity. Stories are ordered inside one cell of the map: one parent and one slice.
+- Two active siblings cannot have the same `rank`. A finished card's `rank` does not count.
 - To move a card by hand, type a new `rank` between its neighbours, for example `15` between `10` and `20`.
-- A drag on the story map takes the whole number halfway between the neighbours. When no whole number is left, every card in that cell gets a new `rank` in gaps of 10.
+- A drag on the story map takes the whole number halfway between the neighbours. When no whole number is left, every sibling gets a new `rank` in gaps of 10.
+
+## Moving to another layer
+
+A drag onto another row of the map changes a card's `type`, `parent` and `slice`, and nothing else in it. Its Conversation and Confirmation stay.
+
+- A story can become a step or an activity.
+- A step can become an activity. A step with no stories can become a story.
+- An activity with no steps can become a step of another activity.
+- The map refuses a move that would leave another card invalid: an activity with steps cannot become a step, and a card with children cannot become a story.
+- When a card becomes the first step of an activity that has stories, the map creates a step titled "New step" and moves those stories into it.
 
 ## Rules for values
 
@@ -83,7 +98,4 @@ These rules keep the cards usable by other tools, such as Obsidian Bases:
 - **Flat properties only.** Each property is one value at the top level: no lists, no nested objects.
 - **`rank` is a number.** Write `rank: 20`, never `rank: "20"`. A view sorts text `100` before text `20`.
 - **Values need no quotes.** A text value is plain words, with no `:`, `#` or quote marks, and it starts with a letter or digit. Obsidian and Prettier write YAML differently, and a value that needs quotes is a value they can disagree on.
-
-## Obsidian
-
-Obsidian can open the backlog folder as part of a vault. If the backlog folder has a `backlog.base` file, `po-tools check` also checks that each Kanban view lists its columns in the same order as `story-map.yml`.
+- **A link is the one exception.** A link to another card is written the way Obsidian writes it: the filename without `.md`, in double square brackets, in double quotes. For example `parent: "[[sign-up]]"`. YAML needs the quotes. `po-tools` writes double quotes, as Obsidian does. Set Prettier's `singleQuote` to `false` for Markdown files, or it changes them to single quotes. `po-tools check` accepts both.

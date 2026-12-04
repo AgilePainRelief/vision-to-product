@@ -1,7 +1,6 @@
 ---
 title: Step by step cooking view
-activity: Cook
-step: Follow the recipe
+parent: "[[follow-the-recipe]]"
 slice: first
 rank: 10
 status: committed

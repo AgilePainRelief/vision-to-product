@@ -2,7 +2,7 @@
 
 Tools for a product backlog kept as Markdown cards in a Git repository. They work with or without an AI agent.
 
-- **`map`** serves a story map of the backlog on your own computer. Drag a card to move it. The drag writes the card's `activity`, `step`, `slice` and `rank`, and changes no other line.
+- **`map`** serves a story map of the backlog on your own computer. Drag a card to move it, or onto another row when it turns out larger or smaller than you thought. The drag writes the card's `type`, `parent`, `slice` and `rank`, and changes no other line.
 - **`check`** checks every card against [the card format](docs/card-format.md). It exits with an error when a card breaks a rule, so it can run in a quality gate.
 
 ## Why
@@ -12,7 +12,7 @@ Tools for a product backlog kept as Markdown cards in a Git repository. They wor
 - **Card, Conversation, Confirmation.** Each card has these three sections.
 - **Your own statuses.** You list the statuses your team uses, such as `blocked`, `committed` and `waiting`. `po-tools check` catches a status that is not on the list.
 - **A change of order changes one line.** Filenames have no number. Ranks have gaps of 10, so a move usually rewrites only the card that moved.
-- **The story map shows the whole product.** Activities run across the top, with the user steps of each activity below them. Slices run down the side. You see what comes first and what can wait. You name the slices: "next" and "later", releases, goals, or anything else.
+- **The story map shows the whole product.** Activities run across the top, with the user steps of each activity below them. Activities and steps are cards too, so each one keeps its own notes. Slices run down the side. You see what comes first and what can wait. You name the slices: "next" and "later", releases, goals, or anything else.
 - **A story map stays small.** A map with 100 or more cards is too large to read, and a tool that hides cards does not fix that. So the map has no tags, filters or search. Put less detail further out instead: the next few Sprints need cards, and later work needs only activities and steps.
 - **Every change can be reviewed.** A person, a script or an AI agent edits the card files. `git diff` shows each change before you commit it.
 

@@ -1,6 +1,6 @@
 ---
 title: Product Vision
-activity: Other tools
+parent: "[[other-tools]]"
 slice: later
 rank: 30
 status: raw

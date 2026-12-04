@@ -23,7 +23,7 @@ function problemsAfter(file: string, from: string, to: string): string[] {
 describe('checkBacklog', () => {
 	it('passes the fixture backlog', () => {
 		backlog = copyFixtureBacklog();
-		expect(checkBacklog(backlog.dir)).toEqual({ cardCount: 5, problems: [] });
+		expect(checkBacklog(backlog.dir)).toEqual({ cardCount: 9, problems: [] });
 	});
 
 	it('passes the example backlog', () => {
@@ -32,11 +32,11 @@ describe('checkBacklog', () => {
 
 	it.each([
 		[
-			'an activity not in story-map.yml',
+			'a parent that names no card',
 			'pay-by-card.md',
-			'activity: Pay',
-			'activity: Refund',
-			/activity "Refund"/
+			'parent: "[[pay]]"',
+			'parent: "[[refund]]"',
+			/parent "refund" names no card/
 		],
 		['a quoted rank', 'pay-by-card.md', 'rank: 10', 'rank: "10"', /whole number/],
 		[
@@ -60,36 +60,83 @@ describe('checkBacklog', () => {
 			'status: blokced',
 			/status "blokced" is not in story-map.yml/
 		],
+		['an unknown type', 'pay.md', 'type: activity', 'type: epic', /type "epic" must be one of/],
 		[
-			'a step that is not in its activity',
-			'sign-up-with-email.md',
-			'step: Create an account',
-			'step: Pay later',
-			/step "Pay later" is not a step of "Sign up"/
+			'a parent on an activity',
+			'pay.md',
+			'type: activity',
+			'type: activity\nparent: "[[sign-up]]"',
+			/"parent" is not allowed when the type is activity/
 		],
 		[
-			'a missing step when the activity has steps',
-			'sign-up-with-email.md',
-			'step: Create an account\n',
-			'',
-			/has steps, so "step" is missing/
+			'a slice on a step',
+			'confirm-email.md',
+			'parent: "[[sign-up]]"',
+			'parent: "[[sign-up]]"\nslice: first',
+			/"slice" is not allowed when the type is step/
 		],
 		[
-			'a step on an activity with no steps',
+			'a step whose parent is a step',
+			'confirm-email.md',
+			'parent: "[[sign-up]]"',
+			'parent: "[[create-an-account]]"',
+			/a step's parent must be an activity/
+		],
+		[
+			'a story whose parent is a story',
 			'pay-by-card.md',
-			'activity: Pay',
-			'activity: Pay\nstep: Card',
-			/has no steps, so "step" is not allowed/
+			'parent: "[[pay]]"',
+			'parent: "[[pay-by-invoice]]"',
+			/parent must be a step or an activity/
 		],
 		[
-			'a rank another card in the cell uses',
+			'a story under an activity that has steps',
+			'pay-by-card.md',
+			'parent: "[[pay]]"',
+			'parent: "[[sign-up]]"',
+			/has steps, so this story's parent must be one of them/
+		],
+		['a story with no parent', 'pay-by-card.md', 'parent: "[[pay]]"\n', '', /"parent" is missing/],
+		[
+			'a parent that is not a link',
+			'pay-by-card.md',
+			'parent: "[[pay]]"',
+			'parent: pay',
+			/must be a link/
+		],
+		[
+			'a parent link with .md',
+			'pay-by-card.md',
+			'parent: "[[pay]]"',
+			'parent: "[[pay.md]]"',
+			/must be a link/
+		],
+		[
+			'a rank another story in the cell uses',
 			'sign-up-with-google.md',
 			'rank: 20',
 			'rank: 10',
 			/also used by/
+		],
+		[
+			'a rank another activity uses',
+			'pay.md',
+			'rank: 20',
+			'rank: 10',
+			/also used by .*\(activities \/ 10\)/
 		]
 	])('reports %s', (_name, file, from, to, expected) => {
 		expect(problemsAfter(file, from, to)).toEqual([expect.stringMatching(expected)]);
+	});
+
+	it('accepts a story with no slice', () => {
+		expect(problemsAfter('pay-by-card.md', 'slice: first\n', '')).toEqual([]);
+	});
+
+	it('reports a done item that still has active children', () => {
+		expect(problemsAfter('pay.md', 'rank: 20', 'rank: 20\ndone: 2026-12-01')).toEqual([
+			expect.stringMatching(/pay\.md: is done but has active children: pay-by-card, pay-by-invoice/)
+		]);
 	});
 
 	it('reports two cards with the same filename in different folders', () => {
@@ -103,7 +150,7 @@ describe('checkBacklog', () => {
 
 	it('lets a done card keep its slice and a rank that an active card uses', () => {
 		backlog = copyFixtureBacklog();
-		editCard('welcome-email.md', 'step: Confirm email', 'step: Create an account');
+		editCard('welcome-email.md', 'parent: "[[confirm-email]]"', 'parent: "[[create-an-account]]"');
 		editCard('welcome-email.md', 'done: 2026-11-20', 'done: 2026-11-20\nslice: first\nrank: 10');
 		expect(checkBacklog(backlog.dir).problems).toEqual([]);
 	});
@@ -119,8 +166,13 @@ describe('checkBacklog', () => {
 	});
 
 	it.each([
-		['an activity with an empty list of steps', '  - Pay\n', '  - Pay: []\n', /non-empty list/],
-		['a step listed twice', 'Confirm email', 'Create an account', /lists a value twice/],
+		[
+			'activities, which are now card files',
+			'slices:',
+			'activities:\n  - Pay\nslices:',
+			/"activities" is not allowed/
+		],
+		['a slice listed twice', '  - later\n', '  - first\n', /lists a value twice/],
 		['a status listed twice', '  - waiting\n', '  - committed\n', /lists a value twice/],
 		[
 			'statuses that are not a list',
@@ -132,13 +184,5 @@ describe('checkBacklog', () => {
 		expect(problemsAfter('story-map.yml', from, to)).toContainEqual(
 			expect.stringMatching(expected)
 		);
-	});
-
-	it('reports an Obsidian base whose columns differ from story-map.yml', () => {
-		backlog = copyFixtureBacklog();
-		const base =
-			'views:\n  - type: kanban\n    name: First\n    groupOrder:\n      - Pay\n      - Sign up\n';
-		writeFileSync(join(backlog.dir, 'backlog.base'), base);
-		expect(checkBacklog(backlog.dir).problems).toEqual([expect.stringMatching(/view "First"/)]);
 	});
 });

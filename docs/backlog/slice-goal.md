@@ -1,6 +1,6 @@
 ---
 title: A goal for each slice
-activity: Story map
+parent: "[[story-map]]"
 slice: next
 rank: 40
 status: refined

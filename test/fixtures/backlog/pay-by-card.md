@@ -1,6 +1,6 @@
 ---
 title: Pay by card
-activity: Pay
+parent: "[[pay]]"
 slice: first
 rank: 10
 status: committed

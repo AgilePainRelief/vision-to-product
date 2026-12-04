@@ -1,6 +1,6 @@
 ---
 title: A lined grid
-activity: Story map
+parent: "[[story-map]]"
 slice: next
 rank: 30
 status: refined

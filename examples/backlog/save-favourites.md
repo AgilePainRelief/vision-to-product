@@ -1,7 +1,6 @@
 ---
 title: Save favourites
-activity: Find a recipe
-step: Keep favourites
+parent: "[[keep-favourites]]"
 slice: next
 rank: 10
 status: waiting

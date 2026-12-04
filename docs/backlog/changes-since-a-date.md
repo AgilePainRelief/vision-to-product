@@ -1,6 +1,6 @@
 ---
 title: Changes since a date
-activity: Story map
+parent: "[[story-map]]"
 slice: next
 rank: 50
 status: raw

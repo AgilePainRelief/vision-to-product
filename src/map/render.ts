@@ -1,16 +1,12 @@
 // Draws the story map: activities, user steps, then one row of cards per slice.
 // Colours match the story map in the "Oversized Product Backlog" blog post.
 
-import type { PlacedCard, StoryMap } from '../backlog/cards.ts';
-import { fileName } from '../backlog/fileStore.ts';
-import { isInCell } from './planMove.ts';
+import type { Item, ItemType } from '../backlog/cards.ts';
+import { layerRefusal } from './planMove.ts';
+import { type Column, type StoryMap, columnsOf, parentOfColumn } from './storyMap.ts';
 
 export const CLIENT_SCRIPT_PATH = '/map.js';
-
-interface Column {
-	activity: string;
-	step: string | null;
-}
+export const NO_SLICE = 'No slice';
 
 export function escapeHtml(text: unknown): string {
 	return String(text)
@@ -28,11 +24,19 @@ function statusLabel(status: string, statuses: string[]): string {
 	return `<span class="status${colour}">${escapeHtml(status)}</span>`;
 }
 
-function storyCard(card: PlacedCard, statuses: string[]): string {
-	const { title, status } = card.frontMatter;
-	const file = escapeHtml(fileName(card.path));
-	const label = status === undefined ? '' : statusLabel(status, statuses);
-	return `<a class="note story" draggable="true" data-card="${file}" href="/card/${file}"><span>${escapeHtml(title)}</span>${label}</a>`;
+function refusalAttributes(items: Item[], item: Item): string {
+	return (['step', 'story'] satisfies ItemType[])
+		.map((type) => {
+			const refusal = layerRefusal(items, item, type);
+			return refusal ? ` data-refuse-${type}="${escapeHtml(refusal)}"` : '';
+		})
+		.join('');
+}
+
+function note(item: Item, items: Item[], statuses: string[]): string {
+	const id = escapeHtml(item.id);
+	const label = item.status === null ? '' : statusLabel(item.status, statuses);
+	return `<a class="note ${item.type}" draggable="true" data-card="${id}" data-type="${item.type}"${refusalAttributes(items, item)} href="/card/${id}"><span>${escapeHtml(item.title)}</span>${label}</a>`;
 }
 
 function statusLegend(statuses: string[]): string {
@@ -40,42 +44,39 @@ function statusLegend(statuses: string[]): string {
 	return `<span>Status: ${statuses.map((status) => statusLabel(status, statuses)).join(' ')}</span>`;
 }
 
-function columnsOf(storyMap: StoryMap): Column[] {
-	return storyMap.activities.flatMap(({ name, steps }): Column[] =>
-		steps.length === 0
-			? [{ activity: name, step: null }]
-			: steps.map((step) => ({ activity: name, step }))
-	);
-}
-
-function backbone(storyMap: StoryMap): string {
+function backbone(storyMap: StoryMap, items: Item[]): string {
 	const activities = storyMap.activities
 		.map(
-			({ name, steps }) =>
-				`<div class="lane" style="grid-column: span ${Math.max(steps.length, 1)}"><div class="note activity">${escapeHtml(name)}</div></div>`
+			({ activity, steps }) =>
+				`<div class="lane activity-lane" data-card="${escapeHtml(activity.id)}" style="grid-column: span ${Math.max(steps.length, 1)}">${note(activity, items, storyMap.statuses)}</div>`
 		)
 		.join('');
 	const steps = columnsOf(storyMap)
-		.map(({ step }) =>
-			step === null
-				? '<div class="lane"></div>'
-				: `<div class="lane"><div class="note step">${escapeHtml(step)}</div></div>`
-		)
+		.map(({ activity, step }) => {
+			const target = `class="lane step-lane" data-activity="${escapeHtml(activity.id)}" data-activity-title="${escapeHtml(activity.title)}"`;
+			return step === null
+				? `<div ${target}></div>`
+				: `<div ${target} data-card="${escapeHtml(step.id)}">${note(step, items, storyMap.statuses)}</div>`;
+		})
 		.join('');
 	return `<div class="backbone"><div class="lane corner"></div>${activities}${steps}</div>`;
 }
 
-export function renderPage(storyMap: StoryMap, cards: PlacedCard[]): string {
+function cell(storyMap: StoryMap, items: Item[], slice: string | null, column: Column): string {
+	const parent = parentOfColumn(column);
+	const sliceAttribute = slice === null ? '' : ` data-slice="${escapeHtml(slice)}"`;
+	const stories = storyMap.stories.filter(
+		(story) => story.parent === parent.id && story.slice === slice
+	);
+	return `<div class="cell" data-parent="${escapeHtml(parent.id)}"${sliceAttribute}>${stories.map((story) => note(story, items, storyMap.statuses)).join('')}</div>`;
+}
+
+export function renderPage(storyMap: StoryMap, items: Item[]): string {
 	const columns = columnsOf(storyMap);
-	const cell = (slice: string, { activity, step }: Column) => {
-		const stepAttribute = step === null ? '' : ` data-step="${escapeHtml(step)}"`;
-		const stories = cards.filter((card) => isInCell(card, slice, activity, step));
-		return `<div class="cell" data-slice="${escapeHtml(slice)}" data-activity="${escapeHtml(activity)}"${stepAttribute}>${stories.map((story) => storyCard(story, storyMap.statuses)).join('')}</div>`;
-	};
 	const sliceRows = storyMap.slices
 		.map(
 			(slice) =>
-				`<div class="slice">${escapeHtml(slice)}</div>${columns.map((column) => cell(slice, column)).join('')}`
+				`<div class="slice">${escapeHtml(slice ?? NO_SLICE)}</div>${columns.map((column) => cell(storyMap, items, slice, column)).join('')}`
 		)
 		.join('');
 
@@ -106,13 +107,18 @@ export function renderPage(storyMap: StoryMap, cards: PlacedCard[]): string {
 	.lane, .cell, .slice { box-sizing: border-box; padding: 12px var(--gutter) 12px 0; border-bottom: 1px solid var(--hairline); }
 	.corner { grid-row: span 2; }
 	.note { display: flex; flex-direction: column; justify-content: center; min-height: 64px; box-sizing: border-box; padding: 10px 12px; border-radius: var(--radius); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.08); overflow-wrap: anywhere; }
+	a.note { text-decoration: none; cursor: grab; }
+	a.note:hover, a.note:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+	.note.dragging { opacity: 0.4; }
 	.activity { width: calc(var(--column) - var(--gutter)); background: var(--activity); font-weight: 600; text-align: center; }
 	.step { background: var(--step); text-align: center; }
-	.slice { grid-column: 1; align-self: stretch; font: 600 18px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; text-transform: capitalize; }
+	.drop-target { background: hsl(210 60% 96%); }
+	.drop-hint { position: fixed; z-index: 2; margin: 0; padding: 4px 8px; border-radius: var(--radius); background: var(--ink); color: #fff; pointer-events: none; }
+	.drop-hint.refused { background: var(--accent); }
+	.slice { grid-column: 1; align-self: stretch; font: 600 18px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; }
+	.slice::first-letter { text-transform: uppercase; }
 	.cell { display: flex; flex-direction: column; gap: 10px; align-self: stretch; min-height: 64px; }
-	.story { justify-content: space-between; gap: 8px; background: var(--story); text-decoration: none; cursor: grab; }
-	.story:hover, .story:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-	.story.dragging { opacity: 0.4; }
+	.story { justify-content: space-between; gap: 8px; background: var(--story); }
 	.status { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgb(255 255 255 / 0.7); color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--hairline); }
 	.status.colour-0 { background: hsl(36 84% 93%); color: hsl(28 78% 24%); }
 	.status.colour-1 { background: hsl(120 17% 90%); color: hsl(120 17% 15%); }
@@ -122,8 +128,9 @@ export function renderPage(storyMap: StoryMap, cards: PlacedCard[]): string {
 </head>
 <body>
 <h1>Story map</h1>
-<p class="legend"><span>${cards.length} cards. Drag a card to move it.</span><span><span class="swatch" style="background: var(--activity)"></span>Activity</span><span><span class="swatch" style="background: var(--step)"></span>User step</span><span><span class="swatch" style="background: var(--story)"></span>Card</span>${statusLegend(storyMap.statuses)}</p>
-<div class="map">${backbone(storyMap)}${sliceRows}</div>
+<p class="legend"><span>${storyMap.stories.length} stories. Drag any item to move it.</span><span><span class="swatch" style="background: var(--activity)"></span>Activity</span><span><span class="swatch" style="background: var(--step)"></span>User step</span><span><span class="swatch" style="background: var(--story)"></span>Story</span>${statusLegend(storyMap.statuses)}</p>
+<div class="map">${backbone(storyMap, items)}${sliceRows}</div>
+<p class="drop-hint" hidden></p>
 <script type="module" src="${CLIENT_SCRIPT_PATH}"></script>
 </body>
 </html>

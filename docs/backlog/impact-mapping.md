@@ -1,6 +1,6 @@
 ---
 title: Consider impact mapping
-activity: Other tools
+parent: "[[other-tools]]"
 slice: later
 rank: 90
 status: raw

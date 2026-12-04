@@ -1,6 +1,6 @@
 ---
 title: Open a card on the map
-activity: Story map
+parent: "[[story-map]]"
 slice: next
 rank: 20
 status: refined

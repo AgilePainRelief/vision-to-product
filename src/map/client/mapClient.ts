@@ -1,30 +1,127 @@
-// Browser half of the story map server: drag to move a card, reload on change.
+// Browser half of the story map server: drag to move an item or change its layer, reload on change.
 
 interface Move {
 	card: string;
-	slice: string;
-	activity: string;
-	step: string | null;
+	type: 'activity' | 'step' | 'story';
+	parent: string | null;
+	slice: string | null;
 	before: string | null;
+}
+
+interface Target {
+	element: HTMLElement;
+	move: Move;
+	hint: string | null;
+	refusal: string | null;
 }
 
 let dragged: HTMLElement | null = null;
 let dropped = false;
+let highlighted: HTMLElement | null = null;
+const hintBox = document.querySelector<HTMLElement>('.drop-hint');
 
 new EventSource('/events').addEventListener('message', () => location.reload());
 
-function storyBelow(cell: Element, pointerY: number): Element | null {
-	const stories = [...cell.querySelectorAll('.story:not(.dragging)')];
-	const below = stories.find((story) => {
-		const box = story.getBoundingClientRect();
-		return pointerY < box.top + box.height / 2;
-	});
-	return below ?? null;
+function elements(selector: string): HTMLElement[] {
+	return [...document.querySelectorAll<HTMLElement>(selector)];
+}
+
+function firstPast(candidates: HTMLElement[], isPast: (box: DOMRect) => boolean): string | null {
+	return (
+		candidates.find((candidate) => isPast(candidate.getBoundingClientRect()))?.dataset.card ?? null
+	);
+}
+
+function targetAt(element: Element, event: DragEvent, item: HTMLElement): Target | null {
+	const id = item.dataset.card ?? '';
+	const type = item.dataset.type;
+	const rightOfPointer = (box: DOMRect) => event.clientX < box.left + box.width / 2;
+
+	const activityLane = element.closest<HTMLElement>('.activity-lane');
+	if (activityLane) {
+		const lanes = elements('.activity-lane').filter((lane) => lane.dataset.card !== id);
+		return {
+			element: activityLane,
+			move: {
+				card: id,
+				type: 'activity',
+				parent: null,
+				slice: null,
+				before: firstPast(lanes, rightOfPointer)
+			},
+			hint: type === 'activity' ? null : 'Becomes an activity',
+			refusal: null
+		};
+	}
+
+	const stepLane = element.closest<HTMLElement>('.step-lane');
+	if (stepLane) {
+		const activity = stepLane.dataset.activity ?? '';
+		const lanes = elements('.step-lane[data-card]').filter(
+			(lane) => lane.dataset.activity === activity && lane.dataset.card !== id
+		);
+		return {
+			element: stepLane,
+			move: {
+				card: id,
+				type: 'step',
+				parent: activity,
+				slice: null,
+				before: firstPast(lanes, rightOfPointer)
+			},
+			hint:
+				type === 'step' ? null : `Becomes a step of ${stepLane.dataset.activityTitle ?? activity}`,
+			refusal:
+				activity === id ? 'An activity cannot be its own step' : (item.dataset.refuseStep ?? null)
+		};
+	}
+
+	const cell = element.closest<HTMLElement>('.cell');
+	if (!cell) return null;
+	const parent = cell.dataset.parent ?? '';
+	const stories = [...cell.querySelectorAll<HTMLElement>('.story')].filter(
+		(story) => story !== item
+	);
+	return {
+		element: cell,
+		move: {
+			card: id,
+			type: 'story',
+			parent,
+			slice: cell.dataset.slice ?? null,
+			before: firstPast(stories, (box) => event.clientY < box.top + box.height / 2)
+		},
+		hint: type === 'story' ? null : `Becomes a story in ${cell.dataset.slice ?? 'No slice'}`,
+		refusal: parent === id ? 'A step cannot hold itself' : (item.dataset.refuseStory ?? null)
+	};
+}
+
+function showHint(target: Target | null, event: DragEvent): void {
+	highlighted?.classList.remove('drop-target');
+	highlighted = target?.element ?? null;
+	highlighted?.classList.add('drop-target');
+	if (!hintBox) return;
+	const text = target?.refusal ?? target?.hint;
+	hintBox.hidden = !text;
+	hintBox.textContent = text ?? '';
+	hintBox.classList.toggle('refused', Boolean(target?.refusal));
+	hintBox.style.left = `${event.clientX + 14}px`;
+	hintBox.style.top = `${event.clientY + 14}px`;
+}
+
+function previewStoryInCell(target: Target, item: HTMLElement): void {
+	if (item.dataset.type !== 'story' || target.move.type !== 'story') return;
+	const before = [...target.element.children].find(
+		(child) => child instanceof HTMLElement && child.dataset.card === target.move.before
+	);
+	if (item.parentElement !== target.element || item.nextElementSibling !== (before ?? null)) {
+		target.element.insertBefore(item, before ?? null);
+	}
 }
 
 document.addEventListener('dragstart', (event) => {
 	if (!(event.target instanceof Element)) return;
-	dragged = event.target.closest<HTMLElement>('.story');
+	dragged = event.target.closest<HTMLElement>('a.note[draggable="true"]');
 	if (!dragged || !event.dataTransfer) return;
 	dropped = false;
 	event.dataTransfer.effectAllowed = 'move';
@@ -34,45 +131,37 @@ document.addEventListener('dragstart', (event) => {
 
 document.addEventListener('dragover', (event) => {
 	if (!dragged || !(event.target instanceof Element)) return;
-	const cell = event.target.closest('.cell');
-	if (!cell) return;
+	const target = targetAt(event.target, event, dragged);
+	showHint(target, event);
+	if (!target || target.refusal) return;
 	event.preventDefault();
-	const below = storyBelow(cell, event.clientY);
-	if (dragged.parentElement !== cell || dragged.nextElementSibling !== below) {
-		cell.insertBefore(dragged, below);
-	}
+	previewStoryInCell(target, dragged);
 });
 
 document.addEventListener('drop', (event) => {
 	if (!dragged || !(event.target instanceof Element)) return;
-	const cell = event.target.closest('.cell');
-	if (!(cell instanceof HTMLElement)) return;
+	const target = targetAt(event.target, event, dragged);
+	if (!target || target.refusal) return;
 	event.preventDefault();
 	dropped = true;
-	const next = dragged.nextElementSibling;
-	void moveCard({
-		card: dragged.dataset.card ?? '',
-		slice: cell.dataset.slice ?? '',
-		activity: cell.dataset.activity ?? '',
-		step: cell.dataset.step ?? null,
-		before: next instanceof HTMLElement ? (next.dataset.card ?? null) : null
-	});
+	void moveItem(target.move);
 });
 
-document.addEventListener('dragend', () => {
+document.addEventListener('dragend', (event) => {
 	dragged?.classList.remove('dragging');
 	dragged = null;
+	showHint(null, event);
 	if (!dropped) location.reload();
 });
 
-async function moveCard(move: Move): Promise<void> {
+async function moveItem(move: Move): Promise<void> {
 	const response = await fetch('/move', {
 		method: 'POST',
 		headers: { 'content-type': 'application/json' },
 		body: JSON.stringify(move)
 	});
 	if (response.ok) return;
-	alert(`The card did not move: ${await response.text()}`);
+	alert(`The item did not move: ${await response.text()}`);
 	location.reload();
 }
 

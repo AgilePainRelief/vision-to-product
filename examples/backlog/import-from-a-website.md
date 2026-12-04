@@ -1,7 +1,6 @@
 ---
 title: Import a recipe from a website
-activity: Collect recipes
-step: Import from the web
+parent: "[[import-from-the-web]]"
 slice: first
 rank: 10
 status: blocked

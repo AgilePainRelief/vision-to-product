@@ -1,7 +1,6 @@
 ---
 title: Search by ingredient
-activity: Find a recipe
-step: Search
+parent: "[[search]]"
 slice: first
 rank: 10
 status: committed

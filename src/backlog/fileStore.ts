@@ -16,6 +16,10 @@ export function fileName(path: string): string {
 	return path.split(/[\\/]/).pop() ?? path;
 }
 
+export function folderOf(path: string): string {
+	return path.slice(0, Math.max(path.length - fileName(path).length - 1, 0));
+}
+
 export function memoryFileStore(files: Map<string, string>): FileStore {
 	return {
 		exists: (path) =>

@@ -1,21 +1,20 @@
 // Reads backlog cards and the story map config. Format: docs/card-format.md
 
 import { parse } from 'yaml';
-import { type FileStore, joinPath } from './fileStore.ts';
+import { type FileStore, fileName, joinPath } from './fileStore.ts';
 
 export const SECTIONS = ['Card', 'Conversation', 'Confirmation'] as const;
+export const ITEM_TYPES = ['activity', 'step', 'story'] as const;
+export const PROPERTY_ORDER = ['title', 'type', 'parent', 'slice', 'rank', 'status', 'done'];
 
 export const STORY_MAP_FILE = 'story-map.yml';
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
 const SECTION_HEADING = /^## (.+)$/gm;
+const LINK = /^\[\[([^[\]|#]+)\]\]$/;
 
-export interface Activity {
-	name: string;
-	steps: string[];
-}
+export type ItemType = (typeof ITEM_TYPES)[number];
 
-export interface StoryMap {
-	activities: Activity[];
+export interface StoryMapConfig {
 	slices: string[];
 	statuses: string[];
 }
@@ -33,24 +32,20 @@ export interface Card {
 	sections: Section[];
 }
 
-export interface Placement {
-	activity: string;
-	step: string | null;
-	slice: string;
-	rank: number;
-}
-
-export interface PlacedFrontMatter extends Omit<Placement, 'step'> {
+export interface Item {
+	id: string;
+	path: string;
+	type: ItemType;
 	title: string;
-	status?: string;
-	step?: string;
+	parent: string | null;
+	slice: string | null;
+	rank: number;
+	status: string | null;
 }
 
-export interface PlacedCard extends Card {
-	frontMatter: PlacedFrontMatter;
-}
+export type PropertyChanges = Record<string, string | number | null>;
 
-export function readStoryMap(backlogDir: string, files: FileStore): unknown {
+export function readStoryMapConfig(backlogDir: string, files: FileStore): unknown {
 	return parse(files.read(joinPath(backlogDir, STORY_MAP_FILE)));
 }
 
@@ -58,31 +53,15 @@ function isTextList(value: unknown): value is string[] {
 	return Array.isArray(value) && value.every((item) => typeof item === 'string');
 }
 
-// An entry is an activity name, or a one-key map from the name to its steps.
-export function toActivity(entry: unknown): Activity | null {
-	if (typeof entry === 'string') return { name: entry, steps: [] };
-	if (!isPlainObject(entry)) return null;
-	const [name, ...others] = Object.keys(entry);
-	const steps = name === undefined ? undefined : entry[name];
-	if (name === undefined || others.length > 0 || !isTextList(steps)) return null;
-	return { name, steps };
-}
-
-export function toStoryMap(raw: unknown): StoryMap {
-	const activities = isPlainObject(raw) && Array.isArray(raw.activities) ? raw.activities : [];
-	const parsed = activities.map(toActivity);
-	if (!isPlainObject(raw) || !isTextList(raw.slices) || parsed.some((entry) => !entry)) {
-		throw new Error(`${STORY_MAP_FILE} needs "activities" and "slices" as lists`);
+export function toStoryMapConfig(raw: unknown): StoryMapConfig {
+	if (!isPlainObject(raw) || !isTextList(raw.slices)) {
+		throw new Error(`${STORY_MAP_FILE} needs "slices" as a list`);
 	}
-	return {
-		activities: parsed.filter((entry) => entry !== null),
-		slices: raw.slices,
-		statuses: isTextList(raw.statuses) ? raw.statuses : []
-	};
+	return { slices: raw.slices, statuses: isTextList(raw.statuses) ? raw.statuses : [] };
 }
 
-export function stepOf(card: PlacedCard): string | null {
-	return card.frontMatter.step ?? null;
+export function idOf(path: string): string {
+	return fileName(path).replace(/\.md$/, '');
 }
 
 function cardFilesUnder(dir: string, files: FileStore): string[] {
@@ -124,40 +103,76 @@ export function readCards(backlogDir: string, files: FileStore): Card[] {
 	);
 }
 
-function withStepLine(frontMatter: string, step: string | null): string {
-	const stepLine = /^step: .*$/m;
-	if (stepLine.test(frontMatter)) {
-		return step
-			? frontMatter.replace(stepLine, `step: ${step}`)
-			: frontMatter.replace(/^step: .*\n?/m, '');
-	}
-	return step ? frontMatter.replace(/^(activity: .*)$/m, `$1\nstep: ${step}`) : frontMatter;
+export function typeOf(frontMatter: Record<string, unknown>): ItemType {
+	const { type } = frontMatter;
+	return ITEM_TYPES.find((known) => known === type) ?? 'story';
 }
 
-// Replaces only these lines, so the rest of the file stays byte for byte.
-export function writePlacement(path: string, placement: Placement, files: FileStore): void {
+// An Obsidian link in a property: "[[filename]]", with no .md.
+export function linkTarget(value: unknown): string | null {
+	return typeof value === 'string' ? (LINK.exec(value)?.[1] ?? null) : null;
+}
+
+export function linkTo(id: string): string {
+	return `"[[${id}]]"`;
+}
+
+function textOrNull(value: unknown): string | null {
+	return value === undefined || value === null ? null : String(value);
+}
+
+// Trusts the card format; po-tools check reports what breaks it.
+function toItem(card: Card): Item | null {
+	if (card.isDone || !isPlainObject(card.frontMatter)) return null;
+	const { frontMatter } = card;
+	return {
+		id: idOf(card.path),
+		path: card.path,
+		type: typeOf(frontMatter),
+		title: String(frontMatter.title ?? idOf(card.path)),
+		parent: linkTarget(frontMatter.parent),
+		slice: textOrNull(frontMatter.slice),
+		rank: Number(frontMatter.rank ?? 0),
+		status: textOrNull(frontMatter.status)
+	};
+}
+
+export function activeItemsByRank(cards: Card[]): Item[] {
+	return cards
+		.map(toItem)
+		.filter((item) => item !== null)
+		.sort((first, second) => first.rank - second.rank);
+}
+
+function withProperty(frontMatter: string, key: string, value: string | number | null): string {
+	const line = new RegExp(`^${key}: .*$`, 'm');
+	if (line.test(frontMatter)) {
+		return value === null
+			? frontMatter.replace(new RegExp(`^${key}: .*\\n?`, 'm'), '').replace(/\n$/, '')
+			: frontMatter.replace(line, `${key}: ${value}`);
+	}
+	if (value === null) return frontMatter;
+	const lines = frontMatter.split('\n');
+	const earlierKeys = PROPERTY_ORDER.slice(0, PROPERTY_ORDER.indexOf(key));
+	const after = lines.findLastIndex((text) =>
+		earlierKeys.some((earlier) => text.startsWith(`${earlier}:`))
+	);
+	lines.splice(after + 1, 0, `${key}: ${value}`);
+	return lines.join('\n');
+}
+
+// Changes only these lines, so the rest of the file stays byte for byte.
+export function writeProperties(path: string, changes: PropertyChanges, files: FileStore): void {
 	const match = FRONT_MATTER.exec(files.read(path));
 	if (!match) throw new Error(`${path} has no front matter`);
 	let frontMatter = match[1] ?? '';
-	for (const key of ['activity', 'slice', 'rank'] as const) {
-		const line = new RegExp(`^${key}: .*$`, 'm');
-		if (!line.test(frontMatter)) throw new Error(`${path} has no "${key}" line`);
-		frontMatter = frontMatter.replace(line, `${key}: ${placement[key]}`);
+	for (const [key, value] of Object.entries(changes)) {
+		const written = key === 'parent' && typeof value === 'string' ? linkTo(value) : value;
+		frontMatter = withProperty(frontMatter, key, written);
 	}
-	frontMatter = withStepLine(frontMatter, placement.step);
 	files.write(path, `---\n${frontMatter}\n---\n${match[2] ?? ''}`);
 }
 
 export function isPlainObject(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-export function isPlaced(card: Card): card is PlacedCard {
-	return !card.isDone && isPlainObject(card.frontMatter);
-}
-
-export function placedCardsByRank(backlogDir: string, files: FileStore): PlacedCard[] {
-	return readCards(backlogDir, files)
-		.filter(isPlaced)
-		.sort((first, second) => first.frontMatter.rank - second.frontMatter.rank);
 }

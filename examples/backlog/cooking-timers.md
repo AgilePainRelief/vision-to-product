@@ -1,7 +1,6 @@
 ---
 title: Cooking timers
-activity: Cook
-step: Follow the recipe
+parent: "[[follow-the-recipe]]"
 slice: next
 rank: 10
 ---

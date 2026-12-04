@@ -1,7 +1,6 @@
 ---
 title: Add a recipe by hand
-activity: Collect recipes
-step: Add by hand
+parent: "[[add-by-hand]]"
 done: 2026-11-20
 ---
 

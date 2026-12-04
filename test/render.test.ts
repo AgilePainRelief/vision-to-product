@@ -1,46 +1,66 @@
 import { describe, expect, it } from 'vitest';
-import type { PlacedCard, StoryMap } from '../src/backlog/cards.ts';
+import type { Item, StoryMapConfig } from '../src/backlog/cards.ts';
 import { renderPage } from '../src/map/render.ts';
+import { buildStoryMap } from '../src/map/storyMap.ts';
 
-const storyMap: StoryMap = {
-	activities: [{ name: 'Pay', steps: [] }],
-	slices: ['first'],
-	statuses: ['blocked', 'committed']
-};
+const config: StoryMapConfig = { slices: ['first'], statuses: ['blocked', 'committed'] };
 
-function card(file: string, status?: string): PlacedCard {
-	return {
-		path: `backlog/${file}`,
-		isDone: false,
-		sections: [],
-		frontMatter: {
-			title: file,
-			activity: 'Pay',
-			slice: 'first',
-			rank: 10,
-			...(status ? { status } : {})
-		}
+function item(id: string, overrides: Partial<Item> = {}): Item {
+	const base: Item = {
+		id,
+		path: `backlog/${id}.md`,
+		type: 'story',
+		title: id,
+		parent: 'pay',
+		slice: 'first',
+		rank: 10,
+		status: null
 	};
+	return { ...base, ...overrides };
+}
+
+const pay = item('pay', { type: 'activity', parent: null, slice: null });
+
+function page(items: Item[], storyMapConfig = config): string {
+	return renderPage(buildStoryMap(storyMapConfig, items), items);
 }
 
 describe('renderPage', () => {
 	it('lists the statuses from story-map.yml in the legend, in order', () => {
-		expect(renderPage(storyMap, [])).toContain(
+		expect(page([pay])).toContain(
 			'Status: <span class="status colour-0">blocked</span> <span class="status colour-1">committed</span>'
 		);
 	});
 
-	it('shows no status label on a card without a status', () => {
-		const page = renderPage(storyMap, [card('one.md')]);
-		expect(page).not.toMatch(/<a [^>]*>.*class="status/);
+	it('shows no status label on a story without a status', () => {
+		expect(page([pay, item('one')])).not.toMatch(/data-card="one"[^>]*>.*class="status/);
 	});
 
 	it('shows a status that is not in story-map.yml without a colour', () => {
-		const page = renderPage(storyMap, [card('one.md', 'someday')]);
-		expect(page).toContain('<span class="status">someday</span>');
+		expect(page([pay, item('one', { status: 'someday' })])).toContain(
+			'<span class="status">someday</span>'
+		);
 	});
 
 	it('leaves the status legend out when story-map.yml lists no statuses', () => {
-		expect(renderPage({ ...storyMap, statuses: [] }, [])).not.toContain('Status:');
+		expect(page([pay], { ...config, statuses: [] })).not.toContain('Status:');
+	});
+
+	it('shows the No slice row only when a story has no slice', () => {
+		expect(page([pay, item('one')])).not.toContain('No slice');
+		expect(page([pay, item('one', { slice: null })])).toContain(
+			'<div class="slice">No slice</div>'
+		);
+	});
+
+	it('draws the steps of an activity in the step row', () => {
+		const step = item('card', { type: 'step', slice: null, title: 'Pay by card' });
+		expect(page([pay, step])).toMatch(/class="lane step-lane"[^>]*data-card="card"/);
+	});
+
+	it('tells the browser why an item cannot become a story', () => {
+		expect(page([pay, item('one')])).toContain(
+			`data-refuse-story="Move this activity's 1 story first"`
+		);
 	});
 });

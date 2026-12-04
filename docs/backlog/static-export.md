@@ -1,6 +1,6 @@
 ---
 title: Static export
-activity: Story map
+parent: "[[story-map]]"
 slice: next
 rank: 60
 status: raw

@@ -1,6 +1,6 @@
 ---
 title: Pay by invoice
-activity: Pay
+parent: "[[pay]]"
 slice: later
 rank: 10
 ---

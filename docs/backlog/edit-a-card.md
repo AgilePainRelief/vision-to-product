@@ -1,6 +1,6 @@
 ---
 title: Edit a card
-activity: User stories
+parent: "[[user-stories]]"
 slice: next
 rank: 10
 status: refined

@@ -1,6 +1,6 @@
 ---
 title: Lean Canvas
-activity: Other tools
+parent: "[[other-tools]]"
 slice: later
 rank: 40
 status: raw

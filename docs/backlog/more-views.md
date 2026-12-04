@@ -1,6 +1,6 @@
 ---
 title: More views of the same cards
-activity: Other tools
+parent: "[[other-tools]]"
 slice: later
 rank: 20
 status: raw

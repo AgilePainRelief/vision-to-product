@@ -1,11 +1,21 @@
-import { placedCardsByRank, readStoryMap, toStoryMap, writePlacement } from '../backlog/cards.ts';
+import {
+	activeItemsByRank,
+	idOf,
+	readCards,
+	readStoryMapConfig,
+	toStoryMapConfig,
+	writeProperties
+} from '../backlog/cards.ts';
 import { type FileStore, fileName } from '../backlog/fileStore.ts';
 import { parseMove, planMove } from './planMove.ts';
 
 export function applyMove(backlogDir: string, files: FileStore, body: unknown): string[] {
 	const move = parseMove(body);
-	const storyMap = toStoryMap(readStoryMap(backlogDir, files));
-	const writes = planMove(storyMap, placedCardsByRank(backlogDir, files), move);
-	for (const { path, placement } of writes) writePlacement(path, placement, files);
-	return writes.map(({ path }) => fileName(path));
+	const config = toStoryMapConfig(readStoryMapConfig(backlogDir, files));
+	const cards = readCards(backlogDir, files);
+	const takenIds = new Set(cards.map((card) => idOf(card.path)));
+	const { writes, newFiles } = planMove(config, activeItemsByRank(cards), move, takenIds);
+	for (const { path, text } of newFiles) files.write(path, text);
+	for (const { path, changes } of writes) writeProperties(path, changes, files);
+	return [...newFiles, ...writes].map(({ path }) => fileName(path));
 }

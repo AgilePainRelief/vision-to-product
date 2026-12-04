@@ -1,15 +1,3 @@
-activities:
-  - Collect recipes:
-      - Add by hand
-      - Import from the web
-  - Find a recipe:
-      - Search
-      - Browse
-      - Keep favourites
-  - Cook:
-      - Follow the recipe
-      - Adjust the recipe
-  - Plan meals
 slices:
   - first
   - next

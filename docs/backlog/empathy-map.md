@@ -1,6 +1,6 @@
 ---
 title: Consider an empathy map
-activity: Other tools
+parent: "[[other-tools]]"
 slice: later
 rank: 60
 status: raw

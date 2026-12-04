@@ -1,6 +1,6 @@
 ---
 title: Personas
-activity: Other tools
+parent: "[[other-tools]]"
 slice: later
 rank: 50
 status: raw

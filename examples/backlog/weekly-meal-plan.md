@@ -1,6 +1,6 @@
 ---
 title: Weekly meal plan
-activity: Plan meals
+parent: "[[plan-meals]]"
 slice: first
 rank: 10
 status: committed

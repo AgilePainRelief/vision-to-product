@@ -1,6 +1,6 @@
 ---
 title: Visualizing dependencies
-activity: Other tools
+parent: "[[other-tools]]"
 slice: later
 rank: 70
 status: raw

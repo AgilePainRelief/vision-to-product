@@ -1,7 +1,6 @@
 ---
 title: Scale servings
-activity: Cook
-step: Adjust the recipe
+parent: "[[adjust-the-recipe]]"
 slice: first
 rank: 20
 status: committed

@@ -1,10 +1,17 @@
 // The story map in the browser alone: the example backlog lives in this tab's sessionStorage.
 
-import { placedCardsByRank, readStoryMap, toStoryMap } from '../backlog/cards.ts';
+import {
+	activeItemsByRank,
+	idOf,
+	readCards,
+	readStoryMapConfig,
+	toStoryMapConfig
+} from '../backlog/cards.ts';
 import { joinPath, memoryFileStore } from '../backlog/fileStore.ts';
 import { applyMove } from '../map/applyMove.ts';
 import { MoveRefused } from '../map/planMove.ts';
 import { escapeHtml, renderPage } from '../map/render.ts';
+import { buildStoryMap } from '../map/storyMap.ts';
 
 const BACKLOG_DIR = 'backlog';
 const SAVED_KEY = 'po-tools-demo-backlog';
@@ -73,9 +80,10 @@ function demoBanner(): HTMLElement {
 }
 
 function showStoryMap(): void {
-	const storyMap = toStoryMap(readStoryMap(BACKLOG_DIR, files));
-	showPage(renderPage(storyMap, placedCardsByRank(BACKLOG_DIR, files)));
-	document.querySelectorAll<HTMLAnchorElement>('a.story').forEach((link) => {
+	const config = toStoryMapConfig(readStoryMapConfig(BACKLOG_DIR, files));
+	const items = activeItemsByRank(readCards(BACKLOG_DIR, files));
+	showPage(renderPage(buildStoryMap(config, items), items));
+	document.querySelectorAll<HTMLAnchorElement>('a.note').forEach((link) => {
 		link.href = `?card=${encodeURIComponent(link.dataset.card ?? '')}`;
 	});
 	document.querySelector('h1')?.after(demoBanner());
@@ -83,9 +91,9 @@ function showStoryMap(): void {
 	void import('../map/client/mapClient.ts');
 }
 
-function showCard(name: string): void {
-	const path = joinPath(BACKLOG_DIR, name);
-	const text = files.exists(path) ? files.read(path) : `No card "${name}"`;
+function showCard(id: string): void {
+	const card = readCards(BACKLOG_DIR, files).find((candidate) => idOf(candidate.path) === id);
+	const text = card ? files.read(card.path) : `No card "${id}"`;
 	document.body.innerHTML = `<p><a href="./">Back to the story map</a></p><pre style="white-space: pre-wrap">${escapeHtml(text)}</pre>`;
 }
 

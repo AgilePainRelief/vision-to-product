@@ -1,6 +1,6 @@
 ---
 title: Shopping list from the meal plan
-activity: Plan meals
+parent: "[[plan-meals]]"
 slice: later
 rank: 10
 ---

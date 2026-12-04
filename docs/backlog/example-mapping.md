@@ -1,6 +1,6 @@
 ---
 title: Consider example mapping
-activity: Other tools
+parent: "[[other-tools]]"
 slice: later
 rank: 10
 status: raw

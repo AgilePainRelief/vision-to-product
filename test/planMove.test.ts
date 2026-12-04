@@ -1,112 +1,182 @@
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { PlacedCard, StoryMap } from '../src/backlog/cards.ts';
-import { MoveRefused, parseMove, planMove } from '../src/map/planMove.ts';
+import type { Item, ItemType, StoryMapConfig } from '../src/backlog/cards.ts';
+import { type Move, MoveRefused, parseMove, planMove } from '../src/map/planMove.ts';
 
-const storyMap: StoryMap = {
-	activities: [
-		{ name: 'Sign up', steps: ['Create an account', 'Confirm email'] },
-		{ name: 'Pay', steps: [] }
-	],
-	slices: ['first', 'later'],
-	statuses: []
-};
+const config: StoryMapConfig = { slices: ['first', 'later'], statuses: [] };
 
-function placed(
-	file: string,
-	activity: string,
-	slice: string,
+function item(
+	id: string,
+	type: ItemType,
+	parent: string | null,
 	rank: number,
-	step?: string
-): PlacedCard {
-	return {
-		path: join('backlog', file),
-		isDone: false,
-		sections: [],
-		frontMatter: { title: file, activity, slice, rank, ...(step ? { step } : {}) }
-	};
+	slice: string | null = null
+): Item {
+	return { id, path: `backlog/${id}.md`, type, title: id, parent, slice, rank, status: null };
 }
 
-const cards = [
-	placed('one.md', 'Pay', 'first', 10),
-	placed('two.md', 'Pay', 'first', 20),
-	placed('three.md', 'Pay', 'first', 21),
-	placed('four.md', 'Sign up', 'later', 10, 'Confirm email'),
-	placed('five.md', 'Sign up', 'first', 10, 'Create an account')
+const items = [
+	item('sign-up', 'activity', null, 10),
+	item('pay', 'activity', null, 20),
+	item('plan', 'activity', null, 30),
+	item('create-an-account', 'step', 'sign-up', 10),
+	item('confirm-email', 'step', 'sign-up', 20),
+	item('one', 'story', 'pay', 10, 'first'),
+	item('two', 'story', 'pay', 20, 'first'),
+	item('three', 'story', 'pay', 21, 'first'),
+	item('four', 'story', 'confirm-email', 10, 'later'),
+	item('five', 'story', 'create-an-account', 10, 'first')
 ];
 
-const toPay = { slice: 'first', activity: 'Pay', step: null };
+const takenIds = new Set(items.map(({ id }) => id));
 
-describe('planMove', () => {
+function plan(move: Partial<Move> & Pick<Move, 'card' | 'type'>, taken = takenIds) {
+	return planMove(config, items, { parent: null, slice: null, before: null, ...move }, taken);
+}
+
+const toPay = { type: 'story', parent: 'pay', slice: 'first' } as const;
+
+describe('planMove inside one layer', () => {
 	it('takes the rank halfway between the neighbours', () => {
-		const move = { card: 'four.md', ...toPay, before: 'two.md' };
-		expect(planMove(storyMap, cards, move)).toEqual([
+		expect(plan({ card: 'four', ...toPay, before: 'two' })).toEqual({
+			writes: [{ path: 'backlog/four.md', changes: { parent: 'pay', slice: 'first', rank: 15 } }],
+			newFiles: []
+		});
+	});
+
+	it('puts an item dropped at the end one gap after the last one', () => {
+		expect(plan({ card: 'four', ...toPay }).writes[0]?.changes.rank).toBe(31);
+	});
+
+	it('renumbers the siblings when no whole number is left between the neighbours', () => {
+		const ranks = plan({ card: 'four', ...toPay, before: 'three' }).writes.map(
+			({ path, changes }) => `${path}=${String(changes.rank)}`
+		);
+		expect(ranks).toEqual(['backlog/four.md=30', 'backlog/three.md=40']);
+	});
+
+	it('writes nothing when an item is dropped where it already is', () => {
+		expect(plan({ card: 'one', ...toPay, before: 'two' }).writes).toEqual([]);
+	});
+
+	it('removes the slice of a story dropped in the No slice row', () => {
+		expect(plan({ card: 'one', ...toPay, slice: null }).writes[0]?.changes).toEqual({
+			slice: null
+		});
+	});
+
+	it('reorders activities', () => {
+		expect(plan({ card: 'plan', type: 'activity', before: 'sign-up' }).writes).toEqual([
+			{ path: 'backlog/plan.md', changes: { rank: 5 } }
+		]);
+	});
+});
+
+describe('planMove to another layer', () => {
+	it('makes a story a step', () => {
+		const move = {
+			card: 'four',
+			type: 'step',
+			parent: 'sign-up',
+			before: 'confirm-email'
+		} as const;
+		expect(plan(move).writes[0]?.changes).toEqual({
+			type: 'step',
+			parent: 'sign-up',
+			slice: null,
+			rank: 15
+		});
+	});
+
+	it('makes a story an activity', () => {
+		expect(plan({ card: 'four', type: 'activity' }).writes[0]?.changes).toEqual({
+			type: 'activity',
+			parent: null,
+			slice: null,
+			rank: 40
+		});
+	});
+
+	it('makes a step with stories an activity, and its stories keep their parent', () => {
+		const { writes } = plan({ card: 'confirm-email', type: 'activity', before: 'pay' });
+		expect(writes).toEqual([
 			{
-				path: join('backlog', 'four.md'),
-				placement: { activity: 'Pay', step: null, slice: 'first', rank: 15 }
+				path: 'backlog/confirm-email.md',
+				changes: { type: 'activity', parent: null, rank: 15 }
 			}
 		]);
 	});
 
-	it('puts a card dropped at the end one gap below the last card', () => {
-		const move = { card: 'four.md', ...toPay, before: null };
-		expect(planMove(storyMap, cards, move)[0]?.placement.rank).toBe(31);
-	});
-
-	it('renumbers the cell when no whole number is left between the neighbours', () => {
-		const move = { card: 'four.md', ...toPay, before: 'three.md' };
-		const ranks = planMove(storyMap, cards, move).map(
-			({ path, placement }) => `${path.split('/').pop()}=${placement.rank}`
-		);
-		expect(ranks).toEqual(['four.md=30', 'three.md=40']);
-	});
-
-	it('writes nothing when a card is dropped where it already is', () => {
-		const move = { card: 'one.md', ...toPay, before: 'two.md' };
-		expect(planMove(storyMap, cards, move)).toEqual([]);
-	});
-
-	it('writes the step of the cell the card is dropped in', () => {
+	it('makes an activity with no steps a step of another activity', () => {
 		const move = {
-			card: 'one.md',
+			card: 'plan',
+			type: 'step',
+			parent: 'sign-up',
+			before: 'confirm-email'
+		} as const;
+		expect(plan(move).writes[0]?.changes).toEqual({ type: 'step', parent: 'sign-up', rank: 15 });
+	});
+
+	it('makes a step with no stories a story', () => {
+		const stepless = items.filter(({ id }) => id !== 'four');
+		const move = { card: 'confirm-email', ...toPay, before: null };
+		expect(planMove(config, stepless, move, takenIds).writes[0]?.changes).toEqual({
+			type: null,
+			parent: 'pay',
 			slice: 'first',
-			activity: 'Sign up',
-			step: 'Create an account',
-			before: null
-		};
-		expect(planMove(storyMap, cards, move)[0]?.placement).toEqual({
-			activity: 'Sign up',
-			step: 'Create an account',
-			slice: 'first',
-			rank: 20
+			rank: 31
 		});
 	});
 
-	it('keeps cards in another step of the same activity out of the cell', () => {
-		const move = {
-			card: 'one.md',
-			slice: 'first',
-			activity: 'Sign up',
-			step: 'Confirm email',
-			before: null
-		};
-		expect(planMove(storyMap, cards, move)[0]?.placement.rank).toBe(10);
+	it('creates a New step for the other stories when an item becomes the first step of a story-only activity', () => {
+		expect(plan({ card: 'five', type: 'step', parent: 'pay' })).toEqual({
+			writes: [
+				{ path: 'backlog/five.md', changes: { type: 'step', parent: 'pay', slice: null } },
+				{ path: 'backlog/one.md', changes: { parent: 'pay-step' } },
+				{ path: 'backlog/two.md', changes: { parent: 'pay-step' } },
+				{ path: 'backlog/three.md', changes: { parent: 'pay-step' } }
+			],
+			newFiles: [
+				{
+					path: 'backlog/pay-step.md',
+					text: expect.stringMatching(
+						/^---\ntitle: New step\ntype: step\nparent: "\[\[pay\]\]"\nrank: 20\n---\n/
+					)
+				}
+			]
+		});
 	});
 
+	it('gives the New step a filename no other card uses', () => {
+		const taken = new Set([...takenIds, 'pay-step']);
+		const { newFiles } = plan({ card: 'five', type: 'step', parent: 'pay' }, taken);
+		expect(newFiles[0]?.path).toBe('backlog/pay-step-2.md');
+	});
+});
+
+describe('planMove refuses', () => {
 	it.each([
-		[{ card: 'one.md', ...toPay, slice: 'never', before: null }, /Unknown slice/],
-		[{ card: 'one.md', ...toPay, activity: 'Ship', before: null }, /Unknown activity/],
-		[{ card: 'one.md', ...toPay, step: 'Card', before: null }, /has no steps/],
-		[{ card: 'one.md', ...toPay, activity: 'Sign up', before: null }, /Unknown step/],
-		[{ card: 'gone.md', ...toPay, before: null }, /No active card/],
-		[{ card: 'one.md', ...toPay, before: 'gone.md' }, /No card "gone.md"/]
-	])('refuses %o', (move, message) => {
-		expect(() => planMove(storyMap, cards, move)).toThrow(message);
+		[{ card: 'sign-up', type: 'step', parent: 'pay' }, "Move this activity's 2 steps first"],
+		[{ card: 'confirm-email', ...toPay }, "Move this step's 1 story first"],
+		[
+			{ card: 'pay', type: 'story', parent: 'create-an-account', slice: 'first' },
+			"Move this activity's 3 stories first"
+		],
+		[{ card: 'plan', type: 'step', parent: 'plan' }, /its own parent/],
+		[
+			{ card: 'one', type: 'story', parent: 'sign-up', slice: 'first' },
+			/a step, or an activity with no steps/
+		],
+		[{ card: 'one', ...toPay, slice: 'never' }, /Unknown slice/],
+		[{ card: 'one', type: 'step', parent: 'ship' }, /No activity "ship"/],
+		[{ card: 'gone', ...toPay }, /No active item/],
+		[{ card: 'one', ...toPay, before: 'gone' }, /No item "gone"/]
+	] as const)('%o', (move, message) => {
+		expect(() => plan(move)).toThrow(message);
 	});
 });
 
 describe('parseMove', () => {
-	it('refuses a move with a missing field', () => {
-		expect(() => parseMove({ card: 'one.md', slice: 'first' })).toThrow(MoveRefused);
+	it('refuses a move with no type', () => {
+		expect(() => parseMove({ card: 'one', parent: 'pay' })).toThrow(MoveRefused);
 	});
 });

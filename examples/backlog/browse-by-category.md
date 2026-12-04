@@ -1,7 +1,6 @@
 ---
 title: Browse by category
-activity: Find a recipe
-step: Browse
+parent: "[[browse]]"
 slice: first
 rank: 20
 status: waiting

@@ -1,14 +1,20 @@
 // Serves the story map on localhost and reloads it when a card file changes.
-// Dragging a card writes its activity, slice and rank.
+// Dragging an item writes its type, parent, slice and rank.
 
 import { readFileSync, watch } from 'node:fs';
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
-import { basename, join } from 'node:path';
-import { placedCardsByRank, readStoryMap, toStoryMap } from '../backlog/cards.ts';
+import { join } from 'node:path';
+import {
+	activeItemsByRank,
+	readCards,
+	readStoryMapConfig,
+	toStoryMapConfig
+} from '../backlog/cards.ts';
 import { diskFileStore } from '../backlog/diskFileStore.ts';
 import { applyMove } from './applyMove.ts';
 import { MoveRefused } from './planMove.ts';
 import { CLIENT_SCRIPT_PATH, renderPage } from './render.ts';
+import { buildStoryMap } from './storyMap.ts';
 
 export const DEFAULT_HOST = '127.0.0.1';
 export const DEFAULT_PORT = 5180;
@@ -66,12 +72,17 @@ export function startMapServer(options: MapServerOptions): Server {
 		request.on('close', () => listeners.delete(response));
 	}
 
-	function handleCard(response: ServerResponse, file: string): void {
-		const card = placedCardsByRank(backlogDir, diskFileStore).find(
-			(candidate) => basename(candidate.path) === file
-		);
-		if (!card) return send(response, 404, 'text/plain', `No active card "${file}"`);
-		send(response, 200, 'text/plain', diskFileStore.read(card.path));
+	function handleCard(response: ServerResponse, id: string): void {
+		const items = activeItemsByRank(readCards(backlogDir, diskFileStore));
+		const item = items.find((candidate) => candidate.id === id);
+		if (!item) return send(response, 404, 'text/plain', `No active item "${id}"`);
+		send(response, 200, 'text/plain', diskFileStore.read(item.path));
+	}
+
+	function handlePage(response: ServerResponse): void {
+		const config = toStoryMapConfig(readStoryMapConfig(backlogDir, diskFileStore));
+		const items = activeItemsByRank(readCards(backlogDir, diskFileStore));
+		send(response, 200, 'text/html', renderPage(buildStoryMap(config, items), items));
 	}
 
 	const server = createServer((request, response) => {
@@ -82,11 +93,7 @@ export function startMapServer(options: MapServerOptions): Server {
 				return;
 			}
 			if (request.method !== 'GET') return send(response, 405, 'text/plain', 'Method not allowed');
-			if (pathname === '/') {
-				const storyMap = toStoryMap(readStoryMap(backlogDir, diskFileStore));
-				const page = renderPage(storyMap, placedCardsByRank(backlogDir, diskFileStore));
-				return send(response, 200, 'text/html', page);
-			}
+			if (pathname === '/') return handlePage(response);
 			if (pathname === CLIENT_SCRIPT_PATH) {
 				return send(response, 200, 'text/javascript', readFileSync(CLIENT_SCRIPT, 'utf8'));
 			}
