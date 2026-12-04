@@ -13,4 +13,4 @@ trap 'kill "$server"' EXIT
 until curl --silent --output /dev/null "$url"; do sleep 0.2; done
 
 "$chrome" --headless --hide-scrollbars --force-device-scale-factor=2 \
-	--window-size=760,900 --screenshot=docs/story-map.png "$url"
+	--window-size=760,1600 --screenshot=docs/story-map.png "$url"
