@@ -58,6 +58,12 @@ describe('renderPage', () => {
 		expect(page([pay, step])).toMatch(/class="lane step-lane"[^>]*data-card="card"/);
 	});
 
+	it('opens a card in the card dialog', () => {
+		const html = page([pay, item('one')]);
+		expect(html).toMatch(/data-card="one"[^>]*href="#card=one"/);
+		expect(html).toContain('<dialog class="card"');
+	});
+
 	it('tells the browser why an item cannot become a story', () => {
 		expect(page([pay, item('one')])).toContain(
 			`data-refuse-story="Move this activity's 1 story first"`

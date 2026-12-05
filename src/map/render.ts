@@ -7,6 +7,11 @@ import { type Column, type StoryMap, columnsOf, parentOfColumn } from './storyMa
 
 export const CLIENT_SCRIPT_PATH = '/map.js';
 export const NO_SLICE = 'No slice';
+export const CARD_PATH = '/card/';
+
+export function cardHref(id: string): string {
+	return `#card=${encodeURIComponent(id)}`;
+}
 
 export function escapeHtml(text: unknown): string {
 	return String(text)
@@ -18,7 +23,7 @@ export function escapeHtml(text: unknown): string {
 
 const STATUS_COLOURS = 4;
 
-function statusLabel(status: string, statuses: string[]): string {
+export function statusLabel(status: string, statuses: string[]): string {
 	const position = statuses.indexOf(status);
 	const colour = position === -1 ? '' : ` colour-${position % STATUS_COLOURS}`;
 	return `<span class="status${colour}">${escapeHtml(status)}</span>`;
@@ -36,7 +41,7 @@ function refusalAttributes(items: Item[], item: Item): string {
 function note(item: Item, items: Item[], statuses: string[]): string {
 	const id = escapeHtml(item.id);
 	const label = item.status === null ? '' : statusLabel(item.status, statuses);
-	return `<a class="note ${item.type}" draggable="true" data-card="${id}" data-type="${item.type}"${refusalAttributes(items, item)} href="/card/${id}"><span>${escapeHtml(item.title)}</span>${label}</a>`;
+	return `<a class="note ${item.type}" draggable="true" data-card="${id}" data-type="${item.type}"${refusalAttributes(items, item)} href="${escapeHtml(cardHref(item.id))}"><span>${escapeHtml(item.title)}</span>${label}</a>`;
 }
 
 function statusLegend(statuses: string[]): string {
@@ -100,6 +105,11 @@ export function renderPage(storyMap: StoryMap, items: Item[]): string {
 	}
 	body { margin: 0; padding: 24px 32px; font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; background: #fff; color: var(--ink); }
 	h1 { font: 600 28px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; margin: 0 0 4px; }
+	.status { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgb(255 255 255 / 0.7); color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--hairline); }
+	.status.colour-0 { background: hsl(36 84% 93%); color: hsl(28 78% 24%); }
+	.status.colour-1 { background: hsl(120 17% 90%); color: hsl(120 17% 15%); }
+	.status.colour-2 { background: hsl(350 70% 94%); color: hsl(350 60% 30%); }
+	.status.colour-3 { background: hsl(265 50% 94%); color: hsl(265 40% 30%); }
 	.legend { margin: 0 0 20px; color: var(--ink-muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 	.swatch { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -3px; border-radius: 3px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.15); }
 	.map { display: grid; grid-template-columns: 108px repeat(${columns.length}, var(--column)); align-items: start; width: max-content; }
@@ -119,11 +129,24 @@ export function renderPage(storyMap: StoryMap, items: Item[]): string {
 	.slice::first-letter { text-transform: uppercase; }
 	.cell { display: flex; flex-direction: column; gap: 10px; align-self: stretch; min-height: 64px; }
 	.story { justify-content: space-between; gap: 8px; background: var(--story); }
-	.status { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgb(255 255 255 / 0.7); color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--hairline); }
-	.status.colour-0 { background: hsl(36 84% 93%); color: hsl(28 78% 24%); }
-	.status.colour-1 { background: hsl(120 17% 90%); color: hsl(120 17% 15%); }
-	.status.colour-2 { background: hsl(350 70% 94%); color: hsl(350 60% 30%); }
-	.status.colour-3 { background: hsl(265 50% 94%); color: hsl(265 40% 30%); }
+	dialog.card { width: min(42rem, calc(100vw - 64px)); max-height: calc(100vh - 64px); box-sizing: border-box; padding: 20px 24px; border: 0; border-radius: var(--radius); color: var(--ink); box-shadow: 0 8px 32px rgb(0 0 0 / 0.25); }
+	dialog.card::backdrop { background: rgb(0 0 0 / 0.35); }
+	dialog.card .close { position: absolute; top: 12px; right: 12px; border: 0; background: none; font-size: 20px; line-height: 1; color: var(--ink-muted); cursor: pointer; }
+	dialog.card header { display: flex; flex-direction: column; gap: 6px; margin-right: 24px; padding: 16px 20px; border-radius: var(--radius); }
+	dialog.card header.activity { background: var(--activity); }
+	dialog.card header.step { background: var(--step); }
+	dialog.card header.story { background: var(--story); }
+	dialog.card .type { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+	dialog.card dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 16px 0; }
+	dialog.card dt { color: var(--ink-muted); }
+	dialog.card dd { margin: 0; }
+	dialog.card h2 { font: 600 18px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; margin: 24px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--hairline); }
+	dialog.card section { font-size: 14px; line-height: 1.5; }
+	dialog.card pre, dialog.card code { font-size: 12px; background: hsl(210 20% 96%); border-radius: 4px; }
+	dialog.card code { padding: 1px 4px; }
+	dialog.card pre { padding: 8px 12px; overflow-x: auto; }
+	dialog.card pre code { padding: 0; }
+	dialog.card .empty { color: var(--ink-muted); font-style: italic; }
 </style>
 </head>
 <body>
@@ -131,6 +154,7 @@ export function renderPage(storyMap: StoryMap, items: Item[]): string {
 <p class="legend"><span>${storyMap.stories.length} stories. Drag any item to move it.</span><span><span class="swatch" style="background: var(--activity)"></span>Activity</span><span><span class="swatch" style="background: var(--step)"></span>User step</span><span><span class="swatch" style="background: var(--story)"></span>Story</span>${statusLegend(storyMap.statuses)}</p>
 <div class="map">${backbone(storyMap, items)}${sliceRows}</div>
 <p class="drop-hint" hidden></p>
+<dialog class="card" aria-label="Card"><button type="button" class="close" aria-label="Close">×</button><div class="card-content"></div></dialog>
 <script type="module" src="${CLIENT_SCRIPT_PATH}"></script>
 </body>
 </html>

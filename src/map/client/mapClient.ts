@@ -1,4 +1,4 @@
-// Browser half of the story map server: drag to move an item or change its layer, reload on change.
+// Browser half of the story map server: drag to move an item or change its layer, open a card in a dialog, reload on change.
 
 interface Move {
 	card: string;
@@ -20,7 +20,42 @@ let dropped = false;
 let highlighted: HTMLElement | null = null;
 const hintBox = document.querySelector<HTMLElement>('.drop-hint');
 
+const cardDialog = document.querySelector<HTMLDialogElement>('dialog.card');
+const cardContent = cardDialog?.querySelector<HTMLElement>('.card-content');
+const CARD_HASH = /^#card=(.+)$/;
+
 new EventSource('/events').addEventListener('message', () => location.reload());
+
+async function showCardInHash(): Promise<void> {
+	if (!cardDialog || !cardContent) return;
+	const encodedId = CARD_HASH.exec(location.hash)?.[1];
+	if (!encodedId) return cardDialog.close();
+	const response = await fetch(`/card/${encodeURIComponent(decodeURIComponent(encodedId))}`);
+	if (response.ok) cardContent.innerHTML = await response.text();
+	else cardContent.textContent = await response.text();
+	if (!cardDialog.open) cardDialog.showModal();
+}
+
+function isOutside(box: DOMRect, event: MouseEvent): boolean {
+	return (
+		event.clientX < box.left ||
+		event.clientX > box.right ||
+		event.clientY < box.top ||
+		event.clientY > box.bottom
+	);
+}
+
+window.addEventListener('hashchange', () => void showCardInHash());
+cardDialog?.addEventListener('close', () => {
+	history.replaceState(null, '', location.pathname + location.search);
+});
+cardDialog?.querySelector('.close')?.addEventListener('click', () => cardDialog.close());
+cardDialog?.addEventListener('click', (event) => {
+	if (event.target === cardDialog && isOutside(cardDialog.getBoundingClientRect(), event)) {
+		cardDialog.close();
+	}
+});
+void showCardInHash();
 
 function elements(selector: string): HTMLElement[] {
 	return [...document.querySelectorAll<HTMLElement>(selector)];

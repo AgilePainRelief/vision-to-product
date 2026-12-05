@@ -10,7 +10,8 @@ import {
 import { joinPath, memoryFileStore } from '../backlog/fileStore.ts';
 import { applyMove } from '../map/applyMove.ts';
 import { MoveRefused } from '../map/planMove.ts';
-import { escapeHtml, renderPage } from '../map/render.ts';
+import { CARD_PATH, renderPage } from '../map/render.ts';
+import { renderCard } from '../map/renderCard.ts';
 import { buildStoryMap } from '../map/storyMap.ts';
 
 const BACKLOG_DIR = 'backlog';
@@ -47,12 +48,25 @@ function moveResponse(body: string): Response {
 	}
 }
 
-function serveMovesFromMemory(): void {
+function cardResponse(id: string): Response {
+	const cards = readCards(BACKLOG_DIR, files);
+	const card = cards.find((candidate) => idOf(candidate.path) === id);
+	if (!card) return new Response(`No card "${id}"`, { status: 404 });
+	const { statuses } = toStoryMapConfig(readStoryMapConfig(BACKLOG_DIR, files));
+	return new Response(renderCard(card, cards, statuses), {
+		headers: { 'content-type': 'text/html' }
+	});
+}
+
+function serveFromMemory(): void {
 	const networkFetch = window.fetch.bind(window);
-	window.fetch = async (input, init) =>
-		input === '/move' && init?.method === 'POST'
-			? moveResponse(String(init.body))
-			: networkFetch(input, init);
+	window.fetch = async (input, init) => {
+		if (input === '/move' && init?.method === 'POST') return moveResponse(String(init.body));
+		if (typeof input === 'string' && input.startsWith(CARD_PATH)) {
+			return cardResponse(decodeURIComponent(input.slice(CARD_PATH.length)));
+		}
+		return networkFetch(input, init);
+	};
 	window.EventSource = class {
 		addEventListener(): void {}
 	} as unknown as typeof EventSource;
@@ -83,20 +97,9 @@ function showStoryMap(): void {
 	const config = toStoryMapConfig(readStoryMapConfig(BACKLOG_DIR, files));
 	const items = activeItemsByRank(readCards(BACKLOG_DIR, files));
 	showPage(renderPage(buildStoryMap(config, items), items));
-	document.querySelectorAll<HTMLAnchorElement>('a.note').forEach((link) => {
-		link.href = `?card=${encodeURIComponent(link.dataset.card ?? '')}`;
-	});
 	document.querySelector('h1')?.after(demoBanner());
-	serveMovesFromMemory();
+	serveFromMemory();
 	void import('../map/client/mapClient.ts');
 }
 
-function showCard(id: string): void {
-	const card = readCards(BACKLOG_DIR, files).find((candidate) => idOf(candidate.path) === id);
-	const text = card ? files.read(card.path) : `No card "${id}"`;
-	document.body.innerHTML = `<p><a href="./">Back to the story map</a></p><pre style="white-space: pre-wrap">${escapeHtml(text)}</pre>`;
-}
-
-const cardName = new URLSearchParams(location.search).get('card');
-if (cardName) showCard(cardName);
-else showStoryMap();
+showStoryMap();

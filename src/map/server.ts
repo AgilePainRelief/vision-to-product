@@ -6,6 +6,7 @@ import { type IncomingMessage, type Server, type ServerResponse, createServer } 
 import { join } from 'node:path';
 import {
 	activeItemsByRank,
+	idOf,
 	readCards,
 	readStoryMapConfig,
 	toStoryMapConfig
@@ -13,7 +14,8 @@ import {
 import { diskFileStore } from '../backlog/diskFileStore.ts';
 import { applyMove } from './applyMove.ts';
 import { MoveRefused } from './planMove.ts';
-import { CLIENT_SCRIPT_PATH, renderPage } from './render.ts';
+import { CARD_PATH, CLIENT_SCRIPT_PATH, renderPage } from './render.ts';
+import { renderCard } from './renderCard.ts';
 import { buildStoryMap } from './storyMap.ts';
 
 export const DEFAULT_HOST = '127.0.0.1';
@@ -73,10 +75,11 @@ export function startMapServer(options: MapServerOptions): Server {
 	}
 
 	function handleCard(response: ServerResponse, id: string): void {
-		const items = activeItemsByRank(readCards(backlogDir, diskFileStore));
-		const item = items.find((candidate) => candidate.id === id);
-		if (!item) return send(response, 404, 'text/plain', `No active item "${id}"`);
-		send(response, 200, 'text/plain', diskFileStore.read(item.path));
+		const cards = readCards(backlogDir, diskFileStore);
+		const card = cards.find((candidate) => idOf(candidate.path) === id);
+		if (!card) return send(response, 404, 'text/plain', `No card "${id}"`);
+		const { statuses } = toStoryMapConfig(readStoryMapConfig(backlogDir, diskFileStore));
+		send(response, 200, 'text/html', renderCard(card, cards, statuses));
 	}
 
 	function handlePage(response: ServerResponse): void {
@@ -98,8 +101,8 @@ export function startMapServer(options: MapServerOptions): Server {
 				return send(response, 200, 'text/javascript', readFileSync(CLIENT_SCRIPT, 'utf8'));
 			}
 			if (pathname === '/events') return handleEvents(request, response);
-			if (pathname.startsWith('/card/')) {
-				return handleCard(response, decodeURIComponent(pathname.slice('/card/'.length)));
+			if (pathname.startsWith(CARD_PATH)) {
+				return handleCard(response, decodeURIComponent(pathname.slice(CARD_PATH.length)));
 			}
 			send(response, 404, 'text/plain', 'Not found');
 		} catch (error) {
