@@ -1,5 +1,5 @@
 slices:
-  - first
+  - first: Cook a recipe found online
   - next
   - later
 statuses:

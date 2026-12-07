@@ -22,7 +22,7 @@ describe('readCards', () => {
 		mkdirSync(join(backlog.dir, 'payments/done'), { recursive: true });
 		renameSync(join(backlog.dir, 'pay-by-card.md'), join(backlog.dir, 'payments/pay-by-card.md'));
 		renameSync(
-			join(backlog.dir, 'welcome-email.md'),
+			join(backlog.dir, 'done/welcome-email.md'),
 			join(backlog.dir, 'payments/done/welcome-email.md')
 		);
 		renameSync(

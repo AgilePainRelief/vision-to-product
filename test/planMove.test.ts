@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Item, ItemType, StoryMapConfig } from '../src/backlog/cards.ts';
 import { type Move, MoveRefused, parseMove, planMove } from '../src/map/planMove.ts';
 
-const config: StoryMapConfig = { slices: ['first', 'later'], statuses: [] };
+const config: StoryMapConfig = { slices: ['first', 'later'], statuses: [], goals: {} };
 
 function item(
 	id: string,
@@ -61,6 +61,21 @@ describe('planMove inside one layer', () => {
 	it('removes the slice of a story dropped in the No slice row', () => {
 		expect(plan({ card: 'one', ...toPay, slice: null }).writes[0]?.changes).toEqual({
 			slice: null
+		});
+	});
+
+	it('writes a slice for a story dragged out of the No slice row', () => {
+		const loose = item('loose', 'story', 'pay', 40);
+		const move: Move = {
+			card: 'loose',
+			type: 'story',
+			parent: 'pay',
+			slice: 'later',
+			before: null
+		};
+		expect(planMove(config, [...items, loose], move, takenIds).writes[0]?.changes).toEqual({
+			slice: 'later',
+			rank: 10
 		});
 	});
 

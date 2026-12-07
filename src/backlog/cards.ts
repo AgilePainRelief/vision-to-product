@@ -17,6 +17,7 @@ export type ItemType = (typeof ITEM_TYPES)[number];
 export interface StoryMapConfig {
 	slices: string[];
 	statuses: string[];
+	goals: Record<string, string>;
 }
 
 export interface Section {
@@ -53,11 +54,32 @@ function isTextList(value: unknown): value is string[] {
 	return Array.isArray(value) && value.every((item) => typeof item === 'string');
 }
 
+export interface SliceEntry {
+	name: unknown;
+	goal: unknown;
+}
+
+export function splitSlice(entry: unknown): SliceEntry {
+	if (!isPlainObject(entry)) return { name: entry, goal: undefined };
+	const [first, ...rest] = Object.entries(entry);
+	if (first === undefined || rest.length > 0) return { name: entry, goal: undefined };
+	return { name: first[0], goal: first[1] };
+}
+
 export function toStoryMapConfig(raw: unknown): StoryMapConfig {
-	if (!isPlainObject(raw) || !isTextList(raw.slices)) {
+	const entries = isPlainObject(raw) && Array.isArray(raw.slices) ? raw.slices.map(splitSlice) : [];
+	const slices = entries.map(({ name }) => name);
+	if (!isPlainObject(raw) || entries.length === 0 || !isTextList(slices)) {
 		throw new Error(`${STORY_MAP_FILE} needs "slices" as a list`);
 	}
-	return { slices: raw.slices, statuses: isTextList(raw.statuses) ? raw.statuses : [] };
+	const goals = entries.flatMap(({ name, goal }) =>
+		typeof goal === 'string' ? [[String(name), goal] as const] : []
+	);
+	return {
+		slices,
+		statuses: isTextList(raw.statuses) ? raw.statuses : [],
+		goals: Object.fromEntries(goals)
+	};
 }
 
 export function idOf(path: string): string {

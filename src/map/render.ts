@@ -76,12 +76,17 @@ function cell(storyMap: StoryMap, items: Item[], slice: string | null, column: C
 	return `<div class="cell" data-parent="${escapeHtml(parent.id)}"${sliceAttribute}>${stories.map((story) => note(story, items, storyMap.statuses)).join('')}</div>`;
 }
 
+function sliceGoal(storyMap: StoryMap, slice: string | null): string {
+	const goal = slice === null ? undefined : storyMap.goals[slice];
+	return goal === undefined ? '' : `<p class="goal">${escapeHtml(goal)}</p>`;
+}
+
 export function renderPage(storyMap: StoryMap, items: Item[]): string {
 	const columns = columnsOf(storyMap);
 	const sliceRows = storyMap.slices
 		.map(
 			(slice) =>
-				`<div class="slice">${escapeHtml(slice ?? NO_SLICE)}</div>${columns.map((column) => cell(storyMap, items, slice, column)).join('')}`
+				`<div class="slice">${escapeHtml(slice ?? NO_SLICE)}${sliceGoal(storyMap, slice)}</div>${columns.map((column) => cell(storyMap, items, slice, column)).join('')}`
 		)
 		.join('');
 
@@ -128,6 +133,7 @@ export function renderPage(storyMap: StoryMap, items: Item[]): string {
 	.drop-hint.refused { background: var(--accent); }
 	.slice { grid-column: 1; align-self: stretch; font: 600 18px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; }
 	.slice::first-letter { text-transform: uppercase; }
+	.goal { margin: 6px 0 0; font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; color: var(--ink-muted); }
 	.cell { display: flex; flex-direction: column; gap: 10px; align-self: stretch; min-height: 64px; }
 	.story { justify-content: space-between; gap: 8px; background: var(--story); }
 	dialog.card { width: min(42rem, calc(100vw - 64px)); max-height: calc(100vh - 64px); box-sizing: border-box; padding: 20px 24px; border: 0; border-radius: var(--radius); color: var(--ink); box-shadow: 0 8px 32px rgb(0 0 0 / 0.25); }

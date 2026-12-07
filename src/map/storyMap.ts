@@ -16,6 +16,7 @@ export interface StoryMap {
 	activities: ActivityColumns[];
 	slices: (string | null)[];
 	statuses: string[];
+	goals: Record<string, string>;
 	stories: Item[];
 }
 
@@ -38,7 +39,7 @@ export function buildStoryMap(config: StoryMapConfig, items: Item[]): StoryMap {
 		.filter((item) => item.type === 'activity')
 		.map((activity) => ({ activity, steps: childrenOf(items, activity.id, 'step') }));
 	const columnParents = new Set(
-		columnsOf({ activities, slices: [], statuses: [], stories: [] }).map(
+		columnsOf({ activities, slices: [], statuses: [], goals: {}, stories: [] }).map(
 			(column) => parentOfColumn(column).id
 		)
 	);
@@ -50,6 +51,7 @@ export function buildStoryMap(config: StoryMapConfig, items: Item[]): StoryMap {
 		activities,
 		slices: hasStoryWithNoSlice ? [...config.slices, null] : config.slices,
 		statuses: config.statuses,
+		goals: config.goals,
 		stories
 	};
 }

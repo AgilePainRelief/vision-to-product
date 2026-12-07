@@ -4,6 +4,7 @@ parent: "[[story-map]]"
 slice: next
 rank: 80
 status: refined
+done: 2026-12-06
 ---
 
 ## Card

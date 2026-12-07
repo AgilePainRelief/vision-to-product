@@ -1,8 +1,8 @@
 ---
 title: Personas
 parent: "[[other-tools]]"
-slice: later
-rank: 50
+slice: next
+rank: 20
 status: raw
 ---
 

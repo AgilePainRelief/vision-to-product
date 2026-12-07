@@ -134,15 +134,30 @@ describe('checkBacklog', () => {
 	});
 
 	it('reports a done item that still has active children', () => {
-		expect(problemsAfter('pay.md', 'rank: 20', 'rank: 20\ndone: 2026-12-01')).toEqual([
+		expect(problemsAfter('pay.md', 'rank: 20', 'rank: 20\ndone: 2026-12-01')).toContainEqual(
 			expect.stringMatching(/pay\.md: is done but has active children: pay-by-card, pay-by-invoice/)
+		);
+	});
+
+	it('reports a done card outside a done folder', () => {
+		expect(problemsAfter('pay-by-card.md', 'rank: 10', 'rank: 10\ndone: 2026-12-01')).toEqual([
+			expect.stringMatching(/pay-by-card\.md: is done; move it into a "done" folder/)
 		]);
+	});
+
+	it('reports an active card in a done folder', () => {
+		expect(problemsAfter('done/welcome-email.md', 'done: 2026-11-20\n', '')).toContainEqual(
+			expect.stringMatching(/welcome-email\.md: is in a "done" folder but is not done/)
+		);
 	});
 
 	it('reports two cards with the same filename in different folders', () => {
 		backlog = copyFixtureBacklog();
-		mkdirSync(join(backlog.dir, 'payments'));
-		cpSync(join(backlog.dir, 'welcome-email.md'), join(backlog.dir, 'payments/welcome-email.md'));
+		mkdirSync(join(backlog.dir, 'payments/done'), { recursive: true });
+		cpSync(
+			join(backlog.dir, 'done/welcome-email.md'),
+			join(backlog.dir, 'payments/done/welcome-email.md')
+		);
 		expect(checkBacklog(backlog.dir).problems).toContainEqual(
 			expect.stringMatching(/welcome-email\.md: filename is also used by .*welcome-email\.md/)
 		);
@@ -150,8 +165,16 @@ describe('checkBacklog', () => {
 
 	it('lets a done card keep its slice and a rank that an active card uses', () => {
 		backlog = copyFixtureBacklog();
-		editCard('welcome-email.md', 'parent: "[[confirm-email]]"', 'parent: "[[create-an-account]]"');
-		editCard('welcome-email.md', 'done: 2026-11-20', 'done: 2026-11-20\nslice: first\nrank: 10');
+		editCard(
+			'done/welcome-email.md',
+			'parent: "[[confirm-email]]"',
+			'parent: "[[create-an-account]]"'
+		);
+		editCard(
+			'done/welcome-email.md',
+			'done: 2026-11-20',
+			'done: 2026-11-20\nslice: first\nrank: 10'
+		);
 		expect(checkBacklog(backlog.dir).problems).toEqual([]);
 	});
 
@@ -160,9 +183,15 @@ describe('checkBacklog', () => {
 		['a done date that does not exist', 'done: 2026-02-30', /"done" must be a date/],
 		['a done date with no such month', 'done: 2026-13-45', /"done" must be a date/]
 	])('reports %s', (_name, line, expected) => {
-		expect(problemsAfter('welcome-email.md', 'done: 2026-11-20', line)).toEqual([
+		expect(problemsAfter('done/welcome-email.md', 'done: 2026-11-20', line)).toEqual([
 			expect.stringMatching(expected)
 		]);
+	});
+
+	it('accepts a goal for a listed slice', () => {
+		expect(problemsAfter('story-map.yml', '  - first\n', '  - first: Take a payment\n')).toEqual(
+			[]
+		);
 	});
 
 	it.each([
@@ -174,6 +203,13 @@ describe('checkBacklog', () => {
 		],
 		['a slice listed twice', '  - later\n', '  - first\n', /lists a value twice/],
 		['a status listed twice', '  - waiting\n', '  - committed\n', /lists a value twice/],
+		['an empty goal', '  - first\n', '  - first: ""\n', /goal for "first" must be text/],
+		[
+			'a slice with two goals',
+			'  - first\n',
+			'  - first: Pay\n    later: Ship\n',
+			/each slice is a name, or a name and one goal/
+		],
 		[
 			'statuses that are not a list',
 			'  - committed\n  - waiting\n',

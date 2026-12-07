@@ -3,7 +3,7 @@ import type { Item, StoryMapConfig } from '../src/backlog/cards.ts';
 import { renderPage } from '../src/map/render.ts';
 import { buildStoryMap } from '../src/map/storyMap.ts';
 
-const config: StoryMapConfig = { slices: ['first'], statuses: ['blocked', 'committed'] };
+const config: StoryMapConfig = { slices: ['first'], statuses: ['blocked', 'committed'], goals: {} };
 
 function item(id: string, overrides: Partial<Item> = {}): Item {
 	const base: Item = {
@@ -50,6 +50,12 @@ describe('renderPage', () => {
 		expect(page([pay, item('one')])).not.toContain('No slice');
 		expect(page([pay, item('one', { slice: null })])).toContain(
 			'<div class="slice">No slice</div>'
+		);
+	});
+
+	it('shows the goal of a slice under its name', () => {
+		expect(page([pay], { ...config, goals: { first: 'Take a payment' } })).toContain(
+			'<div class="slice">first<p class="goal">Take a payment</p></div>'
 		);
 	});
 

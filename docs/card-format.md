@@ -2,14 +2,14 @@
 
 A backlog is a folder of Markdown files. Each file is one backlog item, called a **card**. `po-tools check` holds every card to the rules below, and `po-tools map` draws the cards as a story map.
 
-This is version 1.3 of the format.
+This is version 1.5 of the format.
 
 ## The folder
 
 - The backlog folder holds the cards. The default is `docs/backlog/`.
 - Cards can be in subfolders, at any depth. Use a subfolder to keep the cards of a large item together. Every `.md` file in the backlog folder and its subfolders is a card.
 - The tools skip folders whose name starts with a dot, such as `.obsidian` and `.trash`.
-- A finished card stays where it is. Its `done` property says it is finished.
+- A finished card moves into a folder named `done`, such as `done/` or `payments/done/`. This keeps finished cards out of the way. The `done` property, not the folder, says the card is finished. A card in a `done` folder must have `done`, and a card with `done` must be in a `done` folder.
 - The filename is a lowercase slug, for example `self-service-export.md`. The filename has no number, so a change of order never renames a file.
 - Each filename is used once in the whole backlog, subfolders included. Other cards name a card by its filename without `.md`.
 - The backlog folder also holds [`story-map.yml`](#story-mapyml).
@@ -27,13 +27,13 @@ The activities and steps are the columns of the map. An activity with no steps i
 
 ## story-map.yml
 
-`story-map.yml` lists the slices, the rows of the map, in map order. It can also list the statuses a card can have.
+`story-map.yml` lists the slices, the rows of the map, in map order. It can also list the statuses a card can have, and give a slice a goal.
 
 A slice is any cut across the map that you choose. Give each slice whatever name suits you. I name mine "next", "medium term" and "long term". Others name them after releases or goals.
 
 ```yaml
 slices:
-  - first
+  - first: Take a payment by card
   - later
 statuses:
   - blocked
@@ -43,7 +43,8 @@ statuses:
 
 - `slices` is a list with at least one value.
 - `statuses` is optional. Name the statuses that suit your team. The map lists them in this order and colours each one by its place in the list. Four colours repeat.
-- Each name is plain words, as in [Rules for values](#rules-for-values).
+- A slice can have a goal, written after its name and a colon, as in `- first: Take a payment by card`. The map shows the goal under the slice name. A goal is optional.
+- Each name is plain words, as in [Rules for values](#rules-for-values). A goal is any text. Quote a goal that has a `:` or `#` in it.
 - A list names each value once.
 
 ## Front matter
