@@ -1,5 +1,5 @@
 ---
-title: Workshop rooms
+title: Hosted Workshop Rooms
 parent: "[[story-map]]"
 slice: later
 rank: 10

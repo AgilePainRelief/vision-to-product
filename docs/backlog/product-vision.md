@@ -1,8 +1,8 @@
 ---
 title: Product Vision
 parent: "[[other-tools]]"
-slice: later
-rank: 30
+slice: next
+rank: 10
 status: raw
 ---
 
