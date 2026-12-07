@@ -13,6 +13,7 @@ This is version 1.3 of the format.
 - The filename is a lowercase slug, for example `self-service-export.md`. The filename has no number, so a change of order never renames a file.
 - Each filename is used once in the whole backlog, subfolders included. Other cards name a card by its filename without `.md`.
 - The backlog folder also holds [`story-map.yml`](#story-mapyml).
+- A rejected card moves out of the backlog folder, to `docs/rejected/`. Its Conversation says why it was rejected, and its `rejected` property gives the date. The tools do not read that folder.
 
 ## Types
 
