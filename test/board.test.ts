@@ -1,0 +1,158 @@
+import { describe, expect, it } from 'vitest';
+import { memoryFileStore } from '../src/backlog/fileStore.ts';
+import {
+	BOARD_TEMPLATE,
+	type Board,
+	boardProblems,
+	boxesOf,
+	checkVision,
+	createBoard,
+	readBoard,
+	visionDirOf,
+	visionStatement
+} from '../src/vision/board.ts';
+
+const FULL_BOARD = `# Recipe Box
+
+## Vision
+
+Cooking at home is easy.
+
+## Target Group
+
+Busy parents.
+
+## Needs
+
+Plan a week of meals in minutes.
+
+## Product
+
+A recipe app.
+
+## Business Goals
+
+Grow a paying audience.
+`;
+
+function boardFrom(text: string): Board {
+	const board = readBoard('vision', memoryFileStore(new Map([['vision/board.md', text]])));
+	if (board === null) throw new Error('The board file was not read');
+	return board;
+}
+
+describe('visionDirOf', () => {
+	it.each([
+		['docs/backlog', 'docs/vision'],
+		['docs/backlog/', 'docs/vision'],
+		['backlog', 'vision'],
+		['/home/sam/app/docs/backlog', '/home/sam/app/docs/vision']
+	])('puts the vision folder next to %s', (backlogDir, visionDir) => {
+		expect(visionDirOf(backlogDir)).toBe(visionDir);
+	});
+});
+
+describe('readBoard', () => {
+	it('returns null when there is no board file', () => {
+		expect(readBoard('vision', memoryFileStore(new Map()))).toBeNull();
+	});
+
+	it('reads the title and the text of each box', () => {
+		const board = boardFrom(FULL_BOARD);
+		expect(board.title).toBe('Recipe Box');
+		expect(boxesOf(board).map(({ name, text }) => [name, text])).toEqual([
+			['Vision', 'Cooking at home is easy.'],
+			['Target Group', 'Busy parents.'],
+			['Needs', 'Plan a week of meals in minutes.'],
+			['Product', 'A recipe app.'],
+			['Business Goals', 'Grow a paying audience.']
+		]);
+	});
+
+	it('gives a missing or empty box no text, and keeps its prompt', () => {
+		const boxes = boxesOf(boardFrom('## Vision\n\n## Needs\n\nFast.\n'));
+		expect(boxes.find((box) => box.name === 'Vision')?.text).toBe('');
+		expect(boxes.find((box) => box.name === 'Product')?.text).toBe('');
+		expect(boxes.every((box) => box.prompt.length > 0)).toBe(true);
+	});
+
+	it('has no title when the file has no level-one heading', () => {
+		expect(boardFrom('## Vision\n').title).toBeNull();
+	});
+});
+
+describe('boardProblems', () => {
+	it('passes a board with every box', () => {
+		expect(boardProblems(boardFrom(FULL_BOARD))).toEqual([]);
+	});
+
+	it('passes a board whose boxes are empty', () => {
+		const empty = '## Vision\n## Target Group\n## Needs\n## Product\n## Business Goals\n';
+		expect(boardProblems(boardFrom(empty))).toEqual([]);
+	});
+
+	it('reports a missing box', () => {
+		const text = FULL_BOARD.replace('## Product\n\nA recipe app.\n\n', '');
+		expect(boardProblems(boardFrom(text))).toEqual(['heading "## Product" is missing']);
+	});
+
+	it('reports a misspelled box and names the boxes', () => {
+		const problems = boardProblems(
+			boardFrom(FULL_BOARD.replace('## Target Group', '## Target group'))
+		);
+		expect(problems).toContain(
+			'heading "## Target group" is not a box; the boxes are Vision, Target Group, Needs, Product, Business Goals'
+		);
+		expect(problems).toContain('heading "## Target Group" is missing');
+	});
+
+	it('reports a box used twice', () => {
+		expect(boardProblems(boardFrom(`${FULL_BOARD}\n## Needs\n\nMore.\n`))).toEqual([
+			'heading "## Needs" is used twice'
+		]);
+	});
+});
+
+describe('checkVision', () => {
+	it('passes a backlog with no vision board', () => {
+		expect(checkVision('vision', memoryFileStore(new Map()))).toEqual({
+			hasBoard: false,
+			problems: []
+		});
+	});
+
+	it('reports a board problem with the path of the board', () => {
+		const files = memoryFileStore(new Map([['vision/board.md', '## Vision\n## Target group\n']]));
+		expect(checkVision('vision', files)).toMatchObject({
+			hasBoard: true,
+			problems: expect.arrayContaining([
+				expect.stringMatching(/^vision\/board\.md: heading "## Target group" is not a box/)
+			])
+		});
+	});
+});
+
+describe('createBoard', () => {
+	it('writes a board from the template that follows the rules', () => {
+		const fileMap = new Map<string, string>();
+		createBoard('vision', memoryFileStore(fileMap));
+		expect(fileMap.get('vision/board.md')).toBe(BOARD_TEMPLATE);
+		expect(boardProblems(boardFrom(BOARD_TEMPLATE))).toEqual([]);
+	});
+
+	it('leaves an existing board alone', () => {
+		const fileMap = new Map([['vision/board.md', FULL_BOARD]]);
+		createBoard('vision', memoryFileStore(fileMap));
+		expect(fileMap.get('vision/board.md')).toBe(FULL_BOARD);
+	});
+});
+
+describe('visionStatement', () => {
+	it('is the text of the Vision box', () => {
+		expect(visionStatement(boardFrom(FULL_BOARD))).toBe('Cooking at home is easy.');
+	});
+
+	it('is empty when there is no board', () => {
+		expect(visionStatement(null)).toBe('');
+	});
+});

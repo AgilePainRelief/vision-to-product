@@ -3,7 +3,8 @@
 Tools for a product backlog kept as Markdown cards in a Git repository. They work with or without an AI agent.
 
 - **`map`** serves a story map of the backlog on your own computer. Drag a card to move it, or onto another row when it turns out larger or smaller than you thought. The drag writes the card's `type`, `parent`, `slice` and `rank`, and changes no other line.
-- **`check`** checks every card against [the card format](docs/card-format.md). It exits with an error when a card breaks a rule, so it can run in a quality gate.
+- The map also shows a **vision board**, if the backlog has one. See [the vision format](docs/vision-format.md).
+- **`check`** checks every card against [the card format](docs/card-format.md), and the vision board against [the vision format](docs/vision-format.md). It exits with an error when a file breaks a rule, so it can run in a quality gate.
 
 ## Why
 
@@ -56,12 +57,20 @@ npm run map -- --dir ../my-project/docs/backlog
 
 Each command builds the tools first, so it always runs the code in your copy.
 
-The map opens at `http://127.0.0.1:5180`. It reloads when a card file changes. Stop it with Ctrl-C.
+The map opens at `http://127.0.0.1:5180`. Select **Vision board** at the top to see the vision board. Each page reloads when a file changes. Stop it with Ctrl-C.
 
 Options:
 
 - `--dir <folder>` reads the backlog from that folder.
 - `--port <number>` serves the map on another port. The default is `5180`.
+
+## Skills
+
+The `skills/` folder holds agent skills that work with these tools:
+
+- [`vision-board`](skills/vision-board/SKILL.md) helps a Product Owner take a group through the Product Vision Board, one box at a time, and writes the result to `docs/vision/board.md`.
+
+How to install the skills is not settled yet.
 
 ## Roadmap
 

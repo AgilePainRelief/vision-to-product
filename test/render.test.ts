@@ -75,4 +75,30 @@ describe('renderPage', () => {
 			`data-refuse-story="Move this activity's 1 story first"`
 		);
 	});
+
+	it('links to the vision board', () => {
+		expect(page([pay])).toContain('<a href="/vision">Vision board</a>');
+	});
+
+	it('links to Agile Pain Relief for more about story mapping', () => {
+		expect(page([pay])).toContain('href="https://agilepainrelief.com/glossary/story-mapping/"');
+	});
+
+	it('credits Jeff Patton for story mapping', () => {
+		expect(page([pay])).toContain(
+			'<a href="https://www.jpattonassociates.com/the-new-backlog/">Jeff Patton</a>'
+		);
+	});
+
+	it('shows the vision statement above the map', () => {
+		const html = renderPage(buildStoryMap(config, [pay]), [pay], 'Cooking at **home** is easy.');
+		expect(html).toMatch(
+			/<div class="vision-statement">.*<p>Cooking at <strong>home<\/strong> is easy.<\/p>/s
+		);
+		expect(html).not.toContain('Create a vision');
+	});
+
+	it('invites the reader to create a vision when there is none', () => {
+		expect(page([pay])).toContain('<a href="/vision">Create a vision</a>');
+	});
 });

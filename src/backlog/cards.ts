@@ -94,7 +94,7 @@ function cardFilesUnder(dir: string, files: FileStore): string[] {
 		.sort();
 }
 
-function splitSections(body: string): Section[] {
+export function splitSections(body: string): Section[] {
 	const headings = [...body.matchAll(SECTION_HEADING)];
 	return headings.map((heading, position) => {
 		const start = heading.index + heading[0].length;

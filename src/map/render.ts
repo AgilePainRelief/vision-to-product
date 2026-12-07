@@ -1,6 +1,7 @@
 // Draws the story map: activities, user steps, then one row of cards per slice.
 // Colours match the story map in the "Oversized Product Backlog" blog post.
 
+import MarkdownIt from 'markdown-it';
 import type { Item, ItemType } from '../backlog/cards.ts';
 import { layerRefusal } from './planMove.ts';
 import { type Column, type StoryMap, columnsOf, parentOfColumn } from './storyMap.ts';
@@ -8,6 +9,54 @@ import { type Column, type StoryMap, columnsOf, parentOfColumn } from './storyMa
 export const CLIENT_SCRIPT_PATH = '/map.js';
 export const NO_SLICE = 'No slice';
 export const CARD_PATH = '/card/';
+export const MAP_PATH = '/';
+export const VISION_PATH = '/vision';
+
+export const BASE_STYLE = `	:root {
+		--activity: #a9ed92;
+		--step: #86e6d9;
+		--story: #9edcfa;
+		--ink: hsl(210 68% 15%);
+		--ink-muted: hsl(210 14% 45%);
+		--hairline: #d4d4d4;
+		--accent: hsl(5 86% 45%);
+		--radius: 0.5rem;
+		--column: 180px;
+		--gutter: 12px;
+	}
+	body { margin: 0; padding: 24px 32px; font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; background: #fff; color: var(--ink); }
+	h1 { font: 600 28px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; margin: 0 0 4px; }
+	.pages { display: flex; gap: 16px; margin: 0 0 12px; }
+	.pages a { color: var(--accent); }
+	.pages [aria-current] { font-weight: 600; }
+	.about { max-width: 72rem; margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--hairline); color: var(--ink-muted); }
+	.about a { color: var(--accent); }
+`;
+
+const PAGES = [
+	{ path: MAP_PATH, label: 'Story map' },
+	{ path: VISION_PATH, label: 'Vision board' }
+];
+
+export function pageNav(currentPath: string): string {
+	const links = PAGES.map(({ path, label }) =>
+		path === currentPath
+			? `<span aria-current="page">${label}</span>`
+			: `<a href="${path}">${label}</a>`
+	);
+	return `<nav class="pages">${links.join('')}</nav>`;
+}
+
+const AGILE_PAIN_RELIEF = 'https://agilepainrelief.com';
+const PATTON_STORY_MAP = 'https://www.jpattonassociates.com/the-new-backlog/';
+
+export function learnMore(topic: string, glossaryId: string): string {
+	return `Learn more about ${topic} at <a href="${AGILE_PAIN_RELIEF}/glossary/${glossaryId}/">Agile Pain Relief</a>.`;
+}
+
+export function aboutFooter(text: string): string {
+	return `<footer class="about"><p>${text}</p></footer>`;
+}
 
 export function cardHref(id: string): string {
 	return `#card=${encodeURIComponent(id)}`;
@@ -81,7 +130,16 @@ function sliceGoal(storyMap: StoryMap, slice: string | null): string {
 	return goal === undefined ? '' : `<p class="goal">${escapeHtml(goal)}</p>`;
 }
 
-export function renderPage(storyMap: StoryMap, items: Item[]): string {
+const markdown = new MarkdownIt({ html: false, linkify: false });
+
+function visionStatement(vision: string): string {
+	if (vision === '') {
+		return `<p class="vision-statement empty">No vision statement yet. <a href="${VISION_PATH}">Create a vision</a> so everyone works toward the same goal.</p>`;
+	}
+	return `<div class="vision-statement"><a class="label" href="${VISION_PATH}">Vision</a>${markdown.render(vision)}</div>`;
+}
+
+export function renderPage(storyMap: StoryMap, items: Item[], vision = ''): string {
 	const columns = columnsOf(storyMap);
 	const sliceRows = storyMap.slices
 		.map(
@@ -96,20 +154,7 @@ export function renderPage(storyMap: StoryMap, items: Item[]): string {
 <meta charset="utf-8">
 <title>Story map</title>
 <style>
-	:root {
-		--activity: #a9ed92;
-		--step: #86e6d9;
-		--story: #9edcfa;
-		--ink: hsl(210 68% 15%);
-		--ink-muted: hsl(210 14% 45%);
-		--hairline: #d4d4d4;
-		--accent: hsl(5 86% 45%);
-		--radius: 0.5rem;
-		--column: 180px;
-		--gutter: 12px;
-	}
-	body { margin: 0; padding: 24px 32px; font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; background: #fff; color: var(--ink); }
-	h1 { font: 600 28px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; margin: 0 0 4px; }
+${BASE_STYLE}
 	.status { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgb(255 255 255 / 0.7); color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--hairline); }
 	.status.colour-0 { background: hsl(36 84% 93%); color: hsl(28 78% 24%); }
 	.status.colour-1 { background: hsl(120 17% 90%); color: hsl(120 17% 15%); }
@@ -131,6 +176,11 @@ export function renderPage(storyMap: StoryMap, items: Item[]): string {
 	.drop-target { background: hsl(210 60% 96%); }
 	.drop-hint { position: fixed; z-index: 2; margin: 0; padding: 4px 8px; border-radius: var(--radius); background: var(--ink); color: #fff; pointer-events: none; }
 	.drop-hint.refused { background: var(--accent); }
+	.vision-statement { max-width: 48rem; margin: 8px 0 16px; padding: 8px 16px; border-left: 4px solid var(--activity); font-size: 15px; }
+	.vision-statement p { margin: 4px 0; }
+	.vision-statement .label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); text-decoration: none; }
+	.vision-statement.empty { color: var(--ink-muted); font-size: 13px; }
+	.vision-statement a { color: var(--accent); }
 	.slice { grid-column: 1; align-self: stretch; font: 600 18px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; }
 	.slice::first-letter { text-transform: uppercase; }
 	.goal { margin: 6px 0 0; font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; color: var(--ink-muted); }
@@ -157,9 +207,12 @@ export function renderPage(storyMap: StoryMap, items: Item[]): string {
 </style>
 </head>
 <body>
+${pageNav(MAP_PATH)}
 <h1>Story map</h1>
+${visionStatement(vision)}
 <p class="legend"><span>${storyMap.stories.length} stories. Drag any item to move it.</span><span><span class="swatch" style="background: var(--activity)"></span>Activity</span><span><span class="swatch" style="background: var(--step)"></span>User step</span><span><span class="swatch" style="background: var(--story)"></span>Story</span>${statusLegend(storyMap.statuses)}</p>
 <div class="map">${backbone(storyMap, items)}${sliceRows}</div>
+${aboutFooter(`Story mapping comes from <a href="${PATTON_STORY_MAP}">Jeff Patton</a>. ${learnMore('story mapping', 'story-mapping')}`)}
 <p class="drop-hint" hidden></p>
 <dialog class="card" aria-label="Card"><button type="button" class="close" aria-label="Close">×</button><div class="card-content"></div></dialog>
 <script type="module" src="${CLIENT_SCRIPT_PATH}"></script>

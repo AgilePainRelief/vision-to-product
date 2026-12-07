@@ -1,7 +1,7 @@
-// Serves the story map on localhost and reloads it when a card file changes.
+// Serves the story map and the vision board on localhost, and reloads them when a file changes.
 // Dragging an item writes its type, parent, slice and rank.
 
-import { readFileSync, watch } from 'node:fs';
+import { type FSWatcher, existsSync, readFileSync, watch } from 'node:fs';
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
 import { join } from 'node:path';
 import {
@@ -14,7 +14,15 @@ import {
 import { diskFileStore } from '../backlog/diskFileStore.ts';
 import { applyMove } from './applyMove.ts';
 import { MoveRefused } from './planMove.ts';
-import { CARD_PATH, CLIENT_SCRIPT_PATH, renderPage } from './render.ts';
+import {
+	BOARD_FILE,
+	createBoard,
+	readBoard,
+	visionDirOf,
+	visionStatement
+} from '../vision/board.ts';
+import { renderBoardPage } from '../vision/renderBoard.ts';
+import { CARD_PATH, CLIENT_SCRIPT_PATH, MAP_PATH, VISION_PATH, renderPage } from './render.ts';
 import { renderCard } from './renderCard.ts';
 import { buildStoryMap } from './storyMap.ts';
 
@@ -51,13 +59,32 @@ function readBody(request: IncomingMessage): Promise<string> {
 export function startMapServer(options: MapServerOptions): Server {
 	const { backlogDir, host = DEFAULT_HOST, port = DEFAULT_PORT } = options;
 	const allowedOrigins = [`http://${host}:${port}`, `http://localhost:${port}`];
+	const visionDir = visionDirOf(backlogDir);
 	const listeners = new Set<ServerResponse>();
 
-	async function handleMove(request: IncomingMessage, response: ServerResponse): Promise<void> {
-		// A JSON content type forces a CORS preflight, which this server never answers.
+	let reloadTimer: NodeJS.Timeout | undefined;
+	const reload = (): void => {
+		clearTimeout(reloadTimer);
+		reloadTimer = setTimeout(() => {
+			for (const listener of listeners) listener.write('data: changed\n\n');
+		}, RELOAD_DELAY_MS);
+	};
+	const watchers = new Map<string, FSWatcher>();
+	const watchIfPresent = (dir: string): void => {
+		if (watchers.has(dir) || !existsSync(dir)) return;
+		watchers.set(dir, watch(dir, { recursive: true }, reload));
+	};
+	watchIfPresent(backlogDir);
+	watchIfPresent(visionDir);
+
+	// A JSON content type forces a CORS preflight, which this server never answers.
+	function isSameOriginJson(request: IncomingMessage): boolean {
 		const isSameOrigin = allowedOrigins.includes(request.headers.origin ?? '');
-		const isJson = request.headers['content-type'] === 'application/json';
-		if (!isSameOrigin || !isJson) return send(response, 403, 'text/plain', 'Forbidden');
+		return isSameOrigin && request.headers['content-type'] === 'application/json';
+	}
+
+	async function handleMove(request: IncomingMessage, response: ServerResponse): Promise<void> {
+		if (!isSameOriginJson(request)) return send(response, 403, 'text/plain', 'Forbidden');
 		try {
 			const moved = applyMove(backlogDir, diskFileStore, JSON.parse(await readBody(request)));
 			console.log(`Moved: ${moved.join(', ') || 'nothing changed'}`);
@@ -85,7 +112,21 @@ export function startMapServer(options: MapServerOptions): Server {
 	function handlePage(response: ServerResponse): void {
 		const config = toStoryMapConfig(readStoryMapConfig(backlogDir, diskFileStore));
 		const items = activeItemsByRank(readCards(backlogDir, diskFileStore));
-		send(response, 200, 'text/html', renderPage(buildStoryMap(config, items), items));
+		const vision = visionStatement(readBoard(visionDir, diskFileStore));
+		send(response, 200, 'text/html', renderPage(buildStoryMap(config, items), items, vision));
+	}
+
+	function handleCreateBoard(request: IncomingMessage, response: ServerResponse): void {
+		if (!isSameOriginJson(request)) return send(response, 403, 'text/plain', 'Forbidden');
+		createBoard(visionDir, diskFileStore);
+		watchIfPresent(visionDir);
+		console.log(`Created: ${join(visionDir, BOARD_FILE)}`);
+		send(response, 200, 'application/json', '{}');
+	}
+
+	function handleVision(response: ServerResponse): void {
+		const board = readBoard(visionDir, diskFileStore);
+		send(response, 200, 'text/html', renderBoardPage(board, join(visionDir, BOARD_FILE)));
 	}
 
 	const server = createServer((request, response) => {
@@ -95,8 +136,12 @@ export function startMapServer(options: MapServerOptions): Server {
 				void handleMove(request, response);
 				return;
 			}
+			if (request.method === 'POST' && pathname === VISION_PATH) {
+				return handleCreateBoard(request, response);
+			}
 			if (request.method !== 'GET') return send(response, 405, 'text/plain', 'Method not allowed');
-			if (pathname === '/') return handlePage(response);
+			if (pathname === MAP_PATH) return handlePage(response);
+			if (pathname === VISION_PATH) return handleVision(response);
 			if (pathname === CLIENT_SCRIPT_PATH) {
 				return send(response, 200, 'text/javascript', readFileSync(CLIENT_SCRIPT, 'utf8'));
 			}
@@ -111,14 +156,7 @@ export function startMapServer(options: MapServerOptions): Server {
 		}
 	});
 
-	let reloadTimer: NodeJS.Timeout | undefined;
-	const watcher = watch(backlogDir, { recursive: true }, () => {
-		clearTimeout(reloadTimer);
-		reloadTimer = setTimeout(() => {
-			for (const listener of listeners) listener.write('data: changed\n\n');
-		}, RELOAD_DELAY_MS);
-	});
-	server.on('close', () => watcher.close());
+	server.on('close', () => watchers.forEach((watcher) => watcher.close()));
 	server.listen(port, host);
 	return server;
 }

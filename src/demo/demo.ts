@@ -1,4 +1,4 @@
-// The story map in the browser alone: the example backlog lives in this tab's sessionStorage.
+// The story map and vision board in the browser alone: the example files live in this tab's sessionStorage.
 
 import {
 	activeItemsByRank,
@@ -10,16 +10,26 @@ import {
 import { joinPath, memoryFileStore } from '../backlog/fileStore.ts';
 import { applyMove } from '../map/applyMove.ts';
 import { MoveRefused } from '../map/planMove.ts';
-import { CARD_PATH, renderPage } from '../map/render.ts';
+import { CARD_PATH, MAP_PATH, VISION_PATH, renderPage } from '../map/render.ts';
 import { renderCard } from '../map/renderCard.ts';
 import { buildStoryMap } from '../map/storyMap.ts';
+import {
+	BOARD_FILE,
+	createBoard,
+	readBoard,
+	visionDirOf,
+	visionStatement
+} from '../vision/board.ts';
+import { renderBoardPage } from '../vision/renderBoard.ts';
 
 const BACKLOG_DIR = 'backlog';
 const SAVED_KEY = 'po-tools-demo-backlog';
-const EXAMPLE_PREFIX = '../../examples/backlog/';
+const EXAMPLE_PREFIX = '../../examples/';
+const VISION_DIR = visionDirOf(BACKLOG_DIR);
+const VISION_QUERY = 'vision';
 
 const exampleFiles: Record<string, string> = import.meta.glob(
-	'../../examples/backlog/**/*.{md,yml}',
+	'../../examples/{backlog,vision}/**/*.{md,yml}',
 	{ query: '?raw', import: 'default', eager: true }
 );
 
@@ -27,10 +37,7 @@ function loadFiles(): Map<string, string> {
 	const saved = sessionStorage.getItem(SAVED_KEY);
 	if (saved) return new Map(JSON.parse(saved) as [string, string][]);
 	return new Map(
-		Object.entries(exampleFiles).map(([path, text]) => [
-			joinPath(BACKLOG_DIR, path.slice(EXAMPLE_PREFIX.length)),
-			text
-		])
+		Object.entries(exampleFiles).map(([path, text]) => [path.slice(EXAMPLE_PREFIX.length), text])
 	);
 }
 
@@ -72,11 +79,22 @@ function serveFromMemory(): void {
 	} as unknown as typeof EventSource;
 }
 
+// GitHub Pages serves one page, so the page links become query strings.
+function pointPageLinksAtQueries(): void {
+	const hrefs: Record<string, string> = { [MAP_PATH]: '?', [VISION_PATH]: `?${VISION_QUERY}` };
+	for (const [path, query] of Object.entries(hrefs)) {
+		document.querySelectorAll<HTMLAnchorElement>(`a[href="${path}"]`).forEach((link) => {
+			link.href = query;
+		});
+	}
+}
+
 function showPage(html: string): void {
 	const page = new DOMParser().parseFromString(html, 'text/html');
 	page.querySelectorAll('script').forEach((script) => script.remove());
 	document.head.append(...page.head.querySelectorAll('style'));
 	document.body.replaceChildren(...page.body.childNodes);
+	pointPageLinksAtQueries();
 }
 
 function demoBanner(): HTMLElement {
@@ -96,10 +114,23 @@ function demoBanner(): HTMLElement {
 function showStoryMap(): void {
 	const config = toStoryMapConfig(readStoryMapConfig(BACKLOG_DIR, files));
 	const items = activeItemsByRank(readCards(BACKLOG_DIR, files));
-	showPage(renderPage(buildStoryMap(config, items), items));
+	const vision = visionStatement(readBoard(VISION_DIR, files));
+	showPage(renderPage(buildStoryMap(config, items), items, vision));
 	document.querySelector('h1')?.after(demoBanner());
 	serveFromMemory();
 	void import('../map/client/mapClient.ts');
 }
 
-showStoryMap();
+function showVisionBoard(): void {
+	const board = readBoard(VISION_DIR, files);
+	showPage(renderBoardPage(board, joinPath(VISION_DIR, BOARD_FILE)));
+	document.querySelector('h1')?.after(demoBanner());
+	document.querySelector('.create-board')?.addEventListener('click', () => {
+		createBoard(VISION_DIR, files);
+		sessionStorage.setItem(SAVED_KEY, JSON.stringify([...fileMap]));
+		showVisionBoard();
+	});
+}
+
+if (new URLSearchParams(location.search).has(VISION_QUERY)) showVisionBoard();
+else showStoryMap();
