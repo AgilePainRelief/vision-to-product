@@ -1,21 +1,30 @@
 # Product Owner Tools
 
-Tools for a product backlog kept as Markdown cards in a Git repository. They work with or without an AI agent.
+**See the same picture. Build the same product (with or without AI).**
 
-- **`map`** serves a story map of the backlog on your own computer. Drag a card to move it, or onto another row when it turns out larger or smaller than you thought. The drag writes the card's `type`, `parent`, `slice` and `rank`, and changes no other line.
-- The map also shows a **vision board**, if the backlog has one. See [the vision format](docs/vision-format.md).
-- **`check`** checks every card against [the card format](docs/card-format.md), and the vision board against [the vision format](docs/vision-format.md). It exits with an error when a file breaks a rule, so it can run in a quality gate.
+![The Product Owner Tools product box: before, people and AI each picture something different; after, they share one picture](docs/vision/box.png)
+
+From vision to strategy to Sprint to the next piece of work, stakeholders, Product Owners and the people building the product all see the same picture.
+
+- **[Product vision](https://mlevison.github.io/product-owner-tools/vision/)**: our vision board and product box.
+- **[Story map](https://mlevison.github.io/product-owner-tools/map/)**: what we build next, and what comes later.
+- **[Try the demo](https://mlevison.github.io/product-owner-tools/)**: drag the cards of an example backlog, with nothing to install.
+
+The vision and the story map are drawn from the files in [docs/vision](docs/vision) and [docs/backlog](docs/backlog). They update each time the plan changes.
+
+Product Owner Tools keep a product backlog as plain text files, next to the product's code. They work with or without AI.
+
+- **A story map** of the backlog. Drag a card to move it.
+- **A product vision**: a vision board and a product box.
 
 ## Why
 
-- **The backlog lives next to the code.** Each backlog item is one Markdown file in the same Git repository. A change to an item has a history, a diff and a review, like a change to the code.
-- **One format for people, tools and AI agents.** You can open the same files in a text editor, in Obsidian, on the story map or with an AI agent. Nothing is locked inside a tool.
+- **The backlog lives with the product.** Each card is a plain text file, kept next to the code. Every change to a card is saved, so you can see what changed, who changed it and when.
+- **People and AI read the same files.** Open them in a text editor, in Obsidian, on the story map or with an AI agent. Nothing is locked inside a tool.
 - **Card, Conversation, Confirmation.** Each card has these three sections.
-- **Your own statuses.** You list the statuses your team uses, such as `blocked`, `committed` and `waiting`. `po-tools check` catches a status that is not on the list.
-- **A change of order changes one line.** Filenames have no number. Ranks have gaps of 10, so a move usually rewrites only the card that moved.
-- **The story map shows the whole product.** Activities run across the top, with the user steps of each activity below them. Activities and steps are cards too, so each one keeps its own notes. Slices run down the side. You see what comes first and what can wait. You name the slices: "next" and "later", releases, goals, or anything else.
-- **A story map stays small.** A map with 100 or more cards is too large to read, and a tool that hides cards does not fix that. So the map has no tags, filters or search. Put less detail further out instead: the next few Sprints need cards, and later work needs only activities and steps.
-- **Every change can be reviewed.** A person, a script or an AI agent edits the card files. `git diff` shows each change before you commit it.
+- **Your own statuses.** You list the statuses your team uses, such as `blocked`, `committed` and `waiting`.
+- **The story map shows the whole product.** Activities run across the top, with the steps of each activity below them. Slices run down the side, so you see what comes first and what can wait.
+- **A story map stays small.** A map with 100 or more cards is too large to read. Put less detail further out: the next few Sprints need cards, and later work needs only activities and steps.
 
 ## Install
 
@@ -51,13 +60,15 @@ Run each command from this repository's folder. `--dir` names your backlog folde
 npm run check -- --dir ../my-project/docs/backlog
 ```
 
+`check` tells you when a card or a vision file breaks [the card format](docs/card-format.md) or [the vision format](docs/vision-format.md). It exits with an error, so it can run in a quality gate.
+
 ```bash
 npm run map -- --dir ../my-project/docs/backlog
 ```
 
 Each command builds the tools first, so it always runs the code in your copy.
 
-The map opens at `http://127.0.0.1:5180`. Select **Vision board** at the top to see the vision board. Each page reloads when a file changes. Stop it with Ctrl-C.
+The map opens at `http://127.0.0.1:5180`. Select **Product vision** at the top to see the vision board and the product boxes. Each page reloads when a file changes. Stop it with Ctrl-C.
 
 Options:
 
@@ -74,11 +85,7 @@ How to install the skills is not settled yet.
 
 ## Roadmap
 
-The roadmap is a story map of this product, kept as cards in [docs/backlog](docs/backlog).
-
-![The story map of this product](docs/story-map.png)
-
-`npm run map` serves it. `npm run screenshot` saves a new copy of this picture.
+The roadmap is the [story map](https://mlevison.github.io/product-owner-tools/map/) of this product. `npm run map` serves it on your own computer.
 
 ## Develop
 
@@ -88,7 +95,7 @@ npm run verify
 
 `verify` runs the type check, ESLint, Prettier, the tests, the build, the demo build and `po-tools check` on this repository's own backlog. Each fails on a warning.
 
-`npm run demo` serves the online demo locally. A push to `main` publishes it to GitHub Pages.
+`npm run demo` serves the online demo locally. A push to `main` publishes the demo, the product vision and the story map to GitHub Pages.
 
 ## License
 

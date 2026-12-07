@@ -2,14 +2,14 @@
 
 A backlog is a folder of Markdown files. Each file is one backlog item, called a **card**. `po-tools check` holds every card to the rules below, and `po-tools map` draws the cards as a story map.
 
-This is version 1.5 of the format.
+This is version 1.1 of the format. It builds on the card format of Mario Melo's [pbl-skills](https://github.com/mariomelo/pbl-skills), taken as version 1.0.
 
 ## The folder
 
 - The backlog folder holds the cards. The default is `docs/backlog/`.
 - Cards can be in subfolders, at any depth. Use a subfolder to keep the cards of a large item together. Every `.md` file in the backlog folder and its subfolders is a card.
 - The tools skip folders whose name starts with a dot, such as `.obsidian` and `.trash`.
-- A finished card moves into a folder named `done`, such as `done/` or `payments/done/`. This keeps finished cards out of the way. The `done` property, not the folder, says the card is finished. A card in a `done` folder must have `done`, and a card with `done` must be in a `done` folder.
+- The `done` property says a card is finished. The folder does not. A finished card can move into a folder named `done`, such as `done/` or `payments/done/`, to keep it out of the way.
 - The filename is a lowercase slug, for example `self-service-export.md`. The filename has no number, so a change of order never renames a file.
 - Each filename is used once in the whole backlog, subfolders included. Other cards name a card by its filename without `.md`.
 - The backlog folder also holds [`story-map.yml`](#story-mapyml).

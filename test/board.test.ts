@@ -117,6 +117,7 @@ describe('checkVision', () => {
 	it('passes a backlog with no vision board', () => {
 		expect(checkVision('vision', memoryFileStore(new Map()))).toEqual({
 			hasBoard: false,
+			boxCount: 0,
 			problems: []
 		});
 	});

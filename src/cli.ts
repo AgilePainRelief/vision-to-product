@@ -9,7 +9,7 @@ const USAGE = `Usage: po-tools <command> [--dir <backlog folder>] [--port <numbe
 
 Commands:
   check   Check every card against the card format, and the vision files against the vision format
-  map     Serve the story map and vision board at http://${DEFAULT_HOST}:${DEFAULT_PORT}; drag a card to move it
+  map     Serve the product vision and story map at http://${DEFAULT_HOST}:${DEFAULT_PORT}; drag a card to move it
 
 Options:
   --dir   The backlog folder (default: docs/backlog)
@@ -38,11 +38,10 @@ if (values.help || !command) {
 		console.log(`Backlog: ${backlog.cardCount} cards follow the rules.`);
 	}
 	if (vision.problems.length > 0) {
-		console.error(
-			`Vision board: ${vision.problems.length} problem(s)\n${vision.problems.join('\n')}`
-		);
-	} else if (vision.hasBoard) {
-		console.log('Vision board: follows the rules.');
+		console.error(`Vision: ${vision.problems.length} problem(s)\n${vision.problems.join('\n')}`);
+	} else {
+		if (vision.hasBoard) console.log('Vision board: follows the rules.');
+		if (vision.boxCount > 0) console.log(`Product boxes (${vision.boxCount}): follow the rules.`);
 	}
 	if (backlog.problems.length > 0 || vision.problems.length > 0) process.exit(1);
 } else if (command === 'map') {

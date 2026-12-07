@@ -25,7 +25,7 @@ The file format is in `docs/vision-format.md` of the po-tools repository. `po-to
    Write the agreed wording into `docs/vision/board.md` exactly as agreed. What the group cannot settle goes in the box as a line starting "Open:", to test later. A box is done when it holds agreed wording or an "Open:" line, and the Product Owner has confirmed it.
 
 4. **Close on the whole board.**
-   Run `po-tools check`. Show the board with `po-tools map` and its Vision board page. End with the open questions and a suggestion for when the group revisits the board. Not a summary of the conversation.
+   Run `po-tools check`. Show the board with `po-tools map` and its Product vision page. End with the open questions and a suggestion for when the group revisits the board. Not a summary of the conversation.
 
 ## Boxes
 

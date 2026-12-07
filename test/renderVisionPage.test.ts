@@ -1,0 +1,141 @@
+import { describe, expect, it } from 'vitest';
+import { memoryFileStore } from '../src/backlog/fileStore.ts';
+import { escapeHtml } from '../src/map/render.ts';
+import { BOARD_BOXES, readBoard } from '../src/vision/board.ts';
+import { readBoxes } from '../src/vision/box.ts';
+import { renderVisionPage } from '../src/vision/renderVisionPage.ts';
+
+function visionPage(entries: Record<string, string>): string {
+	const files = memoryFileStore(new Map(Object.entries(entries)));
+	return renderVisionPage(readBoard('vision', files), readBoxes('vision', files), 'vision');
+}
+
+function page(text: string | null): string {
+	return visionPage(text === null ? {} : { 'vision/board.md': text });
+}
+
+describe('renderVisionPage', () => {
+	it('shows each box with its text as formatted Markdown', () => {
+		const html = page('## Vision\n\nCooking at **home** is easy.\n');
+		expect(html).toMatch(/<section class="box vision">\s*<h2>Vision<\/h2>/);
+		expect(html).toContain('<p>Cooking at <strong>home</strong> is easy.</p>');
+	});
+
+	it('shows the prompt of an empty box', () => {
+		expect(page('## Vision\n')).toMatch(
+			/<section class="box product">\s*<h2>Product<\/h2>\s*<p class="prompt">/
+		);
+	});
+
+	it('shows no prompt in a box with text', () => {
+		expect(page('## Vision\n\nEasy.\n')).not.toMatch(
+			/<section class="box vision">\s*<h2>Vision<\/h2>\s*<p class="prompt">/
+		);
+	});
+
+	it('is called Product vision', () => {
+		const html = page(null);
+		expect(html).toContain('<title>Product vision</title>');
+		expect(html).toContain('<h1>Product vision</h1>');
+		expect(html).toContain('<span aria-current="page">Product vision</span>');
+	});
+
+	it('heads the board section Vision board', () => {
+		expect(page('## Vision\n')).toContain('<h2 class="tool">Vision board</h2>');
+		expect(page(null)).toContain('<h2 class="tool">Vision board</h2>');
+	});
+
+	it('uses the title of the board', () => {
+		expect(page('# Recipe Box\n\n## Vision\n')).toContain('<h1>Recipe Box</h1>');
+	});
+
+	it('escapes HTML in the text', () => {
+		const html = page('# <b>Box</b>\n\n## Needs\n\n<script>alert(1)</script>\n');
+		expect(html).not.toContain('<script>alert(1)</script>');
+		expect(html).toContain('&lt;b&gt;Box&lt;/b&gt;');
+	});
+
+	it('shows a blank board with every prompt when there is no board file', () => {
+		const html = page(null);
+		for (const { name, prompt } of BOARD_BOXES) {
+			expect(html).toContain(`<h2>${name}</h2>`);
+			expect(html).toContain(escapeHtml(prompt));
+		}
+	});
+
+	it('offers to create the board file when there is none', () => {
+		const html = page(null);
+		expect(html).toContain('<button type="button" class="create-board">');
+		expect(html).toContain('<code>vision/board.md</code>');
+		expect(html).toContain('## Business Goals');
+	});
+
+	it('offers no create button when the board file exists', () => {
+		expect(page('## Vision\n')).not.toContain('class="create-board"');
+	});
+
+	it('links back to the story map', () => {
+		expect(page(null)).toContain('<a href="/">Story map</a>');
+	});
+});
+
+describe('renderVisionPage with product boxes', () => {
+	it('shows the photo of a box', () => {
+		const html = visionPage({
+			'vision/box.md': '# Recipe Box\n\n![Our box](box.png)\n',
+			'vision/box.png': ''
+		});
+		expect(html).toContain('<img src="/vision/box.png" alt="Our box">');
+		expect(html).toContain('<figcaption>Recipe Box</figcaption>');
+	});
+
+	it('shows an empty frame with a prompt when the photo is missing', () => {
+		const html = visionPage({ 'vision/box.md': '![](box.png)\n' });
+		expect(html).toContain(
+			'<div class="frame"><p class="prompt">Add a photo of your box</p></div>'
+		);
+		expect(html).not.toContain('<img');
+	});
+
+	it('shows an empty frame with a prompt when there is no box file', () => {
+		const html = page(null);
+		expect(html).toContain('<p class="prompt">Add a photo of your box</p>');
+		expect(html).toContain('<code>vision/box.md</code>');
+	});
+
+	it('shows a box with no board', () => {
+		const html = visionPage({ 'vision/box.md': '![](box.png)\n', 'vision/box.png': '' });
+		expect(html).toContain('<img src="/vision/box.png"');
+		expect(html).toContain('class="create-board"');
+	});
+
+	it('shows each box and marks the chosen box', () => {
+		const html = visionPage({
+			'vision/box.md': '# Team A\n',
+			'vision/box-team-b.md': '# Team B\n'
+		});
+		expect(html).toMatch(
+			/<figure class="product-box chosen">[\s\S]*Team A <span class="chosen-label">Chosen<\/span>/
+		);
+		expect(html).toMatch(/<figure class="product-box">[\s\S]*<figcaption>Team B<\/figcaption>/);
+	});
+
+	it('marks no box as chosen when there is only one', () => {
+		expect(visionPage({ 'vision/box.md': '# Team A\n' })).not.toContain('class="chosen-label"');
+	});
+
+	it('names a box by its file when it has no title', () => {
+		expect(visionPage({ 'vision/box-team-b.md': '' })).toContain(
+			'<figcaption>box-team-b.md</figcaption>'
+		);
+	});
+
+	it('escapes HTML in the title and the image', () => {
+		const html = visionPage({
+			'vision/box.md': '# <b>Box</b>\n\n![<i>](a"b.png)\n',
+			'vision/a"b.png': ''
+		});
+		expect(html).toContain('&lt;b&gt;Box&lt;/b&gt;');
+		expect(html).toContain('<img src="/vision/a%22b.png" alt="&lt;i&gt;">');
+	});
+});

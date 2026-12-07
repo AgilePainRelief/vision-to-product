@@ -1,4 +1,4 @@
-// Serves the story map and the vision board on localhost, and reloads them when a file changes.
+// Serves the story map and the vision page on localhost, and reloads them when a file changes.
 // Dragging an item writes its type, parent, slice and rank.
 
 import { type FSWatcher, existsSync, readFileSync, watch } from 'node:fs';
@@ -21,7 +21,8 @@ import {
 	visionDirOf,
 	visionStatement
 } from '../vision/board.ts';
-import { renderBoardPage } from '../vision/renderBoard.ts';
+import { isPhotoName, readBoxes } from '../vision/box.ts';
+import { renderVisionPage } from '../vision/renderVisionPage.ts';
 import { CARD_PATH, CLIENT_SCRIPT_PATH, MAP_PATH, VISION_PATH, renderPage } from './render.ts';
 import { renderCard } from './renderCard.ts';
 import { buildStoryMap } from './storyMap.ts';
@@ -31,6 +32,13 @@ export const DEFAULT_PORT = 5180;
 const MAX_BODY_BYTES = 10_000;
 const RELOAD_DELAY_MS = 150;
 const CLIENT_SCRIPT = join(import.meta.dirname, 'client', 'mapClient.js');
+const PHOTO_CONTENT_TYPES: Record<string, string> = {
+	png: 'image/png',
+	jpg: 'image/jpeg',
+	jpeg: 'image/jpeg',
+	gif: 'image/gif',
+	webp: 'image/webp'
+};
 
 export interface MapServerOptions {
 	backlogDir: string;
@@ -126,7 +134,20 @@ export function startMapServer(options: MapServerOptions): Server {
 
 	function handleVision(response: ServerResponse): void {
 		const board = readBoard(visionDir, diskFileStore);
-		send(response, 200, 'text/html', renderBoardPage(board, join(visionDir, BOARD_FILE)));
+		const boxes = readBoxes(visionDir, diskFileStore);
+		send(response, 200, 'text/html', renderVisionPage(board, boxes, visionDir));
+	}
+
+	function handlePhoto(response: ServerResponse, name: string): void {
+		const path = join(visionDir, name);
+		if (!isPhotoName(name) || !existsSync(path))
+			return send(response, 404, 'text/plain', 'Not found');
+		const extension = name.slice(name.lastIndexOf('.') + 1).toLowerCase();
+		response.writeHead(200, {
+			'content-type': PHOTO_CONTENT_TYPES[extension] ?? 'application/octet-stream',
+			'x-content-type-options': 'nosniff'
+		});
+		response.end(readFileSync(path));
 	}
 
 	const server = createServer((request, response) => {
@@ -142,6 +163,9 @@ export function startMapServer(options: MapServerOptions): Server {
 			if (request.method !== 'GET') return send(response, 405, 'text/plain', 'Method not allowed');
 			if (pathname === MAP_PATH) return handlePage(response);
 			if (pathname === VISION_PATH) return handleVision(response);
+			if (pathname.startsWith(`${VISION_PATH}/`)) {
+				return handlePhoto(response, decodeURIComponent(pathname.slice(VISION_PATH.length + 1)));
+			}
 			if (pathname === CLIENT_SCRIPT_PATH) {
 				return send(response, 200, 'text/javascript', readFileSync(CLIENT_SCRIPT, 'utf8'));
 			}

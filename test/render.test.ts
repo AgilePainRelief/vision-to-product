@@ -76,17 +76,13 @@ describe('renderPage', () => {
 		);
 	});
 
-	it('links to the vision board', () => {
-		expect(page([pay])).toContain('<a href="/vision">Vision board</a>');
+	it('marks the drag tip so a read-only page can remove it', () => {
+		expect(page([pay])).toContain('<span class="drag-tip"> Drag any item to move it.</span>');
 	});
 
-	it('links to Agile Pain Relief for more about story mapping', () => {
-		expect(page([pay])).toContain('href="https://agilepainrelief.com/glossary/story-mapping/"');
-	});
-
-	it('credits Jeff Patton for story mapping', () => {
+	it('links to the product vision, before the story map', () => {
 		expect(page([pay])).toContain(
-			'<a href="https://www.jpattonassociates.com/the-new-backlog/">Jeff Patton</a>'
+			'<nav class="pages"><a href="/vision">Product vision</a><span aria-current="page">Story map</span></nav>'
 		);
 	});
 

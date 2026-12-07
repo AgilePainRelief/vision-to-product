@@ -34,8 +34,8 @@ export const BASE_STYLE = `	:root {
 `;
 
 const PAGES = [
-	{ path: MAP_PATH, label: 'Story map' },
-	{ path: VISION_PATH, label: 'Vision board' }
+	{ path: VISION_PATH, label: 'Product vision' },
+	{ path: MAP_PATH, label: 'Story map' }
 ];
 
 export function pageNav(currentPath: string): string {
@@ -210,7 +210,7 @@ ${BASE_STYLE}
 ${pageNav(MAP_PATH)}
 <h1>Story map</h1>
 ${visionStatement(vision)}
-<p class="legend"><span>${storyMap.stories.length} stories. Drag any item to move it.</span><span><span class="swatch" style="background: var(--activity)"></span>Activity</span><span><span class="swatch" style="background: var(--step)"></span>User step</span><span><span class="swatch" style="background: var(--story)"></span>Story</span>${statusLegend(storyMap.statuses)}</p>
+<p class="legend"><span>${storyMap.stories.length} stories.<span class="drag-tip"> Drag any item to move it.</span></span><span><span class="swatch" style="background: var(--activity)"></span>Activity</span><span><span class="swatch" style="background: var(--step)"></span>User step</span><span><span class="swatch" style="background: var(--story)"></span>Story</span>${statusLegend(storyMap.statuses)}</p>
 <div class="map">${backbone(storyMap, items)}${sliceRows}</div>
 ${aboutFooter(`Story mapping comes from <a href="${PATTON_STORY_MAP}">Jeff Patton</a>. ${learnMore('story mapping', 'story-mapping')}`)}
 <p class="drop-hint" hidden></p>

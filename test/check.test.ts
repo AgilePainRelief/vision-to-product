@@ -139,15 +139,13 @@ describe('checkBacklog', () => {
 		);
 	});
 
-	it('reports a done card outside a done folder', () => {
-		expect(problemsAfter('pay-by-card.md', 'rank: 10', 'rank: 10\ndone: 2026-12-01')).toEqual([
-			expect.stringMatching(/pay-by-card\.md: is done; move it into a "done" folder/)
-		]);
+	it('passes a done card outside a done folder', () => {
+		expect(problemsAfter('pay-by-card.md', 'rank: 10', 'rank: 10\ndone: 2026-12-01')).toEqual([]);
 	});
 
-	it('reports an active card in a done folder', () => {
-		expect(problemsAfter('done/welcome-email.md', 'done: 2026-11-20\n', '')).toContainEqual(
-			expect.stringMatching(/welcome-email\.md: is in a "done" folder but is not done/)
+	it('does not report an active card in a done folder for its folder', () => {
+		expect(problemsAfter('done/welcome-email.md', 'done: 2026-11-20\n', '')).not.toContainEqual(
+			expect.stringMatching(/"done" folder/)
 		);
 	});
 

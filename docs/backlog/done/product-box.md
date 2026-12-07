@@ -4,6 +4,7 @@ parent: "[[product-vision]]"
 slice: next
 rank: 20
 status: refined
+done: 2026-12-07
 ---
 
 ## Card
@@ -19,7 +20,13 @@ A Product Box kept as a file next to the cards: one photo of the box people drew
 - The tool shows that one image, flat. No 3D, no rotation, no separate front and back.
 - The drawing usually shows the problem state and the benefit people gain when they use the product well. That is guidance for the people who draw, not something the tool checks.
 - A team chooses which vision tools to use. A box without a board is valid, and so is a board without a box. The point is to make people think about the choice.
-- A workshop with several groups has one box file per group, such as `box-team-a.md`. The Product Owner marks the box they choose.
+- A workshop with several groups has one box file per group, such as `box-team-a.md`. The Product Owner marks the box they choose by renaming its file to `box.md`. No front matter is needed, so the vision files stay free of it.
+- The product box comes from Luke Hohmann's Innovation Games. The Vision page credits him and links to the APR vision glossary page, which covers Product Box.
+- Our own box uses two hand drawings. The "before" drawing is `apr-graphics/GenAI/ai-human-collaboration-failure-clean.png`: the AI has "??" in its bubble, and two people each picture something different, back to back.
+- The tagline on our box: "See the same picture. Build the same product (with or without AI)".
+- The benefit lines on our box: "Less text to read. One picture to share.", "A picture your team comes back to and talks about." and "Show stakeholders which part of their strategy is being built."
+- The "after" drawing is `apr-graphics/GenAI/ai-human-collaboration-success.png`: a story map with "Product Vision" on a monitor, the two people under it sharing one thought bubble, and the AI linked to the same bubble.
+- The box front is `apr-graphics/GenAI/product-owner-tools-box.png`, rendered with headless Chrome from a working HTML file outside the repo.
 
 ## Confirmation
 

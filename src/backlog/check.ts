@@ -1,6 +1,6 @@
 // Lists every way the backlog breaks the card format in docs/card-format.md.
 
-import { basename, relative, sep } from 'node:path';
+import { basename } from 'node:path';
 import { diskFileStore } from './diskFileStore.ts';
 import {
 	type Card,
@@ -19,7 +19,6 @@ import {
 	typeOf
 } from './cards.ts';
 
-const DONE_FOLDER = 'done';
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TEXT_PROPERTIES = ['title', 'type', 'slice', 'status'];
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -105,13 +104,6 @@ function checkGoals(entries: SliceEntry[], problems: string[]): void {
 			problems.push(`${STORY_MAP_FILE}: the goal for "${String(name)}" must be text`);
 		}
 	}
-}
-
-function checkDoneFolder(card: Card, backlogDir: string, report: Report): void {
-	const folders = relative(backlogDir, card.path).split(sep).slice(0, -1);
-	const inDoneFolder = folders.includes(DONE_FOLDER);
-	if (card.isDone && !inDoneFolder) report(`is done; move it into a "${DONE_FOLDER}" folder`);
-	if (!card.isDone && inDoneFolder) report(`is in a "${DONE_FOLDER}" folder but is not done`);
 }
 
 function isDate(value: unknown): boolean {
@@ -253,7 +245,6 @@ export function checkBacklog(backlogDir: string): CheckResult {
 		const report: Report = (message) => problems.push(`${card.path}: ${message}`);
 		if (!SLUG.test(idOf(card.path))) report('filename must be a lowercase slug');
 		if (card.parseError) report(`front matter is not valid YAML: ${card.parseError}`);
-		checkDoneFolder(card, backlogDir, report);
 		if (!isPlainObject(card.frontMatter)) {
 			if (!card.parseError) report('front matter is missing or is not a set of properties');
 			continue;

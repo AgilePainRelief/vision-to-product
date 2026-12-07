@@ -37,3 +37,24 @@ Every household cooks a good meal at home on a busy weeknight.
 
 ## Business Goals
 ```
+
+## The product box
+
+The product box comes from Luke Hohmann's [Innovation Games](https://www.innovationgames.com/resources/innovation-games-book/). A group draws the box that would sell the product, on paper or in Miro or Mural. The drawing usually shows the problem people have, and the benefit they gain when they use the product well. Learn more about product vision at [Agile Pain Relief](https://agilepainrelief.com/glossary/vision/).
+
+- A box is a file in the `vision` folder: `box.md`, or `box-` plus a name, such as `box-team-a.md`.
+- `box.md` is the chosen box. In a workshop, each group writes its own `box-` file. The Product Owner chooses a box by renaming its file to `box.md`.
+- The file has no front matter.
+- An optional `# ` heading names the box. Without one, the map shows the file name.
+- The file links to one photo of the box, with a Markdown image link: `![Our box](box.png)`.
+- The photo sits in the `vision` folder, next to the box file. It is a `.png`, `.jpg`, `.jpeg`, `.gif` or `.webp` file.
+- The map shows the photo flat, as it is.
+- A box file with no image link is allowed. The map shows an empty frame with the prompt "Add a photo of your box". A link to a photo that is not there breaks the rules.
+- Other text in the file is allowed. The map does not show it.
+- With several box files, the map shows each one and marks the chosen box.
+
+```markdown
+# Recipe Box
+
+![The Recipe Box product box](box.png)
+```

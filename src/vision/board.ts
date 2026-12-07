@@ -2,6 +2,7 @@
 
 import { type Section, splitSections } from '../backlog/cards.ts';
 import { type FileStore, joinPath } from '../backlog/fileStore.ts';
+import { boxProblems, readBoxes } from './box.ts';
 
 export const BOARD_FILE = 'board.md';
 const TITLE = /^# (.+)$/m;
@@ -78,15 +79,21 @@ export function boardProblems(board: Board): string[] {
 
 export interface VisionCheckResult {
 	hasBoard: boolean;
+	boxCount: number;
 	problems: string[];
 }
 
 export function checkVision(visionDir: string, files: FileStore): VisionCheckResult {
 	const board = readBoard(visionDir, files);
-	if (board === null) return { hasBoard: false, problems: [] };
+	const boxes = readBoxes(visionDir, files);
+	const located = (path: string) => (message: string) => `${path}: ${message}`;
 	return {
-		hasBoard: true,
-		problems: boardProblems(board).map((message) => `${board.path}: ${message}`)
+		hasBoard: board !== null,
+		boxCount: boxes.length,
+		problems: [
+			...(board === null ? [] : boardProblems(board).map(located(board.path))),
+			...boxes.flatMap((box) => boxProblems(box).map(located(box.path)))
+		]
 	};
 }
 
