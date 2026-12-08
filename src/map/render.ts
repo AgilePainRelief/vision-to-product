@@ -167,6 +167,7 @@ ${BASE_STYLE}
 	.lane, .cell, .slice { box-sizing: border-box; padding: 12px var(--gutter) 12px 0; border-bottom: 1px solid var(--hairline); }
 	.corner { grid-row: span 2; }
 	.activity-lane { border-bottom: 0; }
+	.map + .about { border-top: 0; }
 	.note { display: flex; flex-direction: column; justify-content: center; min-height: 64px; box-sizing: border-box; padding: 10px 12px; border-radius: var(--radius); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.08); overflow-wrap: anywhere; }
 	a.note { text-decoration: none; cursor: grab; }
 	a.note:hover, a.note:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
