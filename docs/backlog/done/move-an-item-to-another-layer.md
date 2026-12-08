@@ -1,8 +1,8 @@
 ---
 title: Move an item to another layer
-parent: "[[story-map]]"
+parent: "[[map-the-work]]"
 slice: next
-rank: 90
+rank: 40
 status: refined
 done: 2026-12-04
 ---

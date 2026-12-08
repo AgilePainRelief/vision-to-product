@@ -1,8 +1,8 @@
 ---
 title: Every item is a card file
-parent: "[[story-map]]"
+parent: "[[map-the-work]]"
 slice: next
-rank: 70
+rank: 20
 status: refined
 ---
 

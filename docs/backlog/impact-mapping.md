@@ -1,8 +1,8 @@
 ---
 title: Consider impact mapping
-parent: "[[other-tools]]"
+parent: "[[map-the-work]]"
 slice: later
-rank: 90
+rank: 10
 status: raw
 ---
 

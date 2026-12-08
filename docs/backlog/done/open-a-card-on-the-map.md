@@ -1,8 +1,8 @@
 ---
 title: Open a card on the map
-parent: "[[story-map]]"
+parent: "[[change-a-card]]"
 slice: next
-rank: 20
+rank: 10
 status: refined
 done: 2026-12-05
 ---

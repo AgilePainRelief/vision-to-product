@@ -1,6 +1,6 @@
 ---
 title: Consider example mapping
-parent: "[[other-tools]]"
+parent: "[[refine-together]]"
 slice: later
 rank: 10
 status: raw

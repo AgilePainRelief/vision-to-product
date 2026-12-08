@@ -1,6 +1,6 @@
 ---
 title: Product Box
-parent: "[[product-vision]]"
+parent: "[[describe-the-product]]"
 slice: next
 rank: 20
 status: refined

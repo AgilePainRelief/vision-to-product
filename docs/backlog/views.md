@@ -1,12 +1,12 @@
 ---
-title: Views
+title: See the work
 type: activity
 rank: 40
 ---
 
 ## Card
 
-A view brings together the tools that help with one activity.
+Show everyone the same picture of the work, and work on it together.
 
 ## Conversation
 

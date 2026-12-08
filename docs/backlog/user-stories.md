@@ -1,12 +1,12 @@
 ---
-title: User stories
+title: Refine the work
 type: activity
-rank: 20
+rank: 30
 ---
 
 ## Card
 
-Work on one story: open it, read it and change it.
+Work on one story: open it, read it, change it and agree its rules.
 
 ## Conversation
 

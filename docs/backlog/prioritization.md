@@ -1,8 +1,8 @@
 ---
 title: Prioritization
-parent: "[[other-tools]]"
+parent: "[[order-the-work]]"
 slice: later
-rank: 80
+rank: 10
 status: raw
 ---
 

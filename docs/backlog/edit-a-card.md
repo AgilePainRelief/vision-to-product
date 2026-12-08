@@ -1,8 +1,8 @@
 ---
 title: Edit a card
-parent: "[[user-stories]]"
+parent: "[[change-a-card]]"
 slice: next
-rank: 10
+rank: 20
 status: refined
 ---
 

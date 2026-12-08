@@ -1,8 +1,8 @@
 ---
 title: Backlog refinement view
-parent: "[[views]]"
+parent: "[[refine-together]]"
 slice: later
-rank: 10
+rank: 20
 status: raw
 ---
 

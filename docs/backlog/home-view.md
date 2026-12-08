@@ -1,8 +1,8 @@
 ---
 title: Home view
-parent: "[[views]]"
-slice: next
-rank: 5
+parent: "[[view-the-work]]"
+slice: later
+rank: 10
 status: raw
 ---
 

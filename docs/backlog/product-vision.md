@@ -1,12 +1,12 @@
 ---
-title: Product Vision
+title: Vision
 type: activity
-rank: 5
+rank: 10
 ---
 
 ## Card
 
-Tools that help a team create and share its Product Vision, kept as files next to the backlog.
+Agree why the product exists, who it is for and which goals it serves.
 
 ## Conversation
 

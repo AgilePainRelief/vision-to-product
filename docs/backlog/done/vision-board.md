@@ -1,6 +1,6 @@
 ---
 title: Product Vision Board
-parent: "[[product-vision]]"
+parent: "[[describe-the-product]]"
 slice: next
 rank: 10
 status: refined

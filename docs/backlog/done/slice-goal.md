@@ -1,8 +1,8 @@
 ---
 title: A goal for each slice
-parent: "[[story-map]]"
+parent: "[[map-the-work]]"
 slice: next
-rank: 40
+rank: 60
 status: refined
 done: 2026-12-06
 ---

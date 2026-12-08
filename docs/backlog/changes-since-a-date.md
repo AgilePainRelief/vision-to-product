@@ -1,8 +1,8 @@
 ---
 title: Changes since a date
-parent: "[[story-map]]"
-slice: next
-rank: 50
+parent: "[[view-the-work]]"
+slice: later
+rank: 20
 status: raw
 ---
 

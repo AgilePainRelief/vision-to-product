@@ -1,8 +1,8 @@
 ---
 title: Stories with no slice
-parent: "[[story-map]]"
+parent: "[[map-the-work]]"
 slice: next
-rank: 80
+rank: 50
 status: refined
 done: 2026-12-06
 ---

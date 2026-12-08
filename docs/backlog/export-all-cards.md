@@ -1,8 +1,8 @@
 ---
 title: Export all cards
-parent: "[[story-map]]"
+parent: "[[view-the-work]]"
 slice: later
-rank: 20
+rank: 30
 status: raw
 ---
 

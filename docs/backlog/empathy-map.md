@@ -1,8 +1,8 @@
 ---
 title: Consider an empathy map
-parent: "[[other-tools]]"
+parent: "[[know-the-users]]"
 slice: later
-rank: 60
+rank: 20
 status: raw
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: Hosted Workshop Rooms
-parent: "[[story-map]]"
+parent: "[[run-a-workshop]]"
 slice: later
 rank: 10
 status: raw

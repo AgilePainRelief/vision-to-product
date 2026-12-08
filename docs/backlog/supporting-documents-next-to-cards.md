@@ -1,8 +1,8 @@
 ---
 title: Supporting documents next to cards
-parent: "[[story-map]]"
+parent: "[[map-the-work]]"
 slice: next
-rank: 100
+rank: 30
 status: refined
 ---
 

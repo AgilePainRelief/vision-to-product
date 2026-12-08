@@ -1,8 +1,8 @@
 ---
 title: Update the map in place
-parent: "[[user-stories]]"
+parent: "[[change-a-card]]"
 slice: next
-rank: 20
+rank: 30
 status: raw
 ---
 

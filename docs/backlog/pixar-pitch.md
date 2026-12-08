@@ -1,8 +1,8 @@
 ---
 title: Pixar Pitch
-parent: "[[product-vision]]"
+parent: "[[describe-the-product]]"
 slice: later
-rank: 10
+rank: 30
 status: raw
 ---
 

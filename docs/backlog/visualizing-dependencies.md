@@ -1,8 +1,8 @@
 ---
 title: Visualizing dependencies
-parent: "[[other-tools]]"
+parent: "[[order-the-work]]"
 slice: later
-rank: 70
+rank: 20
 status: raw
 ---
 

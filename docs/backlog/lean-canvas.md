@@ -1,6 +1,6 @@
 ---
 title: Lean Canvas
-parent: "[[other-tools]]"
+parent: "[[describe-the-product]]"
 slice: later
 rank: 40
 status: raw
