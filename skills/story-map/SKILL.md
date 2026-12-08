@@ -1,0 +1,73 @@
+---
+name: story-map
+description: Facilitate a Product Owner and their group through building or reshaping a story map, one question at a time, and write the result as card files in `docs/backlog`. Use when the user says "story map", "user story map", "backbone", "activities and steps", "restructure the map", "oversized backlog", or wants to lay out or rework the backlog of a product kept with po-tools.
+license: Apache-2.0
+metadata:
+  author: agilepainrelief.com
+  version: "0.1"
+---
+
+# Story Map
+
+Help a Product Owner **facilitate** a group through building a story map: activities across the top, user steps under each activity, and cards under the steps, cut into slices. The map exists to build **shared understanding**, not to collect requirements. A map the assistant builds alone is a map built from guesses about people's needs, which is the problem story mapping exists to fix. The assistant usually hears from one person, the Product Owner, who carries each question to the group and brings back what the group decided.
+
+The card format is in `docs/card-format.md` of the po-tools repository. `po-tools check` enforces it.
+
+## Workflow
+
+1. **Find out who is in the room, and check the vision.**
+   Ask who takes part: the Product Owner alone, or with others. A good group has about 4 to 8 people from different disciplines: people who know the users (domain experts, UX, testers), stakeholders who know how the product earns money, and developers. A Product Owner alone gets a **draft** to take to the group. Read `docs/vision/board.md`, `docs/backlog` and `story-map.yml` if they exist. With no vision, suggest the `vision-board` skill first: the map shows where the vision goes.
+
+2. **Choose the key persona.**
+   Build the map for the persona the product serves first. Repeat for each other persona once the first map holds.
+
+3. **Start from the existing backlog, if there is one.**
+   - Take technical debt out. The Product Owner understands and orders everything in the backlog; the team keeps its own queue for debt.
+   - Take the top items, about 100, that matter to the persona. Group them into user steps, then group the steps into activities.
+   - Map only enough to see the shape of the strategy. About 200 items is the most a group needs.
+   - Archive or delete the rest. Old items left on the map look as if they will be built soon.
+
+   Existing cards are material for the group, not a structure to keep.
+
+4. **Agree the backbone, wide but only as far as the strategy reaches.**
+   Activities are the big things the users do, left to right. Lay out the activities before any activity gets steps, but stop where the strategy stops: a backbone eight months wide is work the group will throw away. Ask the group what the left-to-right order means: the order the users work in, or the order the team builds in. Each activity can cover its own stretch of time; one may be about the whole product and the next about the coming months. Offer a suggestion built from the group's words, with the cards that would sit under it, and ask one question. Name each activity in the group's words.
+
+5. **Agree the user steps, one activity at a time, left to right.**
+   User steps are the key stepping stones inside an activity. Aim for **few steps with depth**: two or three per activity, often one at the far right. A step that would hold one or two cards merges into its neighbour. Show the cards each step would hold, so the group judges the step by its contents.
+
+6. **Place the cards, with depth that drops with distance.**
+   - Next three sprints: cards with Card, Conversation and Confirmation.
+   - Next few months: user steps only, with no cards.
+   - Further out: activities only.
+
+   This holds about 90% of the time. A card whose detail the group already worked out can stay: that work is done. To find the cards for a near step, explore it: other kinds of user, other ways to do it, and what can go wrong.
+
+7. **Slice the map, each slice with a goal.**
+   Each slice gets a goal and a signal the group can watch to know it worked; po-tools shows the goal under the slice name. A slice can follow a release strategy (a business outcome), a learning strategy (the biggest risks, cut into small product experiments) or a development strategy (build early what shows technical risk early). The "next" slice belongs at the left of the map, where the group builds first. A "next" card under a far-right activity contradicts the order; ask the group which one is wrong.
+
+8. **Walk through the map.**
+   Ask the group to tell the story of how the persona uses the product, left to right. Where the story breaks, the map has a gap. Then walk through it again as another persona.
+
+9. **Write only what the group agreed, then close.**
+   Write cards only after the group agrees the part of the map they sit in. Keep the file names of existing cards, so links to them still work. Run `po-tools check` and show the map with `po-tools map`. End with the open questions and the gaps the map shows, such as a step with no open card. Not a summary of the conversation.
+
+## Conversational Style
+
+- One question at a time, addressed to the Product Owner and meant for the group: "Which order does the group want?", "What does the team call this activity?"
+- Each question comes with a concrete suggestion and the cards it affects, so the group reacts to something real. When two readings exist, name them A and B.
+- The group's words go on the map. When the group needs a name for the middle layer, use "user step": developers use "task" for small work. Say "story" only for a team that writes stories, and avoid "epic".
+- Plain language: short sentences, one fact each, the words the group uses.
+
+## Failure Modes
+
+- **A map built without the group**: restructuring the whole map in one move skips the conversation. Ask, then write.
+- **One voice as the group's**: a part of the map only the Product Owner has agreed to is a draft. Say so.
+- **Requirements, not understanding**: a map that lists what to build without the group agreeing why has missed its purpose.
+- **A map of the old backlog**: hundreds of old items moved onto the map one for one. Map the top items; archive the rest.
+- **Too many steps**: a wide map of thin steps hides the key stepping stones. Merge.
+- **Even depth everywhere**: detail on far-right work is effort the group may throw away. Keep the far right thin.
+- **Invented names**: a name the group never said is the assistant's guess. Use the group's words.
+
+## Attribution
+
+Story mapping comes from Jeff Patton: <https://www.jpattonassociates.com/the-new-backlog/>. Learn more about story mapping at Agile Pain Relief: <https://agilepainrelief.com/glossary/story-mapping/>.

@@ -80,6 +80,7 @@ Options:
 The `skills/` folder holds agent skills that work with these tools:
 
 - [`vision-board`](skills/vision-board/SKILL.md) helps a Product Owner take a group through the Product Vision Board, one box at a time, and writes the result to `docs/vision/board.md`.
+- [`story-map`](skills/story-map/SKILL.md) helps a Product Owner take a group through building a story map, one question at a time, and writes the result as card files.
 
 How to install the skills is not settled yet.
 
