@@ -1,8 +1,8 @@
 ---
 title: Debt tracker
 parent: "[[view-the-work]]"
-slice: later
-rank: 40
+slice: next
+rank: 10
 status: raw
 ---
 

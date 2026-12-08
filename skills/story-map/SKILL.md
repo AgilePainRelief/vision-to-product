@@ -72,6 +72,7 @@ The card format is in `docs/card-format.md` of the po-tools repository. `po-tool
 - **Too many steps**: a wide map of thin steps hides the key stepping stones. Merge.
 - **Even depth everywhere**: detail on far-right work is effort the group may throw away. Keep the far right thin.
 - **Invented names**: a name the group never said is the assistant's guess. Use the group's words.
+- **Steady work as a card**: work on a cadence, such as "send the newsletter every two weeks", never ends, so its card is never done. Keep the cadence off the map. Each single delivery from it ends, such as the topic of one issue. It can be a card under the activity or step it serves, for the near term only.
 
 ## Attribution
 
