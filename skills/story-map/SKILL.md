@@ -16,12 +16,17 @@ The card format is in `docs/card-format.md` of the po-tools repository. `po-tool
 ## Workflow
 
 1. **Find out who is in the room, and check the vision.**
-   Ask who takes part: the Product Owner alone, or with others. A good group has about 4 to 8 people from different disciplines: people who know the users (domain experts, UX, testers), stakeholders who know how the product earns money, and developers. A Product Owner alone gets a **draft** to take to the group. Read `docs/vision/board.md`, `docs/backlog` and `story-map.yml` if they exist. With no vision, suggest the `vision-board` skill first: the map shows where the vision goes.
+   Ask who takes part: the Product Owner alone, or with others. A Product Owner alone gets a **draft** to take to the group. Read `docs/vision/board.md`, `docs/backlog` and `story-map.yml` if they exist. With no vision, suggest the `vision-board` skill first: the map shows where the vision goes. Who the group needs changes with depth:
+   - The backbone needs the whole team: stakeholders who know how the product earns money, people who know the users, and the developers.
+   - As the map gains depth, it needs less high-level and outside expertise, and more people with detailed business knowledge.
 
 2. **Choose the key persona.**
    Build the map for the persona the product serves first. Repeat for each other persona once the first map holds.
 
-3. **Start from the existing backlog, if there is one.**
+3. **Find the first items: walk the journey for a new product, or start from the existing backlog.**
+   For a new product, work from the vision. Ask what major activity the persona needs, then what steps they take along the journey. Don't worry about which level an item belongs to: an item on the backbone that turns out to be a card moves down, and a step that turns out to be as big as an activity moves up.
+
+   For an existing backlog:
    - Take technical debt out. The Product Owner understands and orders everything in the backlog; the team keeps its own queue for debt.
    - Take the top items, about 100, that matter to the persona. Group them into user steps, then group the steps into activities.
    - Map only enough to see the shape of the strategy. About 200 items is the most a group needs.
