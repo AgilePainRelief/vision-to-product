@@ -26,6 +26,7 @@
 		"check": "npm run build && node dist/cli.js check",
 		"demo": "vite --config vite.demo.config.ts",
 		"build:demo": "vite build --config vite.demo.config.ts",
+		"snapshots": "node scripts/readme-snapshots.ts",
 		"verify": "npm run typecheck && npm run lint && npm test && npm run build && npm run build:demo && node dist/cli.js check",
 		"prepublishOnly": "npm run verify"
 	},
@@ -37,6 +38,7 @@
 		"@eslint/js": "^10.0.1",
 		"@types/node": "^26.6.10",
 		"eslint": "^10.15.0",
+		"playwright": "^1.65.2",
 		"prettier": "^3.10.1",
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.74.0",

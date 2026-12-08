@@ -2,8 +2,6 @@
 
 **See the same picture. Build the same product (with or without AI).**
 
-![The Product Owner Tools product box: before, people and AI each picture something different; after, they share one picture](docs/vision/box.png)
-
 From vision to strategy to Sprint to the next piece of work, stakeholders, Product Owners and the people building the product all see the same picture.
 
 - **[Product vision](https://mlevison.github.io/product-owner-tools/vision/)**: our vision board and product box.
@@ -17,13 +15,27 @@ Product Owner Tools keep a product backlog as plain text files, next to the prod
 - **A story map** of the backlog. Drag a card to move it.
 - **A product vision**: a vision board and a product box.
 
+## Story map
+
+[![A snapshot of the Product Owner Tools story map: activities and steps across the top, the Next and Later slices down the side](docs/snapshots/story-map.png)](https://mlevison.github.io/product-owner-tools/map/)
+
+A story map shows the whole product on one page. Activities run across the top: what people do with the product. Slices run down the side: what we build next, and what can wait. Drag a card to move it, and its file changes to match.
+
+This picture is a snapshot and can be out of date. The [current story map](https://mlevison.github.io/product-owner-tools/map/) is our roadmap.
+
+## Product vision
+
+[![A snapshot of the Product Owner Tools vision board: vision, target group, needs, product and business goals](docs/snapshots/vision-board.png)](https://mlevison.github.io/product-owner-tools/vision/)
+
+This picture is a snapshot and can be out of date. See the [current vision board and product box](https://mlevison.github.io/product-owner-tools/vision/).
+
 ## Why
 
 - **The backlog lives with the product.** Each card is a plain text file, kept next to the code. Every change to a card is saved, so you can see what changed, who changed it and when.
+- **Code does the work that must come out the same every time.** Tools written in code check the cards and draw the map. They give the same result every time, they cost less, and they are easier to use.
 - **People and AI read the same files.** Open them in a text editor, in Obsidian, on the story map or with an AI agent. Nothing is locked inside a tool.
 - **Card, Conversation, Confirmation.** Each card has these three sections.
 - **Your own statuses.** You list the statuses your team uses, such as `blocked`, `committed` and `waiting`.
-- **The story map shows the whole product.** Activities run across the top, with the steps of each activity below them. Slices run down the side, so you see what comes first and what can wait.
 - **A story map stays small.** A map with 100 or more cards is too large to read. Put less detail further out: the next few Sprints need cards, and later work needs only activities and steps.
 
 ## Install
