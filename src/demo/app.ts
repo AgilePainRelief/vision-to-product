@@ -5,6 +5,7 @@ import {
 	type FolderFileStore,
 	folderFileStore,
 	hasFolder,
+	holdsBacklogOrVision,
 	readFolder,
 	sameFiles
 } from '../backlog/folderFileStore.ts';
@@ -88,6 +89,8 @@ function showOpenButtons(saved: FileSystemDirectoryHandle | undefined, error = '
 		paragraph(
 			'Select your project folder: the folder that holds ',
 			element('code', DEFAULT_BACKLOG_DIR),
+			' or ',
+			element('code', `${DOCS_DIR}/${VISION_DIR}`),
 			'. The story map reads the cards there, and a card you drag is saved to its file. Nothing leaves your computer.'
 		),
 		buttons,
@@ -119,12 +122,12 @@ async function reopen(saved: FileSystemDirectoryHandle): Promise<void> {
 }
 
 async function findDocs(folder: FileSystemDirectoryHandle): Promise<OpenedFolder | null> {
-	if (await hasFolder(folder, BACKLOG_DIR)) {
+	if (await holdsBacklogOrVision(folder)) {
 		return { name: folder.name, docs: folder, docsPrefix: `${folder.name}/` };
 	}
 	if (!(await hasFolder(folder, DOCS_DIR))) return null;
 	const docs = await folder.getDirectoryHandle(DOCS_DIR);
-	if (!(await hasFolder(docs, BACKLOG_DIR))) return null;
+	if (!(await holdsBacklogOrVision(docs))) return null;
 	return { name: folder.name, docs, docsPrefix: `${DOCS_DIR}/` };
 }
 
@@ -156,7 +159,7 @@ async function openFolder(folder: FileSystemDirectoryHandle): Promise<void> {
 	if (!opened) {
 		showOpenButtons(
 			folder,
-			`${folder.name} holds no ${DEFAULT_BACKLOG_DIR} folder. Select the project folder that holds it.`
+			`${folder.name} holds no ${DEFAULT_BACKLOG_DIR} or ${DOCS_DIR}/${VISION_DIR} folder. Select your project folder.`
 		);
 		return;
 	}
@@ -210,7 +213,10 @@ function problemList(opened: OpenedFolder, store: FolderFileStore): HTMLElement 
 	const problems = [...backlog.problems, ...checkVision(VISION_DIR, store).problems];
 	const section = element('section', '', 'problems');
 	if (problems.length === 0) {
-		section.append(element('span', `All ${backlog.cardCount} cards follow the rules.`));
+		const allFollow = store.exists(BACKLOG_DIR)
+			? `All ${backlog.cardCount} cards follow the rules.`
+			: 'No backlog yet. The vision files follow the rules.';
+		section.append(element('span', allFollow));
 		return section;
 	}
 	const list = document.createElement('ul');

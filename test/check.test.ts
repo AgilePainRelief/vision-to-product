@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkBacklog } from '../src/backlog/check.ts';
@@ -30,6 +30,19 @@ describe('checkBacklog', () => {
 
 	it('passes the example backlog', () => {
 		expect(checkBacklog(EXAMPLE_BACKLOG, diskFileStore).problems).toEqual([]);
+	});
+
+	it('finds no problems when there is no backlog folder yet', () => {
+		const noBacklog = resolve(import.meta.dirname, 'no-backlog-here');
+		expect(checkBacklog(noBacklog, diskFileStore)).toEqual({ cardCount: 0, problems: [] });
+	});
+
+	it(`reports a backlog folder with no ${STORY_MAP_FILE}`, () => {
+		backlog = copyFixtureBacklog();
+		rmSync(join(backlog.dir, STORY_MAP_FILE));
+		expect(checkBacklog(backlog.dir, diskFileStore).problems).toContain(
+			`${STORY_MAP_FILE} is missing`
+		);
 	});
 
 	it.each([

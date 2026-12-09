@@ -25,7 +25,7 @@ People who fail on their first try do not come back.
 - Some people do not want to install a skill they do not yet trust. They can copy and paste the skill file into the chat instead.
 - Without GenAI, the skills still give the questions to answer.
 - The times are a gut feeling. A strategy within an hour is good for most people.
-- With only a vision and no `docs/backlog`, `check` fails with a stack trace, and the web app refuses the folder. A new user cannot see their vision until the story map exists.
+- With only a vision and no `docs/backlog`, `check` failed with a stack trace, and the live website refused the folder. Fixed: no backlog folder now means no backlog yet, and the map page shows a blank map.
 
 ## Confirmation
 

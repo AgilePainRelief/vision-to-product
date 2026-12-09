@@ -38,6 +38,8 @@ Start your agent in your project folder, and ask for a vision board. If you have
 
 The agent asks about the five boxes of the board, one at a time: Vision, Target Group, Needs, Product and Business Goals. For each box, it offers two or three drafts in your words. When you agree on a box, the agent writes it to `docs/vision/board.md`.
 
+To see your vision board now, open Vision to Product in either way that [step 4](#4-see-your-vision-and-story-map) gives, and select **Product vision**.
+
 ## 3. Make your story map
 
 The story map is your strategy. You have a first one within an hour.

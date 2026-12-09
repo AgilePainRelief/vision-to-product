@@ -4,13 +4,7 @@
 import { type FSWatcher, existsSync, readFileSync, watch } from 'node:fs';
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
 import { join } from 'node:path';
-import {
-	activeItemsByRank,
-	idOf,
-	readCards,
-	readStoryMapConfig,
-	toStoryMapConfig
-} from '../backlog/cards.ts';
+import { idOf, readCards, readStoryMapConfig, toStoryMapConfig } from '../backlog/cards.ts';
 import { diskFileStore } from '../backlog/diskFileStore.ts';
 import { applyMove } from './applyMove.ts';
 import { MoveRefused } from './planMove.ts';
@@ -25,7 +19,7 @@ import { isPhotoName, readBoxes } from '../vision/box.ts';
 import { renderVisionPage } from '../vision/renderVisionPage.ts';
 import { CARD_PATH, CLIENT_SCRIPT_PATH, MAP_PATH, VISION_PATH, renderPage } from './render.ts';
 import { renderCard } from './renderCard.ts';
-import { buildStoryMap } from './storyMap.ts';
+import { readStoryMap } from './storyMap.ts';
 import { VERSION } from '../version.ts';
 
 export const DEFAULT_HOST = '127.0.0.1';
@@ -119,15 +113,10 @@ export function startMapServer(options: MapServerOptions): Server {
 	}
 
 	function handlePage(response: ServerResponse): void {
-		const config = toStoryMapConfig(readStoryMapConfig(backlogDir, diskFileStore));
-		const items = activeItemsByRank(readCards(backlogDir, diskFileStore));
+		watchIfPresent(backlogDir);
+		const { storyMap, items } = readStoryMap(backlogDir, diskFileStore);
 		const vision = visionStatement(readBoard(visionDir, diskFileStore));
-		send(
-			response,
-			200,
-			'text/html',
-			renderPage(buildStoryMap(config, items), items, VERSION, vision)
-		);
+		send(response, 200, 'text/html', renderPage(storyMap, items, VERSION, vision));
 	}
 
 	function handleCreateBoard(request: IncomingMessage, response: ServerResponse): void {

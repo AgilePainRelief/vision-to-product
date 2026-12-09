@@ -31,12 +31,22 @@ const backlogDir = values.dir;
 if (values.help || !command) {
 	console.log(USAGE);
 } else if (command === 'check') {
+	const visionDir = visionDirOf(backlogDir);
+	const hasBacklog = diskFileStore.exists(backlogDir);
+	if (!hasBacklog && !diskFileStore.exists(visionDir)) {
+		console.error(
+			`Found no ${backlogDir} or ${visionDir} folder. Run this command in your project folder, or name the backlog folder with --dir.`
+		);
+		process.exit(1);
+	}
 	const backlog = checkBacklog(backlogDir, diskFileStore);
-	const vision = checkVision(visionDirOf(backlogDir), diskFileStore);
+	const vision = checkVision(visionDir, diskFileStore);
 	if (backlog.problems.length > 0) {
 		console.error(`Backlog: ${backlog.problems.length} problem(s)\n${backlog.problems.join('\n')}`);
-	} else {
+	} else if (hasBacklog) {
 		console.log(`Backlog: ${backlog.cardCount} cards follow the rules.`);
+	} else {
+		console.log('Backlog: none yet.');
 	}
 	if (vision.problems.length > 0) {
 		console.error(`Vision: ${vision.problems.length} problem(s)\n${vision.problems.join('\n')}`);

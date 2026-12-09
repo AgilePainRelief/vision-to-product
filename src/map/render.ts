@@ -140,19 +140,26 @@ function visionStatement(vision: string): string {
 	return `<div class="vision-statement"><a class="label" href="${VISION_PATH}">Vision</a>${markdown.render(vision)}</div>`;
 }
 
-export function renderPage(
-	storyMap: StoryMap,
-	items: Item[],
-	version: string,
-	vision = ''
-): string {
-	const columns = columnsOf(storyMap);
+const BLANK_MAP = `<p class="no-map">This map is blank: there is no backlog folder yet. <a href="https://visiontoproduct.ca/get-started/">Get started</a> shows how to make your first story map.</p>`;
+
+function mapContent(storyMap: StoryMap, items: Item[], columns: Column[]): string {
 	const sliceRows = storyMap.slices
 		.map(
 			(slice) =>
 				`<div class="slice">${escapeHtml(slice ?? NO_SLICE)}${sliceGoal(storyMap, slice)}</div>${columns.map((column) => cell(storyMap, items, slice, column)).join('')}`
 		)
 		.join('');
+	return `<p class="legend"><span>${storyMap.stories.length} stories.<span class="drag-tip"> Drag any item to move it.</span></span><span><span class="swatch" style="background: var(--activity)"></span>Activity</span><span><span class="swatch" style="background: var(--step)"></span>User step</span><span><span class="swatch" style="background: var(--story)"></span>Story</span>${statusLegend(storyMap.statuses)}</p>
+<div class="map">${backbone(storyMap, items)}${sliceRows}</div>`;
+}
+
+export function renderPage(
+	storyMap: StoryMap | null,
+	items: Item[],
+	version: string,
+	vision = ''
+): string {
+	const columns = storyMap ? columnsOf(storyMap) : [];
 
 	return `<!doctype html>
 <html lang="en">
@@ -188,6 +195,8 @@ ${BASE_STYLE}
 	.vision-statement .label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); text-decoration: none; }
 	.vision-statement.empty { color: var(--ink-muted); font-size: 13px; }
 	.vision-statement a { color: var(--accent); }
+	.no-map { max-width: 48rem; font-size: 15px; }
+	.no-map a { color: var(--accent); }
 	.slice { grid-column: 1; align-self: stretch; font: 600 18px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; }
 	.slice::first-letter { text-transform: uppercase; }
 	.goal { margin: 6px 0 0; font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; color: var(--ink-muted); }
@@ -217,8 +226,7 @@ ${BASE_STYLE}
 ${pageNav(MAP_PATH, version)}
 <h1>Story map</h1>
 ${visionStatement(vision)}
-<p class="legend"><span>${storyMap.stories.length} stories.<span class="drag-tip"> Drag any item to move it.</span></span><span><span class="swatch" style="background: var(--activity)"></span>Activity</span><span><span class="swatch" style="background: var(--step)"></span>User step</span><span><span class="swatch" style="background: var(--story)"></span>Story</span>${statusLegend(storyMap.statuses)}</p>
-<div class="map">${backbone(storyMap, items)}${sliceRows}</div>
+${storyMap ? mapContent(storyMap, items, columns) : BLANK_MAP}
 ${aboutFooter(`Story mapping comes from <a href="${PATTON_STORY_MAP}">Jeff Patton</a>. ${learnMore('story mapping', 'story-mapping')}`)}
 <p class="drop-hint" hidden></p>
 <dialog class="card" aria-label="Card"><button type="button" class="close" aria-label="Close">×</button><div class="card-content"></div></dialog>

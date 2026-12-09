@@ -1,6 +1,15 @@
 // The story map built from the item files: activities, their steps, and the stories under each column.
 
-import type { Item, ItemType, StoryMapConfig } from '../backlog/cards.ts';
+import {
+	type Item,
+	type ItemType,
+	type StoryMapConfig,
+	activeItemsByRank,
+	readCards,
+	readStoryMapConfig,
+	toStoryMapConfig
+} from '../backlog/cards.ts';
+import type { FileStore } from '../backlog/fileStore.ts';
 
 export interface ActivityColumns {
 	activity: Item;
@@ -54,4 +63,14 @@ export function buildStoryMap(config: StoryMapConfig, items: Item[]): StoryMap {
 		goals: config.goals,
 		stories
 	};
+}
+
+export function readStoryMap(
+	backlogDir: string,
+	files: FileStore
+): { storyMap: StoryMap | null; items: Item[] } {
+	if (!files.exists(backlogDir)) return { storyMap: null, items: [] };
+	const items = activeItemsByRank(readCards(backlogDir, files));
+	const config = toStoryMapConfig(readStoryMapConfig(backlogDir, files));
+	return { storyMap: buildStoryMap(config, items), items };
 }

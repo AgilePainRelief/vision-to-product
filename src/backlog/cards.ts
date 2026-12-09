@@ -47,7 +47,9 @@ export interface Item {
 export type PropertyChanges = Record<string, string | number | null>;
 
 export function readStoryMapConfig(backlogDir: string, files: FileStore): unknown {
-	return parse(files.read(joinPath(backlogDir, STORY_MAP_FILE)));
+	const path = joinPath(backlogDir, STORY_MAP_FILE);
+	if (!files.exists(path)) throw new Error(`${STORY_MAP_FILE} is missing`);
+	return parse(files.read(path));
 }
 
 function isTextList(value: unknown): value is string[] {

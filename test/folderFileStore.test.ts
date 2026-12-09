@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { readCards } from '../src/backlog/cards.ts';
-import { folderFileStore, readFolder, sameFiles } from '../src/backlog/folderFileStore.ts';
+import {
+	folderFileStore,
+	holdsBacklogOrVision,
+	readFolder,
+	sameFiles
+} from '../src/backlog/folderFileStore.ts';
 import { BACKLOG_DIR_NAME, VISION_DIR_NAME } from '../src/backlog/folderNames.ts';
 import { memoryFolder } from './support/memoryFolder.ts';
 import { BOARD_PATH, STORY_MAP_PATH, inBacklog, inVision } from './support/paths.ts';
@@ -82,5 +87,19 @@ describe('sameFiles', () => {
 		expect(sameFiles(files, new Map([[CARD, 'B']]))).toBe(false);
 		expect(sameFiles(files, new Map([[NEW_CARD, 'A']]))).toBe(false);
 		expect(sameFiles(files, new Map())).toBe(false);
+	});
+});
+
+describe('holdsBacklogOrVision', () => {
+	it('accepts a folder with a vision and no backlog yet', async () => {
+		expect(await holdsBacklogOrVision(memoryFolder({ [BOARD_PATH]: '# Recipes\n' }))).toBe(true);
+	});
+
+	it('accepts a folder with a backlog and no vision', async () => {
+		expect(await holdsBacklogOrVision(memoryFolder({ [CARD]: 'A' }))).toBe(true);
+	});
+
+	it('refuses a folder with neither', async () => {
+		expect(await holdsBacklogOrVision(memoryFolder({ [OUTSIDE_FILE]: 'code' }))).toBe(false);
 	});
 });

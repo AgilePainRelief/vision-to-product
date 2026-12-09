@@ -28,6 +28,13 @@ function page(items: Item[], storyMapConfig = config): string {
 }
 
 describe('renderPage', () => {
+	it('shows a blank map that points to Get started when there is no backlog yet', () => {
+		const html = renderPage(null, [], '1.2.3');
+		expect(html).toContain('This map is blank');
+		expect(html).toContain('href="https://visiontoproduct.ca/get-started/"');
+		expect(html).not.toContain('<div class="map">');
+	});
+
 	it('shows the version in the page bar', () => {
 		expect(page([pay])).toContain('<span class="version">v1.2.3</span></nav>');
 	});

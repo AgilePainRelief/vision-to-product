@@ -1,17 +1,11 @@
 // Shows the story map and Product vision pages in the browser alone, from files held in memory.
 
-import {
-	activeItemsByRank,
-	idOf,
-	readCards,
-	readStoryMapConfig,
-	toStoryMapConfig
-} from '../backlog/cards.ts';
+import { idOf, readCards, readStoryMapConfig, toStoryMapConfig } from '../backlog/cards.ts';
 import { type FileStore, fileName, memoryFileStore } from '../backlog/fileStore.ts';
 import { BACKLOG_DIR_NAME } from '../backlog/folderNames.ts';
 import { CARD_PATH, VISION_PATH, renderPage } from '../map/render.ts';
 import { renderCard } from '../map/renderCard.ts';
-import { buildStoryMap } from '../map/storyMap.ts';
+import { readStoryMap } from '../map/storyMap.ts';
 import { readBoard, visionDirOf, visionStatement } from '../vision/board.ts';
 import { readBoxes } from '../vision/box.ts';
 import { renderVisionPage } from '../vision/renderVisionPage.ts';
@@ -92,10 +86,9 @@ export function serveFromMemory(
 
 export function showStoryMap(site: Site): void {
 	const { files } = site;
-	const config = toStoryMapConfig(readStoryMapConfig(BACKLOG_DIR, files));
-	const items = activeItemsByRank(readCards(BACKLOG_DIR, files));
+	const { storyMap, items } = readStoryMap(BACKLOG_DIR, files);
 	const vision = visionStatement(readBoard(VISION_DIR, files));
-	showPage(renderPage(buildStoryMap(config, items), items, version, vision), site);
+	showPage(renderPage(storyMap, items, version, vision), site);
 }
 
 export function showVisionPage(site: Site): void {

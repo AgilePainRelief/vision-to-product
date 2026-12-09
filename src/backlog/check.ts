@@ -16,7 +16,7 @@ import {
 	splitSlice,
 	typeOf
 } from './cards.ts';
-import { type FileStore, fileName } from './fileStore.ts';
+import { type FileStore, fileName, joinPath } from './fileStore.ts';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TEXT_PROPERTIES = ['title', 'type', 'slice', 'status'];
@@ -235,8 +235,14 @@ function checkUniqueFilenames(cards: Card[], problems: string[]): void {
 }
 
 export function checkBacklog(backlogDir: string, files: FileStore): CheckResult {
+	if (!files.exists(backlogDir)) return { cardCount: 0, problems: [] };
 	const problems: string[] = [];
-	const lists = checkStoryMap(readStoryMapConfig(backlogDir, files), problems);
+	let lists: Lists = { slices: [], statuses: [] };
+	if (files.exists(joinPath(backlogDir, STORY_MAP_FILE))) {
+		lists = checkStoryMap(readStoryMapConfig(backlogDir, files), problems);
+	} else {
+		problems.push(`${STORY_MAP_FILE} is missing`);
+	}
 
 	const cards = readCards(backlogDir, files);
 	const entries: Entry[] = [];
