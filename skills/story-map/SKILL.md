@@ -11,7 +11,14 @@ metadata:
 
 Help a Product Owner **facilitate** a group through building a story map: activities across the top, user steps under each activity, and cards under the steps, cut into slices. The map exists to build **shared understanding**, not to collect requirements. A map the assistant builds alone is a map built from guesses about people's needs, which is the problem story mapping exists to fix. The assistant usually hears from one person, the Product Owner, who carries each question to the group and brings back what the group decided.
 
-The card format is in `docs/card-format.md` of the Vision to Product repository. `vision-to-product check` enforces it.
+The card format is in `docs/card-format.md` of the Vision to Product repository (https://github.com/AgilePainRelief/vision-to-product/blob/main/docs/card-format.md). `vision-to-product check` enforces it.
+
+## Running the tools
+
+- If the `vision-to-product` command exists, run it.
+- If it does not, run the same command with `npx vision-to-product`. npx downloads the tools. It needs Node.js 22 or later.
+- If npx refuses because the project's `.npmrc` sets `min-release-age`, ask the user before adding `--min-release-age=0` to that one command.
+- If Node.js is missing, say that the files are written but not checked, and point the user to https://visiontoproduct.ca to install the tools.
 
 ## Workflow
 

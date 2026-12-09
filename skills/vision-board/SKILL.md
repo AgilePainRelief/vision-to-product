@@ -11,7 +11,14 @@ metadata:
 
 Help a Product Owner **facilitate** a group through the five boxes of the Product Vision Board: Vision, Target Group, Needs, Product, Business Goals. The vision is worth only as much as the group's shared understanding of it, so the people who build, use and fund the product shape it together. The assistant usually hears from one person, the Product Owner, who carries each question to the group and brings back what the group decided.
 
-The file format is in `docs/vision-format.md` of the Vision to Product repository. `vision-to-product check` enforces it.
+The file format is in `docs/vision-format.md` of the Vision to Product repository (https://github.com/AgilePainRelief/vision-to-product/blob/main/docs/vision-format.md). `vision-to-product check` enforces it.
+
+## Running the tools
+
+- If the `vision-to-product` command exists, run it.
+- If it does not, run the same command with `npx vision-to-product`. npx downloads the tools. It needs Node.js 22 or later.
+- If npx refuses because the project's `.npmrc` sets `min-release-age`, ask the user before adding `--min-release-age=0` to that one command.
+- If Node.js is missing, say that the files are written but not checked, and point the user to https://visiontoproduct.ca to install the tools.
 
 ## Workflow
 
