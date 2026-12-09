@@ -68,7 +68,7 @@ npx vision-to-product check
 npx vision-to-product map
 ```
 
-`v2p` is a short name for the same command, for example `npx v2p check`.
+Once the tools are installed in your project, `v2p` is a short name for the same command, for example `npx v2p check`.
 
 The map opens at `http://127.0.0.1:5180`. Select **Product vision** at the top to see the vision board and the product boxes. Each page reloads when a file changes. Stop it with Ctrl-C.
 

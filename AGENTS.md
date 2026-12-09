@@ -15,7 +15,6 @@ npm run build      # tsc to dist/
 - `src/cli.ts`: the `vision-to-product` entry point.
 - `src/backlog/`: reads cards and checks them against the card format.
 - `skills/`: agent skills that ship with the tools, one folder per skill.
-- `packages/v2p/`: the `v2p` npm package. It only runs `vision-to-product`, so `npx v2p` works. Publish it after the main package, and raise its dependency when the main version changes.
 - `src/vision/`: reads, checks and draws the vision files.
 - `src/map/`: the story map server, the page, and the move logic.
 - `src/map/client/`: the browser script. It has its own `tsconfig.client.json` with DOM types.
