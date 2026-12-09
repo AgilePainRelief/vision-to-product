@@ -57,6 +57,16 @@ describe('markdownPageHtml', () => {
 		expect(html).toContain('href="map/"');
 	});
 
+	it('keeps an HTML image, so it can float as it does on GitHub, and loads it from the repository folder', () => {
+		const html = markdownPageHtml(
+			'<img src="docs/snapshots/text-to-picture.png" align="right" width="33%" alt="Before and after">',
+			home
+		);
+		expect(html).toContain(
+			'<img src="../docs/snapshots/text-to-picture.png" align="right" width="33%" alt="Before and after">'
+		);
+	});
+
 	it('gives each heading the id GitHub gives it, so anchors work on the site', () => {
 		const html = markdownPageHtml('## Strategy: the story map\n\n### 1. Get the skills', home);
 		expect(html).toContain('<h2 id="strategy-the-story-map">');

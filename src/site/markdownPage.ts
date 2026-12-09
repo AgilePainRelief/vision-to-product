@@ -9,7 +9,7 @@ export interface PageLinks {
 	assetPrefix: string;
 }
 
-const markdown = new MarkdownIt();
+const markdown = new MarkdownIt({ html: true });
 type Token = ReturnType<typeof markdown.parse>[number];
 
 function isRelative(url: string): boolean {
@@ -26,8 +26,17 @@ function linkHref(href: string, page: PageLinks): string {
 	return href;
 }
 
+function rewriteHtmlImages(html: string, page: PageLinks): string {
+	return html.replace(/(<img\b[^>]*?\bsrc=")([^"]*)"/g, (tag, start: string, src: string) =>
+		isRelative(src) ? `${start}${page.assetPrefix}${src}"` : tag
+	);
+}
+
 function rewrite(tokens: Token[], page: PageLinks): void {
 	for (const token of tokens) {
+		if (token.type === 'html_block' || token.type === 'html_inline') {
+			token.content = rewriteHtmlImages(token.content, page);
+		}
 		const href = token.type === 'link_open' ? token.attrGet('href') : null;
 		if (typeof href === 'string') token.attrSet('href', linkHref(href, page));
 		const src = token.type === 'image' ? token.attrGet('src') : null;

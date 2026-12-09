@@ -1,5 +1,7 @@
 # Vision to Product
 
+<img src="docs/snapshots/text-to-picture.png" align="right" width="33%" alt="A long product backlog of blurred text, with arrows to a vision board and a story map">
+
 **See the same picture. Build the same product (with or without GenAI).**
 
 I'm building a personal expense management app. I was getting lost in the details. I had a vision and it was only stored in my head. My product backlog was a text file with over 100 lines of work. Vision to Product was born from this problem.
@@ -10,13 +12,14 @@ I have over 20 years experience coaching teams, yet with the help of Claude I st
 
 Vision to Product is how I'm getting out of the trap. It shows the whole product as one picture: the vision, the strategy and the next piece of work. You see what you are building next, and why, without reading a wall of text. When team members and stakeholders join you, they see the same picture. The picture comes from plain text files, kept next to your product's code.
 
-- **[Get started](https://visiontoproduct.ca/get-started/)**: your first vision in about 10 minutes, and your first story map within an hour.
-- **[Product vision](https://visiontoproduct.ca/vision/)**: the vision board and product box for this app.
-- **[Story map](https://visiontoproduct.ca/map/)**: the strategy for this app: what we build next, and what comes later.
-- **[Open your backlog](https://visiontoproduct.ca/app/)**: the story map and vision of your own project, in Chrome or Edge, with nothing to install.
-- **[Try the demo](https://visiontoproduct.ca/demo/)**: drag the cards of an example backlog, with nothing to install.
+**Use it for your product:**
 
-The vision and the story map are drawn from the files in [docs/vision](docs/vision) and [docs/backlog](docs/backlog). They update each time the plan changes.
+- **[Get started](https://visiontoproduct.ca/get-started/)**: your first vision in about 10 minutes, and your first story map within an hour.
+- **[Open your backlog](https://visiontoproduct.ca/app/)**: the story map and vision of your own project, in Chrome or Edge, with nothing to install.
+
+**See it on this product.** We build Vision to Product with Vision to Product. See both the [vision](https://visiontoproduct.ca/vision/) and the [strategy](https://visiontoproduct.ca/map/) for this product: our vision board and product box, and our story map of what we build next and what comes later. The vision and the strategy are drawn from the files in [docs/vision](docs/vision) and [docs/backlog](docs/backlog), and they update each time the plan changes.
+
+**Try it first:** the [demo](https://visiontoproduct.ca/demo/) lets you drag the cards of an example backlog, with nothing to install.
 
 ## Product vision
 
