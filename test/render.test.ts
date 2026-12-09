@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import type { Item, StoryMapConfig } from '../src/backlog/cards.ts';
 import { renderPage } from '../src/map/render.ts';
 import { buildStoryMap } from '../src/map/storyMap.ts';
+import { inBacklog } from './support/paths.ts';
+import { STORY_MAP_FILE } from '../src/backlog/cards.ts';
 
 const config: StoryMapConfig = { slices: ['first'], statuses: ['blocked', 'committed'], goals: {} };
 
 function item(id: string, overrides: Partial<Item> = {}): Item {
 	const base: Item = {
 		id,
-		path: `backlog/${id}.md`,
+		path: inBacklog(`${id}.md`),
 		type: 'story',
 		title: id,
 		parent: 'pay',
@@ -26,7 +28,7 @@ function page(items: Item[], storyMapConfig = config): string {
 }
 
 describe('renderPage', () => {
-	it('lists the statuses from story-map.yml in the legend, in order', () => {
+	it(`lists the statuses from ${STORY_MAP_FILE} in the legend, in order`, () => {
 		expect(page([pay])).toContain(
 			'Status: <span class="status colour-0">blocked</span> <span class="status colour-1">committed</span>'
 		);
@@ -36,13 +38,13 @@ describe('renderPage', () => {
 		expect(page([pay, item('one')])).not.toMatch(/data-card="one"[^>]*>.*class="status/);
 	});
 
-	it('shows a status that is not in story-map.yml without a colour', () => {
+	it(`shows a status that is not in ${STORY_MAP_FILE} without a colour`, () => {
 		expect(page([pay, item('one', { status: 'someday' })])).toContain(
 			'<span class="status">someday</span>'
 		);
 	});
 
-	it('leaves the status legend out when story-map.yml lists no statuses', () => {
+	it(`leaves the status legend out when ${STORY_MAP_FILE} lists no statuses`, () => {
 		expect(page([pay], { ...config, statuses: [] })).not.toContain('Status:');
 	});
 

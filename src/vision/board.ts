@@ -2,6 +2,7 @@
 
 import { type Section, splitSections } from '../backlog/cards.ts';
 import { type FileStore, joinPath } from '../backlog/fileStore.ts';
+import { VISION_DIR_NAME } from '../backlog/folderNames.ts';
 import { boxProblems, readBoxes } from './box.ts';
 
 export const BOARD_FILE = 'board.md';
@@ -38,7 +39,7 @@ export interface Box {
 }
 
 export function visionDirOf(backlogDir: string): string {
-	return backlogDir.replace(/[\\/]+$/, '').replace(/[^\\/]*$/, 'vision');
+	return backlogDir.replace(/[\\/]+$/, '').replace(/[^\\/]*$/, VISION_DIR_NAME);
 }
 
 export function readBoard(visionDir: string, files: FileStore): Board | null {

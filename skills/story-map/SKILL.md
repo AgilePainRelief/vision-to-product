@@ -18,7 +18,7 @@ The card format is in `docs/card-format.md` of the Vision to Product repository 
 - If the `vision-to-product` command exists, run it.
 - If it does not, run the same command with `npx vision-to-product`. npx downloads the tools. It needs Node.js 22 or later.
 - If npx refuses because the project's `.npmrc` sets `min-release-age`, ask the user before adding `--min-release-age=0` to that one command.
-- If Node.js is missing, say that the files are written but not checked, and point the user to https://visiontoproduct.ca to install the tools.
+- If Node.js is missing, say that the files are written but not checked. Point the user to the web app at https://visiontoproduct.ca/app/: in Chrome or Edge it opens the project folder, checks the files, and shows the story map and vision with nothing to install.
 
 ## Workflow
 

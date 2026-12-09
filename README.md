@@ -6,6 +6,7 @@ From vision to strategy to Sprint to the next piece of work, stakeholders, Produ
 
 - **[Product vision](https://visiontoproduct.ca/vision/)**: our vision board and product box.
 - **[Story map](https://visiontoproduct.ca/map/)**: what we build next, and what comes later.
+- **[Open your backlog](https://visiontoproduct.ca/app/)**: the story map and vision of your own project, in Chrome or Edge, with nothing to install.
 - **[Try the demo](https://visiontoproduct.ca/demo/)**: drag the cards of an example backlog, with nothing to install.
 
 The vision and the story map are drawn from the files in [docs/vision](docs/vision) and [docs/backlog](docs/backlog). They update each time the plan changes.
@@ -42,9 +43,21 @@ This picture is a snapshot and can be out of date. See the [current vision board
 
 The [online demo](https://visiontoproduct.ca/demo/) shows an example backlog for a small recipe app, with nothing to install. Drag a card to move it. Your moves stay in that browser tab. They go away when you close the tab or select **Reset**.
 
+## Open your backlog
+
+The [web app](https://visiontoproduct.ca/app/) opens the backlog folder on your computer and changes its files in place.
+
+> **Use Google Chrome or Microsoft Edge on a desktop computer.** Safari and Firefox cannot open a folder from a web page.
+
+1. Open [visiontoproduct.ca/app](https://visiontoproduct.ca/app/).
+2. Select **Open backlog folder**, then select your project folder: the folder that holds `docs/backlog`.
+3. Allow the browser to view and save changes to the folder.
+
+Drag a card, and its file changes. The page lists each card or vision file that breaks the format. When an editor or an AI agent changes a file, the page reloads within a few seconds. The browser remembers the folder, and asks again for permission when it needs to. Your files stay on your computer.
+
 ## Install
 
-Requires Node.js 22 or later. Nothing else to install: `npx` downloads the tools the first time you run them.
+For developers and AI agents: the same tools run from the command line. They require Node.js 22 or later. Nothing else to install: `npx` downloads the tools the first time you run them.
 
 To keep the version fixed for everyone on your project, add the tools to it:
 
@@ -108,7 +121,7 @@ In a copy of this repository, `npm run map -- --dir examples/backlog` serves the
 
 `verify` runs the type check, ESLint, Prettier, the tests, the build, the demo build and `vision-to-product check` on this repository's own backlog. Each fails on a warning.
 
-`npm run demo` serves the online demo locally. A push to `main` publishes the demo, the product vision and the story map to GitHub Pages.
+`npm run demo` serves the online demo locally. `npm run preview` builds the whole site and serves it as GitHub Pages does, at `http://localhost:4173`. A push to `main` publishes the demo, the product vision and the story map to GitHub Pages.
 
 ## License
 

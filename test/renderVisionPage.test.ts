@@ -4,14 +4,20 @@ import { escapeHtml } from '../src/map/render.ts';
 import { BOARD_BOXES, readBoard } from '../src/vision/board.ts';
 import { readBoxes } from '../src/vision/box.ts';
 import { renderVisionPage } from '../src/vision/renderVisionPage.ts';
+import { BOARD_PATH, CHOSEN_BOX_PATH, inVision } from './support/paths.ts';
+import { VISION_DIR_NAME } from '../src/backlog/folderNames.ts';
 
 function visionPage(entries: Record<string, string>): string {
 	const files = memoryFileStore(new Map(Object.entries(entries)));
-	return renderVisionPage(readBoard('vision', files), readBoxes('vision', files), 'vision');
+	return renderVisionPage(
+		readBoard(VISION_DIR_NAME, files),
+		readBoxes(VISION_DIR_NAME, files),
+		VISION_DIR_NAME
+	);
 }
 
 function page(text: string | null): string {
-	return visionPage(text === null ? {} : { 'vision/board.md': text });
+	return visionPage(text === null ? {} : { [BOARD_PATH]: text });
 }
 
 describe('renderVisionPage', () => {
@@ -66,7 +72,7 @@ describe('renderVisionPage', () => {
 	it('offers to create the board file when there is none', () => {
 		const html = page(null);
 		expect(html).toContain('<button type="button" class="create-board">');
-		expect(html).toContain('<code>vision/board.md</code>');
+		expect(html).toContain(`<code>${BOARD_PATH}</code>`);
 		expect(html).toContain('## Business Goals');
 	});
 
@@ -82,15 +88,15 @@ describe('renderVisionPage', () => {
 describe('renderVisionPage with product boxes', () => {
 	it('shows the photo of a box', () => {
 		const html = visionPage({
-			'vision/box.md': '# Recipe Box\n\n![Our box](box.png)\n',
-			'vision/box.png': ''
+			[CHOSEN_BOX_PATH]: '# Recipe Box\n\n![Our box](box.png)\n',
+			[inVision('box.png')]: ''
 		});
-		expect(html).toContain('<img src="/vision/box.png" alt="Our box">');
+		expect(html).toContain(`<img src="/${inVision('box.png')}" alt="Our box">`);
 		expect(html).toContain('<figcaption>Recipe Box</figcaption>');
 	});
 
 	it('shows an empty frame with a prompt when the photo is missing', () => {
-		const html = visionPage({ 'vision/box.md': '![](box.png)\n' });
+		const html = visionPage({ [CHOSEN_BOX_PATH]: '![](box.png)\n' });
 		expect(html).toContain(
 			'<div class="frame"><p class="prompt">Add a photo of your box</p></div>'
 		);
@@ -100,19 +106,19 @@ describe('renderVisionPage with product boxes', () => {
 	it('shows an empty frame with a prompt when there is no box file', () => {
 		const html = page(null);
 		expect(html).toContain('<p class="prompt">Add a photo of your box</p>');
-		expect(html).toContain('<code>vision/box.md</code>');
+		expect(html).toContain(`<code>${CHOSEN_BOX_PATH}</code>`);
 	});
 
 	it('shows a box with no board', () => {
-		const html = visionPage({ 'vision/box.md': '![](box.png)\n', 'vision/box.png': '' });
-		expect(html).toContain('<img src="/vision/box.png"');
+		const html = visionPage({ [CHOSEN_BOX_PATH]: '![](box.png)\n', [inVision('box.png')]: '' });
+		expect(html).toContain(`<img src="/${inVision('box.png')}"`);
 		expect(html).toContain('class="create-board"');
 	});
 
 	it('shows each box and marks the chosen box', () => {
 		const html = visionPage({
-			'vision/box.md': '# Team A\n',
-			'vision/box-team-b.md': '# Team B\n'
+			[CHOSEN_BOX_PATH]: '# Team A\n',
+			[inVision('box-team-b.md')]: '# Team B\n'
 		});
 		expect(html).toMatch(
 			/<figure class="product-box chosen">[\s\S]*Team A <span class="chosen-label">Chosen<\/span>/
@@ -121,21 +127,21 @@ describe('renderVisionPage with product boxes', () => {
 	});
 
 	it('marks no box as chosen when there is only one', () => {
-		expect(visionPage({ 'vision/box.md': '# Team A\n' })).not.toContain('class="chosen-label"');
+		expect(visionPage({ [CHOSEN_BOX_PATH]: '# Team A\n' })).not.toContain('class="chosen-label"');
 	});
 
 	it('names a box by its file when it has no title', () => {
-		expect(visionPage({ 'vision/box-team-b.md': '' })).toContain(
+		expect(visionPage({ [inVision('box-team-b.md')]: '' })).toContain(
 			'<figcaption>box-team-b.md</figcaption>'
 		);
 	});
 
 	it('escapes HTML in the title and the image', () => {
 		const html = visionPage({
-			'vision/box.md': '# <b>Box</b>\n\n![<i>](a"b.png)\n',
-			'vision/a"b.png': ''
+			[CHOSEN_BOX_PATH]: '# <b>Box</b>\n\n![<i>](a"b.png)\n',
+			[inVision('a"b.png')]: ''
 		});
 		expect(html).toContain('&lt;b&gt;Box&lt;/b&gt;');
-		expect(html).toContain('<img src="/vision/a%22b.png" alt="&lt;i&gt;">');
+		expect(html).toContain(`<img src="/${inVision('a%22b.png')}" alt="&lt;i&gt;">`);
 	});
 });

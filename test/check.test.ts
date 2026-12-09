@@ -2,7 +2,9 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkBacklog } from '../src/backlog/check.ts';
+import { diskFileStore } from '../src/backlog/diskFileStore.ts';
 import { copyFixtureBacklog } from './support/backlogCopy.ts';
+import { STORY_MAP_FILE } from '../src/backlog/cards.ts';
 
 const EXAMPLE_BACKLOG = resolve(import.meta.dirname, '../examples/backlog');
 
@@ -17,17 +19,17 @@ function editCard(file: string, from: string, to: string): void {
 function problemsAfter(file: string, from: string, to: string): string[] {
 	backlog = copyFixtureBacklog();
 	editCard(file, from, to);
-	return checkBacklog(backlog.dir).problems;
+	return checkBacklog(backlog.dir, diskFileStore).problems;
 }
 
 describe('checkBacklog', () => {
 	it('passes the fixture backlog', () => {
 		backlog = copyFixtureBacklog();
-		expect(checkBacklog(backlog.dir)).toEqual({ cardCount: 9, problems: [] });
+		expect(checkBacklog(backlog.dir, diskFileStore)).toEqual({ cardCount: 9, problems: [] });
 	});
 
 	it('passes the example backlog', () => {
-		expect(checkBacklog(EXAMPLE_BACKLOG).problems).toEqual([]);
+		expect(checkBacklog(EXAMPLE_BACKLOG, diskFileStore).problems).toEqual([]);
 	});
 
 	it.each([
@@ -54,11 +56,11 @@ describe('checkBacklog', () => {
 			/plain words/
 		],
 		[
-			'a status not in story-map.yml',
+			`a status not in ${STORY_MAP_FILE}`,
 			'pay-by-card.md',
 			'status: committed',
 			'status: blokced',
-			/status "blokced" is not in story-map.yml/
+			`status "blokced" is not in ${STORY_MAP_FILE}`
 		],
 		['an unknown type', 'pay.md', 'type: activity', 'type: epic', /type "epic" must be one of/],
 		[
@@ -156,7 +158,7 @@ describe('checkBacklog', () => {
 			join(backlog.dir, 'done/welcome-email.md'),
 			join(backlog.dir, 'payments/done/welcome-email.md')
 		);
-		expect(checkBacklog(backlog.dir).problems).toContainEqual(
+		expect(checkBacklog(backlog.dir, diskFileStore).problems).toContainEqual(
 			expect.stringMatching(/welcome-email\.md: filename is also used by .*welcome-email\.md/)
 		);
 	});
@@ -173,7 +175,7 @@ describe('checkBacklog', () => {
 			'done: 2026-11-20',
 			'done: 2026-11-20\nslice: first\nrank: 10'
 		);
-		expect(checkBacklog(backlog.dir).problems).toEqual([]);
+		expect(checkBacklog(backlog.dir, diskFileStore).problems).toEqual([]);
 	});
 
 	it.each([
@@ -187,9 +189,7 @@ describe('checkBacklog', () => {
 	});
 
 	it('accepts a goal for a listed slice', () => {
-		expect(problemsAfter('story-map.yml', '  - first\n', '  - first: Take a payment\n')).toEqual(
-			[]
-		);
+		expect(problemsAfter(STORY_MAP_FILE, '  - first\n', '  - first: Take a payment\n')).toEqual([]);
 	});
 
 	it.each([
@@ -214,9 +214,7 @@ describe('checkBacklog', () => {
 			' committed\n',
 			/must be a list/
 		]
-	])('reports %s in story-map.yml', (_name, from, to, expected) => {
-		expect(problemsAfter('story-map.yml', from, to)).toContainEqual(
-			expect.stringMatching(expected)
-		);
+	])(`reports %s in ${STORY_MAP_FILE}`, (_name, from, to, expected) => {
+		expect(problemsAfter(STORY_MAP_FILE, from, to)).toContainEqual(expect.stringMatching(expected));
 	});
 });

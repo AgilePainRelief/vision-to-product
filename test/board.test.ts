@@ -11,6 +11,13 @@ import {
 	visionDirOf,
 	visionStatement
 } from '../src/vision/board.ts';
+import { BOARD_PATH } from './support/paths.ts';
+import {
+	BACKLOG_DIR_NAME,
+	DEFAULT_BACKLOG_DIR,
+	DOCS_DIR,
+	VISION_DIR_NAME
+} from '../src/backlog/folderNames.ts';
 
 const FULL_BOARD = `# Recipe Box
 
@@ -36,17 +43,17 @@ Grow a paying audience.
 `;
 
 function boardFrom(text: string): Board {
-	const board = readBoard('vision', memoryFileStore(new Map([['vision/board.md', text]])));
+	const board = readBoard(VISION_DIR_NAME, memoryFileStore(new Map([[BOARD_PATH, text]])));
 	if (board === null) throw new Error('The board file was not read');
 	return board;
 }
 
 describe('visionDirOf', () => {
 	it.each([
-		['docs/backlog', 'docs/vision'],
-		['docs/backlog/', 'docs/vision'],
-		['backlog', 'vision'],
-		['/home/sam/app/docs/backlog', '/home/sam/app/docs/vision']
+		[DEFAULT_BACKLOG_DIR, `${DOCS_DIR}/${VISION_DIR_NAME}`],
+		[`${DEFAULT_BACKLOG_DIR}/`, `${DOCS_DIR}/${VISION_DIR_NAME}`],
+		[BACKLOG_DIR_NAME, VISION_DIR_NAME],
+		[`/home/sam/app/${DEFAULT_BACKLOG_DIR}`, `/home/sam/app/${DOCS_DIR}/${VISION_DIR_NAME}`]
 	])('puts the vision folder next to %s', (backlogDir, visionDir) => {
 		expect(visionDirOf(backlogDir)).toBe(visionDir);
 	});
@@ -54,7 +61,7 @@ describe('visionDirOf', () => {
 
 describe('readBoard', () => {
 	it('returns null when there is no board file', () => {
-		expect(readBoard('vision', memoryFileStore(new Map()))).toBeNull();
+		expect(readBoard(VISION_DIR_NAME, memoryFileStore(new Map()))).toBeNull();
 	});
 
 	it('reads the title and the text of each box', () => {
@@ -115,7 +122,7 @@ describe('boardProblems', () => {
 
 describe('checkVision', () => {
 	it('passes a backlog with no vision board', () => {
-		expect(checkVision('vision', memoryFileStore(new Map()))).toEqual({
+		expect(checkVision(VISION_DIR_NAME, memoryFileStore(new Map()))).toEqual({
 			hasBoard: false,
 			boxCount: 0,
 			problems: []
@@ -123,8 +130,8 @@ describe('checkVision', () => {
 	});
 
 	it('reports a board problem with the path of the board', () => {
-		const files = memoryFileStore(new Map([['vision/board.md', '## Vision\n## Target group\n']]));
-		expect(checkVision('vision', files)).toMatchObject({
+		const files = memoryFileStore(new Map([[BOARD_PATH, '## Vision\n## Target group\n']]));
+		expect(checkVision(VISION_DIR_NAME, files)).toMatchObject({
 			hasBoard: true,
 			problems: expect.arrayContaining([
 				expect.stringMatching(/^vision\/board\.md: heading "## Target group" is not a box/)
@@ -136,15 +143,15 @@ describe('checkVision', () => {
 describe('createBoard', () => {
 	it('writes a board from the template that follows the rules', () => {
 		const fileMap = new Map<string, string>();
-		createBoard('vision', memoryFileStore(fileMap));
-		expect(fileMap.get('vision/board.md')).toBe(BOARD_TEMPLATE);
+		createBoard(VISION_DIR_NAME, memoryFileStore(fileMap));
+		expect(fileMap.get(BOARD_PATH)).toBe(BOARD_TEMPLATE);
 		expect(boardProblems(boardFrom(BOARD_TEMPLATE))).toEqual([]);
 	});
 
 	it('leaves an existing board alone', () => {
-		const fileMap = new Map([['vision/board.md', FULL_BOARD]]);
-		createBoard('vision', memoryFileStore(fileMap));
-		expect(fileMap.get('vision/board.md')).toBe(FULL_BOARD);
+		const fileMap = new Map([[BOARD_PATH, FULL_BOARD]]);
+		createBoard(VISION_DIR_NAME, memoryFileStore(fileMap));
+		expect(fileMap.get(BOARD_PATH)).toBe(FULL_BOARD);
 	});
 });
 

@@ -35,6 +35,7 @@ export default defineConfig({
 		rolldownOptions: {
 			input: {
 				home: homePage,
+				app: resolve(root, 'app/index.html'),
 				demo: resolve(root, 'demo/index.html'),
 				vision: resolve(root, 'vision/index.html'),
 				map: resolve(root, 'map/index.html')

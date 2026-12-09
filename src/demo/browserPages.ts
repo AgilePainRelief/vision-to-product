@@ -8,6 +8,7 @@ import {
 	toStoryMapConfig
 } from '../backlog/cards.ts';
 import { type FileStore, fileName, memoryFileStore } from '../backlog/fileStore.ts';
+import { BACKLOG_DIR_NAME } from '../backlog/folderNames.ts';
 import { CARD_PATH, VISION_PATH, renderPage } from '../map/render.ts';
 import { renderCard } from '../map/renderCard.ts';
 import { buildStoryMap } from '../map/storyMap.ts';
@@ -15,7 +16,7 @@ import { readBoard, visionDirOf, visionStatement } from '../vision/board.ts';
 import { readBoxes } from '../vision/box.ts';
 import { renderVisionPage } from '../vision/renderVisionPage.ts';
 
-export const BACKLOG_DIR = 'backlog';
+export const BACKLOG_DIR = BACKLOG_DIR_NAME;
 export const VISION_DIR = visionDirOf(BACKLOG_DIR);
 
 export interface Site {
@@ -71,7 +72,10 @@ function cardResponse(id: string, files: FileStore): Response {
 	});
 }
 
-export function serveFromMemory(files: FileStore, move: (body: string) => Response): void {
+export function serveFromMemory(
+	files: FileStore,
+	move: (body: string) => Response | Promise<Response>
+): void {
 	const networkFetch = window.fetch.bind(window);
 	window.fetch = async (input, init) => {
 		if (input === '/move' && init?.method === 'POST') return move(String(init.body));

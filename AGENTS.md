@@ -18,7 +18,7 @@ npm run build      # tsc to dist/
 - `src/vision/`: reads, checks and draws the vision files.
 - `src/map/`: the story map server, the page, and the move logic.
 - `src/map/client/`: the browser script. It has its own `tsconfig.client.json` with DOM types.
-- `src/demo/` and `demo/`: the online site. The home page is the README, rendered by `src/site/`. The demo, at `/demo/`, runs the story map in the browser, with the example backlog in memory. The published pages show this repository's own vision and story map, read-only. It has its own `tsconfig.demo.json`. `.github/workflows/demo.yml` publishes it to GitHub Pages.
+- `src/demo/` and `demo/`: the online site. The home page is the README, rendered by `src/site/`. The demo, at `/demo/`, runs the story map in the browser, with the example backlog in memory. The published pages show this repository's own vision and story map, read-only. The web app, at `/app/` (`src/demo/app.ts`), opens a folder on the user's computer with the File System Access API and reads and writes it through `folderFileStore`. It has its own `tsconfig.demo.json`. `.github/workflows/demo.yml` publishes it to GitHub Pages.
 - `test/fixtures/backlog/`: a small valid backlog. Tests copy it into `tmp/` before they change it.
 
 ## Rules
@@ -26,6 +26,7 @@ npm run build      # tsc to dist/
 - A change to a format changes its specification and `vision-to-product check` together. Each format has its own version. Keep the version as it is until the tools have users.
 - Card reads and writes go through a `FileStore`. Modules the demo imports must not use Node APIs. `tsc -p tsconfig.demo.json` fails if one does.
 - Each tool page ends with `aboutFooter`: it credits the tool's author, if the tool is someone else's, and links to the Agile Pain Relief glossary page that explains the tool, with `learnMore`. Each skill's Attribution section does the same.
+- File and folder names that a format defines are constants: `src/backlog/folderNames.ts` for folders, and next to their reader for files (`STORY_MAP_FILE`, `BOARD_FILE`). Code and tests use the constants, never the bare string.
 - Source imports use `.ts` extensions. `tsc` rewrites them to `.js` on build.
 - The story map server listens on `127.0.0.1` only, and refuses a move from another origin.
 - This repo is public. This file holds only what a contributor needs to change the code. Personal details, preferences and the reasons behind decisions go in your private instructions or memory, never here.

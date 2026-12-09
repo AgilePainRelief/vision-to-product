@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Item, ItemType, StoryMapConfig } from '../src/backlog/cards.ts';
 import { type Move, MoveRefused, parseMove, planMove } from '../src/map/planMove.ts';
+import { inBacklog } from './support/paths.ts';
 
 const config: StoryMapConfig = { slices: ['first', 'later'], statuses: [], goals: {} };
 
@@ -11,7 +12,7 @@ function item(
 	rank: number,
 	slice: string | null = null
 ): Item {
-	return { id, path: `backlog/${id}.md`, type, title: id, parent, slice, rank, status: null };
+	return { id, path: inBacklog(`${id}.md`), type, title: id, parent, slice, rank, status: null };
 }
 
 const items = [
@@ -38,7 +39,9 @@ const toPay = { type: 'story', parent: 'pay', slice: 'first' } as const;
 describe('planMove inside one layer', () => {
 	it('takes the rank halfway between the neighbours', () => {
 		expect(plan({ card: 'four', ...toPay, before: 'two' })).toEqual({
-			writes: [{ path: 'backlog/four.md', changes: { parent: 'pay', slice: 'first', rank: 15 } }],
+			writes: [
+				{ path: inBacklog('four.md'), changes: { parent: 'pay', slice: 'first', rank: 15 } }
+			],
 			newFiles: []
 		});
 	});
@@ -51,7 +54,7 @@ describe('planMove inside one layer', () => {
 		const ranks = plan({ card: 'four', ...toPay, before: 'three' }).writes.map(
 			({ path, changes }) => `${path}=${String(changes.rank)}`
 		);
-		expect(ranks).toEqual(['backlog/four.md=30', 'backlog/three.md=40']);
+		expect(ranks).toEqual([`${inBacklog('four.md')}=30`, `${inBacklog('three.md')}=40`]);
 	});
 
 	it('writes nothing when an item is dropped where it already is', () => {
@@ -81,7 +84,7 @@ describe('planMove inside one layer', () => {
 
 	it('reorders activities', () => {
 		expect(plan({ card: 'plan', type: 'activity', before: 'sign-up' }).writes).toEqual([
-			{ path: 'backlog/plan.md', changes: { rank: 5 } }
+			{ path: inBacklog('plan.md'), changes: { rank: 5 } }
 		]);
 	});
 });
@@ -115,7 +118,7 @@ describe('planMove to another layer', () => {
 		const { writes } = plan({ card: 'confirm-email', type: 'activity', before: 'pay' });
 		expect(writes).toEqual([
 			{
-				path: 'backlog/confirm-email.md',
+				path: inBacklog('confirm-email.md'),
 				changes: { type: 'activity', parent: null, rank: 15 }
 			}
 		]);
@@ -145,14 +148,14 @@ describe('planMove to another layer', () => {
 	it('creates a New step for the other stories when an item becomes the first step of a story-only activity', () => {
 		expect(plan({ card: 'five', type: 'step', parent: 'pay' })).toEqual({
 			writes: [
-				{ path: 'backlog/five.md', changes: { type: 'step', parent: 'pay', slice: null } },
-				{ path: 'backlog/one.md', changes: { parent: 'pay-step' } },
-				{ path: 'backlog/two.md', changes: { parent: 'pay-step' } },
-				{ path: 'backlog/three.md', changes: { parent: 'pay-step' } }
+				{ path: inBacklog('five.md'), changes: { type: 'step', parent: 'pay', slice: null } },
+				{ path: inBacklog('one.md'), changes: { parent: 'pay-step' } },
+				{ path: inBacklog('two.md'), changes: { parent: 'pay-step' } },
+				{ path: inBacklog('three.md'), changes: { parent: 'pay-step' } }
 			],
 			newFiles: [
 				{
-					path: 'backlog/pay-step.md',
+					path: inBacklog('pay-step.md'),
 					text: expect.stringMatching(
 						/^---\ntitle: New step\ntype: step\nparent: "\[\[pay\]\]"\nrank: 20\n---\n/
 					)
@@ -164,7 +167,7 @@ describe('planMove to another layer', () => {
 	it('gives the New step a filename no other card uses', () => {
 		const taken = new Set([...takenIds, 'pay-step']);
 		const { newFiles } = plan({ card: 'five', type: 'step', parent: 'pay' }, taken);
-		expect(newFiles[0]?.path).toBe('backlog/pay-step-2.md');
+		expect(newFiles[0]?.path).toBe(inBacklog('pay-step-2.md'));
 	});
 });
 

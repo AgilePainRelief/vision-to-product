@@ -2,6 +2,7 @@
 import { parseArgs } from 'node:util';
 import { checkBacklog } from './backlog/check.ts';
 import { diskFileStore } from './backlog/diskFileStore.ts';
+import { DEFAULT_BACKLOG_DIR } from './backlog/folderNames.ts';
 import { checkVision, visionDirOf } from './vision/board.ts';
 import { DEFAULT_HOST, DEFAULT_PORT, startMapServer } from './map/server.ts';
 
@@ -12,13 +13,13 @@ Commands:
   map     Serve the product vision and story map at http://${DEFAULT_HOST}:${DEFAULT_PORT}; drag a card to move it
 
 Options:
-  --dir   The backlog folder (default: docs/backlog)
+  --dir   The backlog folder (default: ${DEFAULT_BACKLOG_DIR})
   --port  The story map port (default: ${DEFAULT_PORT})`;
 
 const { positionals, values } = parseArgs({
 	allowPositionals: true,
 	options: {
-		dir: { type: 'string', default: 'docs/backlog' },
+		dir: { type: 'string', default: DEFAULT_BACKLOG_DIR },
 		port: { type: 'string', default: String(DEFAULT_PORT) },
 		help: { type: 'boolean', short: 'h' }
 	}
@@ -30,7 +31,7 @@ const backlogDir = values.dir;
 if (values.help || !command) {
 	console.log(USAGE);
 } else if (command === 'check') {
-	const backlog = checkBacklog(backlogDir);
+	const backlog = checkBacklog(backlogDir, diskFileStore);
 	const vision = checkVision(visionDirOf(backlogDir), diskFileStore);
 	if (backlog.problems.length > 0) {
 		console.error(`Backlog: ${backlog.problems.length} problem(s)\n${backlog.problems.join('\n')}`);

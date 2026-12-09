@@ -34,6 +34,7 @@
 		"check": "npm run build && node dist/cli.js check",
 		"demo": "vite --config vite.demo.config.ts",
 		"build:demo": "vite build --config vite.demo.config.ts",
+		"preview": "npm run build:demo && vite preview --config vite.demo.config.ts",
 		"snapshots": "node scripts/readme-snapshots.ts",
 		"verify": "npm run typecheck && npm run lint && npm test && npm run build && npm run build:demo && node dist/cli.js check",
 		"prepublishOnly": "npm run verify"

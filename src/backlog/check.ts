@@ -1,7 +1,5 @@
 // Lists every way the backlog breaks the card format in docs/card-format.md.
 
-import { basename } from 'node:path';
-import { diskFileStore } from './diskFileStore.ts';
 import {
 	type Card,
 	ITEM_TYPES,
@@ -18,6 +16,7 @@ import {
 	splitSlice,
 	typeOf
 } from './cards.ts';
+import { type FileStore, fileName } from './fileStore.ts';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TEXT_PROPERTIES = ['title', 'type', 'slice', 'status'];
@@ -229,17 +228,17 @@ function checkRanks(entries: Entry[], problems: string[]): void {
 function checkUniqueFilenames(cards: Card[], problems: string[]): void {
 	const seen = new Map<string, string>();
 	for (const card of cards) {
-		const other = seen.get(basename(card.path));
+		const other = seen.get(fileName(card.path));
 		if (other) problems.push(`${card.path}: filename is also used by ${other}`);
-		else seen.set(basename(card.path), card.path);
+		else seen.set(fileName(card.path), card.path);
 	}
 }
 
-export function checkBacklog(backlogDir: string): CheckResult {
+export function checkBacklog(backlogDir: string, files: FileStore): CheckResult {
 	const problems: string[] = [];
-	const lists = checkStoryMap(readStoryMapConfig(backlogDir, diskFileStore), problems);
+	const lists = checkStoryMap(readStoryMapConfig(backlogDir, files), problems);
 
-	const cards = readCards(backlogDir, diskFileStore);
+	const cards = readCards(backlogDir, files);
 	const entries: Entry[] = [];
 	for (const card of cards) {
 		const report: Report = (message) => problems.push(`${card.path}: ${message}`);
