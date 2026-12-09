@@ -2,44 +2,60 @@
 
 ## Vision
 
-From vision to strategy to Sprint to the next piece of work, stakeholders, Product Owners and the people building the product all see the same picture, whether or not they work with AI, so that everyone works toward a common goal and purpose.
+Everyone who builds a product, alone or as a team, with or without GenAI, sees the same picture and understands the value of the work before they build it. So their products stay simple and useful.
 
 ## Target Group
 
-- **Solo builders**: one person who builds a product alone, often with AI.
-- **Product Owners and their teams**: a Product Owner and a small team who build a product together. The Product Owner also uses the tools to show stakeholders which part of their strategy is being worked on.
+### They use it first
+
+- **Solo builders**: build a product on their own, often with GenAI.
+- **Product Owners**: start alone inside a larger business, often with GenAI.
+
+### They join later
+
+- **Team members**: rework the vision and the story map with them.
+- **Stakeholders**: see which part of the strategy is being worked on.
 
 ## Needs
 
-### Everyone, solo builders included:
+### Lost in the details
 
-- AI writes more text than a person can read and follow.
-- It is hard to see what the AI is working on right now, and why.
-- The AI does better work with more context: the backlog, the vision and the personas, kept as files it can read.
+- The vision lives only in your head, and you get lost in the details.
+- The backlog is a long text file. Nobody can see the strategy in it.
 
-### Product Owners and their teams also:
+### Buried in GenAI text
 
-- People work alone more and talk less with their colleagues. They need a shared picture of the vision and the strategy to come back to.
-- The Product Owner needs to show stakeholders, at any moment, which part of their strategy is being worked on.
+- GenAI writes a wall of text in seconds. Understanding it can cost hours.
+- GenAI works on the next item, even when you don't understand it.
+- GenAI does better work with context: the vision, the backlog and the personas, kept as files it can read.
+
+### Spray and pray
+
+- Product development is turning into spray and pray, and Product Owners' skills feel less relevant.
+
+### Talking less
+
+- Team members talk less and work alone more. They need a shared picture of the vision and the strategy to come back to.
+- Stakeholders need to see, at any moment, which part of the strategy is being worked on.
 
 Open: we do not yet know which need makes people try the tools first.
 
 ## Product
 
-Open source tools that draw a product's vision, strategy and work as pictures people share. The pictures come from plain Markdown files in Git, which the AI can read too.
+Free, open source tools that draw a product's vision, strategy and work as pictures people share. The pictures come from plain text files in Git, next to the code, where GenAI tools can read them too.
 
 What makes it stand out: **visualization**. A picture gives a person a better understanding. A picture a team looks at together gives the team a common understanding.
 
 Top features:
 
-- A story map you can drag, drawn from the backlog cards.
-- A vision board, then a product box and a Pixar Pitch.
-- Personas soon, and a Kanban board in the medium term, so the picture reaches the next piece of work.
-- `vision-to-product check`, which keeps every file in a format that people and AI can rely on.
+- A vision board and a product box.
+- A story map you can drag: the strategy, drawn from the backlog cards.
+- A web app that opens your own backlog, with nothing to install.
+- Skills for GenAI agents that help a Product Owner take a group through the vision board and the story map, one question at a time.
 
 ## Business Goals
 
-- Help people who struggle with generative AI or with collaboration, and give them tools that work.
-- Bring people to Agile Pain Relief who want to improve their product ownership skills or the way their team works.
+- Help people who struggle with GenAI or with collaboration, with tools that work.
+- Show Product Owners that their skills still matter, and bring those who want to grow them to Agile Pain Relief.
 
 How we will know, in the short term: GitHub stars, forks and use.

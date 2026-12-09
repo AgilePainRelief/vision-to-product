@@ -4,7 +4,6 @@ description: Facilitate a Product Owner and their group through building or resh
 license: Apache-2.0
 metadata:
   author: agilepainrelief.com
-  version: "0.1"
 ---
 
 # Story Map
@@ -61,7 +60,7 @@ The card format is in `docs/card-format.md` of the Vision to Product repository 
    Ask the group to tell the story of how the persona uses the product, left to right. Where the story breaks, the map has a gap. Then walk through it again as another persona.
 
 9. **Write only what the group agreed, then close.**
-   Write cards only after the group agrees the part of the map they sit in. Keep the file names of existing cards, so links to them still work. Run `vision-to-product check` and show the map with `vision-to-product map`. End with the open questions and the gaps the map shows, such as a step with no open card. Not a summary of the conversation.
+   Write cards only after the group agrees the part of the map they sit in. Keep the file names of existing cards, so links to them still work. Run `vision-to-product check` and show the map with `vision-to-product map`. End with the open questions, the gaps the map shows, such as a step with no open card, and when to review the map: in Product Backlog refinement and in Sprint Planning. Not a summary of the conversation.
 
 ## Conversational Style
 

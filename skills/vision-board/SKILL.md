@@ -4,7 +4,6 @@ description: Facilitate a Product Owner and their group through Roman Pichler's 
 license: Apache-2.0
 metadata:
   author: agilepainrelief.com
-  version: "0.1"
 ---
 
 # Vision Board
@@ -32,7 +31,7 @@ The file format is in `docs/vision-format.md` of the Vision to Product repositor
    Write the agreed wording into `docs/vision/board.md` exactly as agreed. What the group cannot settle goes in the box as a line starting "Open:", to test later. A box is done when it holds agreed wording or an "Open:" line, and the Product Owner has confirmed it.
 
 4. **Close on the whole board.**
-   Run `vision-to-product check`. Show the board with `vision-to-product map` and its Product vision page. End with the open questions and a suggestion for when the group revisits the board. Not a summary of the conversation.
+   Run `vision-to-product check`. Show the board with `vision-to-product map` and its Product vision page. End with the open questions and when to revisit the board: as a team whenever a team member joins, and at least every six months. Not a summary of the conversation.
 
 ## Boxes
 
