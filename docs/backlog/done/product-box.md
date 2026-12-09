@@ -26,11 +26,11 @@ A Product Box kept as a file next to the cards: one photo of the box people drew
 - The tagline on our box: "See the same picture. Build the same product (with or without AI)".
 - The benefit lines on our box: "Less text to read. One picture to share.", "A picture your team comes back to and talks about." and "Show stakeholders which part of their strategy is being built."
 - The "after" drawing is `apr-graphics/GenAI/ai-human-collaboration-success.png`: a story map with "Product Vision" on a monitor, the two people under it sharing one thought bubble, and the AI linked to the same bubble.
-- The box front is `apr-graphics/GenAI/product-owner-tools-box.png`, rendered with headless Chrome from a working HTML file outside the repo.
+- The box front is `apr-graphics/GenAI/vision-to-product-box.png`, rendered with headless Chrome from a working HTML file outside the repo.
 
 ## Confirmation
 
 - A box file with an image renders that image on the Vision page.
 - A box file whose image is missing shows an empty frame with the prompt "Add a photo of your box".
-- A backlog with a box and no board passes `po-tools check`.
+- A backlog with a box and no board passes `vision-to-product check`.
 - With several box files, the page shows each one and marks the chosen box.

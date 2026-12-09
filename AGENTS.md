@@ -1,6 +1,6 @@
-# Product Owner Tools
+# Vision to Product
 
-A TypeScript CLI (`po-tools`) for a product backlog kept as Markdown cards. [docs/card-format.md](docs/card-format.md) specifies the cards, and [docs/vision-format.md](docs/vision-format.md) specifies the vision files. The code follows them.
+A TypeScript CLI (`vision-to-product`) for a product backlog kept as Markdown cards. [docs/card-format.md](docs/card-format.md) specifies the cards, and [docs/vision-format.md](docs/vision-format.md) specifies the vision files. The code follows them.
 
 ## Commands
 
@@ -12,7 +12,7 @@ npm run build      # tsc to dist/
 
 ## Layout
 
-- `src/cli.ts`: the `po-tools` entry point.
+- `src/cli.ts`: the `vision-to-product` entry point.
 - `src/backlog/`: reads cards and checks them against the card format.
 - `skills/`: agent skills that ship with the tools, one folder per skill.
 - `src/vision/`: reads, checks and draws the vision files.
@@ -23,7 +23,7 @@ npm run build      # tsc to dist/
 
 ## Rules
 
-- A change to a format changes its specification and `po-tools check` together. Each format has its own version. Keep the version as it is until the tools have users.
+- A change to a format changes its specification and `vision-to-product check` together. Each format has its own version. Keep the version as it is until the tools have users.
 - Card reads and writes go through a `FileStore`. Modules the demo imports must not use Node APIs. `tsc -p tsconfig.demo.json` fails if one does.
 - Each tool page ends with `aboutFooter`: it credits the tool's author, if the tool is someone else's, and links to the Agile Pain Relief glossary page that explains the tool, with `learnMore`. Each skill's Attribution section does the same.
 - Source imports use `.ts` extensions. `tsc` rewrites them to `.js` on build.

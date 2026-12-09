@@ -11,7 +11,7 @@ import {
 	siteFiles
 } from './browserPages.ts';
 
-const REPOSITORY = 'https://github.com/mlevison/product-owner-tools';
+const REPOSITORY = 'https://github.com/AgilePainRelief/vision-to-product';
 
 const ownFiles: Record<string, string> = import.meta.glob(
 	'../../docs/{backlog,vision}/**/*.{md,yml}',
@@ -37,7 +37,7 @@ function publishedBanner(): HTMLElement {
 	const banner = document.createElement('p');
 	banner.className = 'legend';
 	banner.innerHTML =
-		`<span>The current plan for <a href="${REPOSITORY}">Product Owner Tools</a>, read-only.</span>` +
+		`<span>The current plan for <a href="${REPOSITORY}">Vision to Product</a>, read-only.</span>` +
 		' <a href="../">Try the demo</a>';
 	return banner;
 }

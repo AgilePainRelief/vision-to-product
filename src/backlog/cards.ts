@@ -143,7 +143,7 @@ function textOrNull(value: unknown): string | null {
 	return value === undefined || value === null ? null : String(value);
 }
 
-// Trusts the card format; po-tools check reports what breaks it.
+// Trusts the card format; vision-to-product check reports what breaks it.
 function toItem(card: Card): Item | null {
 	if (card.isDone || !isPlainObject(card.frontMatter)) return null;
 	const { frontMatter } = card;

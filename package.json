@@ -1,11 +1,18 @@
 {
-	"name": "product-owner-tools",
+	"name": "vision-to-product",
 	"version": "0.1.3",
 	"description": "Tools for a product backlog kept as Markdown cards: a story map you can drag, and a card checker.",
 	"license": "Apache-2.0",
+	"homepage": "https://visiontoproduct.ca",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/AgilePainRelief/vision-to-product.git"
+	},
+	"bugs": "https://github.com/AgilePainRelief/vision-to-product/issues",
 	"type": "module",
 	"bin": {
-		"po-tools": "dist/cli.js"
+		"vision-to-product": "dist/cli.js",
+		"v2p": "dist/cli.js"
 	},
 	"files": [
 		"dist",

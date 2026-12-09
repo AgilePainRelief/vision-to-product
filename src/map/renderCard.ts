@@ -42,7 +42,7 @@ function sections(card: Card): string {
 
 export function renderCard(card: Card, cards: Card[], statuses: string[]): string {
 	if (!isPlainObject(card.frontMatter)) {
-		return `<h1>${escapeHtml(idOf(card.path))}</h1><p class="empty">This card has no front matter that po-tools can read.</p>`;
+		return `<h1>${escapeHtml(idOf(card.path))}</h1><p class="empty">This card has no front matter that Vision to Product can read.</p>`;
 	}
 	const { frontMatter } = card;
 	const type = typeOf(frontMatter);

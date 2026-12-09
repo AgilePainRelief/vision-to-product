@@ -21,4 +21,4 @@ done: 2026-12-06
 ## Confirmation
 
 - The map shows a slice's goal under the slice name.
-- `po-tools check` reports an empty goal, and a slice with more than one goal.
+- `vision-to-product check` reports an empty goal, and a slice with more than one goal.

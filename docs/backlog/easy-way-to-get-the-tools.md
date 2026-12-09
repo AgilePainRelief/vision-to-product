@@ -8,7 +8,7 @@ rank: 10
 
 ## Card
 
-People with less technical background can get the Product Owner Tools and start using them.
+People with less technical background can get Vision to Product and start using it.
 
 ## Conversation
 

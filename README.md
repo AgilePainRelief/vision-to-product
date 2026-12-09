@@ -1,33 +1,33 @@
-# Product Owner Tools
+# Vision to Product
 
 **See the same picture. Build the same product (with or without AI).**
 
 From vision to strategy to Sprint to the next piece of work, stakeholders, Product Owners and the people building the product all see the same picture.
 
-- **[Product vision](https://mlevison.github.io/product-owner-tools/vision/)**: our vision board and product box.
-- **[Story map](https://mlevison.github.io/product-owner-tools/map/)**: what we build next, and what comes later.
-- **[Try the demo](https://mlevison.github.io/product-owner-tools/)**: drag the cards of an example backlog, with nothing to install.
+- **[Product vision](https://visiontoproduct.ca/vision/)**: our vision board and product box.
+- **[Story map](https://visiontoproduct.ca/map/)**: what we build next, and what comes later.
+- **[Try the demo](https://visiontoproduct.ca/)**: drag the cards of an example backlog, with nothing to install.
 
 The vision and the story map are drawn from the files in [docs/vision](docs/vision) and [docs/backlog](docs/backlog). They update each time the plan changes.
 
-Product Owner Tools keep a product backlog as plain text files, next to the product's code. They work with or without AI.
+Vision to Product keeps a product backlog as plain text files, next to the product's code. It works with or without AI.
 
 - **A story map** of the backlog. Drag a card to move it.
 - **A product vision**: a vision board and a product box.
 
 ## Story map
 
-[![A snapshot of the Product Owner Tools story map: activities and steps across the top, the Next and Later slices down the side](docs/snapshots/story-map.png)](https://mlevison.github.io/product-owner-tools/map/)
+[![A snapshot of the Vision to Product story map: activities and steps across the top, the Next and Later slices down the side](docs/snapshots/story-map.png)](https://visiontoproduct.ca/map/)
 
 A story map shows the whole product on one page. Activities run across the top: what people do with the product. Slices run down the side: what we build next, and what can wait. Drag a card to move it, and its file changes to match.
 
-This picture is a snapshot and can be out of date. The [current story map](https://mlevison.github.io/product-owner-tools/map/) is our roadmap.
+This picture is a snapshot and can be out of date. The [current story map](https://visiontoproduct.ca/map/) is our roadmap.
 
 ## Product vision
 
-[![A snapshot of the Product Owner Tools vision board: vision, target group, needs, product and business goals](docs/snapshots/vision-board.png)](https://mlevison.github.io/product-owner-tools/vision/)
+[![A snapshot of the Vision to Product vision board: vision, target group, needs, product and business goals](docs/snapshots/vision-board.png)](https://visiontoproduct.ca/vision/)
 
-This picture is a snapshot and can be out of date. See the [current vision board and product box](https://mlevison.github.io/product-owner-tools/vision/).
+This picture is a snapshot and can be out of date. See the [current vision board and product box](https://visiontoproduct.ca/vision/).
 
 ## Why
 
@@ -40,13 +40,13 @@ This picture is a snapshot and can be out of date. See the [current vision board
 
 ## Install
 
-The tools are not on npm yet, so `npx po-tools` does not work. Run them from a copy of this repository.
+The tools are not on npm yet, so `npx vision-to-product` does not work. Run them from a copy of this repository.
 
 Requires Node.js 22 or later.
 
 ```bash
-git clone https://github.com/mlevison/product-owner-tools.git
-cd product-owner-tools
+git clone https://github.com/AgilePainRelief/vision-to-product.git
+cd vision-to-product
 npm install
 ```
 
@@ -60,7 +60,7 @@ npm run map -- --dir examples/backlog
 
 Open `http://127.0.0.1:5180` and drag a card. To undo your moves, run `git checkout examples`.
 
-The [online demo](https://mlevison.github.io/product-owner-tools/) shows the same example in your browser, with nothing to install. Your moves stay in that browser tab. They go away when you close the tab or select **Reset**.
+The [online demo](https://visiontoproduct.ca/) shows the same example in your browser, with nothing to install. Your moves stay in that browser tab. They go away when you close the tab or select **Reset**.
 
 ## Use
 
@@ -98,7 +98,7 @@ How to install the skills is not settled yet.
 
 ## Roadmap
 
-The roadmap is the [story map](https://mlevison.github.io/product-owner-tools/map/) of this product. `npm run map` serves it on your own computer.
+The roadmap is the [story map](https://visiontoproduct.ca/map/) of this product. `npm run map` serves it on your own computer.
 
 ## Develop
 
@@ -106,7 +106,7 @@ The roadmap is the [story map](https://mlevison.github.io/product-owner-tools/ma
 npm run verify
 ```
 
-`verify` runs the type check, ESLint, Prettier, the tests, the build, the demo build and `po-tools check` on this repository's own backlog. Each fails on a warning.
+`verify` runs the type check, ESLint, Prettier, the tests, the build, the demo build and `vision-to-product check` on this repository's own backlog. Each fails on a warning.
 
 `npm run demo` serves the online demo locally. A push to `main` publishes the demo, the product vision and the story map to GitHub Pages.
 

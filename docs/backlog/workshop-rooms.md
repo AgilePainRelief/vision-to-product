@@ -25,4 +25,4 @@ A facilitator and about 5 participants work on one story map together. Nobody ne
 
 ## Confirmation
 
-- The export passes `po-tools check` and loses nothing.
+- The export passes `vision-to-product check` and loses nothing.

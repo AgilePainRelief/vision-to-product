@@ -58,6 +58,8 @@ describe('renderCard', () => {
 	});
 
 	it('says so when it cannot read the front matter', () => {
-		expect(shown(card('broken', null))).toContain('no front matter that po-tools can read');
+		expect(shown(card('broken', null))).toContain(
+			'no front matter that Vision to Product can read'
+		);
 	});
 });

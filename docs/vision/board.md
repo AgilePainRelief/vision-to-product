@@ -1,4 +1,4 @@
-# Product Owner Tools
+# Vision to Product
 
 ## Vision
 
@@ -35,7 +35,7 @@ Top features:
 - A story map you can drag, drawn from the backlog cards.
 - A vision board, then a product box and a Pixar Pitch.
 - Personas soon, and a Kanban board in the medium term, so the picture reaches the next piece of work.
-- `po-tools check`, which keeps every file in a format that people and AI can rely on.
+- `vision-to-product check`, which keeps every file in a format that people and AI can rely on.
 
 ## Business Goals
 

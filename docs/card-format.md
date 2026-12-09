@@ -1,6 +1,6 @@
 # The card format
 
-A backlog is a folder of Markdown files. Each file is one backlog item, called a **card**. `po-tools check` holds every card to the rules below, and `po-tools map` draws the cards as a story map.
+A backlog is a folder of Markdown files. Each file is one backlog item, called a **card**. `vision-to-product check` holds every card to the rules below, and `vision-to-product map` draws the cards as a story map.
 
 This is version 1.1 of the format. It builds on the card format of Mario Melo's [pbl-skills](https://github.com/mariomelo/pbl-skills), taken as version 1.0.
 
@@ -100,4 +100,4 @@ These rules keep the cards usable by other tools, such as Obsidian Bases:
 - **Flat properties only.** Each property is one value at the top level: no lists, no nested objects.
 - **`rank` is a number.** Write `rank: 20`, never `rank: "20"`. A view sorts text `100` before text `20`.
 - **Values need no quotes.** A text value is plain words, with no `:`, `#` or quote marks, and it starts with a letter or digit. Obsidian and Prettier write YAML differently, and a value that needs quotes is a value they can disagree on.
-- **A link is the one exception.** A link to another card is written the way Obsidian writes it: the filename without `.md`, in double square brackets, in double quotes. For example `parent: "[[sign-up]]"`. YAML needs the quotes. `po-tools` writes double quotes, as Obsidian does. Set Prettier's `singleQuote` to `false` for Markdown files, or it changes them to single quotes. `po-tools check` accepts both.
+- **A link is the one exception.** A link to another card is written the way Obsidian writes it: the filename without `.md`, in double square brackets, in double quotes. For example `parent: "[[sign-up]]"`. YAML needs the quotes. `vision-to-product` writes double quotes, as Obsidian does. Set Prettier's `singleQuote` to `false` for Markdown files, or it changes them to single quotes. `vision-to-product check` accepts both.

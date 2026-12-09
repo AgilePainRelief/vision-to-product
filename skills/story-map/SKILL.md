@@ -1,6 +1,6 @@
 ---
 name: story-map
-description: Facilitate a Product Owner and their group through building or reshaping a story map, one question at a time, and write the result as card files in `docs/backlog`. Use when the user says "story map", "user story map", "backbone", "activities and steps", "restructure the map", "oversized backlog", or wants to lay out or rework the backlog of a product kept with po-tools.
+description: Facilitate a Product Owner and their group through building or reshaping a story map, one question at a time, and write the result as card files in `docs/backlog`. Use when the user says "story map", "user story map", "backbone", "activities and steps", "restructure the map", "oversized backlog", or wants to lay out or rework the backlog of a product kept with Vision to Product.
 license: Apache-2.0
 metadata:
   author: agilepainrelief.com
@@ -11,7 +11,7 @@ metadata:
 
 Help a Product Owner **facilitate** a group through building a story map: activities across the top, user steps under each activity, and cards under the steps, cut into slices. The map exists to build **shared understanding**, not to collect requirements. A map the assistant builds alone is a map built from guesses about people's needs, which is the problem story mapping exists to fix. The assistant usually hears from one person, the Product Owner, who carries each question to the group and brings back what the group decided.
 
-The card format is in `docs/card-format.md` of the po-tools repository. `po-tools check` enforces it.
+The card format is in `docs/card-format.md` of the Vision to Product repository. `vision-to-product check` enforces it.
 
 ## Workflow
 
@@ -48,13 +48,13 @@ The card format is in `docs/card-format.md` of the po-tools repository. `po-tool
    This holds about 90% of the time. A card whose detail the group already worked out can stay: that work is done. To find the cards for a near step, explore it: other kinds of user, other ways to do it, and what can go wrong.
 
 7. **Slice the map, each slice with a goal.**
-   Each slice gets a goal and a signal the group can watch to know it worked; po-tools shows the goal under the slice name. A slice can follow a release strategy (a business outcome), a learning strategy (the biggest risks, cut into small product experiments) or a development strategy (build early what shows technical risk early). The "next" slice belongs at the left of the map, where the group builds first. A "next" card under a far-right activity contradicts the order; ask the group which one is wrong.
+   Each slice gets a goal and a signal the group can watch to know it worked; Vision to Product shows the goal under the slice name. A slice can follow a release strategy (a business outcome), a learning strategy (the biggest risks, cut into small product experiments) or a development strategy (build early what shows technical risk early). The "next" slice belongs at the left of the map, where the group builds first. A "next" card under a far-right activity contradicts the order; ask the group which one is wrong.
 
 8. **Walk through the map.**
    Ask the group to tell the story of how the persona uses the product, left to right. Where the story breaks, the map has a gap. Then walk through it again as another persona.
 
 9. **Write only what the group agreed, then close.**
-   Write cards only after the group agrees the part of the map they sit in. Keep the file names of existing cards, so links to them still work. Run `po-tools check` and show the map with `po-tools map`. End with the open questions and the gaps the map shows, such as a step with no open card. Not a summary of the conversation.
+   Write cards only after the group agrees the part of the map they sit in. Keep the file names of existing cards, so links to them still work. Run `vision-to-product check` and show the map with `vision-to-product map`. End with the open questions and the gaps the map shows, such as a step with no open card. Not a summary of the conversation.
 
 ## Conversational Style
 

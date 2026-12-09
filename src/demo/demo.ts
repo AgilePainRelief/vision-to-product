@@ -15,7 +15,7 @@ import {
 	siteFiles
 } from './browserPages.ts';
 
-const SAVED_KEY = 'po-tools-demo-backlog';
+const SAVED_KEY = 'vision-to-product-demo-backlog';
 const VISION_QUERY = 'vision';
 
 const exampleFiles: Record<string, string> = import.meta.glob(
@@ -57,7 +57,7 @@ function demoBanner(): HTMLElement {
 	banner.innerHTML =
 		'<span><strong>Demo.</strong> Your moves stay in this browser tab until you close it.</span>' +
 		' <button type="button">Reset</button>' +
-		' <a href="https://github.com/mlevison/product-owner-tools">Get Product Owner Tools</a>';
+		' <a href="https://github.com/AgilePainRelief/vision-to-product">Get Vision to Product</a>';
 	banner.querySelector('button')?.addEventListener('click', () => {
 		sessionStorage.removeItem(SAVED_KEY);
 		location.reload();

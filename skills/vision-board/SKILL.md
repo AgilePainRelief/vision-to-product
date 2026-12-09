@@ -1,6 +1,6 @@
 ---
 name: vision-board
-description: Facilitate a Product Owner and their group through Roman Pichler's Product Vision Board, one box at a time, and write the result to `docs/vision/board.md`. Use when the user says "vision board", "product vision", "create a vision", "what is our vision", or wants to start or revisit the vision for a product kept with po-tools.
+description: Facilitate a Product Owner and their group through Roman Pichler's Product Vision Board, one box at a time, and write the result to `docs/vision/board.md`. Use when the user says "vision board", "product vision", "create a vision", "what is our vision", or wants to start or revisit the vision for a product kept with Vision to Product.
 license: Apache-2.0
 metadata:
   author: agilepainrelief.com
@@ -11,7 +11,7 @@ metadata:
 
 Help a Product Owner **facilitate** a group through the five boxes of the Product Vision Board: Vision, Target Group, Needs, Product, Business Goals. The vision is worth only as much as the group's shared understanding of it, so the people who build, use and fund the product shape it together. The assistant usually hears from one person, the Product Owner, who carries each question to the group and brings back what the group decided.
 
-The file format is in `docs/vision-format.md` of the po-tools repository. `po-tools check` enforces it.
+The file format is in `docs/vision-format.md` of the Vision to Product repository. `vision-to-product check` enforces it.
 
 ## Workflow
 
@@ -25,7 +25,7 @@ The file format is in `docs/vision-format.md` of the po-tools repository. `po-to
    Write the agreed wording into `docs/vision/board.md` exactly as agreed. What the group cannot settle goes in the box as a line starting "Open:", to test later. A box is done when it holds agreed wording or an "Open:" line, and the Product Owner has confirmed it.
 
 4. **Close on the whole board.**
-   Run `po-tools check`. Show the board with `po-tools map` and its Product vision page. End with the open questions and a suggestion for when the group revisits the board. Not a summary of the conversation.
+   Run `vision-to-product check`. Show the board with `vision-to-product map` and its Product vision page. End with the open questions and a suggestion for when the group revisits the board. Not a summary of the conversation.
 
 ## Boxes
 

@@ -18,5 +18,5 @@ At the end of a workshop, a student downloads every card in the room. The studen
 
 ## Confirmation
 
-- The unzipped folder passes `po-tools check` and loses nothing.
-- `po-tools map` on the unzipped folder shows the same map as the room.
+- The unzipped folder passes `vision-to-product check` and loses nothing.
+- `vision-to-product map` on the unzipped folder shows the same map as the room.

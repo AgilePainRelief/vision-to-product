@@ -5,7 +5,7 @@ import { diskFileStore } from './backlog/diskFileStore.ts';
 import { checkVision, visionDirOf } from './vision/board.ts';
 import { DEFAULT_HOST, DEFAULT_PORT, startMapServer } from './map/server.ts';
 
-const USAGE = `Usage: po-tools <command> [--dir <backlog folder>] [--port <number>]
+const USAGE = `Usage: vision-to-product <command> [--dir <backlog folder>] [--port <number>]
 
 Commands:
   check   Check every card against the card format, and the vision files against the vision format
@@ -46,7 +46,7 @@ if (values.help || !command) {
 	if (backlog.problems.length > 0 || vision.problems.length > 0) process.exit(1);
 } else if (command === 'map') {
 	const port = Number(values.port);
-	const server = startMapServer({ backlogDir, port, fixHint: 'Run po-tools check.' });
+	const server = startMapServer({ backlogDir, port, fixHint: 'Run vision-to-product check.' });
 	server.on('listening', () =>
 		console.log(`Story map: http://${DEFAULT_HOST}:${port} (Ctrl-C to stop)`)
 	);

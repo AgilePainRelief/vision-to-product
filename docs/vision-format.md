@@ -1,6 +1,6 @@
 # The vision format
 
-The vision files describe where the product is going. They sit in a folder named `vision`, next to the backlog folder. For `docs/backlog/`, it is `docs/vision/`. `po-tools check` holds each vision file to the rules below, and `po-tools map` shows them.
+The vision files describe where the product is going. They sit in a folder named `vision`, next to the backlog folder. For `docs/backlog/`, it is `docs/vision/`. `vision-to-product check` holds each vision file to the rules below, and `vision-to-product map` shows them.
 
 The vision files are not cards. [The card format](card-format.md) does not apply to them.
 
@@ -8,7 +8,7 @@ This is version 0.1 of the format.
 
 ## Optional
 
-Each vision tool is optional. A team chooses the tools that suit it: a vision board, a product box, both or neither. A backlog with no `vision` folder passes `po-tools check`.
+Each vision tool is optional. A team chooses the tools that suit it: a vision board, a product box, both or neither. A backlog with no `vision` folder passes `vision-to-product check`.
 
 ## The vision board
 

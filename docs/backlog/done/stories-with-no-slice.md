@@ -21,5 +21,5 @@ A story can leave out its slice. The map shows it in a "No slice" row below the 
 
 ## Confirmation
 
-- `po-tools check` accepts a story with no `slice`.
+- `vision-to-product check` accepts a story with no `slice`.
 - A drag into the "No slice" row removes the story's `slice`. A drag out of it writes one.

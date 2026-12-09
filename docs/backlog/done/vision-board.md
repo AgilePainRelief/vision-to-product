@@ -19,7 +19,7 @@ A Product Vision Board kept as a file next to the cards, and shown as a board wi
 - The vision files go in `docs/vision/`, next to the backlog folder. They cannot go in `docs/backlog/`, because every `.md` file there is a card.
 - The board is `docs/vision/board.md`. It has one heading per box of Roman Pichler's Product Vision Board: Vision, Target Group, Needs, Product, Business Goals.
 - An empty box shows its prompt in grey, as the blank template does.
-- `po-tools check` checks that the headings are present and spelled right. It does not judge the text under them.
+- `vision-to-product check` checks that the headings are present and spelled right. It does not judge the text under them.
 - The story map gets a Vision page. The online demo shows it too.
 - The Product Box is a separate card: [[product-box]].
 - A team chooses which vision tools to use. A board without a box is valid, and so is a backlog with neither. The point is to make people think about the choice.
@@ -29,5 +29,5 @@ A Product Vision Board kept as a file next to the cards, and shown as a board wi
 
 - A board with every heading filled renders as one page with five boxes.
 - A board with an empty heading shows that box's prompt.
-- `po-tools check` reports a missing or misspelled heading.
-- A backlog with no `board.md` passes `po-tools check`.
+- `vision-to-product check` reports a missing or misspelled heading.
+- A backlog with no `board.md` passes `vision-to-product check`.
