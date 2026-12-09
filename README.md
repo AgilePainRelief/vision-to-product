@@ -6,7 +6,7 @@ From vision to strategy to Sprint to the next piece of work, stakeholders, Produ
 
 - **[Product vision](https://visiontoproduct.ca/vision/)**: our vision board and product box.
 - **[Story map](https://visiontoproduct.ca/map/)**: what we build next, and what comes later.
-- **[Try the demo](https://visiontoproduct.ca/)**: drag the cards of an example backlog, with nothing to install.
+- **[Try the demo](https://visiontoproduct.ca/demo/)**: drag the cards of an example backlog, with nothing to install.
 
 The vision and the story map are drawn from the files in [docs/vision](docs/vision) and [docs/backlog](docs/backlog). They update each time the plan changes.
 
@@ -60,7 +60,7 @@ npm run map -- --dir examples/backlog
 
 Open `http://127.0.0.1:5180` and drag a card. To undo your moves, run `git checkout examples`.
 
-The [online demo](https://visiontoproduct.ca/) shows the same example in your browser, with nothing to install. Your moves stay in that browser tab. They go away when you close the tab or select **Reset**.
+The [online demo](https://visiontoproduct.ca/demo/) shows the same example in your browser, with nothing to install. Your moves stay in that browser tab. They go away when you close the tab or select **Reset**.
 
 ## Use
 

@@ -18,7 +18,7 @@ npm run build      # tsc to dist/
 - `src/vision/`: reads, checks and draws the vision files.
 - `src/map/`: the story map server, the page, and the move logic.
 - `src/map/client/`: the browser script. It has its own `tsconfig.client.json` with DOM types.
-- `src/demo/` and `demo/`: the online site. The demo runs the story map in the browser, with the example backlog in memory. The published pages show this repository's own vision and story map, read-only. It has its own `tsconfig.demo.json`. `.github/workflows/demo.yml` publishes it to GitHub Pages.
+- `src/demo/` and `demo/`: the online site. The home page is the README, rendered by `src/site/`. The demo, at `/demo/`, runs the story map in the browser, with the example backlog in memory. The published pages show this repository's own vision and story map, read-only. It has its own `tsconfig.demo.json`. `.github/workflows/demo.yml` publishes it to GitHub Pages.
 - `test/fixtures/backlog/`: a small valid backlog. Tests copy it into `tmp/` before they change it.
 
 ## Rules

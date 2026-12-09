@@ -57,7 +57,7 @@ function demoBanner(): HTMLElement {
 	banner.innerHTML =
 		'<span><strong>Demo.</strong> Your moves stay in this browser tab until you close it.</span>' +
 		' <button type="button">Reset</button>' +
-		' <a href="https://github.com/AgilePainRelief/vision-to-product">Get Vision to Product</a>';
+		' <a href="../">About Vision to Product</a>';
 	banner.querySelector('button')?.addEventListener('click', () => {
 		sessionStorage.removeItem(SAVED_KEY);
 		location.reload();
