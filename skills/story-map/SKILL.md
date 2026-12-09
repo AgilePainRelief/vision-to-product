@@ -22,7 +22,7 @@ The card format is in `docs/card-format.md` of the Vision to Product repository 
 ## Workflow
 
 1. **Find out who is in the room, and check the vision.**
-   Ask who takes part: the Product Owner alone, or with others. A Product Owner alone gets a **draft** to take to the group. Read `docs/vision/board.md`, `docs/backlog` and `story-map.yml` if they exist. With no vision, suggest the `vision-board` skill first: the map shows where the vision goes. Who the group needs changes with depth:
+   Ask who takes part: a solo builder who builds the product alone, the Product Owner alone, or the Product Owner with others. A solo builder's map is final once they agree it. A Product Owner alone gets a **draft**. The map stays a draft until the Product Owner walks the group through each activity, step and card. The group discusses each one in more detail and often rewrites it. Read `docs/vision/board.md`, `docs/backlog` and `story-map.yml` if they exist. With no vision, suggest the `vision-board` skill first: the map shows where the vision goes. Who the group needs changes with depth:
    - The backbone needs the whole team: stakeholders who know how the product earns money, people who know the users, and the developers.
    - As the map gains depth, it needs less high-level and outside expertise, and more people with detailed business knowledge.
 
@@ -33,10 +33,10 @@ The card format is in `docs/card-format.md` of the Vision to Product repository 
    For a new product, work from the vision. Ask what major activity the persona needs, then what steps they take along the journey. Don't worry about which level an item belongs to: an item on the backbone that turns out to be a card moves down, and a step that turns out to be as big as an activity moves up.
 
    For an existing backlog:
-   - Take technical debt out. The Product Owner understands and orders everything in the backlog; the team keeps its own queue for debt.
+   - Take technical debt out. It goes in a separate engineering list, off the story map. The Product Owner understands and orders everything in the backlog.
    - Take the top items, about 100, that matter to the persona. Group them into user steps, then group the steps into activities.
    - Map only enough to see the shape of the strategy. About 200 items is the most a group needs.
-   - Archive or delete the rest. Old items left on the map look as if they will be built soon.
+   - Leave the rest off the map. Old items on the map look as if they will be built soon. The user decides what happens to the old backlog. Recommend deleting it once its technical debt is in the engineering list and each item the map does not cover is dealt with.
 
    Existing cards are material for the group, not a structure to keep.
 
@@ -72,9 +72,9 @@ The card format is in `docs/card-format.md` of the Vision to Product repository 
 ## Failure Modes
 
 - **A map built without the group**: restructuring the whole map in one move skips the conversation. Ask, then write.
-- **One voice as the group's**: a part of the map only the Product Owner has agreed to is a draft. Say so.
+- **One voice as the group's**: a part of the map only the Product Owner has agreed to is a draft, unless they build the product alone. Say so, and suggest that the Product Owner walk the group through that part, discuss it in more detail and rewrite it together.
 - **Requirements, not understanding**: a map that lists what to build without the group agreeing why has missed its purpose.
-- **A map of the old backlog**: hundreds of old items moved onto the map one for one. Map the top items; archive the rest.
+- **A map of the old backlog**: hundreds of old items moved onto the map one for one. Map the top items; leave the rest off the map.
 - **Too many steps**: a wide map of thin steps hides the key stepping stones. Merge.
 - **Even depth everywhere**: detail on far-right work is effort the group may throw away. Keep the far right thin.
 - **Invented names**: a name the group never said is the assistant's guess. Use the group's words.

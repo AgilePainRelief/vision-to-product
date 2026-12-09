@@ -22,7 +22,7 @@ The file format is in `docs/vision-format.md` of the Vision to Product repositor
 ## Workflow
 
 1. **Find out who is in the room.**
-   Ask who takes part: the Product Owner alone, or with team members, end users and stakeholders. A Product Owner alone gets a **draft** to take to the group: the board stays a draft until the group has seen it. Ask for the context the group already holds: customer interviews, an empathy map, personas, the backlog. Read `docs/vision/board.md` and the backlog if they exist.
+   Ask who takes part: a solo builder who builds the product alone, a Product Owner alone, or a Product Owner with team members, end users and stakeholders. A solo builder's board is final once they agree it. A Product Owner alone gets a **draft**. The board stays a draft until the Product Owner walks the group through each box. The group discusses each box in more detail and often rewrites it. Ask for the context the group already holds: customer interviews, an empathy map, personas, the backlog. Read `docs/vision/board.md` and the backlog if they exist.
 
 2. **Work through the boxes in order, one box at a time.**
    For each box, state the question it answers (see [Boxes](#boxes)), then offer two or three drafts built from the group's own words. Each draft has a different emphasis; say in one line what each one puts first and what it gives up. The drafts are material for the group to argue over, not answers. Ask one question, then wait.
@@ -50,7 +50,7 @@ The file format is in `docs/vision-format.md` of the Vision to Product repositor
 ## Failure Modes
 
 - **Product as vision**: a vision that names features describes the product. Ask what changes for people when the product succeeds.
-- **One voice as the group's**: a box that only the Product Owner has agreed to is a draft. Say so, and remind the Product Owner to take it to the group.
+- **One voice as the group's**: a box that only the Product Owner has agreed to is a draft, unless they build the product alone. Say so, and suggest that the Product Owner walk the group through the box, discuss it in more detail and rewrite it together.
 - **Everyone as the target group**: "all developers" or "anyone with a phone" has no shape. Ask who would feel the need most.
 - **Features as needs**: "needs a dashboard" hides the problem. Ask what the feature would let them do.
 - **A guess forced into an answer**: when the group does not know, an "Open:" line is the honest answer.

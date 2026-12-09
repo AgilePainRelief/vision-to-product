@@ -4,6 +4,8 @@
 
 **See the same picture. Build the same product (with or without GenAI).**
 
+Vision to Product is a free, open-source suite of product tools, kept as Markdown files in your project, with no account. Today it has a vision board and a story map. More tools are coming, such as a Lean Canvas and an Opportunity Solution Tree.
+
 I'm building a personal expense management app. I was getting lost in the details. I had a vision and it was only stored in my head. My product backlog was a text file with over 100 lines of work. Vision to Product was born from this problem.
 
 It works for the solo builder and it works with a larger team. You can use it with GenAI or without. Everybody benefits from having a vision and a strategy. If you're using GenAI, you also need a way to see the work. The LLM works on whatever text it thinks matters most, or on the next item in your product backlog, even when you don't understand that item well. GenAI tools can generate a wall of text in seconds. Understanding it can cost hours.
@@ -37,11 +39,12 @@ The story map is the strategy: how the product gets from where it is today to th
 
 Keep a story map small. A map with 100 or more cards is too large to read. Put less detail further out: the next few Sprints need cards, and later work needs only activities and steps.
 
-Review the story map in Product Backlog refinement and in Sprint Planning.
+Review the story map at least several times a week, for example in Product Backlog refinement and in Sprint Planning.
 
 This picture is a snapshot and can be out of date. The [current story map](https://visiontoproduct.ca/map/) is our roadmap.
 
-## Principles
+<details open>
+<summary><h2>Principles</h2></summary>
 
 We build Vision to Product:
 
@@ -78,6 +81,8 @@ You do not need GenAI to use Vision to Product. These principles apply when you 
 - **GenAI works better with context.** An LLM does not know why you build your product. The vision, the backlog and the personas tell it, in the same version that people read.
 - **Understand the work before GenAI starts it.** An LLM works on the next item, whether or not you understand it. The story map shows what comes next, so you can check it first.
 - **GenAI helps us reframe. Code draws the pictures.** We ask GenAI to help us see a problem in a new way, not to draw pictures. Code draws each picture from the files, the same way every time and at less cost.
+
+</details>
 
 ## Try it
 

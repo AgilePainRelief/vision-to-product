@@ -6,7 +6,7 @@ Always start with the vision, even when you already have a product backlog. The 
 
 ## What you need
 
-- A GenAI agent that works in your project folder, such as Claude Code, Codex or Cursor.
+- A GenAI agent that can read and write the files in a folder on your computer, such as Claude Code, Claude Cowork, Codex or Cursor. It does not need to be a coding agent.
 - A web browser, to see the result. When you run Vision to Product on your own computer, any browser works. The live website needs Google Chrome or Microsoft Edge on a desktop computer to open the files on your computer.
 
 You can also [work without GenAI](#without-genai).
@@ -42,23 +42,43 @@ To see your vision board now, open Vision to Product in either way that [step 4]
 
 ## 3. Make your story map
 
-The story map is your strategy. You have a first one within an hour.
+The story map is your strategy. You have a first one within an hour. To see what a story map looks like before you start, open the [demo](https://visiontoproduct.ca/demo/).
 
 Ask the agent for a story map.
 
 - **New product:** the agent works from your vision. It asks what your users do, and in what order.
-- **Existing product backlog:** tell the agent where the backlog is, for example a text file or an export from your backlog tool. The agent leaves out technical debt. It groups the top items into the steps your users take. The other items stay off the map.
+- **Existing product backlog:** tell the agent where the backlog is, for example a text file or an export from your backlog tool. The agent groups the top items into the steps your users take. The other items stay off the map.
 
 The agent writes a card file for each item in `docs/backlog`.
+
+Technical debt stays off the story map, in a separate engineering list. You decide what happens to your old backlog. We recommend that you delete it, but only after you move its technical debt to your engineering list and deal with each item that the story map does not cover.
 
 ## 4. See your vision and story map
 
 - **On your own computer:** run `npx vision-to-product map` in your project folder, and open `http://127.0.0.1:5180` in any browser. This needs Node.js 22 or later. [Install](https://visiontoproduct.ca/#install) says more.
 - **On the live website:** open [visiontoproduct.ca/app](https://visiontoproduct.ca/app/) in Chrome or Edge, and select your project folder. Safari and Firefox do not let a website open a folder on your computer. [Open your backlog](https://visiontoproduct.ca/#open-your-backlog) has the steps.
 
+Your files stay on your computer. Vision to Product reads and changes files only in `docs/backlog` and `docs/vision`.
+
 Select **Product vision** to see your vision board.
 
-A vision or a story map that you make alone is a draft. Show it to your team, and change it together.
+If you build the product alone, your vision and story map are ready to use. If you work with a team, what you make alone is only a starting point. Invite your team to rebuild it with you. Walk through each element of the vision and the story map with the team, and discuss each one in more detail. The team often rewrites an element.
+
+## Work with your agent every day
+
+Your agent does better work when it knows the vision and the strategy. Add these lines to your agent's instructions file in your project folder, such as `AGENTS.md` or `CLAUDE.md`. The agent reads that file at the start of every session, so you do not paste the lines into each chat.
+
+```markdown
+## Product vision and strategy
+
+- Before you start work, read `docs/vision/board.md` and the story map in `docs/backlog`.
+- Work on the cards in the first slice of the story map. Ask before you start work that has no card.
+- After you change a card, run `npx vision-to-product check`, and fix each problem it reports.
+```
+
+If you use Git, run `npx vision-to-product check` before each commit or in your build. It exits with an error when a card or a vision file breaks the format.
+
+Review the story map at least several times a week. Move the cards when the plan changes, so your agent always reads the current strategy.
 
 ## Without GenAI
 

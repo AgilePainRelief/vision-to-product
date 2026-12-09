@@ -20,14 +20,12 @@ Everyone who builds a product, alone or as a team, with or without GenAI, sees t
 
 ### Lost in the details
 
-- The vision lives only in your head, and you get lost in the details.
-- The backlog is a long text file. Nobody can see the strategy in it.
+- The vision lives only in your head. The backlog is a long text file that hides the strategy.
 
 ### Buried in GenAI text
 
-- GenAI writes a wall of text in seconds. Understanding it can cost hours.
-- GenAI works on the next item, even when you don't understand it.
-- GenAI does better work with context: the vision, the backlog and the personas, kept as files it can read.
+- GenAI writes a wall of text in seconds. It works on the next item, even when you don't understand it.
+- GenAI does better work when it can read the vision and the backlog.
 
 ### Spray and pray
 
@@ -35,23 +33,21 @@ Everyone who builds a product, alone or as a team, with or without GenAI, sees t
 
 ### Talking less
 
-- Team members talk less and work alone more. They need a shared picture of the vision and the strategy to come back to.
-- Stakeholders need to see, at any moment, which part of the strategy is being worked on.
+- Team members talk less and work alone more. They and the stakeholders need one picture of the strategy, and of what is being worked on now.
 
 Open: we do not yet know which need makes people try the tools first.
 
 ## Product
 
-Free, open source tools that draw a product's vision, strategy and work as pictures people share. The pictures come from plain text files in Git, next to the code, where GenAI tools can read them too.
+Free, open source tools that show a product's vision, strategy and work as pictures people share. The pictures come from plain text files in your project, which people and GenAI tools can both read.
 
-What makes it stand out: **visualization**. A picture gives a person a better understanding. A picture a team looks at together gives the team a common understanding.
+What makes it stand out: **visualization**. A picture gives one person a better understanding, and a team a common one.
 
 Top features:
 
-- A vision board and a product box.
-- A story map you can drag: the strategy, drawn from the backlog cards.
-- A web app that opens your own backlog, with nothing to install.
-- Skills for GenAI agents that help a Product Owner take a group through the vision board and the story map, one question at a time.
+- Pictures of the vision and the strategy, drawn from the files.
+- Help for a group to build each picture together, with or without GenAI.
+- Nothing to install, and no account.
 
 ## Business Goals
 

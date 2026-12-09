@@ -58,3 +58,9 @@ img[align='right'] {
 		margin: 0 0 1rem;
 	}
 }
+summary {
+	cursor: pointer;
+}
+summary h2 {
+	display: inline-block;
+}
