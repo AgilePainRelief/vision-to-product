@@ -1,26 +1,36 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { type Plugin, defineConfig } from 'vite';
-import { readmeHtml } from './src/site/readmePage.ts';
+import { markdownPageHtml } from './src/site/markdownPage.ts';
 import { VERSION } from './src/version.ts';
 
 const root = resolve(import.meta.dirname, 'demo');
 const homePage = resolve(root, 'index.html');
+const getStartedPage = resolve(root, 'get-started/index.html');
 
-function readmeHome(): Plugin {
+const markdownSources = new Map([
+	[homePage, { sourcePath: 'README.md', pathToSiteRoot: '', assetPrefix: '../' }],
+	[
+		getStartedPage,
+		{ sourcePath: 'docs/get-started.md', pathToSiteRoot: '../', assetPrefix: '../../docs/' }
+	]
+]);
+
+function markdownPages(): Plugin {
 	return {
-		name: 'readme-home',
+		name: 'markdown-pages',
 		transformIndexHtml: {
 			order: 'pre',
 			handler(html, { filename }) {
-				if (resolve(filename) !== homePage) return html;
-				const readme = readFileSync(resolve(import.meta.dirname, 'README.md'), 'utf8');
-				const body = readmeHtml(readme, {
+				const page = markdownSources.get(resolve(filename));
+				if (!page) return html;
+				const source = readFileSync(resolve(import.meta.dirname, page.sourcePath), 'utf8');
+				const body = markdownPageHtml(source, {
 					siteUrl: 'https://visiontoproduct.ca/',
 					repositoryUrl: 'https://github.com/AgilePainRelief/vision-to-product',
-					assetPrefix: '../'
+					...page
 				});
-				return html.replace('<!-- readme -->', body);
+				return html.replace('<!-- markdown -->', body);
 			}
 		}
 	};
@@ -37,13 +47,14 @@ function versionLabel(): Plugin {
 export default defineConfig({
 	root,
 	base: './',
-	plugins: [readmeHome(), versionLabel()],
+	plugins: [markdownPages(), versionLabel()],
 	build: {
 		outDir: resolve(import.meta.dirname, 'site'),
 		emptyOutDir: true,
 		rolldownOptions: {
 			input: {
 				home: homePage,
+				getStarted: getStartedPage,
 				app: resolve(root, 'app/index.html'),
 				demo: resolve(root, 'demo/index.html'),
 				vision: resolve(root, 'vision/index.html'),

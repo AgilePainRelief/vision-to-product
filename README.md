@@ -10,6 +10,7 @@ I have over 20 years experience coaching teams, yet with the help of Claude I st
 
 Vision to Product is how I'm getting out of the trap. It shows the whole product as one picture: the vision, the strategy and the next piece of work. You see what you are building next, and why, without reading a wall of text. When team members and stakeholders join you, they see the same picture. The picture comes from plain text files, kept next to your product's code.
 
+- **[Get started](https://visiontoproduct.ca/get-started/)**: your first vision in about 10 minutes, and your first story map within an hour.
 - **[Product vision](https://visiontoproduct.ca/vision/)**: the vision board and product box for this app.
 - **[Story map](https://visiontoproduct.ca/map/)**: the strategy for this app: what we build next, and what comes later.
 - **[Open your backlog](https://visiontoproduct.ca/app/)**: the story map and vision of your own project, in Chrome or Edge, with nothing to install.
@@ -81,9 +82,9 @@ The [online demo](https://visiontoproduct.ca/demo/) shows an example backlog for
 
 ## Open your backlog
 
-The [web app](https://visiontoproduct.ca/app/) opens the backlog folder on your computer and changes its files in place.
+The live website opens the backlog folder on your computer and changes its files in place. You install nothing.
 
-> **Use Google Chrome or Microsoft Edge on a desktop computer.** Safari and Firefox cannot open a folder from a web page.
+> **On the live website, use Google Chrome or Microsoft Edge on a desktop computer.** Safari and Firefox do not let a website open a folder on your computer. When you run Vision to Product on your own computer, any browser works. [Use](#use) says how.
 
 1. Open [visiontoproduct.ca/app](https://visiontoproduct.ca/app/).
 2. Select **Open backlog folder**, then select your project folder: the folder that holds `docs/backlog`.
@@ -135,17 +136,13 @@ The `skills/` folder holds agent skills that work with these tools:
 - [`vision-board`](skills/vision-board/SKILL.md) helps a Product Owner take a group through the Product Vision Board, one box at a time, and writes the result to `docs/vision/board.md`.
 - [`story-map`](skills/story-map/SKILL.md) helps a Product Owner take a group through building a story map, one question at a time, and writes the result as card files.
 
-In Claude Code, install them from the Agile Pain Relief marketplace:
-
-```
-/plugin marketplace add AgilePainRelief/agile-pain-relief-skills
-/plugin install vision-to-product@agile-pain-relief-skills
-```
+[Get started](https://visiontoproduct.ca/get-started/#1-get-the-skills) shows three ways to get them: copy and paste, the Claude Code plugin, or the skills CLI.
 
 When you update the tools, update the skills too:
 
 - **Claude Code plugin:** run `claude plugin update vision-to-product@agile-pain-relief-skills`, or turn on auto-update for the Agile Pain Relief marketplace in `/plugin`, under **Marketplaces**.
 - **Skills CLI:** if you installed the skills with `npx skills add AgilePainRelief/vision-to-product`, run `npx skills update`.
+- **Copy and paste:** copy the skill file again.
 
 ## Roadmap
 

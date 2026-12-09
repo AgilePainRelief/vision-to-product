@@ -18,7 +18,7 @@ npm run build      # tsc to dist/
 - `src/vision/`: reads, checks and draws the vision files.
 - `src/map/`: the story map server, the page, and the move logic.
 - `src/map/client/`: the browser script. It has its own `tsconfig.client.json` with DOM types.
-- `src/demo/` and `demo/`: the online site. The home page is the README, rendered by `src/site/`. The demo, at `/demo/`, runs the story map in the browser, with the example backlog in memory. The published pages show this repository's own vision and story map, read-only. The web app, at `/app/` (`src/demo/app.ts`), opens a folder on the user's computer with the File System Access API and reads and writes it through `folderFileStore`. It has its own `tsconfig.demo.json`. `.github/workflows/demo.yml` publishes it to GitHub Pages.
+- `src/demo/` and `demo/`: the online site. `src/site/` renders the README as the home page, and `docs/get-started.md` at `/get-started/`. The demo, at `/demo/`, runs the story map in the browser, with the example backlog in memory. The published pages show this repository's own vision and story map, read-only. The web app, at `/app/` (`src/demo/app.ts`), opens a folder on the user's computer with the File System Access API and reads and writes it through `folderFileStore`. It has its own `tsconfig.demo.json`. `.github/workflows/demo.yml` publishes it to GitHub Pages.
 - `test/fixtures/backlog/`: a small valid backlog. Tests copy it into `tmp/` before they change it.
 
 ## Rules
