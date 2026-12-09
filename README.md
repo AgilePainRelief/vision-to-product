@@ -38,47 +38,37 @@ This picture is a snapshot and can be out of date. See the [current vision board
 - **Your own statuses.** You list the statuses your team uses, such as `blocked`, `committed` and `waiting`.
 - **A story map stays small.** A map with 100 or more cards is too large to read. Put less detail further out: the next few Sprints need cards, and later work needs only activities and steps.
 
-## Install
-
-The tools are not on npm yet, so `npx vision-to-product` does not work. Run them from a copy of this repository.
-
-Requires Node.js 22 or later.
-
-```bash
-git clone https://github.com/AgilePainRelief/vision-to-product.git
-cd vision-to-product
-npm install
-```
-
 ## Try it
 
-The repository has an example backlog for a small recipe app:
+The [online demo](https://visiontoproduct.ca/demo/) shows an example backlog for a small recipe app, with nothing to install. Drag a card to move it. Your moves stay in that browser tab. They go away when you close the tab or select **Reset**.
+
+## Install
+
+Requires Node.js 22 or later. Nothing else to install: `npx` downloads the tools the first time you run them.
+
+To keep the version fixed for everyone on your project, add the tools to it:
 
 ```bash
-npm run map -- --dir examples/backlog
+npm install --save-dev vision-to-product
 ```
-
-Open `http://127.0.0.1:5180` and drag a card. To undo your moves, run `git checkout examples`.
-
-The [online demo](https://visiontoproduct.ca/demo/) shows the same example in your browser, with nothing to install. Your moves stay in that browser tab. They go away when you close the tab or select **Reset**.
 
 ## Use
 
 Put your cards and a [`story-map.yml`](docs/card-format.md#story-mapyml) in a backlog folder, for example `docs/backlog/` in your project. Cards can be in subfolders, for example to keep the cards of a large item together. [The card format](docs/card-format.md) says what goes in each file.
 
-Run each command from this repository's folder. `--dir` names your backlog folder, as a path from here or as an absolute path.
+Run each command from your project's folder. The backlog folder is `docs/backlog` unless you name another one with `--dir`.
 
 ```bash
-npm run check -- --dir ../my-project/docs/backlog
+npx vision-to-product check
 ```
 
 `check` tells you when a card or a vision file breaks [the card format](docs/card-format.md) or [the vision format](docs/vision-format.md). It exits with an error, so it can run in a quality gate.
 
 ```bash
-npm run map -- --dir ../my-project/docs/backlog
+npx vision-to-product map
 ```
 
-Each command builds the tools first, so it always runs the code in your copy.
+`v2p` is a short name for the same command, for example `npx v2p check`.
 
 The map opens at `http://127.0.0.1:5180`. Select **Product vision** at the top to see the vision board and the product boxes. Each page reloads when a file changes. Stop it with Ctrl-C.
 
@@ -103,8 +93,13 @@ The roadmap is the [story map](https://visiontoproduct.ca/map/) of this product.
 ## Develop
 
 ```bash
+git clone https://github.com/AgilePainRelief/vision-to-product.git
+cd vision-to-product
+npm install
 npm run verify
 ```
+
+In a copy of this repository, `npm run map -- --dir examples/backlog` serves the example backlog. To undo your moves, run `git checkout examples`.
 
 `verify` runs the type check, ESLint, Prettier, the tests, the build, the demo build and `vision-to-product check` on this repository's own backlog. Each fails on a warning.
 

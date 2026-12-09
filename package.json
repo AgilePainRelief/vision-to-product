@@ -16,7 +16,8 @@
 	},
 	"files": [
 		"dist",
-		"docs",
+		"docs/card-format.md",
+		"docs/vision-format.md",
 		"skills",
 		"NOTICE"
 	],
