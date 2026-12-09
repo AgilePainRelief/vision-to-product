@@ -15,6 +15,7 @@ import { buildStoryMap } from '../map/storyMap.ts';
 import { readBoard, visionDirOf, visionStatement } from '../vision/board.ts';
 import { readBoxes } from '../vision/box.ts';
 import { renderVisionPage } from '../vision/renderVisionPage.ts';
+import { version } from '../../package.json';
 
 export const BACKLOG_DIR = BACKLOG_DIR_NAME;
 export const VISION_DIR = visionDirOf(BACKLOG_DIR);
@@ -94,11 +95,11 @@ export function showStoryMap(site: Site): void {
 	const config = toStoryMapConfig(readStoryMapConfig(BACKLOG_DIR, files));
 	const items = activeItemsByRank(readCards(BACKLOG_DIR, files));
 	const vision = visionStatement(readBoard(VISION_DIR, files));
-	showPage(renderPage(buildStoryMap(config, items), items, vision), site);
+	showPage(renderPage(buildStoryMap(config, items), items, version, vision), site);
 }
 
 export function showVisionPage(site: Site): void {
 	const { files } = site;
 	const board = readBoard(VISION_DIR, files);
-	showPage(renderVisionPage(board, readBoxes(VISION_DIR, files), VISION_DIR), site);
+	showPage(renderVisionPage(board, readBoxes(VISION_DIR, files), VISION_DIR, version), site);
 }

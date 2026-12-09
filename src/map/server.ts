@@ -26,6 +26,7 @@ import { renderVisionPage } from '../vision/renderVisionPage.ts';
 import { CARD_PATH, CLIENT_SCRIPT_PATH, MAP_PATH, VISION_PATH, renderPage } from './render.ts';
 import { renderCard } from './renderCard.ts';
 import { buildStoryMap } from './storyMap.ts';
+import { VERSION } from '../version.ts';
 
 export const DEFAULT_HOST = '127.0.0.1';
 export const DEFAULT_PORT = 5180;
@@ -121,7 +122,12 @@ export function startMapServer(options: MapServerOptions): Server {
 		const config = toStoryMapConfig(readStoryMapConfig(backlogDir, diskFileStore));
 		const items = activeItemsByRank(readCards(backlogDir, diskFileStore));
 		const vision = visionStatement(readBoard(visionDir, diskFileStore));
-		send(response, 200, 'text/html', renderPage(buildStoryMap(config, items), items, vision));
+		send(
+			response,
+			200,
+			'text/html',
+			renderPage(buildStoryMap(config, items), items, VERSION, vision)
+		);
 	}
 
 	function handleCreateBoard(request: IncomingMessage, response: ServerResponse): void {
@@ -135,7 +141,7 @@ export function startMapServer(options: MapServerOptions): Server {
 	function handleVision(response: ServerResponse): void {
 		const board = readBoard(visionDir, diskFileStore);
 		const boxes = readBoxes(visionDir, diskFileStore);
-		send(response, 200, 'text/html', renderVisionPage(board, boxes, visionDir));
+		send(response, 200, 'text/html', renderVisionPage(board, boxes, visionDir, VERSION));
 	}
 
 	function handlePhoto(response: ServerResponse, name: string): void {

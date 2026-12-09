@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { type Plugin, defineConfig } from 'vite';
 import { readmeHtml } from './src/site/readmePage.ts';
+import { VERSION } from './src/version.ts';
 
 const root = resolve(import.meta.dirname, 'demo');
 const homePage = resolve(root, 'index.html');
@@ -25,10 +26,18 @@ function readmeHome(): Plugin {
 	};
 }
 
+function versionLabel(): Plugin {
+	return {
+		name: 'version-label',
+		transformIndexHtml: (html) =>
+			html.replace('<!-- version -->', `<span class="version">v${VERSION}</span>`)
+	};
+}
+
 export default defineConfig({
 	root,
 	base: './',
-	plugins: [readmeHome()],
+	plugins: [readmeHome(), versionLabel()],
 	build: {
 		outDir: resolve(import.meta.dirname, 'site'),
 		emptyOutDir: true,

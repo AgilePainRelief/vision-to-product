@@ -29,6 +29,7 @@ export const BASE_STYLE = `	:root {
 	.pages { display: flex; gap: 16px; margin: 0 0 12px; }
 	.pages a { color: var(--accent); }
 	.pages [aria-current] { font-weight: 600; }
+	.pages .version { margin-left: auto; color: var(--ink-muted); font-size: 12px; }
 	.about { max-width: 72rem; margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--hairline); color: var(--ink-muted); }
 	.about a { color: var(--accent); }
 `;
@@ -38,13 +39,13 @@ const PAGES = [
 	{ path: MAP_PATH, label: 'Story map' }
 ];
 
-export function pageNav(currentPath: string): string {
+export function pageNav(currentPath: string, version: string): string {
 	const links = PAGES.map(({ path, label }) =>
 		path === currentPath
 			? `<span aria-current="page">${label}</span>`
 			: `<a href="${path}">${label}</a>`
 	);
-	return `<nav class="pages">${links.join('')}</nav>`;
+	return `<nav class="pages">${links.join('')}<span class="version">v${escapeHtml(version)}</span></nav>`;
 }
 
 const AGILE_PAIN_RELIEF = 'https://agilepainrelief.com';
@@ -139,7 +140,12 @@ function visionStatement(vision: string): string {
 	return `<div class="vision-statement"><a class="label" href="${VISION_PATH}">Vision</a>${markdown.render(vision)}</div>`;
 }
 
-export function renderPage(storyMap: StoryMap, items: Item[], vision = ''): string {
+export function renderPage(
+	storyMap: StoryMap,
+	items: Item[],
+	version: string,
+	vision = ''
+): string {
 	const columns = columnsOf(storyMap);
 	const sliceRows = storyMap.slices
 		.map(
@@ -208,7 +214,7 @@ ${BASE_STYLE}
 </style>
 </head>
 <body>
-${pageNav(MAP_PATH)}
+${pageNav(MAP_PATH, version)}
 <h1>Story map</h1>
 ${visionStatement(vision)}
 <p class="legend"><span>${storyMap.stories.length} stories.<span class="drag-tip"> Drag any item to move it.</span></span><span><span class="swatch" style="background: var(--activity)"></span>Activity</span><span><span class="swatch" style="background: var(--step)"></span>User step</span><span><span class="swatch" style="background: var(--story)"></span>Story</span>${statusLegend(storyMap.statuses)}</p>

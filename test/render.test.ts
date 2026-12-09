@@ -24,10 +24,14 @@ function item(id: string, overrides: Partial<Item> = {}): Item {
 const pay = item('pay', { type: 'activity', parent: null, slice: null });
 
 function page(items: Item[], storyMapConfig = config): string {
-	return renderPage(buildStoryMap(storyMapConfig, items), items);
+	return renderPage(buildStoryMap(storyMapConfig, items), items, '1.2.3');
 }
 
 describe('renderPage', () => {
+	it('shows the version in the page bar', () => {
+		expect(page([pay])).toContain('<span class="version">v1.2.3</span></nav>');
+	});
+
 	it(`lists the statuses from ${STORY_MAP_FILE} in the legend, in order`, () => {
 		expect(page([pay])).toContain(
 			'Status: <span class="status colour-0">blocked</span> <span class="status colour-1">committed</span>'
@@ -84,12 +88,17 @@ describe('renderPage', () => {
 
 	it('links to the product vision, before the story map', () => {
 		expect(page([pay])).toContain(
-			'<nav class="pages"><a href="/vision">Product vision</a><span aria-current="page">Story map</span></nav>'
+			'<nav class="pages"><a href="/vision">Product vision</a><span aria-current="page">Story map</span><span class="version">'
 		);
 	});
 
 	it('shows the vision statement above the map', () => {
-		const html = renderPage(buildStoryMap(config, [pay]), [pay], 'Cooking at **home** is easy.');
+		const html = renderPage(
+			buildStoryMap(config, [pay]),
+			[pay],
+			'1.2.3',
+			'Cooking at **home** is easy.'
+		);
 		expect(html).toMatch(
 			/<div class="vision-statement">.*<p>Cooking at <strong>home<\/strong> is easy.<\/p>/s
 		);

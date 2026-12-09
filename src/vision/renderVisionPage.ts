@@ -75,7 +75,8 @@ function productBoxSection(productBoxes: ProductBox[], visionDir: string): strin
 export function renderVisionPage(
 	board: Board | null,
 	productBoxes: ProductBox[],
-	visionDir: string
+	visionDir: string,
+	version: string
 ): string {
 	const boardContent = board === null ? blankBoard(joinPath(visionDir, BOARD_FILE)) : boxes(board);
 	const content = `<h1>${escapeHtml(board?.title ?? PAGE_TITLE)}</h1>
@@ -110,7 +111,7 @@ ${BASE_STYLE}
 </style>
 </head>
 <body>
-${pageNav(VISION_PATH)}
+${pageNav(VISION_PATH, version)}
 ${content}
 ${aboutFooter(CREDIT)}
 <script>${PAGE_SCRIPT}</script>

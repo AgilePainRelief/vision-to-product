@@ -12,7 +12,8 @@ function visionPage(entries: Record<string, string>): string {
 	return renderVisionPage(
 		readBoard(VISION_DIR_NAME, files),
 		readBoxes(VISION_DIR_NAME, files),
-		VISION_DIR_NAME
+		VISION_DIR_NAME,
+		'1.2.3'
 	);
 }
 
@@ -21,6 +22,10 @@ function page(text: string | null): string {
 }
 
 describe('renderVisionPage', () => {
+	it('shows the version in the page bar', () => {
+		expect(page(null)).toContain('<span class="version">v1.2.3</span></nav>');
+	});
+
 	it('shows each box with its text as formatted Markdown', () => {
 		const html = page('## Vision\n\nCooking at **home** is easy.\n');
 		expect(html).toMatch(/<section class="box vision">\s*<h2>Vision<\/h2>/);

@@ -23,7 +23,8 @@ npm run build      # tsc to dist/
 
 ## Rules
 
-- A change to a format changes its specification and `vision-to-product check` together. Each format has its own version. Keep the version as it is until the tools have users.
+- A change to a format changes its specification and `vision-to-product check` together. Each format has its own version.
+- Never change a version number: not in `package.json`, not in `.claude-plugin/plugin.json`, not in a format specification. When a change could need a new version, remind Mark to consider one. He changes it.
 - Card reads and writes go through a `FileStore`. Modules the demo imports must not use Node APIs. `tsc -p tsconfig.demo.json` fails if one does.
 - Each tool page ends with `aboutFooter`: it credits the tool's author, if the tool is someone else's, and links to the Agile Pain Relief glossary page that explains the tool, with `learnMore`. Each skill's Attribution section does the same.
 - File and folder names that a format defines are constants: `src/backlog/folderNames.ts` for folders, and next to their reader for files (`STORY_MAP_FILE`, `BOARD_FILE`). Code and tests use the constants, never the bare string.

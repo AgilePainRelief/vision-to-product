@@ -1,7 +1,7 @@
 {
 	"name": "vision-to-product",
 	"displayName": "Vision to Product",
-	"version": "0.1.3",
+	"version": "0.1.4",
 	"description": "Build a product vision board and a story map with your group, one question at a time, kept as Markdown files next to the product's code.",
 	"author": {
 		"name": "Mark Levison",
