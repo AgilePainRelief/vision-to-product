@@ -38,7 +38,7 @@ Start your agent in your project folder, and ask for a vision board. If you have
 
 The agent asks about the five boxes of the board, one at a time: Vision, Target Group, Needs, Product and Business Goals. For each box, it offers two or three drafts in your words. When you agree on a box, the agent writes it to `docs/vision/board.md`.
 
-To see your vision board now, open Vision to Product in either way that [step 4](#4-see-your-vision-and-story-map) gives, and select **Product vision**.
+To see your vision board now, open Vision to Product in either way that [step 4](#4-see-your-vision-and-story-map) gives, and select **Vision board** in the sidebar.
 
 ## 3. Make your story map
 
@@ -60,7 +60,7 @@ Technical debt stays off the story map, in a separate engineering list. You deci
 
 Your files stay on your computer. Vision to Product reads and changes files only in `docs/backlog` and `docs/vision`.
 
-Select **Product vision** to see your vision board.
+Select **Vision board** in the sidebar to see your vision board.
 
 If you build the product alone, your vision and story map are ready to use. If you work with a team, what you make alone is only a starting point. Invite your team to rebuild it with you. Walk through each element of the vision and the story map with the team, and discuss each one in more detail. The team often rewrites an element.
 

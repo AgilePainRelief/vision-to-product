@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest';
+import { VISION_DIR_NAME } from '../src/backlog/folderNames.ts';
+import { renderPage } from '../src/map/render.ts';
+import { renderVisionPage } from '../src/vision/renderVisionPage.ts';
+
+const storyMapPage = renderPage(null, [], '1.2.3');
+const visionPage = renderVisionPage(null, [], VISION_DIR_NAME, '1.2.3');
+const pages = [
+	{ name: 'story map', html: storyMapPage },
+	{ name: 'product vision', html: visionPage }
+];
+
+function sidebarOf(html: string): string {
+	return /<nav class="sidebar"[^>]*>(.*?)<\/nav>/s.exec(html)?.[1] ?? '';
+}
+
+function currentTools(html: string): string[] {
+	return [
+		...sidebarOf(html).matchAll(/<a [^>]*aria-current="page"[^>]*>.*?<span class="label">(.*?)</g)
+	].map(([, label]) => label ?? '');
+}
+
+function toolHrefs(html: string): Record<string, string> {
+	return Object.fromEntries(
+		[...sidebarOf(html).matchAll(/<a href="([^"]*)"[^>]*>.*?<span class="label">(.*?)</g)].map(
+			([, href, label]) => [label, href]
+		)
+	);
+}
+
+describe.each(pages)('the bottom of the sidebar on the $name page', ({ html }) => {
+	it('links to the Vision to Product website and shows the version', () => {
+		expect(sidebarOf(html)).toMatch(
+			/<div class="sidebar-footer"><a href="https:\/\/visiontoproduct\.ca\/">About Vision to Product<\/a><span class="version">v1\.2\.3<\/span><\/div>$/
+		);
+	});
+});
+
+describe('the sidebar links', () => {
+	it('take each tool to its page and section', () => {
+		expect(toolHrefs(storyMapPage)).toEqual({
+			'Vision board': '/vision#vision-board',
+			'Product box': '/vision#product-box',
+			'Story map': '/'
+		});
+	});
+
+	it('point at sections that the product vision page has', () => {
+		const sections = Object.values(toolHrefs(visionPage)).flatMap(
+			(href) => /^\/vision#(.+)$/.exec(href)?.slice(1) ?? []
+		);
+		expect(sections).not.toEqual([]);
+		for (const id of sections) expect(visionPage).toContain(`id="${id}"`);
+	});
+});
+
+function breadcrumbOf(html: string): string[] {
+	const trail = /<nav class="breadcrumb"[^>]*>(.*?)<\/nav>/s.exec(html)?.[1] ?? '';
+	return [...trail.matchAll(/<li([^>]*)>(.*?)<\/li>/g)].map(
+		([, attributes, text]) => `${text}${attributes?.includes('aria-current') ? ' (current)' : ''}`
+	);
+}
+
+describe('the breadcrumb', () => {
+	it('runs from the group to the story map', () => {
+		expect(breadcrumbOf(storyMapPage)).toEqual(['What next', 'Story map (current)']);
+	});
+
+	it('runs from the group to the product vision', () => {
+		expect(breadcrumbOf(visionPage)).toEqual(['Why', 'Product vision (current)']);
+	});
+});
+
+describe('the sidebar marks the current tool', () => {
+	it('marks the story map on the story map page', () => {
+		expect(currentTools(storyMapPage)).toEqual(['Story map']);
+	});
+
+	it('marks the vision board and the product box on the product vision page', () => {
+		expect(currentTools(visionPage)).toEqual(['Vision board', 'Product box']);
+	});
+});
+
+function explanations(html: string): Record<string, string> {
+	return Object.fromEntries(
+		[...sidebarOf(html).matchAll(/<li>(.*?)<\/li>/g)].map(([, item = '']) => {
+			const label = /<span class="label">(.*?)</.exec(item)?.[1] ?? '';
+			const id = /aria-describedby="([^"]+)"/.exec(item)?.[1];
+			const tooltip =
+				id === undefined
+					? ''
+					: (new RegExp(`role="tooltip" id="${id}">(.*?)</span>`).exec(item)?.[1] ?? '');
+			return [label, tooltip.replace(/<strong[^>]*>.*?<\/strong>/, '').trim()];
+		})
+	);
+}
+
+describe.each(pages)('the sidebar on the $name page', ({ html }) => {
+	it('offers a labelled button that closes it', () => {
+		expect(sidebarOf(html)).toMatch(
+			/<button type="button" class="sidebar-toggle" aria-expanded="true">.*Close sidebar.*<\/button>/
+		);
+	});
+
+	it('shows a hidden-from-screen-readers icon before each tool label', () => {
+		const links = [...sidebarOf(html).matchAll(/<li><a [^>]*>(.*?)<\/a>/g)].map(
+			([, inside]) => inside
+		);
+		expect(links).not.toEqual([]);
+		for (const inside of links)
+			expect(inside).toMatch(/^<svg [^>]*aria-hidden="true".*<span class="label">/);
+	});
+
+	it('explains each tool in a tooltip that its link points to', () => {
+		const explained = explanations(html);
+		expect(Object.keys(explained)).toEqual(['Vision board', 'Product box', 'Story map']);
+		for (const [tool, explanation] of Object.entries(explained)) {
+			expect(explanation, tool).not.toBe('');
+		}
+	});
+
+	it('lists every tool under its group, with a text label', () => {
+		const shown = [
+			...sidebarOf(html).matchAll(
+				/<p class="group"[^>]*>(.*?)<\/p>|<span class="label">(.*?)<\/span>/g
+			)
+		].map(([, group, label]) => (group ? `${group}:` : label));
+		expect(shown).toEqual(['Why:', 'Vision board', 'Product box', 'What next:', 'Story map']);
+	});
+});

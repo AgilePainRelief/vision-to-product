@@ -1,0 +1,106 @@
+// The frame of every tool page: shared style, sidebar, breadcrumb and footer.
+
+import { AGILE_PAIN_RELIEF, VISION_TO_PRODUCT } from '../links.ts';
+import { TOOLS, type Tool, icon } from './tools.ts';
+
+export const SIDEBAR_SCRIPT_PATH = '/sidebar.js';
+
+export const BASE_STYLE = `	:root {
+		--activity: #a9ed92;
+		--step: #86e6d9;
+		--story: #9edcfa;
+		--ink: hsl(210 68% 15%);
+		--ink-muted: hsl(210 14% 45%);
+		--hairline: #d4d4d4;
+		--accent: hsl(5 86% 45%);
+		--radius: 0.5rem;
+		--column: 180px;
+		--gutter: 12px;
+		--sidebar: 13.5rem;
+	}
+	html.sidebar-closed { --sidebar: 3rem; }
+	body { margin: 0; padding: 24px 32px 24px calc(var(--sidebar) + 32px); font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; background: #fff; color: var(--ink); }
+	h1 { font: 600 28px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; margin: 0 0 4px; }
+	.sidebar { position: fixed; inset: 0 auto 0 0; z-index: 3; display: flex; flex-direction: column; width: var(--sidebar); box-sizing: border-box; padding: 12px 8px; background: hsl(210 20% 97%); border-right: 1px solid var(--hairline); }
+	.sidebar ul { margin: 0; padding: 0; list-style: none; }
+	.sidebar li { position: relative; }
+	.sidebar a, .sidebar-toggle { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 6px 8px; border: 0; border-radius: 6px; background: none; color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+	.sidebar a:hover, .sidebar-toggle:hover { background: hsl(210 20% 92%); }
+	.sidebar a[aria-current] { background: hsl(210 30% 88%); font-weight: 600; }
+	.sidebar-toggle { color: var(--ink-muted); }
+	.sidebar .group { margin: 16px 8px 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
+	.icon { flex: none; }
+	.tooltip { position: absolute; top: 50%; left: calc(100% + 12px); z-index: 4; width: 16rem; padding: 8px 10px; border-radius: var(--radius); background: var(--ink); color: #fff; font-size: 12px; line-height: 1.4; transform: translateY(-50%); visibility: hidden; pointer-events: none; }
+	.sidebar li:hover .tooltip, .sidebar a:focus-visible + .tooltip { visibility: visible; }
+	.tooltip-name { display: none; }
+	.sidebar-closed .tooltip-name { display: block; margin-bottom: 2px; }
+	.sidebar-closed .sidebar ul { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hairline); }
+	.sidebar-source { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; padding: 6px 8px 12px; border-bottom: 1px solid var(--hairline); }
+	.source-badge { flex: none; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; background: var(--ink); color: #fff; font-size: 10px; font-weight: 600; line-height: 1; }
+	.source-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+	.source-note { color: var(--ink-muted); font-size: 12px; }
+	.sidebar .source-action { display: inline-block; width: auto; margin-top: 2px; padding: 3px 8px; border: 1px solid var(--hairline); border-radius: 6px; background: #fff; color: var(--ink); font: inherit; font-size: 12px; text-decoration: none; cursor: pointer; }
+	.sidebar .source-action:hover { background: hsl(210 20% 92%); }
+	.sidebar-footer { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--hairline); color: var(--ink-muted); font-size: 12px; }
+	.sidebar-footer a { color: var(--ink-muted); }
+	.sidebar-footer :is(.version, .check) { display: block; padding: 2px 8px; }
+	.sidebar-closed .sidebar :is(.label, .toggle-label, .group, .source-text, .sidebar-footer) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+	.topbar { display: flex; align-items: center; gap: 16px; margin: 0 0 12px; }
+	.breadcrumb ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; color: var(--ink-muted); }
+	.breadcrumb li + li::before { content: '›'; margin-right: 6px; }
+	.breadcrumb [aria-current] { color: var(--ink); font-weight: 600; }
+	.about { max-width: 72rem; margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--hairline); color: var(--ink-muted); }
+	.about a { color: var(--accent); }
+`;
+
+export function escapeHtml(text: unknown): string {
+	return String(text)
+		.replaceAll('&', '&amp;')
+		.replaceAll('<', '&lt;')
+		.replaceAll('>', '&gt;')
+		.replaceAll('"', '&quot;');
+}
+
+function slug(text: string): string {
+	return text.toLowerCase().replaceAll(' ', '-');
+}
+
+function toolLink({ label, path, section, explanation, icon }: Tool, currentPath: string): string {
+	const href = section === undefined ? path : `${path}#${section}`;
+	const current = path === currentPath ? ' aria-current="page"' : '';
+	const tooltipId = `tool-${slug(label)}`;
+	const tooltip = `<span class="tooltip" role="tooltip" id="${tooltipId}"><strong class="tooltip-name">${label}</strong> ${explanation}</span>`;
+	return `<li><a href="${href}"${current} aria-describedby="${tooltipId}">${icon}<span class="label">${label}</span></a>${tooltip}</li>`;
+}
+
+function sidebar(currentPath: string, version: string): string {
+	const groups = [...new Set(TOOLS.map((tool) => tool.group))];
+	const lists = groups.map((group) => {
+		const id = `group-${slug(group)}`;
+		const links = TOOLS.filter((tool) => tool.group === group).map((tool) =>
+			toolLink(tool, currentPath)
+		);
+		return `<p class="group" id="${id}">${group}</p><ul aria-labelledby="${id}">${links.join('')}</ul>`;
+	});
+	const toggle = `<button type="button" class="sidebar-toggle" aria-expanded="true">${icon('<rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M6 2.5v11"/>')}<span class="toggle-label">Close sidebar</span></button>`;
+	const footer = `<div class="sidebar-footer"><a href="${VISION_TO_PRODUCT}">About Vision to Product</a><span class="version">v${escapeHtml(version)}</span></div>`;
+	return `<nav class="sidebar" aria-label="Tools">${toggle}${lists.join('')}${footer}</nav>`;
+}
+
+function breadcrumb(currentPath: string, pageTitle: string): string {
+	const group = TOOLS.find((tool) => tool.path === currentPath)?.group ?? '';
+	return `<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li>${group}</li><li aria-current="page">${escapeHtml(pageTitle)}</li></ol></nav>`;
+}
+
+export function pageNav(currentPath: string, pageTitle: string, version: string): string {
+	const startSidebar = `<script type="module">import { startSidebar } from '${SIDEBAR_SCRIPT_PATH}'; startSidebar();</script>`;
+	return `${sidebar(currentPath, version)}${startSidebar}<header class="topbar">${breadcrumb(currentPath, pageTitle)}</header>`;
+}
+
+export function learnMore(topic: string, glossaryId: string): string {
+	return `Learn more about ${topic} at <a href="${AGILE_PAIN_RELIEF}/glossary/${glossaryId}/">Agile Pain Relief</a>.`;
+}
+
+export function aboutFooter(text: string): string {
+	return `<footer class="about"><p>${text}</p></footer>`;
+}

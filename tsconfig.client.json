@@ -8,8 +8,8 @@
 		"strict": true,
 		"noUncheckedIndexedAccess": true,
 		"skipLibCheck": true,
-		"rootDir": "src/map/client",
-		"outDir": "dist/map/client"
+		"rootDir": "src",
+		"outDir": "dist"
 	},
-	"include": ["src/map/client"]
+	"include": ["src/map/client", "src/page/client"]
 }

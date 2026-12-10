@@ -1,20 +1,13 @@
 // Draws the Product vision page: the Product Vision Board, then the product boxes.
 
 import MarkdownIt from 'markdown-it';
-import {
-	BASE_STYLE,
-	VISION_PATH,
-	aboutFooter,
-	escapeHtml,
-	learnMore,
-	pageNav
-} from '../map/render.ts';
+import { INNOVATION_GAMES, PICHLER_BOARD } from '../links.ts';
+import { BASE_STYLE, aboutFooter, escapeHtml, learnMore, pageNav } from '../page/layout.ts';
+import { PRODUCT_BOX_SECTION, VISION_BOARD_SECTION, VISION_PATH } from '../page/tools.ts';
 import { fileName, joinPath } from '../backlog/fileStore.ts';
 import { BOARD_FILE, BOARD_TEMPLATE, type Board, type Box, boxesOf } from './board.ts';
 import { CHOSEN_BOX_FILE, type ProductBox } from './box.ts';
 
-const PICHLER_BOARD = 'https://www.romanpichler.com/blog/the-product-vision-board/';
-const INNOVATION_GAMES = 'https://www.innovationgames.com/resources/innovation-games-book/';
 const CREDIT = `The board follows Roman Pichler's <a href="${PICHLER_BOARD}">Product Vision Board</a>. The product box comes from Luke Hohmann's <a href="${INNOVATION_GAMES}">Innovation Games</a>. ${learnMore('product vision', 'vision')}`;
 const PAGE_TITLE = 'Product vision';
 const ADD_PHOTO = '<div class="frame"><p class="prompt">Add a photo of your box</p></div>';
@@ -60,7 +53,7 @@ function productBox(box: ProductBox, isMarked: boolean): string {
 }
 
 function productBoxSection(productBoxes: ProductBox[], visionDir: string): string {
-	const heading = '<h2 class="tool">Product box</h2>';
+	const heading = `<h2 class="tool" id="${PRODUCT_BOX_SECTION}">Product box</h2>`;
 	if (productBoxes.length === 0) {
 		const path = escapeHtml(joinPath(visionDir, CHOSEN_BOX_FILE));
 		return `${heading}
@@ -80,7 +73,7 @@ export function renderVisionPage(
 ): string {
 	const boardContent = board === null ? blankBoard(joinPath(visionDir, BOARD_FILE)) : boxes(board);
 	const content = `<h1>${escapeHtml(board?.title ?? PAGE_TITLE)}</h1>
-<h2 class="tool">Vision board</h2>
+<h2 class="tool" id="${VISION_BOARD_SECTION}">Vision board</h2>
 ${boardContent}
 ${productBoxSection(productBoxes, visionDir)}`;
 	return `<!doctype html>
@@ -111,7 +104,7 @@ ${BASE_STYLE}
 </style>
 </head>
 <body>
-${pageNav(VISION_PATH, version)}
+${pageNav(VISION_PATH, PAGE_TITLE, version)}
 ${content}
 ${aboutFooter(CREDIT)}
 <script>${PAGE_SCRIPT}</script>

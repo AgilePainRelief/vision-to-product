@@ -35,10 +35,6 @@ describe('renderPage', () => {
 		expect(html).not.toContain('<div class="map">');
 	});
 
-	it('shows the version in the page bar', () => {
-		expect(page([pay])).toContain('<span class="version">v1.2.3</span></nav>');
-	});
-
 	it(`lists the statuses from ${STORY_MAP_FILE} in the legend, in order`, () => {
 		expect(page([pay])).toContain(
 			'Status: <span class="status colour-0">blocked</span> <span class="status colour-1">committed</span>'
@@ -91,12 +87,6 @@ describe('renderPage', () => {
 
 	it('marks the drag tip so a read-only page can remove it', () => {
 		expect(page([pay])).toContain('<span class="drag-tip"> Drag any item to move it.</span>');
-	});
-
-	it('links to the product vision, before the story map', () => {
-		expect(page([pay])).toContain(
-			'<nav class="pages"><a href="/vision">Product vision</a><span aria-current="page">Story map</span><span class="version">'
-		);
 	});
 
 	it('shows the vision statement above the map', () => {

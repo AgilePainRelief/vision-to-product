@@ -1,17 +1,16 @@
 // This repository's own vision and story map, read-only, as published from main.
 
-import { MAP_PATH, VISION_PATH } from '../map/render.ts';
+import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import {
 	type Site,
 	filesFrom,
 	photosFrom,
 	serveFromMemory,
+	showSource,
 	showStoryMap,
 	showVisionPage,
 	siteFiles
 } from './browserPages.ts';
-
-const REPOSITORY = 'https://github.com/AgilePainRelief/vision-to-product';
 
 const ownFiles: Record<string, string> = import.meta.glob(
 	'../../docs/{backlog,vision}/**/*.{md,yml}',
@@ -33,13 +32,11 @@ const site: Site = {
 	photoUrls
 };
 
-function publishedBanner(): HTMLElement {
-	const banner = document.createElement('p');
-	banner.className = 'legend';
-	banner.innerHTML =
-		`<span>The current plan for <a href="${REPOSITORY}">Vision to Product</a>, read-only.</span>` +
-		' <a href="../">Try the demo</a>';
-	return banner;
+function showPublishedSource(): void {
+	const tryDemo = document.createElement('a');
+	tryDemo.href = '../demo/';
+	tryDemo.textContent = 'Try the demo';
+	showSource({ name: 'Vision to Product', note: 'The current plan, read-only.', action: tryDemo });
 }
 
 function readOnly(): Response {
@@ -58,4 +55,4 @@ if (document.body.dataset.page === 'vision') {
 	serveFromMemory(site.files, readOnly);
 	void import('../map/client/mapClient.ts');
 }
-document.querySelector('h1')?.after(publishedBanner());
+showPublishedSource();

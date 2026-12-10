@@ -6,6 +6,7 @@ import { type IncomingMessage, type Server, type ServerResponse, createServer } 
 import { join } from 'node:path';
 import { idOf, readCards, readStoryMapConfig, toStoryMapConfig } from '../backlog/cards.ts';
 import { diskFileStore } from '../backlog/diskFileStore.ts';
+import { LOCAL_MAP_HOST, LOCAL_MAP_PORT } from '../links.ts';
 import { applyMove } from './applyMove.ts';
 import { MoveRefused } from './planMove.ts';
 import {
@@ -17,16 +18,17 @@ import {
 } from '../vision/board.ts';
 import { isPhotoName, readBoxes } from '../vision/box.ts';
 import { renderVisionPage } from '../vision/renderVisionPage.ts';
-import { CARD_PATH, CLIENT_SCRIPT_PATH, MAP_PATH, VISION_PATH, renderPage } from './render.ts';
+import { CARD_PATH, CLIENT_SCRIPT_PATH, renderPage } from './render.ts';
+import { SIDEBAR_SCRIPT_PATH } from '../page/layout.ts';
+import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import { renderCard } from './renderCard.ts';
 import { readStoryMap } from './storyMap.ts';
 import { VERSION } from '../version.ts';
 
-export const DEFAULT_HOST = '127.0.0.1';
-export const DEFAULT_PORT = 5180;
 const MAX_BODY_BYTES = 10_000;
 const RELOAD_DELAY_MS = 150;
 const CLIENT_SCRIPT = join(import.meta.dirname, 'client', 'mapClient.js');
+const SIDEBAR_SCRIPT = join(import.meta.dirname, '..', 'page', 'client', 'sidebar.js');
 const PHOTO_CONTENT_TYPES: Record<string, string> = {
 	png: 'image/png',
 	jpg: 'image/jpeg',
@@ -60,7 +62,7 @@ function readBody(request: IncomingMessage): Promise<string> {
 }
 
 export function startMapServer(options: MapServerOptions): Server {
-	const { backlogDir, host = DEFAULT_HOST, port = DEFAULT_PORT } = options;
+	const { backlogDir, host = LOCAL_MAP_HOST, port = LOCAL_MAP_PORT } = options;
 	const allowedOrigins = [`http://${host}:${port}`, `http://localhost:${port}`];
 	const visionDir = visionDirOf(backlogDir);
 	const listeners = new Set<ServerResponse>();
@@ -163,6 +165,9 @@ export function startMapServer(options: MapServerOptions): Server {
 			}
 			if (pathname === CLIENT_SCRIPT_PATH) {
 				return send(response, 200, 'text/javascript', readFileSync(CLIENT_SCRIPT, 'utf8'));
+			}
+			if (pathname === SIDEBAR_SCRIPT_PATH) {
+				return send(response, 200, 'text/javascript', readFileSync(SIDEBAR_SCRIPT, 'utf8'));
 			}
 			if (pathname === '/events') return handleEvents(request, response);
 			if (pathname.startsWith(CARD_PATH)) {

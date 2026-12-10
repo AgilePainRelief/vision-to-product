@@ -3,72 +3,18 @@
 
 import MarkdownIt from 'markdown-it';
 import type { Item, ItemType } from '../backlog/cards.ts';
+import { GET_STARTED, PATTON_STORY_MAP } from '../links.ts';
 import { layerRefusal } from './planMove.ts';
 import { type Column, type StoryMap, columnsOf, parentOfColumn } from './storyMap.ts';
+import { BASE_STYLE, aboutFooter, escapeHtml, learnMore, pageNav } from '../page/layout.ts';
+import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
 
 export const CLIENT_SCRIPT_PATH = '/map.js';
 export const NO_SLICE = 'No slice';
 export const CARD_PATH = '/card/';
-export const MAP_PATH = '/';
-export const VISION_PATH = '/vision';
-
-export const BASE_STYLE = `	:root {
-		--activity: #a9ed92;
-		--step: #86e6d9;
-		--story: #9edcfa;
-		--ink: hsl(210 68% 15%);
-		--ink-muted: hsl(210 14% 45%);
-		--hairline: #d4d4d4;
-		--accent: hsl(5 86% 45%);
-		--radius: 0.5rem;
-		--column: 180px;
-		--gutter: 12px;
-	}
-	body { margin: 0; padding: 24px 32px; font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; background: #fff; color: var(--ink); }
-	h1 { font: 600 28px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; margin: 0 0 4px; }
-	.pages { display: flex; gap: 16px; margin: 0 0 12px; }
-	.pages a { color: var(--accent); }
-	.pages [aria-current] { font-weight: 600; }
-	.pages .version { margin-left: auto; color: var(--ink-muted); font-size: 12px; }
-	.about { max-width: 72rem; margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--hairline); color: var(--ink-muted); }
-	.about a { color: var(--accent); }
-`;
-
-const PAGES = [
-	{ path: VISION_PATH, label: 'Product vision' },
-	{ path: MAP_PATH, label: 'Story map' }
-];
-
-export function pageNav(currentPath: string, version: string): string {
-	const links = PAGES.map(({ path, label }) =>
-		path === currentPath
-			? `<span aria-current="page">${label}</span>`
-			: `<a href="${path}">${label}</a>`
-	);
-	return `<nav class="pages">${links.join('')}<span class="version">v${escapeHtml(version)}</span></nav>`;
-}
-
-const AGILE_PAIN_RELIEF = 'https://agilepainrelief.com';
-const PATTON_STORY_MAP = 'https://www.jpattonassociates.com/the-new-backlog/';
-
-export function learnMore(topic: string, glossaryId: string): string {
-	return `Learn more about ${topic} at <a href="${AGILE_PAIN_RELIEF}/glossary/${glossaryId}/">Agile Pain Relief</a>.`;
-}
-
-export function aboutFooter(text: string): string {
-	return `<footer class="about"><p>${text}</p></footer>`;
-}
 
 export function cardHref(id: string): string {
 	return `#card=${encodeURIComponent(id)}`;
-}
-
-export function escapeHtml(text: unknown): string {
-	return String(text)
-		.replaceAll('&', '&amp;')
-		.replaceAll('<', '&lt;')
-		.replaceAll('>', '&gt;')
-		.replaceAll('"', '&quot;');
 }
 
 const STATUS_COLOURS = 4;
@@ -140,7 +86,7 @@ function visionStatement(vision: string): string {
 	return `<div class="vision-statement"><a class="label" href="${VISION_PATH}">Vision</a>${markdown.render(vision)}</div>`;
 }
 
-const BLANK_MAP = `<p class="no-map">This map is blank: there is no backlog folder yet. <a href="https://visiontoproduct.ca/get-started/">Get started</a> shows how to make your first story map.</p>`;
+const BLANK_MAP = `<p class="no-map">This map is blank: there is no backlog folder yet. <a href="${GET_STARTED}">Get started</a> shows how to make your first story map.</p>`;
 
 function mapContent(storyMap: StoryMap, items: Item[], columns: Column[]): string {
 	const sliceRows = storyMap.slices
@@ -223,7 +169,7 @@ ${BASE_STYLE}
 </style>
 </head>
 <body>
-${pageNav(MAP_PATH, version)}
+${pageNav(MAP_PATH, 'Story map', version)}
 <h1>Story map</h1>
 ${visionStatement(vision)}
 ${storyMap ? mapContent(storyMap, items, columns) : BLANK_MAP}

@@ -95,7 +95,7 @@ The live website opens the backlog folder on your computer and changes its files
 > **On the live website, use Google Chrome or Microsoft Edge on a desktop computer.** Safari and Firefox do not let a website open a folder on your computer. When you run Vision to Product on your own computer, any browser works. [Use](#use) says how.
 
 1. Open [visiontoproduct.ca/app](https://visiontoproduct.ca/app/).
-2. Select **Open backlog folder**, then select your project folder: the folder that holds `docs/backlog`.
+2. Select **Open product folder**, then select your project folder: the folder that holds `docs/backlog`.
 3. Allow the browser to view and save changes to the folder.
 
 Drag a card, and its file changes. The page lists each card or vision file that breaks the format. When an editor or a GenAI agent changes a file, the page reloads within a few seconds. The browser remembers the folder, and asks again for permission when it needs to. Your files stay on your computer.
@@ -130,7 +130,7 @@ npx vision-to-product map
 
 Once the tools are installed in your project, `v2p` is a short name for the same command, for example `npx v2p check`.
 
-The map opens at `http://127.0.0.1:5180`. Select **Product vision** at the top to see the vision board and the product boxes. Each page reloads when a file changes. Stop it with Ctrl-C.
+The map opens at `http://127.0.0.1:5180`. Select **Vision board** or **Product box** in the sidebar to see them. Each page reloads when a file changes. Stop it with Ctrl-C.
 
 Options:
 

@@ -1,7 +1,7 @@
 // Takes the story map and vision board snapshots that the README shows. Run it by hand when you want new ones.
 import { once } from 'node:events';
 import { chromium } from 'playwright';
-import { MAP_PATH, VISION_PATH } from '../src/map/render.ts';
+import { MAP_PATH, VISION_PATH } from '../src/page/tools.ts';
 import { startMapServer } from '../src/map/server.ts';
 
 const PORT = 5199;

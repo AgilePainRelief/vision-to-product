@@ -3,7 +3,9 @@
 import { idOf, readCards, readStoryMapConfig, toStoryMapConfig } from '../backlog/cards.ts';
 import { type FileStore, fileName, memoryFileStore } from '../backlog/fileStore.ts';
 import { BACKLOG_DIR_NAME } from '../backlog/folderNames.ts';
-import { CARD_PATH, VISION_PATH, renderPage } from '../map/render.ts';
+import { CARD_PATH, renderPage } from '../map/render.ts';
+import { startSidebar } from '../page/client/sidebar.ts';
+import { VISION_PATH } from '../page/tools.ts';
 import { renderCard } from '../map/renderCard.ts';
 import { readStoryMap } from '../map/storyMap.ts';
 import { readBoard, visionDirOf, visionStatement } from '../vision/board.ts';
@@ -18,6 +20,32 @@ export interface Site {
 	files: FileStore;
 	pageHrefs: Record<string, string>;
 	photoUrls: Record<string, string>;
+}
+
+export interface Source {
+	name: string;
+	note: string;
+	action: HTMLElement;
+}
+
+export function showSource({ name, note, action }: Source): void {
+	const badge = document.createElement('span');
+	badge.className = 'source-badge';
+	badge.setAttribute('aria-hidden', 'true');
+	badge.textContent = name.charAt(0).toUpperCase();
+	const title = document.createElement('strong');
+	title.textContent = name;
+	const noteText = document.createElement('span');
+	noteText.className = 'source-note';
+	noteText.textContent = note;
+	action.classList.add('source-action');
+	const text = document.createElement('div');
+	text.className = 'source-text';
+	text.append(title, noteText, action);
+	const block = document.createElement('div');
+	block.className = 'sidebar-source';
+	block.append(badge, text);
+	document.querySelector('.sidebar')?.prepend(block);
 }
 
 export function filesFrom(globbed: Record<string, string>, prefix: string): Map<string, string> {
@@ -38,8 +66,11 @@ export function siteFiles(
 
 function pointAtSite(site: Site): void {
 	for (const [path, href] of Object.entries(site.pageHrefs)) {
-		document.querySelectorAll<HTMLAnchorElement>(`a[href="${path}"]`).forEach((link) => {
-			link.href = href;
+		const links = document.querySelectorAll<HTMLAnchorElement>(
+			`a[href="${path}"], a[href^="${path}#"]`
+		);
+		links.forEach((link) => {
+			link.href = href + (link.getAttribute('href') ?? '').slice(path.length);
 		});
 	}
 	document.querySelectorAll<HTMLImageElement>(`img[src^="${VISION_PATH}/"]`).forEach((image) => {
@@ -55,6 +86,7 @@ function showPage(html: string, site: Site): void {
 	document.head.append(...page.head.querySelectorAll('style'));
 	document.body.replaceChildren(...page.body.childNodes);
 	pointAtSite(site);
+	startSidebar();
 }
 
 function cardResponse(id: string, files: FileStore): Response {

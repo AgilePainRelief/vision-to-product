@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { memoryFileStore } from '../src/backlog/fileStore.ts';
-import { escapeHtml } from '../src/map/render.ts';
+import { escapeHtml } from '../src/page/layout.ts';
 import { BOARD_BOXES, readBoard } from '../src/vision/board.ts';
 import { readBoxes } from '../src/vision/box.ts';
 import { renderVisionPage } from '../src/vision/renderVisionPage.ts';
@@ -22,10 +22,6 @@ function page(text: string | null): string {
 }
 
 describe('renderVisionPage', () => {
-	it('shows the version in the page bar', () => {
-		expect(page(null)).toContain('<span class="version">v1.2.3</span></nav>');
-	});
-
 	it('shows each box with its text as formatted Markdown', () => {
 		const html = page('## Vision\n\nCooking at **home** is easy.\n');
 		expect(html).toMatch(/<section class="box vision">\s*<h2>Vision<\/h2>/);
@@ -48,12 +44,11 @@ describe('renderVisionPage', () => {
 		const html = page(null);
 		expect(html).toContain('<title>Product vision</title>');
 		expect(html).toContain('<h1>Product vision</h1>');
-		expect(html).toContain('<span aria-current="page">Product vision</span>');
 	});
 
 	it('heads the board section Vision board', () => {
-		expect(page('## Vision\n')).toContain('<h2 class="tool">Vision board</h2>');
-		expect(page(null)).toContain('<h2 class="tool">Vision board</h2>');
+		expect(page('## Vision\n')).toMatch(/<h2 class="tool"[^>]*>Vision board<\/h2>/);
+		expect(page(null)).toMatch(/<h2 class="tool"[^>]*>Vision board<\/h2>/);
 	});
 
 	it('uses the title of the board', () => {
@@ -83,10 +78,6 @@ describe('renderVisionPage', () => {
 
 	it('offers no create button when the board file exists', () => {
 		expect(page('## Vision\n')).not.toContain('class="create-board"');
-	});
-
-	it('links back to the story map', () => {
-		expect(page(null)).toContain('<a href="/">Story map</a>');
 	});
 });
 

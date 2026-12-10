@@ -4,23 +4,24 @@ import { checkBacklog } from './backlog/check.ts';
 import { diskFileStore } from './backlog/diskFileStore.ts';
 import { DEFAULT_BACKLOG_DIR } from './backlog/folderNames.ts';
 import { checkVision, visionDirOf } from './vision/board.ts';
-import { DEFAULT_HOST, DEFAULT_PORT, startMapServer } from './map/server.ts';
+import { LOCAL_MAP_HOST, LOCAL_MAP_PORT } from './links.ts';
+import { startMapServer } from './map/server.ts';
 
 const USAGE = `Usage: vision-to-product <command> [--dir <backlog folder>] [--port <number>]
 
 Commands:
   check   Check every card against the card format, and the vision files against the vision format
-  map     Serve the product vision and story map at http://${DEFAULT_HOST}:${DEFAULT_PORT}; drag a card to move it
+  map     Serve the product vision and story map at http://${LOCAL_MAP_HOST}:${LOCAL_MAP_PORT}; drag a card to move it
 
 Options:
   --dir   The backlog folder (default: ${DEFAULT_BACKLOG_DIR})
-  --port  The story map port (default: ${DEFAULT_PORT})`;
+  --port  The story map port (default: ${LOCAL_MAP_PORT})`;
 
 const { positionals, values } = parseArgs({
 	allowPositionals: true,
 	options: {
 		dir: { type: 'string', default: DEFAULT_BACKLOG_DIR },
-		port: { type: 'string', default: String(DEFAULT_PORT) },
+		port: { type: 'string', default: String(LOCAL_MAP_PORT) },
 		help: { type: 'boolean', short: 'h' }
 	}
 });
@@ -59,7 +60,7 @@ if (values.help || !command) {
 	const port = Number(values.port);
 	const server = startMapServer({ backlogDir, port, fixHint: 'Run vision-to-product check.' });
 	server.on('listening', () =>
-		console.log(`Story map: http://${DEFAULT_HOST}:${port} (Ctrl-C to stop)`)
+		console.log(`Story map: http://${LOCAL_MAP_HOST}:${port} (Ctrl-C to stop)`)
 	);
 	server.on('error', (error) => {
 		console.error(`Story map: ${error.message}`);

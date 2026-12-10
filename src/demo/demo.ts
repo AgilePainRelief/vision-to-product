@@ -2,7 +2,7 @@
 
 import { applyMove } from '../map/applyMove.ts';
 import { MoveRefused } from '../map/planMove.ts';
-import { MAP_PATH, VISION_PATH } from '../map/render.ts';
+import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import { createBoard } from '../vision/board.ts';
 import {
 	BACKLOG_DIR,
@@ -10,6 +10,7 @@ import {
 	VISION_DIR,
 	filesFrom,
 	serveFromMemory,
+	showSource,
 	showStoryMap,
 	showVisionPage,
 	siteFiles
@@ -51,30 +52,31 @@ function moveResponse(body: string): Response {
 	}
 }
 
-function demoBanner(): HTMLElement {
-	const banner = document.createElement('p');
-	banner.className = 'legend';
-	banner.innerHTML =
-		'<span><strong>Demo.</strong> Your moves stay in this browser tab until you close it.</span>' +
-		' <button type="button">Reset</button>' +
-		' <a href="../">About Vision to Product</a>';
-	banner.querySelector('button')?.addEventListener('click', () => {
+function showDemoSource(): void {
+	const reset = document.createElement('button');
+	reset.type = 'button';
+	reset.textContent = 'Reset';
+	reset.addEventListener('click', () => {
 		sessionStorage.removeItem(SAVED_KEY);
 		location.reload();
 	});
-	return banner;
+	showSource({
+		name: 'Demo',
+		note: 'Your moves stay in this browser tab until you close it.',
+		action: reset
+	});
 }
 
 function showDemoStoryMap(): void {
 	showStoryMap(site);
-	document.querySelector('h1')?.after(demoBanner());
+	showDemoSource();
 	serveFromMemory(site.files, moveResponse);
 	void import('../map/client/mapClient.ts');
 }
 
 function showDemoVisionPage(): void {
 	showVisionPage(site);
-	document.querySelector('h1')?.after(demoBanner());
+	showDemoSource();
 	document.querySelector('.create-board')?.addEventListener('click', () => {
 		createBoard(VISION_DIR, site.files);
 		save();

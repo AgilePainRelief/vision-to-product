@@ -2,7 +2,8 @@
 
 import MarkdownIt from 'markdown-it';
 import { type Card, idOf, isPlainObject, linkTarget, typeOf } from '../backlog/cards.ts';
-import { cardHref, escapeHtml, statusLabel } from './render.ts';
+import { cardHref, statusLabel } from './render.ts';
+import { escapeHtml } from '../page/layout.ts';
 
 const TYPE_LABELS = { activity: 'Activity', step: 'User step', story: 'Story' };
 
