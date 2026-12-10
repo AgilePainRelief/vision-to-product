@@ -10,7 +10,7 @@ import {
 	sameFiles
 } from '../backlog/folderFileStore.ts';
 import { DEFAULT_BACKLOG_DIR, DOCS_DIR } from '../backlog/folderNames.ts';
-import { LOCAL_MAP_URL } from '../links.ts';
+import { BRAVE_FOLDER_ACCESS_FLAG, LOCAL_MAP_URL } from '../links.ts';
 import { applyMove } from '../map/applyMove.ts';
 import { MoveRefused } from '../map/planMove.ts';
 import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
@@ -78,14 +78,19 @@ function showUnsupported(): void {
 		paragraph(
 			'To use this browser, run ',
 			element('code', LOCAL_MAP_COMMAND),
-			' in your project folder, then open ',
+			' in your product folder, then open ',
 			link(LOCAL_MAP_URL, LOCAL_MAP_URL),
-			'. This works in any browser, Safari included, and saves each card you drag to its file. It needs Node.js 22 or later.'
+			'. This works in any browser, Safari included, and saves each card you drag to its file.'
 		),
 		paragraph(
-			'Or open this page in Google Chrome or Microsoft Edge on a desktop computer. Or ',
+			'Or open this page in a desktop browser built on Chromium, such as Google Chrome, Microsoft Edge or Opera. Or ',
 			link('try the demo', '../demo/'),
 			', which keeps your changes in the browser tab only.'
+		),
+		paragraph(
+			'Brave turns folder access off. To turn it on, open ',
+			element('code', BRAVE_FOLDER_ACCESS_FLAG),
+			', select Enabled, and relaunch Brave.'
 		)
 	);
 }
@@ -95,14 +100,19 @@ function showOpenButtons(saved: FileSystemDirectoryHandle | undefined, error = '
 	if (saved) buttons.append(button(`Open ${saved.name} again`, () => void reopen(saved)));
 	showStart(
 		paragraph(
-			'Select your project folder: the folder that holds ',
-			element('code', DEFAULT_BACKLOG_DIR),
-			' or ',
+			'Select your product folder: the folder that holds ',
 			element('code', `${DOCS_DIR}/${VISION_DIR}`),
+			' or ',
+			element('code', DEFAULT_BACKLOG_DIR),
 			'. The story map reads the cards there, and a card you drag is saved to its file. Nothing leaves your computer.'
 		),
 		buttons,
 		...(error ? [element('p', error, 'error')] : []),
+		paragraph(
+			'No vision yet? ',
+			link('Get started', '../get-started/'),
+			' shows how to make one with your GenAI agent.'
+		),
 		paragraph(link('About Vision to Product', '../'))
 	);
 }
@@ -167,7 +177,7 @@ async function openFolder(folder: FileSystemDirectoryHandle): Promise<void> {
 	if (!opened) {
 		showOpenButtons(
 			folder,
-			`${folder.name} holds no ${DEFAULT_BACKLOG_DIR} or ${DOCS_DIR}/${VISION_DIR} folder. Select your project folder.`
+			`${folder.name} holds no ${DOCS_DIR}/${VISION_DIR} or ${DEFAULT_BACKLOG_DIR} folder. Select your product folder.`
 		);
 		return;
 	}

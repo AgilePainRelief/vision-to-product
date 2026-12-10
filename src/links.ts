@@ -6,6 +6,7 @@ export const AGILE_PAIN_RELIEF = 'https://agilepainrelief.com';
 export const PATTON_STORY_MAP = 'https://www.jpattonassociates.com/the-new-backlog/';
 export const PICHLER_BOARD = 'https://www.romanpichler.com/blog/the-product-vision-board/';
 export const INNOVATION_GAMES = 'https://www.innovationgames.com/resources/innovation-games-book/';
+export const BRAVE_FOLDER_ACCESS_FLAG = 'brave://flags/#file-system-access-api';
 
 export const LOCAL_MAP_HOST = '127.0.0.1';
 export const LOCAL_MAP_PORT = 5180;

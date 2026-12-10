@@ -16,8 +16,8 @@ Vision to Product is how I'm getting out of the trap. It shows the whole product
 
 **Use it for your product:**
 
-- **[Get started](https://visiontoproduct.ca/get-started/)**: your first vision in about 10 minutes, and your first story map within an hour.
-- **[Open your backlog](https://visiontoproduct.ca/app/)**: the story map and vision of your own project, in Chrome or Edge, with nothing to install.
+- **[Get started](https://visiontoproduct.ca/get-started/)**: make a product folder, get the skills for your GenAI agent, and make your first vision in about 10 minutes. The first version of your product strategy follows within an hour.
+- **[Open your product folder](https://visiontoproduct.ca/app/)**: when you have a vision or a story map, see it and change it in Chrome, Edge or another browser built on Chromium, with nothing to install.
 
 **See it on this product.** We build Vision to Product with Vision to Product. See both the [vision](https://visiontoproduct.ca/vision/) and the [strategy](https://visiontoproduct.ca/map/) for this product: our vision board and product box, and our story map of what we build next and what comes later. The vision and the strategy are drawn from the files in [docs/vision](docs/vision) and [docs/backlog](docs/backlog), and they update each time the plan changes.
 
@@ -88,21 +88,21 @@ You do not need GenAI to use Vision to Product. These principles apply when you 
 
 The [online demo](https://visiontoproduct.ca/demo/) shows an example backlog for a small recipe app, with nothing to install. Drag a card to move it. Your moves stay in that browser tab. They go away when you close the tab or select **Reset**.
 
-## Open your backlog
+## Open your product folder
 
-The live website opens the backlog folder on your computer and changes its files in place. You install nothing.
+The live website opens the product folder on your computer and changes its files in place. You install nothing. If you have no vision or story map yet, [Get started](https://visiontoproduct.ca/get-started/) shows how to make them.
 
-> **On the live website, use Google Chrome or Microsoft Edge on a desktop computer.** Safari and Firefox do not let a website open a folder on your computer. When you run Vision to Product on your own computer, any browser works. [Use](#use) says how.
+> **On the live website, use a desktop browser built on Chromium, such as Google Chrome, Microsoft Edge or Opera.** Only these browsers let a website open a folder on your computer. Safari and Firefox do not. Brave turns this off: to turn it on, open `brave://flags/#file-system-access-api`, select **Enabled**, and relaunch Brave. When you run Vision to Product on your own computer, any browser works. [Use](#use) says how.
 
 1. Open [visiontoproduct.ca/app](https://visiontoproduct.ca/app/).
-2. Select **Open product folder**, then select your project folder: the folder that holds `docs/backlog`.
+2. Select **Open product folder**, then select your product folder: the folder that holds `docs/vision` or `docs/backlog`.
 3. Allow the browser to view and save changes to the folder.
 
 Drag a card, and its file changes. The page lists each card or vision file that breaks the format. When an editor or a GenAI agent changes a file, the page reloads within a few seconds. The browser remembers the folder, and asks again for permission when it needs to. Your files stay on your computer.
 
 ## Install
 
-For developers and GenAI agents: the same tools run from the command line. They require Node.js 22 or later. Nothing else to install: `npx` downloads the tools the first time you run them.
+For developers and GenAI agents: the same tools run from the command line. Nothing else to install: `npx` downloads the tools the first time you run them.
 
 To keep the version fixed for everyone on your project, add the tools to it:
 
@@ -139,12 +139,12 @@ Options:
 
 ## Skills
 
-The `skills/` folder holds agent skills that work with these tools:
+A skill is a file of instructions that teaches your GenAI agent to do one job. The `skills/` folder holds the skills that work with these tools:
 
 - [`vision-board`](skills/vision-board/SKILL.md) helps a Product Owner take a group through the Product Vision Board, one box at a time, and writes the result to `docs/vision/board.md`.
 - [`story-map`](skills/story-map/SKILL.md) helps a Product Owner take a group through building a story map, one question at a time, and writes the result as card files.
 
-[Get started](https://visiontoproduct.ca/get-started/#1-get-the-skills) shows three ways to get them: copy and paste, the Claude Code plugin, or the skills CLI.
+[Get started](https://visiontoproduct.ca/get-started/#2-get-the-skills) shows how to get them for Claude Code, Claude Cowork, Codex, Cursor and other agents, or to copy and paste them.
 
 When you update the tools, update the skills too:
 
