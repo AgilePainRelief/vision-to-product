@@ -1,10 +1,10 @@
 // Browser half of the story map server: drag to move an item or change its layer, open a card in a dialog, reload on change.
 
-import { type ItemType, SLICE_ROW_TYPES, inSliceRows } from '../../backlog/itemTypes.ts';
+import { layerOf } from '../../backlog/itemTypes.ts';
 
 interface Move {
 	card: string;
-	type: ItemType;
+	type: string;
 	parent: string | null;
 	slice: string | null;
 	before: string | null;
@@ -71,7 +71,7 @@ function firstPast(candidates: HTMLElement[], isPast: (box: DOMRect) => boolean)
 
 function targetAt(element: Element, event: DragEvent, item: HTMLElement): Target | null {
 	const id = item.dataset.card ?? '';
-	const type = item.dataset.type;
+	const type = item.dataset.type ?? 'story';
 	const rightOfPointer = (box: DOMRect) => event.clientX < box.left + box.width / 2;
 
 	const activityLane = element.closest<HTMLElement>('.activity-lane');
@@ -116,22 +116,19 @@ function targetAt(element: Element, event: DragEvent, item: HTMLElement): Target
 	const cell = element.closest<HTMLElement>('.cell');
 	if (!cell) return null;
 	const parent = cell.dataset.parent ?? '';
-	const cards = [...cell.querySelectorAll<HTMLElement>('.story, .defect')].filter(
-		(card) => card !== item
-	);
-	const rowType = SLICE_ROW_TYPES.find((cellType) => cellType === type) ?? 'story';
-	const rowRefusal = rowType === 'defect' ? item.dataset.refuseDefect : item.dataset.refuseStory;
+	const cards = [...cell.querySelectorAll<HTMLElement>('.note')].filter((card) => card !== item);
+	const cellType = layerOf(type) === 'story' ? type : 'story';
 	return {
 		element: cell,
 		move: {
 			card: id,
-			type: rowType,
+			type: cellType,
 			parent,
 			slice: cell.dataset.slice ?? null,
 			before: firstPast(cards, (box) => event.clientY < box.top + box.height / 2)
 		},
-		hint: type === rowType ? null : `Becomes a story in ${cell.dataset.slice ?? 'No slice'}`,
-		refusal: parent === id ? 'A step cannot hold itself' : (rowRefusal ?? null)
+		hint: type === cellType ? null : `Becomes a story in ${cell.dataset.slice ?? 'No slice'}`,
+		refusal: parent === id ? 'A step cannot hold itself' : (item.dataset.refuseCell ?? null)
 	};
 }
 
@@ -149,7 +146,7 @@ function showHint(target: Target | null, event: DragEvent): void {
 }
 
 function previewInCell(target: Target, item: HTMLElement): void {
-	if (!inSliceRows(target.move.type) || item.dataset.type !== target.move.type) return;
+	if (layerOf(target.move.type) !== 'story' || item.dataset.type !== target.move.type) return;
 	const before = [...target.element.children].find(
 		(child) => child instanceof HTMLElement && child.dataset.card === target.move.before
 	);

@@ -2,16 +2,9 @@
 
 import MarkdownIt from 'markdown-it';
 import { type Card, idOf, isPlainObject, linkTarget, typeOf } from '../backlog/cards.ts';
-import type { ItemType } from '../backlog/itemTypes.ts';
-import { cardHref, statusLabel } from './render.ts';
+import type { Settings } from '../settings/settings.ts';
+import { backgroundStyle, cardColour, cardHref, statusLabel, typeLabel } from './render.ts';
 import { escapeHtml } from '../page/layout.ts';
-
-const TYPE_LABELS: Record<ItemType, string> = {
-	activity: 'Activity',
-	step: 'User step',
-	story: 'Story',
-	defect: 'Defect'
-};
 
 const markdown = new MarkdownIt({ html: false, linkify: false });
 
@@ -47,15 +40,16 @@ function sections(card: Card): string {
 		.join('');
 }
 
-export function renderCard(card: Card, cards: Card[], statuses: string[]): string {
+export function renderCard(card: Card, cards: Card[], settings: Settings): string {
 	if (!isPlainObject(card.frontMatter)) {
 		return `<h1>${escapeHtml(idOf(card.path))}</h1><p class="empty">This card has no front matter that Vision to Product can read.</p>`;
 	}
 	const { frontMatter } = card;
 	const type = typeOf(frontMatter);
-	const status =
-		frontMatter.status == null ? '' : statusLabel(String(frontMatter.status), statuses);
-	return `<header class="${type}"><span class="type">${TYPE_LABELS[type]}</span><h1>${escapeHtml(frontMatter.title ?? idOf(card.path))}</h1>${status}</header>
+	const status = frontMatter.status == null ? null : String(frontMatter.status);
+	const label = status === null ? '' : statusLabel(status, settings.statuses);
+	const background = backgroundStyle(cardColour(type, status, settings));
+	return `<header ${background}><span class="type">${escapeHtml(typeLabel(type))}</span><h1>${escapeHtml(frontMatter.title ?? idOf(card.path))}</h1>${label}</header>
 <dl>${properties(frontMatter, cards)}</dl>
 ${sections(card)}`;
 }

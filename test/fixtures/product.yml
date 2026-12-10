@@ -1,0 +1,7 @@
+statuses:
+  - committed
+  - waiting
+story map:
+  slices:
+    - first
+    - later

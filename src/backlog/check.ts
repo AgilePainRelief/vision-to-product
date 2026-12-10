@@ -1,34 +1,29 @@
 // Lists every way the backlog breaks the card format in docs/card-format.md.
 
 import {
-	CARD_COLOURS,
 	type Card,
-	type NamedEntry,
 	PROPERTY_ORDER,
 	SECTIONS,
-	STORY_MAP_FILE,
 	idOf,
-	isCardColour,
 	isPlainObject,
+	isPlainWords,
 	linkTarget,
 	readCards,
-	readStoryMapConfig,
-	splitEntry,
 	typeOf
 } from './cards.ts';
 import { type FileStore, fileName, joinPath } from './fileStore.ts';
-import { ITEM_TYPES, type ItemType, inSliceRows } from './itemTypes.ts';
+import { type Layer, layerOf } from './itemTypes.ts';
+import { type SettingsLists, checkSettingsFile } from '../settings/checkSettings.ts';
+import { SETTINGS_FILE } from '../settings/settings.ts';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TEXT_PROPERTIES = ['title', 'type', 'slice', 'status'];
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-// Plain words only, so Obsidian's YAML writer and Prettier cannot disagree on quoting.
-const UNQUOTED_VALUE = /^[A-Za-z0-9][^:#"'`]*$/;
-const NOT_ALLOWED: Record<ItemType, string[]> = {
+const OLD_STORY_MAP_FILE = 'story-map.yml';
+const NOT_ALLOWED: Record<Layer, string[]> = {
 	activity: ['parent', 'slice'],
 	step: ['slice'],
-	story: [],
-	defect: []
+	story: []
 };
 
 export interface CheckResult {
@@ -38,98 +33,10 @@ export interface CheckResult {
 
 type Report = (message: string) => void;
 
-interface Lists {
-	slices: string[];
-	statuses: string[];
-}
-
 interface Entry {
 	card: Card;
 	frontMatter: Record<string, unknown>;
-	type: ItemType | null;
-}
-
-function isPlainWords(value: unknown): boolean {
-	return typeof value === 'string' && UNQUOTED_VALUE.test(value);
-}
-
-function checkList(name: string, values: unknown[], problems: string[]): void {
-	for (const value of values) {
-		if (!isPlainWords(value)) {
-			problems.push(`${STORY_MAP_FILE}: "${String(value)}" in ${name} is not plain words`);
-		}
-	}
-	if (new Set(values).size !== values.length) {
-		problems.push(`${STORY_MAP_FILE}: ${name} lists a value twice`);
-	}
-}
-
-function checkStoryMap(storyMap: unknown, problems: string[]): Lists {
-	const lists: Lists = { slices: [], statuses: [] };
-	if (isPlainObject(storyMap) && 'activities' in storyMap) {
-		problems.push(
-			`${STORY_MAP_FILE}: "activities" is not allowed; activities and steps are card files`
-		);
-	}
-	const slices = isPlainObject(storyMap) ? storyMap.slices : undefined;
-	if (!Array.isArray(slices) || slices.length === 0) {
-		problems.push(`${STORY_MAP_FILE}: "slices" must be a non-empty list`);
-	} else {
-		checkGoals(namedEntries(slices, SLICE_WORDS, problems), problems);
-		lists.slices = slices.map((slice) => String(splitEntry(slice).name));
-	}
-	const statuses = isPlainObject(storyMap) ? storyMap.statuses : undefined;
-	if (statuses === undefined) return lists;
-	if (!Array.isArray(statuses)) {
-		problems.push(`${STORY_MAP_FILE}: "statuses" must be a list`);
-		return lists;
-	}
-	checkColours(namedEntries(statuses, STATUS_WORDS, problems), problems);
-	lists.statuses = statuses.map((status) => String(splitEntry(status).name));
-	return lists;
-}
-
-interface ListWords {
-	list: string;
-	entry: string;
-	value: string;
-}
-
-const SLICE_WORDS: ListWords = { list: 'slices', entry: 'slice', value: 'goal' };
-const STATUS_WORDS: ListWords = { list: 'statuses', entry: 'status', value: 'colour' };
-
-function namedEntries(list: unknown[], words: ListWords, problems: string[]): NamedEntry[] {
-	const entries = list.map(splitEntry);
-	const named = entries.filter(({ name }) => !isPlainObject(name));
-	if (named.length < entries.length) {
-		problems.push(
-			`${STORY_MAP_FILE}: each ${words.entry} is a name, or a name and one ${words.value}`
-		);
-	}
-	checkList(
-		`"${words.list}"`,
-		named.map(({ name }) => name),
-		problems
-	);
-	return named;
-}
-
-function checkGoals(entries: NamedEntry[], problems: string[]): void {
-	for (const { name, value } of entries) {
-		if (value !== undefined && (typeof value !== 'string' || value.trim() === '')) {
-			problems.push(`${STORY_MAP_FILE}: the goal for "${String(name)}" must be text`);
-		}
-	}
-}
-
-function checkColours(entries: NamedEntry[], problems: string[]): void {
-	for (const { name, value } of entries) {
-		if (value !== undefined && !isCardColour(value)) {
-			problems.push(
-				`${STORY_MAP_FILE}: the colour for "${String(name)}" must be one of ${CARD_COLOURS.join(', ')}`
-			);
-		}
-	}
+	type: string | null;
 }
 
 function isDate(value: unknown): boolean {
@@ -138,10 +45,14 @@ function isDate(value: unknown): boolean {
 	return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
-function checkProperties({ card, frontMatter, type }: Entry, lists: Lists, report: Report): void {
+function checkProperties(
+	{ card, frontMatter, type }: Entry,
+	lists: SettingsLists,
+	report: Report
+): void {
 	for (const key of Object.keys(frontMatter)) {
 		if (!PROPERTY_ORDER.includes(key)) report(`property "${key}" is not allowed`);
-		else if (type && NOT_ALLOWED[type].includes(key)) {
+		else if (type && NOT_ALLOWED[layerOf(type)].includes(key)) {
 			report(`property "${key}" is not allowed when the type is ${type}`);
 		}
 	}
@@ -159,8 +70,8 @@ function checkProperties({ card, frontMatter, type }: Entry, lists: Lists, repor
 			report(`"${key}" must be plain words with no : # or quote marks`);
 		}
 	}
-	if ('type' in frontMatter && !ITEM_TYPES.some((known) => known === frontMatter.type)) {
-		report(`type "${String(frontMatter.type)}" must be one of ${ITEM_TYPES.join(', ')}`);
+	if ('type' in frontMatter && !lists.types.includes(String(frontMatter.type))) {
+		report(`type "${String(frontMatter.type)}" must be one of ${lists.types.join(', ')}`);
 	}
 	if ('parent' in frontMatter && !SLUG.test(linkTarget(frontMatter.parent) ?? '')) {
 		report('"parent" must be a link to a card, written as "[[filename]]" with no .md');
@@ -173,14 +84,14 @@ function checkProperties({ card, frontMatter, type }: Entry, lists: Lists, repor
 	}
 	const { slice, status } = frontMatter;
 	if ('slice' in frontMatter && !lists.slices.includes(String(slice))) {
-		report(`slice "${String(slice)}" is not in ${STORY_MAP_FILE}`);
+		report(`slice "${String(slice)}" is not in ${SETTINGS_FILE}`);
 	}
 	if ('status' in frontMatter && !lists.statuses.includes(String(status))) {
-		report(`status "${String(status)}" is not in ${STORY_MAP_FILE}`);
+		report(`status "${String(status)}" is not in ${SETTINGS_FILE}`);
 	}
 }
 
-function activeChildren(entries: Entry[], parent: string, type?: ItemType): Entry[] {
+function activeChildren(entries: Entry[], parent: string, type?: string): Entry[] {
 	return entries.filter(
 		(entry) =>
 			!entry.card.isDone &&
@@ -204,8 +115,8 @@ function checkParent(
 	if (entry.type === 'step' && parent.type !== 'activity') {
 		report(`a step's parent must be an activity, and "${parentId}" is a ${parent.type}`);
 	}
-	if (!inSliceRows(entry.type)) return;
-	if (inSliceRows(parent.type)) {
+	if (layerOf(entry.type) !== 'story') return;
+	if (layerOf(parent.type) === 'story') {
 		report(
 			`a ${entry.type}'s parent must be a step or an activity, and "${parentId}" is a ${parent.type}`
 		);
@@ -239,7 +150,7 @@ function rankGroup({ frontMatter, type }: Entry): string {
 	const parent = linkTarget(frontMatter.parent) ?? 'no parent';
 	if (type === 'step') return `steps of ${parent}`;
 	const slice = 'slice' in frontMatter ? String(frontMatter.slice) : 'no slice';
-	return `stories and defects of ${parent} in ${slice}`;
+	return `cards of ${parent} in ${slice}`;
 }
 
 function checkRanks(entries: Entry[], problems: string[]): void {
@@ -267,11 +178,11 @@ function checkUniqueFilenames(cards: Card[], problems: string[]): void {
 export function checkBacklog(backlogDir: string, files: FileStore): CheckResult {
 	if (!files.exists(backlogDir)) return { cardCount: 0, problems: [] };
 	const problems: string[] = [];
-	let lists: Lists = { slices: [], statuses: [] };
-	if (files.exists(joinPath(backlogDir, STORY_MAP_FILE))) {
-		lists = checkStoryMap(readStoryMapConfig(backlogDir, files), problems);
-	} else {
-		problems.push(`${STORY_MAP_FILE} is missing`);
+	const lists = checkSettingsFile(backlogDir, files, problems);
+	if (files.exists(joinPath(backlogDir, OLD_STORY_MAP_FILE))) {
+		problems.push(
+			`${OLD_STORY_MAP_FILE} is no longer read. Move its statuses, and its slices under "story map", to ${SETTINGS_FILE}`
+		);
 	}
 
 	const cards = readCards(backlogDir, files);
@@ -285,8 +196,7 @@ export function checkBacklog(backlogDir: string, files: FileStore): CheckResult 
 			continue;
 		}
 		const { frontMatter } = card;
-		const hasKnownType =
-			!('type' in frontMatter) || ITEM_TYPES.some((known) => known === frontMatter.type);
+		const hasKnownType = !('type' in frontMatter) || lists.types.includes(String(frontMatter.type));
 		const entry = { card, frontMatter, type: hasKnownType ? typeOf(frontMatter) : null };
 		checkProperties(entry, lists, report);
 		checkSections(card, report);

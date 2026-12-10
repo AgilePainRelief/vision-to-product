@@ -4,7 +4,7 @@
 import { type FSWatcher, existsSync, readFileSync, watch } from 'node:fs';
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
 import { join } from 'node:path';
-import { idOf, readCards, readStoryMapConfig, toStoryMapConfig } from '../backlog/cards.ts';
+import { idOf, readCards } from '../backlog/cards.ts';
 import { diskFileStore } from '../backlog/diskFileStore.ts';
 import { LOCAL_MAP_HOST, LOCAL_MAP_PORT } from '../links.ts';
 import { applyMove } from './applyMove.ts';
@@ -24,6 +24,7 @@ import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import { renderCard } from './renderCard.ts';
 import { readStoryMap } from './storyMap.ts';
 import { VERSION } from '../version.ts';
+import { readSettings, toSettings } from '../settings/settings.ts';
 
 const MAX_BODY_BYTES = 10_000;
 const RELOAD_DELAY_MS = 150;
@@ -110,8 +111,8 @@ export function startMapServer(options: MapServerOptions): Server {
 		const cards = readCards(backlogDir, diskFileStore);
 		const card = cards.find((candidate) => idOf(candidate.path) === id);
 		if (!card) return send(response, 404, 'text/plain', `No card "${id}"`);
-		const { statuses } = toStoryMapConfig(readStoryMapConfig(backlogDir, diskFileStore));
-		send(response, 200, 'text/html', renderCard(card, cards, statuses));
+		const settings = toSettings(readSettings(backlogDir, diskFileStore));
+		send(response, 200, 'text/html', renderCard(card, cards, settings));
 	}
 
 	function handlePage(response: ServerResponse): void {
@@ -176,6 +177,7 @@ export function startMapServer(options: MapServerOptions): Server {
 			send(response, 404, 'text/plain', 'Not found');
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
+			console.error(`Story map: ${message}`);
 			send(response, 500, 'text/plain', `${message}\n${options.fixHint ?? ''}`);
 		}
 	});

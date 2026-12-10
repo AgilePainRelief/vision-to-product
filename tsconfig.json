@@ -13,6 +13,7 @@
 		"noUnusedParameters": true,
 		"verbatimModuleSyntax": true,
 		"rewriteRelativeImportExtensions": true,
+		"resolveJsonModule": true,
 		"skipLibCheck": true
 	},
 	"include": ["src", "test", "scripts", "vite.demo.config.ts"],

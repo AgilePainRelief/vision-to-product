@@ -1,21 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import type { Item, StoryMapConfig } from '../src/backlog/cards.ts';
+import type { Item } from '../src/backlog/cards.ts';
 import { renderPage } from '../src/map/render.ts';
 import { buildStoryMap } from '../src/map/storyMap.ts';
+import { SETTINGS_FILE, type Settings, toSettings } from '../src/settings/settings.ts';
 import { inBacklog } from './support/paths.ts';
-import { STORY_MAP_FILE } from '../src/backlog/cards.ts';
 
-const config: StoryMapConfig = {
-	slices: ['first'],
-	statuses: ['blocked', 'committed'],
-	goals: {},
-	statusColours: {}
-};
-
-const committedInDarkBlue: StoryMapConfig = {
-	...config,
-	statusColours: { committed: 'dark blue' }
-};
+const STORY_MAP = { 'story map': { slices: ['first'] } };
+const settings = toSettings({ statuses: ['blocked', 'committed'], ...STORY_MAP });
+const committedInDarkBlue = toSettings({
+	statuses: ['blocked', { committed: 'dark blue' }],
+	...STORY_MAP
+});
+const DARK_BLUE = '#4aa8e8';
+const RED = '#f28b82';
 
 function item(id: string, overrides: Partial<Item> = {}): Item {
 	const base: Item = {
@@ -33,8 +30,8 @@ function item(id: string, overrides: Partial<Item> = {}): Item {
 
 const pay = item('pay', { type: 'activity', parent: null, slice: null });
 
-function page(items: Item[], storyMapConfig = config): string {
-	return renderPage(buildStoryMap(storyMapConfig, items), items, '1.2.3');
+function page(items: Item[], pageSettings: Settings = settings): string {
+	return renderPage(buildStoryMap(pageSettings, items), items, '1.2.3');
 }
 
 describe('renderPage', () => {
@@ -45,7 +42,7 @@ describe('renderPage', () => {
 		expect(html).not.toContain('<div class="map">');
 	});
 
-	it(`lists the statuses from ${STORY_MAP_FILE} in the legend, in order`, () => {
+	it(`lists the statuses from ${SETTINGS_FILE} in the legend, in order`, () => {
 		expect(page([pay])).toContain(
 			'Status: <span class="status colour-0">blocked</span> <span class="status colour-1">committed</span>'
 		);
@@ -55,43 +52,62 @@ describe('renderPage', () => {
 		expect(page([pay, item('one')])).not.toMatch(/data-card="one"[^>]*>.*class="status/);
 	});
 
-	it(`shows a status that is not in ${STORY_MAP_FILE} without a colour`, () => {
+	it(`shows a status that is not in ${SETTINGS_FILE} without a colour`, () => {
 		expect(page([pay, item('one', { status: 'someday' })])).toContain(
 			'<span class="status">someday</span>'
 		);
 	});
 
-	it(`leaves the status legend out when ${STORY_MAP_FILE} lists no statuses`, () => {
-		expect(page([pay], { ...config, statuses: [] })).not.toContain('Status:');
+	it(`leaves the status legend out when ${SETTINGS_FILE} lists no statuses`, () => {
+		expect(page([pay], { ...settings, statuses: [] })).not.toContain('Status:');
 	});
 
-	it('draws a defect as a defect card', () => {
+	it('draws a defect in a cell, in the defect colour', () => {
 		expect(page([pay, item('bug', { type: 'defect' })])).toMatch(
-			/class="note defect"[^>]*data-card="bug"/
+			new RegExp(`class="note story" style="background: ${RED}"[^>]*data-card="bug"`)
 		);
 	});
 
 	it('colours a story with the colour of its status', () => {
 		expect(page([pay, item('one', { status: 'committed' })], committedInDarkBlue)).toMatch(
-			/class="note story fill-dark-blue"[^>]*data-card="one"/
+			new RegExp(`style="background: ${DARK_BLUE}"[^>]*data-card="one"`)
 		);
 	});
 
 	it('keeps a defect in the defect colour whatever its status', () => {
 		expect(
 			page([pay, item('bug', { type: 'defect', status: 'committed' })], committedInDarkBlue)
-		).toMatch(/class="note defect"[^>]*data-card="bug"/);
+		).toMatch(new RegExp(`style="background: ${RED}"[^>]*data-card="bug"`));
 	});
 
 	it('shows each status colour and the defect colour in the legend', () => {
 		const html = page([pay], committedInDarkBlue);
-		expect(html).toContain('</span>Story, committed</span>');
-		expect(html).toContain('</span>Defect</span>');
+		expect(html).toContain(`style="background: ${DARK_BLUE}"></span>Story, committed</span>`);
+		expect(html).toContain(`style="background: ${RED}"></span>Defect</span>`);
+	});
+
+	it(`colours a built-in type with the colour ${SETTINGS_FILE} gives it`, () => {
+		const greyStories = toSettings({ types: [{ story: 'grey' }], ...STORY_MAP });
+		expect(page([pay, item('one')], greyStories)).toMatch(
+			/style="background: #d9d9d9"[^>]*data-card="one"/
+		);
+	});
+
+	it(`shows only the extra types ${SETTINGS_FILE} lists`, () => {
+		const spikes = toSettings({ types: [{ spike: 'yellow' }], ...STORY_MAP });
+		const html = page([pay, item('one', { type: 'spike' })], spikes);
+		expect(html).toMatch(/style="background: #fde68a"[^>]*data-card="one"/);
+		expect(html).toContain('</span>Spike</span>');
+		expect(html).not.toContain('Defect');
 	});
 
 	it('counts the stories and the defects', () => {
 		const bug = item('bug', { type: 'defect', rank: 20 });
 		expect(page([pay, item('one'), bug])).toContain('1 story, 1 defect.');
+	});
+
+	it('counts more than one story', () => {
+		expect(page([pay, item('one'), item('two', { rank: 20 })])).toContain('2 stories.');
 	});
 
 	it('tells the browser that a defect moves only from cell to cell', () => {
@@ -108,7 +124,7 @@ describe('renderPage', () => {
 	});
 
 	it('shows the goal of a slice under its name', () => {
-		expect(page([pay], { ...config, goals: { first: 'Take a payment' } })).toContain(
+		expect(page([pay], { ...settings, goals: { first: 'Take a payment' } })).toContain(
 			'<div class="slice">first<p class="goal">Take a payment</p></div>'
 		);
 	});
@@ -126,7 +142,7 @@ describe('renderPage', () => {
 
 	it('tells the browser why an item cannot become a story', () => {
 		expect(page([pay, item('one')])).toContain(
-			`data-refuse-story="Move this activity's 1 story first"`
+			`data-refuse-cell="Move this activity's 1 story first"`
 		);
 	});
 
@@ -136,7 +152,7 @@ describe('renderPage', () => {
 
 	it('shows the vision statement above the map', () => {
 		const html = renderPage(
-			buildStoryMap(config, [pay]),
+			buildStoryMap(settings, [pay]),
 			[pay],
 			'1.2.3',
 			'Cooking at **home** is easy.'

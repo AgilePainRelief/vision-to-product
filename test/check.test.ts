@@ -1,12 +1,13 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkBacklog } from '../src/backlog/check.ts';
 import { diskFileStore } from '../src/backlog/diskFileStore.ts';
+import { SETTINGS_FILE } from '../src/settings/settings.ts';
 import { copyFixtureBacklog } from './support/backlogCopy.ts';
-import { STORY_MAP_FILE } from '../src/backlog/cards.ts';
 
 const EXAMPLE_BACKLOG = resolve(import.meta.dirname, '../examples/backlog');
+const SETTINGS = join('..', SETTINGS_FILE);
 
 let backlog: ReturnType<typeof copyFixtureBacklog>;
 afterEach(() => backlog?.remove());
@@ -37,12 +38,21 @@ describe('checkBacklog', () => {
 		expect(checkBacklog(noBacklog, diskFileStore)).toEqual({ cardCount: 0, problems: [] });
 	});
 
-	it(`reports a backlog folder with no ${STORY_MAP_FILE}`, () => {
+	it(`gives the full path where it looked for a missing ${SETTINGS_FILE}`, () => {
 		backlog = copyFixtureBacklog();
-		rmSync(join(backlog.dir, STORY_MAP_FILE));
-		expect(checkBacklog(backlog.dir, diskFileStore).problems).toContain(
-			`${STORY_MAP_FILE} is missing`
+		rmSync(join(backlog.dir, SETTINGS));
+		const relativeDir = relative(process.cwd(), backlog.dir);
+		expect(checkBacklog(relativeDir, diskFileStore).problems).toContain(
+			`${SETTINGS_FILE} is missing. Looked for it at ${resolve(backlog.dir, SETTINGS)}`
 		);
+	});
+
+	it('tells a backlog with the old story-map.yml where its contents go', () => {
+		backlog = copyFixtureBacklog();
+		writeFileSync(join(backlog.dir, 'story-map.yml'), 'slices:\n  - first\n');
+		expect(checkBacklog(backlog.dir, diskFileStore).problems).toEqual([
+			`story-map.yml is no longer read. Move its statuses, and its slices under "story map", to ${SETTINGS_FILE}`
+		]);
 	});
 
 	it.each([
@@ -69,11 +79,11 @@ describe('checkBacklog', () => {
 			/plain words/
 		],
 		[
-			`a status not in ${STORY_MAP_FILE}`,
+			`a status not in ${SETTINGS_FILE}`,
 			'pay-by-card.md',
 			'status: committed',
 			'status: blokced',
-			`status "blokced" is not in ${STORY_MAP_FILE}`
+			`status "blokced" is not in ${SETTINGS_FILE}`
 		],
 		['an unknown type', 'pay.md', 'type: activity', 'type: epic', /type "epic" must be one of/],
 		[
@@ -160,8 +170,24 @@ describe('checkBacklog', () => {
 		]);
 	});
 
-	it('accepts a defect where a story can be', () => {
+	it('accepts a defect where a story can be, from the stock types', () => {
 		expect(problemsAfter('pay-by-card.md', 'type: story', 'type: defect')).toEqual([]);
+	});
+
+	it(`accepts a type that ${SETTINGS_FILE} adds`, () => {
+		backlog = copyFixtureBacklog();
+		editCard(SETTINGS, 'statuses:', 'types:\n  - spike: yellow\nstatuses:');
+		editCard('pay-by-card.md', 'type: story', 'type: spike');
+		expect(checkBacklog(backlog.dir, diskFileStore).problems).toEqual([]);
+	});
+
+	it(`reports a stock type that the types in ${SETTINGS_FILE} leave out`, () => {
+		backlog = copyFixtureBacklog();
+		editCard(SETTINGS, 'statuses:', 'types:\n  - spike: yellow\nstatuses:');
+		editCard('pay-by-card.md', 'type: story', 'type: defect');
+		expect(checkBacklog(backlog.dir, diskFileStore).problems).toEqual([
+			expect.stringMatching(/type "defect" must be one of activity, step, story, spike$/)
+		]);
 	});
 
 	it('reports a story whose parent is a defect', () => {
@@ -174,9 +200,12 @@ describe('checkBacklog', () => {
 	});
 
 	it('accepts a colour for a listed status', () => {
-		expect(problemsAfter(STORY_MAP_FILE, '  - committed\n', '  - committed: dark blue\n')).toEqual(
-			[]
-		);
+		expect(problemsAfter(SETTINGS, '  - committed\n', '  - committed: dark blue\n')).toEqual([]);
+	});
+
+	it('accepts a colour of your own for a status', () => {
+		const ownColour = 'colours:\n  - pink: "#f9c6d3"\nstatuses:\n  - committed: pink\n';
+		expect(problemsAfter(SETTINGS, 'statuses:\n  - committed\n', ownColour)).toEqual([]);
 	});
 
 	it('reports a done item that still has active children', () => {
@@ -233,30 +262,42 @@ describe('checkBacklog', () => {
 	});
 
 	it('accepts a goal for a listed slice', () => {
-		expect(problemsAfter(STORY_MAP_FILE, '  - first\n', '  - first: Take a payment\n')).toEqual([]);
+		expect(problemsAfter(SETTINGS, '    - first\n', '    - first: Take a payment\n')).toEqual([]);
 	});
 
 	it.each([
 		[
-			'activities, which are now card files',
-			'slices:',
-			'activities:\n  - Pay\nslices:',
-			/"activities" is not allowed/
+			'a section with a misspelt name',
+			'statuses:',
+			'colors:\n  - pink: "#f9c6d3"\nstatuses:',
+			/"colors" is not a section. The sections are colours, types, statuses, story map/
 		],
-		['a slice listed twice', '  - later\n', '  - first\n', /lists a value twice/],
-		['a status listed twice', '  - waiting\n', '  - committed\n', /lists a value twice/],
-		['an empty goal', '  - first\n', '  - first: ""\n', /goal for "first" must be text/],
+		['a slice listed twice', '    - later\n', '    - first\n', /"slices" lists a value twice/],
+		['a status listed twice', '  - waiting\n', '  - committed\n', /"statuses" lists a value twice/],
+		['an empty goal', '    - first\n', '    - first: ""\n', /goal for "first" must be text/],
 		[
 			'a slice with two goals',
-			'  - first\n',
-			'  - first: Pay\n    later: Ship\n',
+			'    - first\n',
+			'    - first: Pay\n      later: Ship\n',
 			/each slice is a name, or a name and one goal/
 		],
 		[
-			'a status colour that is not in the list',
+			'no slices',
+			'  slices:\n    - first\n    - later\n',
+			'',
+			/"slices" under "story map" must be a non-empty list/
+		],
+		[
+			'something other than slices under story map',
+			'  slices:',
+			'  goals: []\n  slices:',
+			/"story map" holds only "slices", not "goals"/
+		],
+		[
+			'a status colour that no colour names',
 			'  - committed\n',
-			'  - committed: red\n',
-			/colour for "committed" must be one of blue, dark blue/
+			'  - committed: pink\n',
+			/colour for "committed" must be one of green, teal, blue, dark blue/
 		],
 		[
 			'a status with two colours',
@@ -268,9 +309,33 @@ describe('checkBacklog', () => {
 			'statuses that are not a list',
 			'  - committed\n  - waiting\n',
 			' committed\n',
-			/must be a list/
+			/"statuses" must be a list/
+		],
+		[
+			'a colour code without quotes',
+			'statuses:',
+			'colours:\n  - pink: #f9c6d3\nstatuses:',
+			/the code for "pink" must be a colour code in quotes/
+		],
+		[
+			'a colour code that is not one',
+			'statuses:',
+			'colours:\n  - pink: "light pink"\nstatuses:',
+			/the code for "pink" must be a colour code in quotes/
+		],
+		[
+			'a type with no colour',
+			'statuses:',
+			'types:\n  - spike\nstatuses:',
+			/the colour for "spike" must be one of green/
+		],
+		[
+			'a type name that is not plain words',
+			'statuses:',
+			'types:\n  - "spike: big": yellow\nstatuses:',
+			/"spike: big" in "types" is not plain words/
 		]
-	])(`reports %s in ${STORY_MAP_FILE}`, (_name, from, to, expected) => {
-		expect(problemsAfter(STORY_MAP_FILE, from, to)).toContainEqual(expect.stringMatching(expected));
+	])(`reports %s in ${SETTINGS_FILE}`, (_name, from, to, expected) => {
+		expect(problemsAfter(SETTINGS, from, to)).toContainEqual(expect.stringMatching(expected));
 	});
 });

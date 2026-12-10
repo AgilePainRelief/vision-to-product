@@ -15,7 +15,7 @@ import { BOARD_PATH } from './support/paths.ts';
 import {
 	BACKLOG_DIR_NAME,
 	DEFAULT_BACKLOG_DIR,
-	DOCS_DIR,
+	PRODUCT_DIR,
 	VISION_DIR_NAME
 } from '../src/backlog/folderNames.ts';
 
@@ -50,10 +50,10 @@ function boardFrom(text: string): Board {
 
 describe('visionDirOf', () => {
 	it.each([
-		[DEFAULT_BACKLOG_DIR, `${DOCS_DIR}/${VISION_DIR_NAME}`],
-		[`${DEFAULT_BACKLOG_DIR}/`, `${DOCS_DIR}/${VISION_DIR_NAME}`],
+		[DEFAULT_BACKLOG_DIR, `${PRODUCT_DIR}/${VISION_DIR_NAME}`],
+		[`${DEFAULT_BACKLOG_DIR}/`, `${PRODUCT_DIR}/${VISION_DIR_NAME}`],
 		[BACKLOG_DIR_NAME, VISION_DIR_NAME],
-		[`/home/sam/app/${DEFAULT_BACKLOG_DIR}`, `/home/sam/app/${DOCS_DIR}/${VISION_DIR_NAME}`]
+		[`/home/sam/app/${DEFAULT_BACKLOG_DIR}`, `/home/sam/app/${PRODUCT_DIR}/${VISION_DIR_NAME}`]
 	])('puts the vision folder next to %s', (backlogDir, visionDir) => {
 		expect(visionDirOf(backlogDir)).toBe(visionDir);
 	});

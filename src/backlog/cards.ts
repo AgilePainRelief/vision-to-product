@@ -1,29 +1,19 @@
-// Reads backlog cards and the story map config. Format: docs/card-format.md
+// Reads backlog cards. Format: docs/card-format.md
 
 import { parse } from 'yaml';
 import { type FileStore, fileName, joinPath } from './fileStore.ts';
-import { ITEM_TYPES, type ItemType } from './itemTypes.ts';
 
 export const SECTIONS = ['Card', 'Conversation', 'Confirmation'] as const;
-export const CARD_COLOURS = ['blue', 'dark blue', 'yellow', 'orange', 'purple', 'grey'] as const;
 export const PROPERTY_ORDER = ['title', 'type', 'parent', 'slice', 'rank', 'status', 'done'];
 
-export const STORY_MAP_FILE = 'story-map.yml';
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
 const SECTION_HEADING = /^## (.+)$/gm;
 const LINK = /^\[\[([^[\]|#]+)\]\]$/;
+// Plain words only, so Obsidian's YAML writer and Prettier cannot disagree on quoting.
+const UNQUOTED_VALUE = /^[A-Za-z0-9][^:#"'`]*$/;
 
-export type CardColour = (typeof CARD_COLOURS)[number];
-
-export function isCardColour(value: unknown): value is CardColour {
-	return CARD_COLOURS.some((colour) => colour === value);
-}
-
-export interface StoryMapConfig {
-	slices: string[];
-	statuses: string[];
-	goals: Record<string, string>;
-	statusColours: Record<string, CardColour>;
+export function isPlainWords(value: unknown): boolean {
+	return typeof value === 'string' && UNQUOTED_VALUE.test(value);
 }
 
 export interface Section {
@@ -42,7 +32,7 @@ export interface Card {
 export interface Item {
 	id: string;
 	path: string;
-	type: ItemType;
+	type: string;
 	title: string;
 	parent: string | null;
 	slice: string | null;
@@ -51,55 +41,6 @@ export interface Item {
 }
 
 export type PropertyChanges = Record<string, string | number | null>;
-
-export function readStoryMapConfig(backlogDir: string, files: FileStore): unknown {
-	const path = joinPath(backlogDir, STORY_MAP_FILE);
-	if (!files.exists(path)) throw new Error(`${STORY_MAP_FILE} is missing`);
-	return parse(files.read(path));
-}
-
-function isTextList(value: unknown): value is string[] {
-	return Array.isArray(value) && value.every((item) => typeof item === 'string');
-}
-
-// A list entry in story-map.yml: a name, or a name and one value, as in "- first: Take a payment".
-export interface NamedEntry {
-	name: unknown;
-	value: unknown;
-}
-
-export function splitEntry(entry: unknown): NamedEntry {
-	if (!isPlainObject(entry)) return { name: entry, value: undefined };
-	const [first, ...rest] = Object.entries(entry);
-	if (first === undefined || rest.length > 0) return { name: entry, value: undefined };
-	return { name: first[0], value: first[1] };
-}
-
-function entriesOf(list: unknown): NamedEntry[] {
-	return Array.isArray(list) ? list.map(splitEntry) : [];
-}
-
-export function toStoryMapConfig(raw: unknown): StoryMapConfig {
-	const sliceEntries = isPlainObject(raw) ? entriesOf(raw.slices) : [];
-	const slices = sliceEntries.map(({ name }) => name);
-	if (!isPlainObject(raw) || sliceEntries.length === 0 || !isTextList(slices)) {
-		throw new Error(`${STORY_MAP_FILE} needs "slices" as a list`);
-	}
-	const goals = sliceEntries.flatMap(({ name, value }) =>
-		typeof value === 'string' ? [[String(name), value] as const] : []
-	);
-	const statusEntries = entriesOf(raw.statuses);
-	const statuses = statusEntries.map(({ name }) => name);
-	const statusColours = statusEntries.flatMap(({ name, value }) =>
-		isCardColour(value) ? [[String(name), value] as const] : []
-	);
-	return {
-		slices,
-		statuses: isTextList(statuses) ? statuses : [],
-		goals: Object.fromEntries(goals),
-		statusColours: Object.fromEntries(statusColours)
-	};
-}
 
 export function idOf(path: string): string {
 	return fileName(path).replace(/\.md$/, '');
@@ -144,9 +85,9 @@ export function readCards(backlogDir: string, files: FileStore): Card[] {
 	);
 }
 
-export function typeOf(frontMatter: Record<string, unknown>): ItemType {
+export function typeOf(frontMatter: Record<string, unknown>): string {
 	const { type } = frontMatter;
-	return ITEM_TYPES.find((known) => known === type) ?? 'story';
+	return typeof type === 'string' ? type : 'story';
 }
 
 // An Obsidian link in a property: "[[filename]]", with no .md.

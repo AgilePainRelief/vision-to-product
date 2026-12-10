@@ -1,42 +1,50 @@
 #!/usr/bin/env node
+import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkBacklog } from './backlog/check.ts';
 import { diskFileStore } from './backlog/diskFileStore.ts';
-import { DEFAULT_BACKLOG_DIR } from './backlog/folderNames.ts';
-import { checkVision, visionDirOf } from './vision/board.ts';
+import { BACKLOG_DIR_NAME, PRODUCT_DIR, VISION_DIR_NAME } from './backlog/folderNames.ts';
+import { SETTINGS_FILE } from './settings/settings.ts';
+import { checkVision } from './vision/board.ts';
 import { LOCAL_MAP_HOST, LOCAL_MAP_PORT } from './links.ts';
 import { startMapServer } from './map/server.ts';
 
-const USAGE = `Usage: vision-to-product <command> [--dir <backlog folder>] [--port <number>]
+const USAGE = `Usage: vision-to-product <command> [--dir <product folder>] [--port <number>]
 
 Commands:
-  check   Check every card against the card format, and the vision files against the vision format
+  check   Check the cards, the settings and the vision files against their formats
   map     Serve the product vision and story map at http://${LOCAL_MAP_HOST}:${LOCAL_MAP_PORT}; drag a card to move it
 
 Options:
-  --dir   The backlog folder (default: ${DEFAULT_BACKLOG_DIR})
+  --dir   The product folder, which holds ${BACKLOG_DIR_NAME}, ${VISION_DIR_NAME} and ${SETTINGS_FILE} (default: ${PRODUCT_DIR})
   --port  The story map port (default: ${LOCAL_MAP_PORT})`;
 
 const { positionals, values } = parseArgs({
 	allowPositionals: true,
 	options: {
-		dir: { type: 'string', default: DEFAULT_BACKLOG_DIR },
+		dir: { type: 'string', default: PRODUCT_DIR },
 		port: { type: 'string', default: String(LOCAL_MAP_PORT) },
 		help: { type: 'boolean', short: 'h' }
 	}
 });
 
 const [command] = positionals;
-const backlogDir = values.dir;
+const OLD_PRODUCT_DIR = 'docs';
+const OLD_BACKLOG_DIR = `${OLD_PRODUCT_DIR}/${BACKLOG_DIR_NAME}`;
+const productDir = values.dir;
+const backlogDir = join(productDir, BACKLOG_DIR_NAME);
+const visionDir = join(productDir, VISION_DIR_NAME);
 
 if (values.help || !command) {
 	console.log(USAGE);
 } else if (command === 'check') {
-	const visionDir = visionDirOf(backlogDir);
 	const hasBacklog = diskFileStore.exists(backlogDir);
 	if (!hasBacklog && !diskFileStore.exists(visionDir)) {
+		const oldLayout = diskFileStore.exists(OLD_BACKLOG_DIR)
+			? ` Move ${OLD_PRODUCT_DIR}/${BACKLOG_DIR_NAME}, ${OLD_PRODUCT_DIR}/${VISION_DIR_NAME} and ${OLD_PRODUCT_DIR}/rejected into ${PRODUCT_DIR}/.`
+			: '';
 		console.error(
-			`Found no ${backlogDir} or ${visionDir} folder. Run this command in your project folder, or name the backlog folder with --dir.`
+			`Found no ${BACKLOG_DIR_NAME} or ${VISION_DIR_NAME} folder in ${resolve(productDir)}. Run this command in your project folder, or name the product folder with --dir.${oldLayout}`
 		);
 		process.exit(1);
 	}

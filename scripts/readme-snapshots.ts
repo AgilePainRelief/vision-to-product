@@ -1,13 +1,14 @@
 // Takes the story map and vision board snapshots that the README shows. Run it by hand when you want new ones.
 import { once } from 'node:events';
 import { chromium } from 'playwright';
+import { DEFAULT_BACKLOG_DIR } from '../src/backlog/folderNames.ts';
 import { MAP_PATH, VISION_PATH } from '../src/page/tools.ts';
 import { startMapServer } from '../src/map/server.ts';
 
 const PORT = 5199;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 
-const server = startMapServer({ backlogDir: 'docs/backlog', port: PORT });
+const server = startMapServer({ backlogDir: DEFAULT_BACKLOG_DIR, port: PORT });
 await once(server, 'listening');
 const browser = await chromium.launch({ channel: 'chrome' });
 try {

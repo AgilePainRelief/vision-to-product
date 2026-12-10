@@ -95,7 +95,7 @@ The live website opens the product folder on your computer and changes its files
 > **On the live website, use a desktop browser built on Chromium, such as Google Chrome, Microsoft Edge or Opera.** Only these browsers let a website open a folder on your computer. Safari and Firefox do not. Brave turns this off: to turn it on, open `brave://flags/#file-system-access-api`, select **Enabled**, and relaunch Brave. When you run Vision to Product on your own computer, any browser works. [Use](#use) says how.
 
 1. Open [visiontoproduct.ca/app](https://visiontoproduct.ca/app/).
-2. Select **Open product folder**, then select your product folder: the folder that holds `docs/vision` or `docs/backlog`.
+2. Select **Open product folder**, then select the `product` folder in your project.
 3. Allow the browser to view and save changes to the folder.
 
 Drag a card, and its file changes. The page lists each card or vision file that breaks the format. When an editor or a GenAI agent changes a file, the page reloads within a few seconds. The browser remembers the folder, and asks again for permission when it needs to. Your files stay on your computer.
@@ -112,17 +112,17 @@ npm install --save-dev vision-to-product
 
 ## Use
 
-Put your cards and a [`story-map.yml`](docs/card-format.md#story-mapyml) in a backlog folder, for example `docs/backlog/` in your project. Cards can be in subfolders, for example to keep the cards of a large item together. [The card format](docs/card-format.md) says what goes in each file.
+Put your files in a `product` folder at the top of your project: the cards in `product/backlog/`, and the settings in `product/product.yml`. [The product folder](docs/card-format.md#the-product-folder) lists what else goes there. Cards can be in subfolders, for example to keep the cards of a large item together. [The card format](docs/card-format.md) says what goes in each card. [The settings format](docs/settings-format.md) says what goes in `product.yml`: the slices, the statuses, and the colour of each card type.
 
 Each card has the three sections of Ron Jeffries' [Card, Conversation, Confirmation](https://ronjeffries.com/xprog/articles/expcardconversationconfirmation/). You list the statuses your team uses, such as `blocked`, `committed` and `waiting`.
 
-Run each command from your project's folder. The backlog folder is `docs/backlog` unless you name another one with `--dir`.
+Run each command from your project's folder. The tools read the `product` folder unless you name another one with `--dir`.
 
 ```bash
 npx vision-to-product check
 ```
 
-`check` tells you when a card or a vision file breaks [the card format](docs/card-format.md) or [the vision format](docs/vision-format.md). It exits with an error, so it can run in a quality gate.
+`check` tells you when a card, the settings or a vision file breaks [the card format](docs/card-format.md), [the settings format](docs/settings-format.md) or [the vision format](docs/vision-format.md). It exits with an error, so it can run in a quality gate.
 
 ```bash
 npx vision-to-product map
@@ -134,14 +134,14 @@ The map opens at `http://127.0.0.1:5180`. Select **Vision board** or **Product b
 
 Options:
 
-- `--dir <folder>` reads the backlog from that folder.
+- `--dir <folder>` reads that product folder: the folder that holds `backlog`, `vision` and `product.yml`.
 - `--port <number>` serves the map on another port. The default is `5180`.
 
 ## Skills
 
 A skill is a file of instructions that teaches your GenAI agent to do one job. The `skills/` folder holds the skills that work with these tools:
 
-- [`vision-board`](skills/vision-board/SKILL.md) helps a Product Owner take a group through the Product Vision Board, one box at a time, and writes the result to `docs/vision/board.md`.
+- [`vision-board`](skills/vision-board/SKILL.md) helps a Product Owner take a group through the Product Vision Board, one box at a time, and writes the result to `product/vision/board.md`.
 - [`story-map`](skills/story-map/SKILL.md) helps a Product Owner take a group through building a story map, one question at a time, and writes the result as card files.
 
 [Get started](https://visiontoproduct.ca/get-started/#2-get-the-skills) shows how to get them for Claude Code, Claude Cowork, Codex, Cursor and other agents, or to copy and paste them.
@@ -165,7 +165,7 @@ npm install
 npm run verify
 ```
 
-In a copy of this repository, `npm run map -- --dir examples/backlog` serves the example backlog. To undo your moves, run `git checkout examples`.
+In a copy of this repository, `npm run map -- --dir examples` serves the example backlog. To undo your moves, run `git checkout examples`.
 
 `verify` runs the type check, ESLint, Prettier, the tests, the build, the demo build and `vision-to-product check` on this repository's own backlog. Each fails on a warning.
 

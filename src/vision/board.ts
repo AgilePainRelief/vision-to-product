@@ -8,21 +8,30 @@ import { boxProblems, readBoxes } from './box.ts';
 export const BOARD_FILE = 'board.md';
 const TITLE = /^# (.+)$/m;
 
+// Prompts quote Roman Pichler's Product Vision Board template (01/2023), CC BY-SA 4.0.
 export const BOARD_BOXES = [
-	{ name: 'Vision', prompt: 'Why build this product? What change should it bring about?' },
+	{
+		name: 'Vision',
+		prompt: 'What is the reason for creating the product? What positive change should it create?'
+	},
 	{
 		name: 'Target Group',
-		prompt: 'Who are the customers and the users? Which market segment does the product serve?'
+		prompt:
+			'Which market or market segment does the product address? Who are the target customers and users?'
 	},
-	{ name: 'Needs', prompt: 'Which problem does the product solve? Which benefit does it give?' },
+	{
+		name: 'Needs',
+		prompt: 'What problem does the product solve or which benefit does it offer?'
+	},
 	{
 		name: 'Product',
-		prompt: 'What is the product? What makes it stand out? Can the team build it?'
+		prompt:
+			'What product is it? What are its three to five stand-out features that set it apart from competing offering? Is it feasible to develop the product?'
 	},
 	{
 		name: 'Business Goals',
 		prompt:
-			'How does the product help the company? For example: more revenue, lower cost, a new market.'
+			'How will the product benefit the company that develops and provides it? What are the desired business benefits?'
 	}
 ] as const;
 

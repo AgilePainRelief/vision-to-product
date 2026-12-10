@@ -13,21 +13,17 @@ import {
 } from './browserPages.ts';
 
 const ownFiles: Record<string, string> = import.meta.glob(
-	'../../docs/{backlog,vision}/**/*.{md,yml}',
-	{
-		query: '?raw',
-		import: 'default',
-		eager: true
-	}
+	['../../product/{backlog,vision}/**/*.md', '../../product/*.yml'],
+	{ query: '?raw', import: 'default', eager: true }
 );
 const ownPhotos: Record<string, string> = import.meta.glob(
-	'../../docs/vision/*.{png,jpg,jpeg,gif,webp}',
+	'../../product/vision/*.{png,jpg,jpeg,gif,webp}',
 	{ query: '?url', import: 'default', eager: true }
 );
 
 const photoUrls = photosFrom(ownPhotos);
 const site: Site = {
-	files: siteFiles(filesFrom(ownFiles, '../../docs/'), photoUrls),
+	files: siteFiles(filesFrom(ownFiles, '../../product/'), photoUrls),
 	pageHrefs: { [MAP_PATH]: '../map/', [VISION_PATH]: '../vision/' },
 	photoUrls
 };

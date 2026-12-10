@@ -1,0 +1,69 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+import { DEFAULT_BACKLOG_DIR, PRODUCT_DIR } from '../src/backlog/folderNames.ts';
+import { checkSettings } from '../src/settings/checkSettings.ts';
+import {
+	SETTINGS_FILE,
+	STOCK_SETTINGS,
+	settingsPathOf,
+	toSettings
+} from '../src/settings/settings.ts';
+
+const STORY_MAP = { 'story map': { slices: ['first'] } };
+const SPEC = readFileSync(resolve(import.meta.dirname, '../docs/settings-format.md'), 'utf8');
+const YAML_BLOCK = /```yaml\n([\s\S]*?)```/;
+
+function yamlAfter(heading: string): unknown {
+	return parse(YAML_BLOCK.exec(SPEC.slice(SPEC.indexOf(heading)))?.[1] ?? '');
+}
+
+describe('toSettings', () => {
+	it('uses the stock types and colours when the file has none', () => {
+		const settings = toSettings(STORY_MAP);
+		expect(settings.types).toEqual(['activity', 'step', 'story', 'defect']);
+		expect(settings.typeColours).toMatchObject({ story: '#9edcfa', defect: '#f28b82' });
+	});
+
+	it('lets your colour replace the stock colour of the same name', () => {
+		const settings = toSettings({ colours: [{ blue: '#0000ff' }], ...STORY_MAP });
+		expect(settings.typeColours.story).toBe('#0000ff');
+	});
+
+	it('replaces the stock extra types with yours, and keeps the built-in types', () => {
+		const settings = toSettings({ types: [{ spike: 'yellow' }], ...STORY_MAP });
+		expect(settings.types).toEqual(['activity', 'step', 'story', 'spike']);
+	});
+
+	it('gives a built-in type the colour you list for it', () => {
+		const settings = toSettings({ types: [{ activity: 'orange' }], ...STORY_MAP });
+		expect(settings.typeColours.activity).toBe('#fdba74');
+	});
+
+	it('needs the slices of the story map', () => {
+		expect(() => toSettings({ statuses: ['raw'] })).toThrow('needs "slices"');
+	});
+});
+
+describe('settingsPathOf', () => {
+	it.each([
+		[DEFAULT_BACKLOG_DIR, `${PRODUCT_DIR}/${SETTINGS_FILE}`],
+		[`${DEFAULT_BACKLOG_DIR}/`, `${PRODUCT_DIR}/${SETTINGS_FILE}`],
+		['backlog', SETTINGS_FILE]
+	])('puts the settings for %s next to it', (backlogDir, path) => {
+		expect(settingsPathOf(backlogDir)).toBe(path);
+	});
+});
+
+describe('the settings format', () => {
+	it('shows the stock settings the tools use', () => {
+		expect(yamlAfter('## Stock settings')).toEqual(STOCK_SETTINGS);
+	});
+
+	it('shows an example that passes the check', () => {
+		const problems: string[] = [];
+		checkSettings(yamlAfter('## The file'), problems);
+		expect(problems).toEqual([]);
+	});
+});

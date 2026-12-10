@@ -8,7 +8,8 @@ import {
 } from '../src/backlog/folderFileStore.ts';
 import { BACKLOG_DIR_NAME, VISION_DIR_NAME } from '../src/backlog/folderNames.ts';
 import { memoryFolder } from './support/memoryFolder.ts';
-import { BOARD_PATH, STORY_MAP_PATH, inBacklog, inVision } from './support/paths.ts';
+import { SETTINGS_FILE } from '../src/settings/settings.ts';
+import { BOARD_PATH, inBacklog, inVision } from './support/paths.ts';
 
 const isPhoto = (name: string) => name.endsWith('.png');
 
@@ -17,11 +18,12 @@ const NEW_CARD = inBacklog('refund/refund.md');
 const HIDDEN_FILE = inBacklog('.obsidian/workspace.json');
 const PHOTO = inVision('box.png');
 const OUTSIDE_FILE = 'src/app.ts';
-const BOTH_DIRS = [BACKLOG_DIR_NAME, VISION_DIR_NAME];
+const DOCS = [BACKLOG_DIR_NAME, VISION_DIR_NAME, SETTINGS_FILE];
+const SELECTED = 'recipes/product';
 
 function folder() {
 	return memoryFolder({
-		[STORY_MAP_PATH]: 'slices: [Next]\n',
+		[SETTINGS_FILE]: 'statuses: [raw]\n',
 		[CARD]: '---\ntitle: Pay by card\n---\n',
 		[HIDDEN_FILE]: '{}',
 		[BOARD_PATH]: '# Recipes\n',
@@ -31,10 +33,10 @@ function folder() {
 }
 
 describe('readFolder', () => {
-	it('reads the named folders at any depth, without hidden files, and photos as empty', async () => {
-		const files = await readFolder(folder(), BOTH_DIRS, isPhoto);
+	it('reads the named files, and the named folders at any depth, without hidden files, and photos as empty', async () => {
+		const files = await readFolder(folder(), DOCS, isPhoto);
 		expect(Object.fromEntries(files)).toEqual({
-			[STORY_MAP_PATH]: 'slices: [Next]\n',
+			[SETTINGS_FILE]: 'statuses: [raw]\n',
 			[CARD]: '---\ntitle: Pay by card\n---\n',
 			[BOARD_PATH]: '# Recipes\n',
 			[PHOTO]: ''
@@ -42,7 +44,7 @@ describe('readFolder', () => {
 	});
 
 	it('skips a folder that does not exist', async () => {
-		const files = await readFolder(memoryFolder({ [CARD]: 'A' }), BOTH_DIRS, isPhoto);
+		const files = await readFolder(memoryFolder({ [CARD]: 'A' }), DOCS, isPhoto);
 		expect([...files.keys()]).toEqual([CARD]);
 	});
 });
@@ -50,13 +52,15 @@ describe('readFolder', () => {
 describe('folderFileStore', () => {
 	it('serves the files it was given to the card reader', async () => {
 		const opened = folder();
-		const store = folderFileStore(opened, await readFolder(opened, [BACKLOG_DIR_NAME], isPhoto));
+		const files = await readFolder(opened, [BACKLOG_DIR_NAME], isPhoto);
+		const store = folderFileStore(opened, files, SELECTED);
 		expect(readCards(BACKLOG_DIR_NAME, store).map((card) => card.path)).toEqual([CARD]);
 	});
 
 	it('writes a change to the folder, making new folders as needed', async () => {
 		const opened = folder();
-		const store = folderFileStore(opened, await readFolder(opened, [BACKLOG_DIR_NAME], isPhoto));
+		const files = await readFolder(opened, [BACKLOG_DIR_NAME], isPhoto);
+		const store = folderFileStore(opened, files, SELECTED);
 		store.write(CARD, 'changed');
 		store.write(NEW_CARD, 'new');
 		expect(store.read(NEW_CARD)).toBe('new');
@@ -67,9 +71,14 @@ describe('folderFileStore', () => {
 		expect(opened.files.get(NEW_CARD)).toBe('new');
 	});
 
+	it('locates a path from the folder the user selected', () => {
+		const store = folderFileStore(folder(), new Map(), SELECTED);
+		expect(store.locate(SETTINGS_FILE)).toBe(`${SELECTED}/${SETTINGS_FILE}`);
+	});
+
 	it('reports a write that failed once, then carries on', async () => {
 		const opened = folder();
-		const store = folderFileStore(opened, new Map());
+		const store = folderFileStore(opened, new Map(), SELECTED);
 		opened.failWrites = true;
 		store.write(CARD, 'A');
 		await expect(store.saved()).rejects.toThrow(`Cannot write "${CARD}"`);

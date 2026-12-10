@@ -1,0 +1,9 @@
+statuses:
+  - waiting
+  - committed
+  - blocked
+story map:
+  slices:
+    - first: Cook a recipe found online
+    - next
+    - later

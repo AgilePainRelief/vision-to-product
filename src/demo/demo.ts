@@ -20,7 +20,7 @@ const SAVED_KEY = 'vision-to-product-demo-backlog';
 const VISION_QUERY = 'vision';
 
 const exampleFiles: Record<string, string> = import.meta.glob(
-	'../../examples/{backlog,vision}/**/*.{md,yml}',
+	['../../examples/{backlog,vision}/**/*.md', '../../examples/*.yml'],
 	{ query: '?raw', import: 'default', eager: true }
 );
 

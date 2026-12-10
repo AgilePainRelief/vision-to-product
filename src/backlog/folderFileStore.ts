@@ -36,35 +36,38 @@ export async function holdsBacklogOrVision(folder: FolderHandle): Promise<boolea
 	return (await hasFolder(folder, BACKLOG_DIR_NAME)) || (await hasFolder(folder, VISION_DIR_NAME));
 }
 
-async function readTree(
+async function readEntry(
 	folder: FolderHandle,
-	prefix: string,
+	entry: FolderEntry,
+	path: string,
 	readsAsEmpty: (name: string) => boolean,
 	files: Map<string, string>
 ): Promise<void> {
-	for await (const entry of folder.values()) {
-		if (entry.name.startsWith('.')) continue;
-		const path = `${prefix}/${entry.name}`;
-		if (entry.kind === 'directory') {
-			await readTree(await folder.getDirectoryHandle(entry.name), path, readsAsEmpty, files);
-		} else if (readsAsEmpty(entry.name)) {
-			files.set(path, '');
-		} else {
-			files.set(path, await (await (await folder.getFileHandle(entry.name)).getFile()).text());
+	if (entry.kind === 'directory') {
+		const subfolder = await folder.getDirectoryHandle(entry.name);
+		for await (const child of subfolder.values()) {
+			if (!child.name.startsWith('.')) {
+				await readEntry(subfolder, child, `${path}/${child.name}`, readsAsEmpty, files);
+			}
 		}
+	} else if (readsAsEmpty(entry.name)) {
+		files.set(path, '');
+	} else {
+		files.set(path, await (await (await folder.getFileHandle(entry.name)).getFile()).text());
 	}
 }
 
-/** Reads every file under each of dirs that exists, keyed by its path from folder. Hidden files are left out. */
+/** Reads each of names that exists in folder: a file, or every file under a folder. Keyed by path from folder; hidden files are left out. */
 export async function readFolder(
 	folder: FolderHandle,
-	dirs: string[],
+	names: string[],
 	readsAsEmpty: (name: string) => boolean
 ): Promise<Map<string, string>> {
 	const files = new Map<string, string>();
-	for (const dir of dirs) {
-		if (!(await hasFolder(folder, dir))) continue;
-		await readTree(await folder.getDirectoryHandle(dir), dir, readsAsEmpty, files);
+	for await (const entry of folder.values()) {
+		if (names.includes(entry.name)) {
+			await readEntry(folder, entry, entry.name, readsAsEmpty, files);
+		}
 	}
 	return files;
 }
@@ -87,13 +90,18 @@ async function writeFile(folder: FolderHandle, path: string, text: string): Prom
 	await writable.close();
 }
 
-export function folderFileStore(folder: FolderHandle, files: Map<string, string>): FolderFileStore {
+export function folderFileStore(
+	folder: FolderHandle,
+	files: Map<string, string>,
+	selected: string
+): FolderFileStore {
 	const memory = memoryFileStore(files);
 	let writes = Promise.resolve();
 	let pending = 0;
 	let failure: unknown = null;
 	return {
 		...memory,
+		locate: (path) => `${selected}/${path}`,
 		write(path, text) {
 			memory.write(path, text);
 			pending += 1;

@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import type { FileStore } from './fileStore.ts';
 
 export const diskFileStore: FileStore = {
@@ -12,5 +12,6 @@ export const diskFileStore: FileStore = {
 	listFilesUnder: (dir) =>
 		readdirSync(dir, { withFileTypes: true, recursive: true })
 			.filter((entry) => entry.isFile())
-			.map((entry) => relative(dir, join(entry.parentPath, entry.name)).split('\\').join('/'))
+			.map((entry) => relative(dir, join(entry.parentPath, entry.name)).split('\\').join('/')),
+	locate: (path) => resolve(path)
 };

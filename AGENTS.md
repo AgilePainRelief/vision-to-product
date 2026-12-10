@@ -1,6 +1,6 @@
 # Vision to Product
 
-A TypeScript CLI (`vision-to-product`) for a product backlog kept as Markdown cards. [docs/card-format.md](docs/card-format.md) specifies the cards, and [docs/vision-format.md](docs/vision-format.md) specifies the vision files. The code follows them.
+A TypeScript CLI (`vision-to-product`) for a product backlog kept as Markdown cards. [docs/card-format.md](docs/card-format.md) specifies the cards, [docs/settings-format.md](docs/settings-format.md) specifies `product.yml`, the settings for every map, and [docs/vision-format.md](docs/vision-format.md) specifies the vision files. The code follows them.
 
 ## Commands
 
@@ -14,6 +14,7 @@ npm run build      # tsc and Vite to dist/
 
 - `src/cli.ts`: the `vision-to-product` entry point.
 - `src/backlog/`: reads cards and checks them against the card format.
+- `src/settings/`: reads and checks `product.yml`. `stockSettings.json` holds the stock colours and types.
 - `skills/`: agent skills that ship with the tools, one folder per skill.
 - `src/vision/`: reads, checks and draws the vision files.
 - `src/map/`: the story map server, the page, and the move logic.
@@ -21,7 +22,9 @@ npm run build      # tsc and Vite to dist/
 - `src/page/`: the frame of every tool page. `tools.ts` lists the tools; the sidebar, breadcrumb and tooltips read that list. `layout.ts` draws the sidebar, breadcrumb, footer and shared style.
 - `src/page/client/`: the sidebar's browser script. It and `src/map/client/` share `tsconfig.client.json`, with DOM types. `npm run build` bundles each browser script into one file with Vite (`scripts/build-browser-scripts.ts`). Modules a browser script imports must not use Node APIs. `tsc -p tsconfig.client.json` fails if one does.
 - `src/demo/` and `demo/`: the online site. `src/site/` renders the README as the home page, and `docs/get-started.md` at `/get-started/`. The demo, at `/demo/`, runs the story map in the browser, with the example backlog in memory. The published pages show this repository's own vision and story map, read-only. The web app, at `/app/` (`src/demo/app.ts`), opens a folder on the user's computer with the File System Access API and reads and writes it through `folderFileStore`. It has its own `tsconfig.demo.json`. `.github/workflows/demo.yml` publishes it to GitHub Pages.
-- `test/fixtures/backlog/`: a small valid backlog. Tests copy it into `tmp/` before they change it.
+- `product/`: this repository's own product folder: its backlog, vision and settings. The published pages show it.
+- `docs/refactoring-queue.md`: refactorings that wait for a slot, off the story map.
+- `test/fixtures/`: a small valid product folder, with a backlog and `product.yml`. Tests copy it into `tmp/` before they change it.
 
 ## Rules
 
@@ -30,7 +33,8 @@ npm run build      # tsc and Vite to dist/
 - Card reads and writes go through a `FileStore`. Modules the demo imports must not use Node APIs. `tsc -p tsconfig.demo.json` fails if one does.
 - Each tool page ends with `aboutFooter`: it credits the tool's author, if the tool is someone else's, and links to the Agile Pain Relief glossary page that explains the tool, with `learnMore`. Each skill's Attribution section does the same.
 - `test/sidebar.test.ts` tests the navigation of every tool page: the sidebar, breadcrumb and tooltips. A tool page's own tests check only that tool's content.
-- File and folder names that a format defines are constants: `src/backlog/folderNames.ts` for folders, and next to their reader for files (`STORY_MAP_FILE`, `BOARD_FILE`). Code and tests use the constants, never the bare string.
+- File and folder names that a format defines are constants: `src/backlog/folderNames.ts` for folders, and next to their reader for files (`SETTINGS_FILE`, `BOARD_FILE`). Code and tests use the constants, never the bare string.
+- Card colours, and every type beyond `activity`, `step` and `story`, come from the settings. Code never names an extra type such as `defect`.
 - Web addresses that the code links to, and the local map's host and port, are constants in `src/links.ts`.
 - Source imports use `.ts` extensions. `tsc` rewrites them to `.js` on build.
 - The story map server listens on `127.0.0.1` only, and refuses a move from another origin.

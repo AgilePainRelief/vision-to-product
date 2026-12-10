@@ -1,6 +1,6 @@
 # The vision format
 
-The vision files describe where the product is going. They sit in a folder named `vision`, next to the backlog folder. For `docs/backlog/`, it is `docs/vision/`. `vision-to-product check` holds each vision file to the rules below, and `vision-to-product map` shows them.
+The vision files describe where the product is going. They sit in `vision/`, in the [product folder](card-format.md#the-product-folder), next to the backlog folder. `vision-to-product check` holds each vision file to the rules below, and `vision-to-product map` shows them.
 
 The vision files are not cards. [The card format](card-format.md) does not apply to them.
 

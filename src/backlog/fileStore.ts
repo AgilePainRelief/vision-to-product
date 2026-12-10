@@ -6,6 +6,8 @@ export interface FileStore {
 	write(path: string, text: string): void;
 	/** Every file under dir, at any depth, as a path relative to dir. */
 	listFilesUnder(dir: string): string[];
+	/** Where the user finds path: the full path on disk, or the path from the folder they selected. */
+	locate(path: string): string;
 }
 
 export function joinPath(dir: string, name: string): string {
@@ -33,6 +35,7 @@ export function memoryFileStore(files: Map<string, string>): FileStore {
 		listFilesUnder: (dir) =>
 			[...files.keys()]
 				.filter((path) => path.startsWith(`${dir}/`))
-				.map((path) => path.slice(dir.length + 1))
+				.map((path) => path.slice(dir.length + 1)),
+		locate: (path) => path
 	};
 }

@@ -1,0 +1,14 @@
+{
+	"colours": [
+		{ "green": "#a9ed92" },
+		{ "teal": "#86e6d9" },
+		{ "blue": "#9edcfa" },
+		{ "dark blue": "#4aa8e8" },
+		{ "yellow": "#fde68a" },
+		{ "orange": "#fdba74" },
+		{ "purple": "#d8c4f5" },
+		{ "grey": "#d9d9d9" },
+		{ "red": "#f28b82" }
+	],
+	"types": [{ "activity": "green" }, { "step": "teal" }, { "story": "blue" }, { "defect": "red" }]
+}

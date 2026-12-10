@@ -1,17 +1,18 @@
 // Works out which files a drag writes. Takes the rank between the neighbours; renumbers only when no whole number is left.
 // Moves between layers: docs/card-format.md, "Moving to another layer".
 
-import { type Item, type PropertyChanges, type StoryMapConfig, linkTo } from '../backlog/cards.ts';
-import { ITEM_TYPES, type ItemType, inSliceRows } from '../backlog/itemTypes.ts';
+import { type Item, type PropertyChanges, linkTo } from '../backlog/cards.ts';
+import { countOf, isExtraType, layerOf } from '../backlog/itemTypes.ts';
 import { folderOf, joinPath } from '../backlog/fileStore.ts';
-import { childrenOf, storiesAndDefectsOf } from './storyMap.ts';
+import type { Settings } from '../settings/settings.ts';
+import { cellCardsOf, childrenOf } from './storyMap.ts';
 
 export const RANK_GAP = 10;
 export const NEW_STEP_TITLE = 'New step';
 
 export interface Move {
 	card: string;
-	type: ItemType;
+	type: string;
 	parent: string | null;
 	slice: string | null;
 	before: string | null;
@@ -34,32 +35,25 @@ export interface Plan {
 
 export class MoveRefused extends Error {}
 
-function counted(items: Item[], one: string, many: string): string {
-	return `${items.length} ${items.length === 1 ? one : many}`;
-}
-
-function countedStoriesAndDefects(cards: Item[]): string {
-	const stories = cards.filter((card) => card.type === 'story');
-	const defects = cards.filter((card) => card.type === 'defect');
-	return [
-		stories.length > 0 ? counted(stories, 'story', 'stories') : '',
-		defects.length > 0 ? counted(defects, 'defect', 'defects') : ''
-	]
-		.filter(Boolean)
+function countedByType(cards: Item[]): string {
+	const types = [...new Set(cards.map((card) => card.type))];
+	return types
+		.map((type) => countOf(cards.filter((card) => card.type === type).length, type))
 		.join(' and ');
 }
 
-export function layerRefusal(items: Item[], moving: Item, type: ItemType): string | null {
-	if (moving.type === 'defect' && type !== 'defect') return 'A defect moves only from cell to cell';
-	if (moving.type !== 'defect' && type === 'defect') return 'A drag cannot make a card a defect';
-	const steps = childrenOf(items, moving.id, 'step');
-	const cards = storiesAndDefectsOf(items, moving.id);
-	if (type === 'step' && steps.length > 0) {
-		return `Move this ${moving.type}'s ${counted(steps, 'step', 'steps')} first`;
+export function layerRefusal(items: Item[], moving: Item, type: string): string | null {
+	if (isExtraType(moving.type) && type !== moving.type) {
+		return `A ${moving.type} moves only from cell to cell`;
 	}
-	if (inSliceRows(type) && steps.length + cards.length > 0) {
-		const children =
-			steps.length > 0 ? counted(steps, 'step', 'steps') : countedStoriesAndDefects(cards);
+	if (!isExtraType(moving.type) && isExtraType(type)) return `A drag cannot make a card a ${type}`;
+	const steps = childrenOf(items, moving.id, 'step');
+	const cards = cellCardsOf(items, moving.id);
+	if (type === 'step' && steps.length > 0) {
+		return `Move this ${moving.type}'s ${countOf(steps.length, 'step')} first`;
+	}
+	if (layerOf(type) === 'story' && steps.length + cards.length > 0) {
+		const children = steps.length > 0 ? countOf(steps.length, 'step') : countedByType(cards);
 		return `Move this ${moving.type}'s ${children} first`;
 	}
 	return null;
@@ -75,24 +69,23 @@ function optionalText(body: Record<string, unknown>, name: string): string | nul
 export function parseMove(body: unknown): Move {
 	if (typeof body !== 'object' || body === null) throw new MoveRefused('A move must be an object');
 	const fields = body as Record<string, unknown>;
-	const type = ITEM_TYPES.find((known) => known === fields.type);
-	if (typeof fields.card !== 'string' || !type) {
-		throw new MoveRefused(`A move needs a card and a type: ${ITEM_TYPES.join(', ')}`);
+	if (typeof fields.card !== 'string' || typeof fields.type !== 'string') {
+		throw new MoveRefused('A move needs a card and a type');
 	}
 	return {
 		card: fields.card,
-		type,
+		type: fields.type,
 		parent: optionalText(fields, 'parent'),
 		slice: optionalText(fields, 'slice'),
 		before: optionalText(fields, 'before')
 	};
 }
 
-function findActive(items: Item[], id: string | null, type?: ItemType): Item | undefined {
+function findActive(items: Item[], id: string | null, type?: string): Item | undefined {
 	return items.find((item) => item.id === id && (!type || item.type === type));
 }
 
-function siblingsAt(items: Item[], moving: Item, move: Move, config: StoryMapConfig): Item[] {
+function siblingsAt(items: Item[], moving: Item, move: Move, settings: Settings): Item[] {
 	const others = items.filter((item) => item !== moving);
 	if (move.type === 'activity') {
 		if (move.parent !== null || move.slice !== null) {
@@ -108,7 +101,7 @@ function siblingsAt(items: Item[], moving: Item, move: Move, config: StoryMapCon
 		if (move.slice !== null) throw new MoveRefused('A step has no slice');
 		return childrenOf(others, move.parent ?? '', 'step');
 	}
-	if (move.slice !== null && !config.slices.includes(move.slice)) {
+	if (move.slice !== null && !settings.slices.includes(move.slice)) {
 		throw new MoveRefused(`Unknown slice "${move.slice}"`);
 	}
 	const parent = findActive(items, move.parent);
@@ -117,7 +110,7 @@ function siblingsAt(items: Item[], moving: Item, move: Move, config: StoryMapCon
 	if (parent?.type !== 'step' && !isStepless) {
 		throw new MoveRefused(`A ${move.type}'s parent must be a step, or an activity with no steps`);
 	}
-	return storiesAndDefectsOf(others, move.parent ?? '').filter((card) => card.slice === move.slice);
+	return cellCardsOf(others, move.parent ?? '').filter((card) => card.slice === move.slice);
 }
 
 function ranksAfterInsert(
@@ -162,9 +155,9 @@ function newStepFile(activity: Item, id: string, rank: number): NewFile {
 	};
 }
 
-// An activity with no steps gets a "New step" for its other stories and defects when something becomes its first step.
+// An activity with no steps gets a "New step" for the other cards in its cells when something becomes its first step.
 function firstStepPlan(items: Item[], moving: Item, activity: Item, takenIds: Set<string>): Plan {
-	const cards = storiesAndDefectsOf(items, activity.id).filter((card) => card !== moving);
+	const cards = cellCardsOf(items, activity.id).filter((card) => card !== moving);
 	const newStepId = unusedId(`${activity.id}-step`, takenIds);
 	return {
 		writes: [
@@ -176,23 +169,26 @@ function firstStepPlan(items: Item[], moving: Item, activity: Item, takenIds: Se
 }
 
 export function planMove(
-	config: StoryMapConfig,
+	settings: Settings,
 	items: Item[],
 	move: Move,
 	takenIds: Set<string>
 ): Plan {
+	if (!settings.types.includes(move.type)) {
+		throw new MoveRefused(`A move needs a type: ${settings.types.join(', ')}`);
+	}
 	const moving = findActive(items, move.card);
 	if (!moving) throw new MoveRefused(`No active item "${move.card}"`);
 	const refusal = layerRefusal(items, moving, move.type);
 	if (refusal) throw new MoveRefused(refusal);
-	const siblings = siblingsAt(items, moving, move, config);
+	const siblings = siblingsAt(items, moving, move, settings);
 
 	const activity = findActive(items, move.parent, 'activity');
 	const needsNewStep =
 		move.type === 'step' &&
 		activity !== undefined &&
 		siblings.length === 0 &&
-		storiesAndDefectsOf(items, activity.id).some((card) => card !== moving);
+		cellCardsOf(items, activity.id).some((card) => card !== moving);
 	if (activity && needsNewStep) return firstStepPlan(items, moving, activity, takenIds);
 
 	const ranks = ranksAfterInsert(siblings, moving, move.before);

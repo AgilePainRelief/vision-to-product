@@ -1,19 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import type { Item, StoryMapConfig } from '../src/backlog/cards.ts';
-import type { ItemType } from '../src/backlog/itemTypes.ts';
+import type { Item } from '../src/backlog/cards.ts';
 import { type Move, MoveRefused, parseMove, planMove } from '../src/map/planMove.ts';
+import { toSettings } from '../src/settings/settings.ts';
 import { inBacklog } from './support/paths.ts';
 
-const config: StoryMapConfig = {
-	slices: ['first', 'later'],
-	statuses: [],
-	goals: {},
-	statusColours: {}
-};
+const STORY_MAP = { 'story map': { slices: ['first', 'later'] } };
+const settings = toSettings(STORY_MAP);
 
 function item(
 	id: string,
-	type: ItemType,
+	type: string,
 	parent: string | null,
 	rank: number,
 	slice: string | null = null
@@ -37,7 +33,7 @@ const items = [
 const takenIds = new Set(items.map(({ id }) => id));
 
 function plan(move: Partial<Move> & Pick<Move, 'card' | 'type'>, taken = takenIds) {
-	return planMove(config, items, { parent: null, slice: null, before: null, ...move }, taken);
+	return planMove(settings, items, { parent: null, slice: null, before: null, ...move }, taken);
 }
 
 const toPay = { type: 'story', parent: 'pay', slice: 'first' } as const;
@@ -82,7 +78,7 @@ describe('planMove inside one layer', () => {
 			slice: 'later',
 			before: null
 		};
-		expect(planMove(config, [...items, loose], move, takenIds).writes[0]?.changes).toEqual({
+		expect(planMove(settings, [...items, loose], move, takenIds).writes[0]?.changes).toEqual({
 			slice: 'later',
 			rank: 10
 		});
@@ -143,7 +139,7 @@ describe('planMove to another layer', () => {
 	it('makes a step with no stories a story', () => {
 		const stepless = items.filter(({ id }) => id !== 'four');
 		const move = { card: 'confirm-email', ...toPay, before: null };
-		expect(planMove(config, stepless, move, takenIds).writes[0]?.changes).toEqual({
+		expect(planMove(settings, stepless, move, takenIds).writes[0]?.changes).toEqual({
 			type: 'story',
 			parent: 'pay',
 			slice: 'first',
@@ -183,7 +179,7 @@ describe('planMove with a defect', () => {
 
 	function planWithBug(move: Partial<Move> & Pick<Move, 'card' | 'type'>) {
 		const fullMove = { parent: null, slice: null, before: null, ...move };
-		return planMove(config, withBug, fullMove, new Set([...takenIds, 'bug']));
+		return planMove(settings, withBug, fullMove, new Set([...takenIds, 'bug']));
 	}
 
 	it('lets a defect move to another cell', () => {
@@ -218,6 +214,14 @@ describe('planMove with a defect', () => {
 		]
 	] as const)('refuses %o', (move, message) => {
 		expect(() => planWithBug(move)).toThrow(message);
+	});
+
+	it('refuses a defect when the settings list other extra types', () => {
+		const spikesOnly = toSettings({ types: [{ spike: 'yellow' }], ...STORY_MAP });
+		const move = { card: 'bug', type: 'defect', parent: 'pay', slice: 'later', before: null };
+		expect(() => planMove(spikesOnly, withBug, move, takenIds)).toThrow(
+			'A move needs a type: activity, step, story, spike'
+		);
 	});
 });
 

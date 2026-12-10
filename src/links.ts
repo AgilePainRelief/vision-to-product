@@ -5,6 +5,7 @@ export const GET_STARTED = `${VISION_TO_PRODUCT}get-started/`;
 export const AGILE_PAIN_RELIEF = 'https://agilepainrelief.com';
 export const PATTON_STORY_MAP = 'https://www.jpattonassociates.com/the-new-backlog/';
 export const PICHLER_BOARD = 'https://www.romanpichler.com/blog/the-product-vision-board/';
+export const CC_BY_SA_4 = 'https://creativecommons.org/licenses/by-sa/4.0/';
 export const INNOVATION_GAMES = 'https://www.innovationgames.com/resources/innovation-games-book/';
 export const BRAVE_FOLDER_ACCESS_FLAG = 'brave://flags/#file-system-access-api';
 

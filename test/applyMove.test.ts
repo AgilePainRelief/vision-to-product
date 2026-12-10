@@ -6,17 +6,23 @@ import { memoryFileStore } from '../src/backlog/fileStore.ts';
 import { applyMove } from '../src/map/applyMove.ts';
 import { MoveRefused } from '../src/map/planMove.ts';
 import { BACKLOG_DIR_NAME } from '../src/backlog/folderNames.ts';
+import { SETTINGS_FILE } from '../src/settings/settings.ts';
 import { inBacklog } from './support/paths.ts';
 
-const FIXTURE = resolve(import.meta.dirname, `fixtures/${BACKLOG_DIR_NAME}`);
+const FIXTURES = resolve(import.meta.dirname, 'fixtures');
+const FIXTURE_BACKLOG = resolve(FIXTURES, BACKLOG_DIR_NAME);
 
 function fixtureInMemory(): Map<string, string> {
-	const names = readdirSync(FIXTURE, { recursive: true, encoding: 'utf8' });
-	return new Map(
-		names
-			.filter((name) => /\.(md|yml)$/.test(name))
-			.map((name) => [inBacklog(name), readFileSync(resolve(FIXTURE, name), 'utf8')])
-	);
+	const names = readdirSync(FIXTURE_BACKLOG, { recursive: true, encoding: 'utf8' });
+	return new Map([
+		[SETTINGS_FILE, readFileSync(resolve(FIXTURES, SETTINGS_FILE), 'utf8')],
+		...names
+			.filter((name) => name.endsWith('.md'))
+			.map((name): [string, string] => [
+				inBacklog(name),
+				readFileSync(resolve(FIXTURE_BACKLOG, name), 'utf8')
+			])
+	]);
 }
 
 describe('applyMove on files in memory', () => {

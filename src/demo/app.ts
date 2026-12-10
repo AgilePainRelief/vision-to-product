@@ -1,4 +1,4 @@
-// The web app: opens a backlog folder on the user's computer and edits its files in place.
+// The web app: opens a product folder on the user's computer and edits its files in place.
 
 import { checkBacklog } from '../backlog/check.ts';
 import {
@@ -9,13 +9,14 @@ import {
 	readFolder,
 	sameFiles
 } from '../backlog/folderFileStore.ts';
-import { DEFAULT_BACKLOG_DIR, DOCS_DIR } from '../backlog/folderNames.ts';
+import { PRODUCT_DIR } from '../backlog/folderNames.ts';
 import { BRAVE_FOLDER_ACCESS_FLAG, LOCAL_MAP_URL } from '../links.ts';
 import { applyMove } from '../map/applyMove.ts';
 import { MoveRefused } from '../map/planMove.ts';
 import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import { checkVision, createBoard } from '../vision/board.ts';
 import { isPhotoName } from '../vision/box.ts';
+import { SETTINGS_FILE } from '../settings/settings.ts';
 import {
 	BACKLOG_DIR,
 	type Site,
@@ -31,12 +32,6 @@ const VISION_QUERY = 'vision';
 const RELOAD_CHECK_MS = 3000;
 const READ_WRITE = { mode: 'readwrite' } as const;
 const LOCAL_MAP_COMMAND = 'npx vision-to-product map';
-
-interface OpenedFolder {
-	name: string;
-	docs: FileSystemDirectoryHandle;
-	docsPrefix: string;
-}
 
 function element<Tag extends keyof HTMLElementTagNameMap>(
 	tag: Tag,
@@ -78,7 +73,7 @@ function showUnsupported(): void {
 		paragraph(
 			'To use this browser, run ',
 			element('code', LOCAL_MAP_COMMAND),
-			' in your product folder, then open ',
+			' in your project folder, then open ',
 			link(LOCAL_MAP_URL, LOCAL_MAP_URL),
 			'. This works in any browser, Safari included, and saves each card you drag to its file.'
 		),
@@ -100,10 +95,14 @@ function showOpenButtons(saved: FileSystemDirectoryHandle | undefined, error = '
 	if (saved) buttons.append(button(`Open ${saved.name} again`, () => void reopen(saved)));
 	showStart(
 		paragraph(
-			'Select your product folder: the folder that holds ',
-			element('code', `${DOCS_DIR}/${VISION_DIR}`),
-			' or ',
-			element('code', DEFAULT_BACKLOG_DIR),
+			'Select the product folder, such as ',
+			element('code', PRODUCT_DIR),
+			' in your project. It holds ',
+			element('code', BACKLOG_DIR),
+			', ',
+			element('code', VISION_DIR),
+			' and ',
+			element('code', SETTINGS_FILE),
 			'. The story map reads the cards there, and a card you drag is saved to its file. Nothing leaves your computer.'
 		),
 		buttons,
@@ -139,21 +138,18 @@ async function reopen(saved: FileSystemDirectoryHandle): Promise<void> {
 	else showOpenButtons(saved, `The browser did not allow access to ${saved.name}.`);
 }
 
-async function findDocs(folder: FileSystemDirectoryHandle): Promise<OpenedFolder | null> {
-	if (await holdsBacklogOrVision(folder)) {
-		return { name: folder.name, docs: folder, docsPrefix: `${folder.name}/` };
+async function notProductFolderText(folder: FileSystemDirectoryHandle): Promise<string> {
+	if (await hasFolder(folder, PRODUCT_DIR)) {
+		return `${folder.name} holds a ${PRODUCT_DIR} folder. Select that folder instead.`;
 	}
-	if (!(await hasFolder(folder, DOCS_DIR))) return null;
-	const docs = await folder.getDirectoryHandle(DOCS_DIR);
-	if (!(await holdsBacklogOrVision(docs))) return null;
-	return { name: folder.name, docs, docsPrefix: `${DOCS_DIR}/` };
+	return `${folder.name} holds no ${BACKLOG_DIR} or ${VISION_DIR} folder. Select the product folder, which holds them.`;
 }
 
-const readDocs = (docs: FileSystemDirectoryHandle) =>
-	readFolder(docs, [BACKLOG_DIR, VISION_DIR], isPhotoName);
+const readProduct = (product: FileSystemDirectoryHandle) =>
+	readFolder(product, [BACKLOG_DIR, VISION_DIR, SETTINGS_FILE], isPhotoName);
 
 async function photoUrls(
-	docs: FileSystemDirectoryHandle,
+	product: FileSystemDirectoryHandle,
 	files: Map<string, string>
 ): Promise<Record<string, string>> {
 	const prefix = `${VISION_DIR}/`;
@@ -162,7 +158,7 @@ async function photoUrls(
 		.map((path) => path.slice(prefix.length))
 		.filter(isPhotoName);
 	if (names.length === 0) return {};
-	const vision = await docs.getDirectoryHandle(VISION_DIR);
+	const vision = await product.getDirectoryHandle(VISION_DIR);
 	const entries = await Promise.all(
 		names.map(async (name) => {
 			const file = await (await vision.getFileHandle(name)).getFile();
@@ -173,21 +169,17 @@ async function photoUrls(
 }
 
 async function openFolder(folder: FileSystemDirectoryHandle): Promise<void> {
-	const opened = await findDocs(folder);
-	if (!opened) {
-		showOpenButtons(
-			folder,
-			`${folder.name} holds no ${DOCS_DIR}/${VISION_DIR} or ${DEFAULT_BACKLOG_DIR} folder. Select your product folder.`
-		);
+	if (!(await holdsBacklogOrVision(folder))) {
+		showOpenButtons(folder, await notProductFolderText(folder));
 		return;
 	}
 	await saveFolder(folder);
-	const files = await readDocs(opened.docs);
-	const store = folderFileStore(opened.docs, files);
+	const files = await readProduct(folder);
+	const store = folderFileStore(folder, files, folder.name);
 	const site: Site = {
 		files: store,
 		pageHrefs: { [MAP_PATH]: '?', [VISION_PATH]: `?${VISION_QUERY}` },
-		photoUrls: await photoUrls(opened.docs, files)
+		photoUrls: await photoUrls(folder, files)
 	};
 	try {
 		if (new URLSearchParams(location.search).has(VISION_QUERY)) showAppVisionPage(site, store);
@@ -195,8 +187,8 @@ async function openFolder(folder: FileSystemDirectoryHandle): Promise<void> {
 	} catch (error) {
 		showOpenButtons(folder, `The story map cannot be drawn: ${errorText(error)}`);
 	}
-	showProduct(opened, store);
-	reloadWhenFilesChange(opened.docs, store, files);
+	showProduct(folder, store);
+	reloadWhenFilesChange(folder, store, files);
 }
 
 function moveResponse(store: FolderFileStore): (body: string) => Promise<Response> {
@@ -238,13 +230,13 @@ function showNotice(...content: Node[]): void {
 	else document.body.prepend(notice);
 }
 
-function showCheck(opened: OpenedFolder, store: FolderFileStore): void {
+function showCheck(folder: FileSystemDirectoryHandle, store: FolderFileStore): void {
 	const backlog = checkBacklog(BACKLOG_DIR, store);
 	const problems = [...backlog.problems, ...checkVision(VISION_DIR, store).problems];
 	if (problems.length > 0) {
 		const list = document.createElement('ul');
-		list.append(...problems.map((problem) => element('li', `${opened.docsPrefix}${problem}`)));
-		showNotice(element('strong', `${problems.length} problem(s) in the files:`), list);
+		list.append(...problems.map((problem) => element('li', problem)));
+		showNotice(element('strong', `${problems.length} problem(s) in ${folder.name}:`), list);
 		return;
 	}
 	const allFollow = store.exists(BACKLOG_DIR)
@@ -253,25 +245,25 @@ function showCheck(opened: OpenedFolder, store: FolderFileStore): void {
 	document.querySelector('.sidebar-footer')?.prepend(element('span', allFollow, 'check'));
 }
 
-function showProduct(opened: OpenedFolder, store: FolderFileStore): void {
+function showProduct(folder: FileSystemDirectoryHandle, store: FolderFileStore): void {
 	document.head.append(element('style', NOTICE_STYLE));
 	showSource({
-		name: opened.name,
+		name: folder.name,
 		note: 'Changes are saved to its files.',
 		action: button('Open another product', () => void pickFolder())
 	});
-	showCheck(opened, store);
+	showCheck(folder, store);
 }
 
 function reloadWhenFilesChange(
-	docs: FileSystemDirectoryHandle,
+	product: FileSystemDirectoryHandle,
 	store: FolderFileStore,
 	shown: Map<string, string>
 ): void {
 	const check = async () => {
 		if (!store.isSaving()) {
 			try {
-				const onDisk = await readDocs(docs);
+				const onDisk = await readProduct(product);
 				if (!store.isSaving() && !sameFiles(onDisk, shown)) return location.reload();
 			} catch (error) {
 				return showNotice(element('span', `The folder cannot be read now: ${errorText(error)}`));

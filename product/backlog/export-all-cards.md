@@ -13,7 +13,7 @@ At the end of a workshop, a student downloads every card in the room. The studen
 
 ## Conversation
 
-- The download is a zip of the Markdown cards and `story-map.yml`.
+- The download is a zip of the Markdown cards and `product.yml`.
 - Anyone with the room link can download it, not only the facilitator.
 - Needs [[workshop-rooms]].
 

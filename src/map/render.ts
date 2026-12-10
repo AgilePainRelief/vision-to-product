@@ -1,9 +1,9 @@
 // Draws the story map: activities, user steps, then one row of cards per slice.
-// Colours match the story map in the "Oversized Product Backlog" blog post.
 
 import MarkdownIt from 'markdown-it';
-import { CARD_COLOURS, type CardColour, type Item } from '../backlog/cards.ts';
-import type { ItemType } from '../backlog/itemTypes.ts';
+import type { Item } from '../backlog/cards.ts';
+import { type Layer, countOf, isExtraType, layerOf } from '../backlog/itemTypes.ts';
+import type { Settings } from '../settings/settings.ts';
 import { GET_STARTED, PATTON_STORY_MAP } from '../links.ts';
 import { layerRefusal } from './planMove.ts';
 import { type Column, type StoryMap, columnsOf, parentOfColumn } from './storyMap.ts';
@@ -26,62 +26,60 @@ export function statusLabel(status: string, statuses: string[]): string {
 	return `<span class="status${colour}">${escapeHtml(status)}</span>`;
 }
 
-const COLOUR_VALUES: Record<CardColour, string> = {
-	blue: 'var(--story)',
-	'dark blue': '#4aa8e8',
-	yellow: '#fde68a',
-	orange: '#fdba74',
-	purple: '#d8c4f5',
-	grey: '#d9d9d9'
+const BUILT_IN_LABELS: Record<Layer, string> = {
+	activity: 'Activity',
+	step: 'User step',
+	story: 'Story'
 };
 
-function fillClass(colour: CardColour): string {
-	return `fill-${colour.replace(' ', '-')}`;
+export function typeLabel(type: string): string {
+	return isExtraType(type)
+		? `${type.charAt(0).toUpperCase()}${type.slice(1)}`
+		: BUILT_IN_LABELS[layerOf(type)];
 }
 
-const FILL_STYLE = CARD_COLOURS.map(
-	(colour) => `	.${fillClass(colour)} { background: ${COLOUR_VALUES[colour]}; }`
-).join('\n');
+export function cardColour(type: string, status: string | null, settings: Settings): string {
+	const statusColour = type === 'story' && status !== null ? settings.statusColours[status] : null;
+	return statusColour ?? settings.typeColours[type] ?? settings.typeColours.story ?? '';
+}
+
+export function backgroundStyle(colour: string): string {
+	return `style="background: ${escapeHtml(colour)}"`;
+}
 
 function refusalAttributes(items: Item[], item: Item): string {
-	const rowType = item.type === 'defect' ? 'defect' : 'story';
-	return (['activity', 'step', rowType] satisfies ItemType[])
-		.map((type) => {
-			const refusal = layerRefusal(items, item, type);
-			return refusal ? ` data-refuse-${type}="${escapeHtml(refusal)}"` : '';
-		})
+	const cellType = layerOf(item.type) === 'story' ? item.type : 'story';
+	const refusals = {
+		activity: layerRefusal(items, item, 'activity'),
+		step: layerRefusal(items, item, 'step'),
+		cell: layerRefusal(items, item, cellType)
+	};
+	return Object.entries(refusals)
+		.map(([target, refusal]) => (refusal ? ` data-refuse-${target}="${escapeHtml(refusal)}"` : ''))
 		.join('');
 }
 
-function storyColour(item: Item, storyMap: StoryMap): CardColour | undefined {
-	return item.type === 'story' && item.status !== null
-		? storyMap.statusColours[item.status]
-		: undefined;
-}
-
-function note(item: Item, items: Item[], storyMap: StoryMap): string {
+function note(item: Item, items: Item[], settings: Settings): string {
 	const id = escapeHtml(item.id);
-	const label = item.status === null ? '' : statusLabel(item.status, storyMap.statuses);
-	const colour = storyColour(item, storyMap);
-	const fill = colour === undefined ? '' : ` ${fillClass(colour)}`;
-	return `<a class="note ${item.type}${fill}" draggable="true" data-card="${id}" data-type="${item.type}"${refusalAttributes(items, item)} href="${escapeHtml(cardHref(item.id))}"><span>${escapeHtml(item.title)}</span>${label}</a>`;
+	const label = item.status === null ? '' : statusLabel(item.status, settings.statuses);
+	const background = backgroundStyle(cardColour(item.type, item.status, settings));
+	return `<a class="note ${layerOf(item.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(item.type)}"${refusalAttributes(items, item)} href="${escapeHtml(cardHref(item.id))}"><span>${escapeHtml(item.title)}</span>${label}</a>`;
 }
 
-function swatch(background: string, label: string): string {
-	return `<span><span class="swatch" style="background: ${background}"></span>${escapeHtml(label)}</span>`;
+function swatch(colour: string, label: string): string {
+	return `<span><span class="swatch" ${backgroundStyle(colour)}></span>${escapeHtml(label)}</span>`;
 }
 
-function typeLegend(storyMap: StoryMap): string {
-	const colouredStories = storyMap.statuses.flatMap((status) => {
-		const colour = storyMap.statusColours[status];
-		return colour === undefined ? [] : [swatch(COLOUR_VALUES[colour], `Story, ${status}`)];
+function typeLegend({ types, typeColours, statuses, statusColours }: Settings): string {
+	const typeSwatch = (type: string) => swatch(typeColours[type] ?? '', typeLabel(type));
+	const colouredStories = statuses.flatMap((status) => {
+		const colour = statusColours[status];
+		return colour === undefined ? [] : [swatch(colour, `Story, ${status}`)];
 	});
 	return [
-		swatch('var(--activity)', 'Activity'),
-		swatch('var(--step)', 'User step'),
-		swatch('var(--story)', 'Story'),
+		...types.filter((type) => !isExtraType(type)).map(typeSwatch),
 		...colouredStories,
-		swatch('var(--defect)', 'Defect')
+		...types.filter(isExtraType).map(typeSwatch)
 	].join('');
 }
 
@@ -90,22 +88,21 @@ function statusLegend(statuses: string[]): string {
 	return `<span>Status: ${statuses.map((status) => statusLabel(status, statuses)).join(' ')}</span>`;
 }
 
-function counted(count: number, one: string, many: string): string {
-	return `${count} ${count === 1 ? one : many}`;
-}
-
-function cardCount(storyMap: StoryMap): string {
-	const stories = storyMap.storiesAndDefects.filter((card) => card.type === 'story').length;
-	const defects = storyMap.storiesAndDefects.length - stories;
-	const defectCount = defects === 0 ? '' : `, ${counted(defects, 'defect', 'defects')}`;
-	return `${counted(stories, 'story', 'stories')}${defectCount}.`;
+function cardCount({ cellCards, settings }: StoryMap): string {
+	const extraTypes = settings.types.filter(isExtraType);
+	const stories = cellCards.filter((card) => !extraTypes.includes(card.type)).length;
+	const extraCounts = extraTypes.flatMap((type) => {
+		const count = cellCards.filter((card) => card.type === type).length;
+		return count === 0 ? [] : [countOf(count, type)];
+	});
+	return `${[countOf(stories, 'story'), ...extraCounts].join(', ')}.`;
 }
 
 function backbone(storyMap: StoryMap, items: Item[]): string {
 	const activities = storyMap.activities
 		.map(
 			({ activity, steps }) =>
-				`<div class="lane activity-lane" data-card="${escapeHtml(activity.id)}" style="grid-column: span ${Math.max(steps.length, 1)}">${note(activity, items, storyMap)}</div>`
+				`<div class="lane activity-lane" data-card="${escapeHtml(activity.id)}" style="grid-column: span ${Math.max(steps.length, 1)}">${note(activity, items, storyMap.settings)}</div>`
 		)
 		.join('');
 	const steps = columnsOf(storyMap)
@@ -113,7 +110,7 @@ function backbone(storyMap: StoryMap, items: Item[]): string {
 			const target = `class="lane step-lane" data-activity="${escapeHtml(activity.id)}" data-activity-title="${escapeHtml(activity.title)}"`;
 			return step === null
 				? `<div ${target}></div>`
-				: `<div ${target} data-card="${escapeHtml(step.id)}">${note(step, items, storyMap)}</div>`;
+				: `<div ${target} data-card="${escapeHtml(step.id)}">${note(step, items, storyMap.settings)}</div>`;
 		})
 		.join('');
 	return `<div class="backbone"><div class="lane corner"></div>${activities}${steps}</div>`;
@@ -122,14 +119,14 @@ function backbone(storyMap: StoryMap, items: Item[]): string {
 function cell(storyMap: StoryMap, items: Item[], slice: string | null, column: Column): string {
 	const parent = parentOfColumn(column);
 	const sliceAttribute = slice === null ? '' : ` data-slice="${escapeHtml(slice)}"`;
-	const cards = storyMap.storiesAndDefects.filter(
+	const cards = storyMap.cellCards.filter(
 		(card) => card.parent === parent.id && card.slice === slice
 	);
-	return `<div class="cell" data-parent="${escapeHtml(parent.id)}"${sliceAttribute}>${cards.map((card) => note(card, items, storyMap)).join('')}</div>`;
+	return `<div class="cell" data-parent="${escapeHtml(parent.id)}"${sliceAttribute}>${cards.map((card) => note(card, items, storyMap.settings)).join('')}</div>`;
 }
 
 function sliceGoal(storyMap: StoryMap, slice: string | null): string {
-	const goal = slice === null ? undefined : storyMap.goals[slice];
+	const goal = slice === null ? undefined : storyMap.settings.goals[slice];
 	return goal === undefined ? '' : `<p class="goal">${escapeHtml(goal)}</p>`;
 }
 
@@ -151,7 +148,7 @@ function mapContent(storyMap: StoryMap, items: Item[], columns: Column[]): strin
 				`<div class="slice">${escapeHtml(slice ?? NO_SLICE)}${sliceGoal(storyMap, slice)}</div>${columns.map((column) => cell(storyMap, items, slice, column)).join('')}`
 		)
 		.join('');
-	return `<p class="legend"><span>${cardCount(storyMap)}<span class="drag-tip"> Drag any item to move it.</span></span>${typeLegend(storyMap)}${statusLegend(storyMap.statuses)}</p>
+	return `<p class="legend"><span>${cardCount(storyMap)}<span class="drag-tip"> Drag any item to move it.</span></span>${typeLegend(storyMap.settings)}${statusLegend(storyMap.settings.statuses)}</p>
 <div class="map">${backbone(storyMap, items)}${sliceRows}</div>`;
 }
 
@@ -187,8 +184,8 @@ ${BASE_STYLE}
 	a.note { text-decoration: none; cursor: grab; }
 	a.note:hover, a.note:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 	.note.dragging { opacity: 0.4; }
-	.activity { width: calc(var(--column) - var(--gutter)); background: var(--activity); font-weight: 600; text-align: center; }
-	.step { background: var(--step); text-align: center; }
+	.activity { width: calc(var(--column) - var(--gutter)); font-weight: 600; text-align: center; }
+	.step { text-align: center; }
 	.drop-target { background: hsl(210 60% 96%); }
 	.drop-hint { position: fixed; z-index: 2; margin: 0; padding: 4px 8px; border-radius: var(--radius); background: var(--ink); color: #fff; pointer-events: none; }
 	.drop-hint.refused { background: var(--accent); }
@@ -203,18 +200,11 @@ ${BASE_STYLE}
 	.slice::first-letter { text-transform: uppercase; }
 	.goal { margin: 6px 0 0; font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; color: var(--ink-muted); }
 	.cell { display: flex; flex-direction: column; gap: 10px; align-self: stretch; min-height: 64px; }
-	.story, .defect { justify-content: space-between; gap: 8px; }
-	.story { background: var(--story); }
-	.defect { background: var(--defect); }
-${FILL_STYLE}
+	.story { justify-content: space-between; gap: 8px; }
 	dialog.card { width: min(42rem, calc(100vw - 64px)); max-height: calc(100vh - 64px); box-sizing: border-box; padding: 20px 24px; border: 0; border-radius: var(--radius); color: var(--ink); box-shadow: 0 8px 32px rgb(0 0 0 / 0.25); }
 	dialog.card::backdrop { background: rgb(0 0 0 / 0.35); }
 	dialog.card .close { position: absolute; top: 12px; right: 12px; border: 0; background: none; font-size: 20px; line-height: 1; color: var(--ink-muted); cursor: pointer; }
 	dialog.card header { display: flex; flex-direction: column; gap: 6px; margin-right: 24px; padding: 16px 20px; border-radius: var(--radius); }
-	dialog.card header.activity { background: var(--activity); }
-	dialog.card header.step { background: var(--step); }
-	dialog.card header.story { background: var(--story); }
-	dialog.card header.defect { background: var(--defect); }
 	dialog.card .type { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
 	dialog.card dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 16px 0; }
 	dialog.card dt { color: var(--ink-muted); }

@@ -1,0 +1,7 @@
+statuses:
+  - raw
+  - refined: dark blue
+story map:
+  slices:
+    - next: Simple Product
+    - later: Whole Suite

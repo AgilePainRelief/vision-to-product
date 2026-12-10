@@ -1,0 +1,132 @@
+// Reads product.yml, the settings for every map, over the stock settings. Format: docs/settings-format.md
+
+import { parse } from 'yaml';
+import { isPlainObject } from '../backlog/cards.ts';
+import type { FileStore } from '../backlog/fileStore.ts';
+import { isExtraType } from '../backlog/itemTypes.ts';
+import stockSettings from './stockSettings.json' with { type: 'json' };
+
+export const SETTINGS_FILE = 'product.yml';
+export const STORY_MAP_SECTION = 'story map';
+export const SETTINGS_SECTIONS = ['colours', 'types', 'statuses', STORY_MAP_SECTION];
+export const STOCK_SETTINGS: unknown = stockSettings;
+const COLOUR_CODE = /^#(?:[0-9a-f]{3}){1,2}$/i;
+
+export interface Settings {
+	types: string[];
+	typeColours: Record<string, string>;
+	statuses: string[];
+	statusColours: Record<string, string>;
+	slices: string[];
+	goals: Record<string, string>;
+}
+
+type Colours = Map<string, string>;
+
+export function settingsPathOf(backlogDir: string): string {
+	return backlogDir.replace(/[\\/]+$/, '').replace(/[^\\/]*$/, SETTINGS_FILE);
+}
+
+export function missingSettingsMessage(path: string, files: FileStore): string {
+	return `${SETTINGS_FILE} is missing. Looked for it at ${files.locate(path)}`;
+}
+
+export function readSettings(backlogDir: string, files: FileStore): unknown {
+	const path = settingsPathOf(backlogDir);
+	if (!files.exists(path)) throw new Error(missingSettingsMessage(path, files));
+	return parse(files.read(path));
+}
+
+export function sectionOf(raw: unknown, name: string): unknown {
+	return isPlainObject(raw) ? raw[name] : undefined;
+}
+
+export function isColourCode(value: unknown): value is string {
+	return typeof value === 'string' && COLOUR_CODE.test(value);
+}
+
+function isTextList(value: unknown): value is string[] {
+	return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
+// A list entry: a name, or a name and one value, as in "- first: Take a payment".
+export interface NamedEntry {
+	name: unknown;
+	value: unknown;
+}
+
+export function splitEntry(entry: unknown): NamedEntry {
+	if (!isPlainObject(entry)) return { name: entry, value: undefined };
+	const [first, ...rest] = Object.entries(entry);
+	if (first === undefined || rest.length > 0) return { name: entry, value: undefined };
+	return { name: first[0], value: first[1] };
+}
+
+export function entriesOf(list: unknown): NamedEntry[] {
+	return Array.isArray(list) ? list.map(splitEntry) : [];
+}
+
+export function paletteOf(raw: unknown): Colours {
+	const entries = [
+		...entriesOf(sectionOf(STOCK_SETTINGS, 'colours')),
+		...entriesOf(sectionOf(raw, 'colours'))
+	];
+	return new Map(
+		entries.flatMap(({ name, value }): [string, string][] =>
+			typeof name === 'string' && isColourCode(value) ? [[name, value]] : []
+		)
+	);
+}
+
+function colourNamed(palette: Colours, name: unknown): string | undefined {
+	return typeof name === 'string' ? palette.get(name) : undefined;
+}
+
+function namedColours(
+	list: unknown,
+	palette: Colours,
+	fallback: (name: string) => string
+): Colours {
+	return new Map(
+		entriesOf(list).flatMap(({ name, value }): [string, string][] =>
+			typeof name === 'string' ? [[name, colourNamed(palette, value) ?? fallback(name)]] : []
+		)
+	);
+}
+
+export function typeColoursOf(raw: unknown, palette: Colours): Colours {
+	const stock = namedColours(sectionOf(STOCK_SETTINGS, 'types'), palette, () => '');
+	const ownTypes = sectionOf(raw, 'types');
+	if (!Array.isArray(ownTypes)) return stock;
+	const storyColour = stock.get('story') ?? '';
+	const listed = namedColours(ownTypes, palette, (type) => stock.get(type) ?? storyColour);
+	const builtIns = [...stock].filter(([type]) => !isExtraType(type));
+	return new Map([...builtIns, ...listed]);
+}
+
+export function toSettings(raw: unknown): Settings {
+	const sliceEntries = entriesOf(sectionOf(sectionOf(raw, STORY_MAP_SECTION), 'slices'));
+	const slices = sliceEntries.map(({ name }) => name);
+	if (sliceEntries.length === 0 || !isTextList(slices)) {
+		throw new Error(`${SETTINGS_FILE} needs "slices" as a list under "${STORY_MAP_SECTION}"`);
+	}
+	const goals = sliceEntries.flatMap(({ name, value }): [string, string][] =>
+		typeof value === 'string' ? [[String(name), value]] : []
+	);
+	const palette = paletteOf(raw);
+	const typeColours = typeColoursOf(raw, palette);
+	const statusEntries = entriesOf(sectionOf(raw, 'statuses'));
+	const statuses = statusEntries.map(({ name }) => name);
+	const statusColours = statusEntries.flatMap(({ name, value }): [string, string][] => {
+		const colour = colourNamed(palette, value);
+		return colour === undefined ? [] : [[String(name), colour]];
+	});
+	return {
+		types: [...typeColours.keys()],
+		typeColours: Object.fromEntries(typeColours),
+		statuses: isTextList(statuses) ? statuses : [],
+		statusColours: Object.fromEntries(statusColours),
+		slices,
+		goals: Object.fromEntries(goals)
+	};
+}

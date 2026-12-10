@@ -1,8 +1,0 @@
-slices:
-  - first: Cook a recipe found online
-  - next
-  - later
-statuses:
-  - waiting
-  - committed
-  - blocked

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Card } from '../src/backlog/cards.ts';
 import { renderCard } from '../src/map/renderCard.ts';
+import { toSettings } from '../src/settings/settings.ts';
+
+const settings = toSettings({ statuses: ['blocked'], 'story map': { slices: ['first'] } });
 
 function card(id: string, frontMatter: unknown, sections: Card['sections'] = []): Card {
 	return { path: `backlog/${id}.md`, isDone: false, frontMatter, sections };
@@ -25,7 +28,7 @@ const email = card(
 const cards = [signUp, email];
 
 function shown(card: Card): string {
-	return renderCard(card, cards, ['blocked']);
+	return renderCard(card, cards, settings);
 }
 
 describe('renderCard', () => {
@@ -44,7 +47,7 @@ describe('renderCard', () => {
 
 	it('shows the title, type and coloured status', () => {
 		expect(shown(email)).toContain(
-			'<header class="story"><span class="type">Story</span><h1>Sign up with email</h1><span class="status colour-0">blocked</span></header>'
+			'<header style="background: #9edcfa"><span class="type">Story</span><h1>Sign up with email</h1><span class="status colour-0">blocked</span></header>'
 		);
 	});
 

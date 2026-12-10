@@ -1,6 +1,6 @@
 // Shows the story map and Product vision pages in the browser alone, from files held in memory.
 
-import { idOf, readCards, readStoryMapConfig, toStoryMapConfig } from '../backlog/cards.ts';
+import { idOf, readCards } from '../backlog/cards.ts';
 import { type FileStore, fileName, memoryFileStore } from '../backlog/fileStore.ts';
 import { BACKLOG_DIR_NAME } from '../backlog/folderNames.ts';
 import { CARD_PATH, renderPage } from '../map/render.ts';
@@ -11,6 +11,7 @@ import { readStoryMap } from '../map/storyMap.ts';
 import { readBoard, visionDirOf, visionStatement } from '../vision/board.ts';
 import { readBoxes } from '../vision/box.ts';
 import { renderVisionPage } from '../vision/renderVisionPage.ts';
+import { readSettings, toSettings } from '../settings/settings.ts';
 import { version } from '../../package.json';
 
 export const BACKLOG_DIR = BACKLOG_DIR_NAME;
@@ -93,8 +94,8 @@ function cardResponse(id: string, files: FileStore): Response {
 	const cards = readCards(BACKLOG_DIR, files);
 	const card = cards.find((candidate) => idOf(candidate.path) === id);
 	if (!card) return new Response(`No card "${id}"`, { status: 404 });
-	const { statuses } = toStoryMapConfig(readStoryMapConfig(BACKLOG_DIR, files));
-	return new Response(renderCard(card, cards, statuses), {
+	const settings = toSettings(readSettings(BACKLOG_DIR, files));
+	return new Response(renderCard(card, cards, settings), {
 		headers: { 'content-type': 'text/html' }
 	});
 }
