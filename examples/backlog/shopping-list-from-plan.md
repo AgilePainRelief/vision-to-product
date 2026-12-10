@@ -1,5 +1,6 @@
 ---
 title: Shopping list from the meal plan
+type: story
 parent: "[[plan-meals]]"
 slice: later
 rank: 10

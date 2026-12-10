@@ -1,5 +1,6 @@
 ---
 title: Prioritization
+type: story
 parent: "[[order-the-work]]"
 slice: later
 rank: 10

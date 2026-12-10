@@ -1,5 +1,6 @@
 ---
 title: Backlog refinement view
+type: story
 parent: "[[refine-together]]"
 slice: later
 rank: 20

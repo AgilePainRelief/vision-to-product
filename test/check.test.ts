@@ -148,6 +148,37 @@ describe('checkBacklog', () => {
 		expect(problemsAfter('pay-by-card.md', 'slice: first\n', '')).toEqual([]);
 	});
 
+	it('reports a card with no type', () => {
+		expect(problemsAfter('pay-by-card.md', 'type: story\n', '')).toEqual([
+			expect.stringMatching(/pay-by-card\.md: property "type" is missing/)
+		]);
+	});
+
+	it('reports a done card with no type', () => {
+		expect(problemsAfter('done/welcome-email.md', 'type: story\n', '')).toEqual([
+			expect.stringMatching(/welcome-email\.md: property "type" is missing/)
+		]);
+	});
+
+	it('accepts a defect where a story can be', () => {
+		expect(problemsAfter('pay-by-card.md', 'type: story', 'type: defect')).toEqual([]);
+	});
+
+	it('reports a story whose parent is a defect', () => {
+		backlog = copyFixtureBacklog();
+		editCard('pay-by-card.md', 'type: story', 'type: defect');
+		editCard('pay-by-invoice.md', 'parent: "[[pay]]"', 'parent: "[[pay-by-card]]"');
+		expect(checkBacklog(backlog.dir, diskFileStore).problems).toEqual([
+			expect.stringMatching(/a story's parent must be a step or an activity, .* is a defect/)
+		]);
+	});
+
+	it('accepts a colour for a listed status', () => {
+		expect(problemsAfter(STORY_MAP_FILE, '  - committed\n', '  - committed: dark blue\n')).toEqual(
+			[]
+		);
+	});
+
 	it('reports a done item that still has active children', () => {
 		expect(problemsAfter('pay.md', 'rank: 20', 'rank: 20\ndone: 2026-12-01')).toContainEqual(
 			expect.stringMatching(/pay\.md: is done but has active children: pay-by-card, pay-by-invoice/)
@@ -220,6 +251,18 @@ describe('checkBacklog', () => {
 			'  - first\n',
 			'  - first: Pay\n    later: Ship\n',
 			/each slice is a name, or a name and one goal/
+		],
+		[
+			'a status colour that is not in the list',
+			'  - committed\n',
+			'  - committed: red\n',
+			/colour for "committed" must be one of blue, dark blue/
+		],
+		[
+			'a status with two colours',
+			'  - committed\n',
+			'  - committed: blue\n    waiting: grey\n',
+			/each status is a name, or a name and one colour/
 		],
 		[
 			'statuses that are not a list',

@@ -1,5 +1,6 @@
 ---
 title: Move an item to another layer
+type: story
 parent: "[[map-the-work]]"
 slice: next
 rank: 40

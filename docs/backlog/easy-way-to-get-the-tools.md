@@ -1,5 +1,6 @@
 ---
 title: Find an easy way for people to get the tools
+type: story
 parent: "[[get-started]]"
 slice: next
 status: raw

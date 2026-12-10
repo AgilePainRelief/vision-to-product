@@ -1,5 +1,6 @@
 ---
 title: Export all cards
+type: story
 parent: "[[view-the-work]]"
 slice: later
 rank: 30

@@ -1,5 +1,6 @@
 ---
 title: Browse by category
+type: story
 parent: "[[browse]]"
 slice: first
 rank: 20

@@ -1,5 +1,6 @@
 ---
 title: Lean Canvas
+type: story
 parent: "[[describe-the-product]]"
 slice: later
 rank: 40

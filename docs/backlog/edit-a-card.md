@@ -1,5 +1,6 @@
 ---
 title: Edit a card
+type: story
 parent: "[[change-a-card]]"
 slice: next
 rank: 20

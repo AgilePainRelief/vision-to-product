@@ -1,5 +1,6 @@
 ---
 title: Aging work perspective
+type: story
 parent: "[[order-the-work]]"
 slice: later
 rank: 30

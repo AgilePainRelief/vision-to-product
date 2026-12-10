@@ -1,5 +1,6 @@
 ---
 title: Supporting documents next to cards
+type: story
 parent: "[[map-the-work]]"
 slice: next
 rank: 30

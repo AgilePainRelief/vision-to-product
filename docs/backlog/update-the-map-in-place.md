@@ -1,5 +1,6 @@
 ---
 title: Update the map in place
+type: story
 parent: "[[change-a-card]]"
 slice: next
 rank: 30

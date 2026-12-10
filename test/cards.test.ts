@@ -51,12 +51,12 @@ describe('readCards', () => {
 describe('writeProperties', () => {
 	it('changes only the named lines, and adds a missing line in property order', () => {
 		backlog = copyFixtureBacklog();
-		const path = join(backlog.dir, 'pay-by-card.md');
+		const path = join(backlog.dir, 'confirm-email.md');
 		const before = readFileSync(path, 'utf8');
-		writeProperties(path, { type: 'step', parent: 'sign-up', rank: 15 }, diskFileStore);
+		writeProperties(path, { type: 'story', slice: 'first', rank: 15 }, diskFileStore);
 		const expected = before
-			.replace('parent: "[[pay]]"', 'type: step\nparent: "[[sign-up]]"')
-			.replace('rank: 10', 'rank: 15');
+			.replace('type: step', 'type: story')
+			.replace('rank: 20', 'slice: first\nrank: 15');
 		expect(readFileSync(path, 'utf8')).toBe(expected);
 	});
 

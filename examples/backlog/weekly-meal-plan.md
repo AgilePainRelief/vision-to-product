@@ -1,5 +1,6 @@
 ---
 title: Weekly meal plan
+type: story
 parent: "[[plan-meals]]"
 slice: first
 rank: 10

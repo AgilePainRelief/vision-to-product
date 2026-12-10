@@ -1,5 +1,6 @@
 ---
 title: Consider example mapping
+type: story
 parent: "[[refine-together]]"
 slice: later
 rank: 10

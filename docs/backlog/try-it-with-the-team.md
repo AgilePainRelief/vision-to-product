@@ -1,5 +1,6 @@
 ---
 title: Try it with the team
+type: story
 parent: "[[get-started]]"
 slice: later
 status: raw

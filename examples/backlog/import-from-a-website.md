@@ -1,5 +1,6 @@
 ---
 title: Import a recipe from a website
+type: story
 parent: "[[import-from-the-web]]"
 slice: first
 rank: 10

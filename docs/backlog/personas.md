@@ -1,5 +1,6 @@
 ---
 title: Personas
+type: story
 parent: "[[know-the-users]]"
 slice: next
 rank: 10

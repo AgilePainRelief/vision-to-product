@@ -25,7 +25,7 @@
 		"node": ">=22"
 	},
 	"scripts": {
-		"build": "rm -rf dist && tsc -p tsconfig.build.json && tsc -p tsconfig.client.json",
+		"build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/build-browser-scripts.ts",
 		"typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.client.json && tsc -p tsconfig.demo.json",
 		"lint": "eslint . --max-warnings 0 && prettier --check .",
 		"format": "prettier --write .",

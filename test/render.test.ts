@@ -5,7 +5,17 @@ import { buildStoryMap } from '../src/map/storyMap.ts';
 import { inBacklog } from './support/paths.ts';
 import { STORY_MAP_FILE } from '../src/backlog/cards.ts';
 
-const config: StoryMapConfig = { slices: ['first'], statuses: ['blocked', 'committed'], goals: {} };
+const config: StoryMapConfig = {
+	slices: ['first'],
+	statuses: ['blocked', 'committed'],
+	goals: {},
+	statusColours: {}
+};
+
+const committedInDarkBlue: StoryMapConfig = {
+	...config,
+	statusColours: { committed: 'dark blue' }
+};
 
 function item(id: string, overrides: Partial<Item> = {}): Item {
 	const base: Item = {
@@ -53,6 +63,41 @@ describe('renderPage', () => {
 
 	it(`leaves the status legend out when ${STORY_MAP_FILE} lists no statuses`, () => {
 		expect(page([pay], { ...config, statuses: [] })).not.toContain('Status:');
+	});
+
+	it('draws a defect as a defect card', () => {
+		expect(page([pay, item('bug', { type: 'defect' })])).toMatch(
+			/class="note defect"[^>]*data-card="bug"/
+		);
+	});
+
+	it('colours a story with the colour of its status', () => {
+		expect(page([pay, item('one', { status: 'committed' })], committedInDarkBlue)).toMatch(
+			/class="note story fill-dark-blue"[^>]*data-card="one"/
+		);
+	});
+
+	it('keeps a defect in the defect colour whatever its status', () => {
+		expect(
+			page([pay, item('bug', { type: 'defect', status: 'committed' })], committedInDarkBlue)
+		).toMatch(/class="note defect"[^>]*data-card="bug"/);
+	});
+
+	it('shows each status colour and the defect colour in the legend', () => {
+		const html = page([pay], committedInDarkBlue);
+		expect(html).toContain('</span>Story, committed</span>');
+		expect(html).toContain('</span>Defect</span>');
+	});
+
+	it('counts the stories and the defects', () => {
+		const bug = item('bug', { type: 'defect', rank: 20 });
+		expect(page([pay, item('one'), bug])).toContain('1 story, 1 defect.');
+	});
+
+	it('tells the browser that a defect moves only from cell to cell', () => {
+		expect(page([pay, item('bug', { type: 'defect' })])).toContain(
+			'data-refuse-step="A defect moves only from cell to cell"'
+		);
 	});
 
 	it('shows the No slice row only when a story has no slice', () => {

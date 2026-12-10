@@ -1,5 +1,6 @@
 ---
 title: Consider an empathy map
+type: story
 parent: "[[know-the-users]]"
 slice: later
 rank: 20

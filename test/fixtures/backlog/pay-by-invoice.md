@@ -1,5 +1,6 @@
 ---
 title: Pay by invoice
+type: story
 parent: "[[pay]]"
 slice: later
 rank: 10

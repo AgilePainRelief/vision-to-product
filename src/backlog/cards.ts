@@ -2,9 +2,10 @@
 
 import { parse } from 'yaml';
 import { type FileStore, fileName, joinPath } from './fileStore.ts';
+import { ITEM_TYPES, type ItemType } from './itemTypes.ts';
 
 export const SECTIONS = ['Card', 'Conversation', 'Confirmation'] as const;
-export const ITEM_TYPES = ['activity', 'step', 'story'] as const;
+export const CARD_COLOURS = ['blue', 'dark blue', 'yellow', 'orange', 'purple', 'grey'] as const;
 export const PROPERTY_ORDER = ['title', 'type', 'parent', 'slice', 'rank', 'status', 'done'];
 
 export const STORY_MAP_FILE = 'story-map.yml';
@@ -12,12 +13,17 @@ const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
 const SECTION_HEADING = /^## (.+)$/gm;
 const LINK = /^\[\[([^[\]|#]+)\]\]$/;
 
-export type ItemType = (typeof ITEM_TYPES)[number];
+export type CardColour = (typeof CARD_COLOURS)[number];
+
+export function isCardColour(value: unknown): value is CardColour {
+	return CARD_COLOURS.some((colour) => colour === value);
+}
 
 export interface StoryMapConfig {
 	slices: string[];
 	statuses: string[];
 	goals: Record<string, string>;
+	statusColours: Record<string, CardColour>;
 }
 
 export interface Section {
@@ -56,31 +62,42 @@ function isTextList(value: unknown): value is string[] {
 	return Array.isArray(value) && value.every((item) => typeof item === 'string');
 }
 
-export interface SliceEntry {
+// A list entry in story-map.yml: a name, or a name and one value, as in "- first: Take a payment".
+export interface NamedEntry {
 	name: unknown;
-	goal: unknown;
+	value: unknown;
 }
 
-export function splitSlice(entry: unknown): SliceEntry {
-	if (!isPlainObject(entry)) return { name: entry, goal: undefined };
+export function splitEntry(entry: unknown): NamedEntry {
+	if (!isPlainObject(entry)) return { name: entry, value: undefined };
 	const [first, ...rest] = Object.entries(entry);
-	if (first === undefined || rest.length > 0) return { name: entry, goal: undefined };
-	return { name: first[0], goal: first[1] };
+	if (first === undefined || rest.length > 0) return { name: entry, value: undefined };
+	return { name: first[0], value: first[1] };
+}
+
+function entriesOf(list: unknown): NamedEntry[] {
+	return Array.isArray(list) ? list.map(splitEntry) : [];
 }
 
 export function toStoryMapConfig(raw: unknown): StoryMapConfig {
-	const entries = isPlainObject(raw) && Array.isArray(raw.slices) ? raw.slices.map(splitSlice) : [];
-	const slices = entries.map(({ name }) => name);
-	if (!isPlainObject(raw) || entries.length === 0 || !isTextList(slices)) {
+	const sliceEntries = isPlainObject(raw) ? entriesOf(raw.slices) : [];
+	const slices = sliceEntries.map(({ name }) => name);
+	if (!isPlainObject(raw) || sliceEntries.length === 0 || !isTextList(slices)) {
 		throw new Error(`${STORY_MAP_FILE} needs "slices" as a list`);
 	}
-	const goals = entries.flatMap(({ name, goal }) =>
-		typeof goal === 'string' ? [[String(name), goal] as const] : []
+	const goals = sliceEntries.flatMap(({ name, value }) =>
+		typeof value === 'string' ? [[String(name), value] as const] : []
+	);
+	const statusEntries = entriesOf(raw.statuses);
+	const statuses = statusEntries.map(({ name }) => name);
+	const statusColours = statusEntries.flatMap(({ name, value }) =>
+		isCardColour(value) ? [[String(name), value] as const] : []
 	);
 	return {
 		slices,
-		statuses: isTextList(raw.statuses) ? raw.statuses : [],
-		goals: Object.fromEntries(goals)
+		statuses: isTextList(statuses) ? statuses : [],
+		goals: Object.fromEntries(goals),
+		statusColours: Object.fromEntries(statusColours)
 	};
 }
 

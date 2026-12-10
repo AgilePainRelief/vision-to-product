@@ -1,5 +1,6 @@
 ---
 title: Search by ingredient
+type: story
 parent: "[[search]]"
 slice: first
 rank: 10

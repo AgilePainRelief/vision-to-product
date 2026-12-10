@@ -1,5 +1,6 @@
 ---
 title: Questions for people who work without GenAI
+type: story
 parent: "[[get-started]]"
 slice: later
 status: raw

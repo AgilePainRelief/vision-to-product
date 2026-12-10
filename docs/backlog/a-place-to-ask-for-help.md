@@ -1,5 +1,6 @@
 ---
 title: A place to ask for help
+type: story
 parent: "[[get-started]]"
 slice: next
 status: raw

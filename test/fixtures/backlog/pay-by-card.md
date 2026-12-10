@@ -1,5 +1,6 @@
 ---
 title: Pay by card
+type: story
 parent: "[[pay]]"
 slice: first
 rank: 10

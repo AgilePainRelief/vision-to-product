@@ -1,5 +1,6 @@
 ---
 title: Move between the tools
+type: story
 parent: "[[view-the-work]]"
 slice: next
 rank: 20

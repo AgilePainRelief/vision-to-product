@@ -1,5 +1,6 @@
 ---
 title: Welcome email
+type: story
 parent: "[[confirm-email]]"
 status: committed
 done: 2026-11-20

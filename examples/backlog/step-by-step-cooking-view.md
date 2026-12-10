@@ -1,5 +1,6 @@
 ---
 title: Step by step cooking view
+type: story
 parent: "[[follow-the-recipe]]"
 slice: first
 rank: 10

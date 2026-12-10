@@ -1,5 +1,6 @@
 ---
 title: Story map skill
+type: story
 parent: "[[map-the-work]]"
 slice: next
 rank: 70

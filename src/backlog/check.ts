@@ -1,22 +1,23 @@
 // Lists every way the backlog breaks the card format in docs/card-format.md.
 
 import {
+	CARD_COLOURS,
 	type Card,
-	ITEM_TYPES,
-	type ItemType,
+	type NamedEntry,
 	PROPERTY_ORDER,
 	SECTIONS,
 	STORY_MAP_FILE,
-	type SliceEntry,
 	idOf,
+	isCardColour,
 	isPlainObject,
 	linkTarget,
 	readCards,
 	readStoryMapConfig,
-	splitSlice,
+	splitEntry,
 	typeOf
 } from './cards.ts';
 import { type FileStore, fileName, joinPath } from './fileStore.ts';
+import { ITEM_TYPES, type ItemType, inSliceRows } from './itemTypes.ts';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TEXT_PROPERTIES = ['title', 'type', 'slice', 'status'];
@@ -26,7 +27,8 @@ const UNQUOTED_VALUE = /^[A-Za-z0-9][^:#"'`]*$/;
 const NOT_ALLOWED: Record<ItemType, string[]> = {
 	activity: ['parent', 'slice'],
 	step: ['slice'],
-	story: []
+	story: [],
+	defect: []
 };
 
 export interface CheckResult {
@@ -73,18 +75,8 @@ function checkStoryMap(storyMap: unknown, problems: string[]): Lists {
 	if (!Array.isArray(slices) || slices.length === 0) {
 		problems.push(`${STORY_MAP_FILE}: "slices" must be a non-empty list`);
 	} else {
-		const entries = slices.map(splitSlice);
-		const named = entries.filter(({ name }) => !isPlainObject(name));
-		if (named.length < entries.length) {
-			problems.push(`${STORY_MAP_FILE}: each slice is a name, or a name and one goal`);
-		}
-		checkList(
-			'"slices"',
-			named.map(({ name }) => name),
-			problems
-		);
-		checkGoals(named, problems);
-		lists.slices = entries.map(({ name }) => String(name));
+		checkGoals(namedEntries(slices, SLICE_WORDS, problems), problems);
+		lists.slices = slices.map((slice) => String(splitEntry(slice).name));
 	}
 	const statuses = isPlainObject(storyMap) ? storyMap.statuses : undefined;
 	if (statuses === undefined) return lists;
@@ -92,15 +84,50 @@ function checkStoryMap(storyMap: unknown, problems: string[]): Lists {
 		problems.push(`${STORY_MAP_FILE}: "statuses" must be a list`);
 		return lists;
 	}
-	checkList('"statuses"', statuses, problems);
-	lists.statuses = statuses.map(String);
+	checkColours(namedEntries(statuses, STATUS_WORDS, problems), problems);
+	lists.statuses = statuses.map((status) => String(splitEntry(status).name));
 	return lists;
 }
 
-function checkGoals(entries: SliceEntry[], problems: string[]): void {
-	for (const { name, goal } of entries) {
-		if (goal !== undefined && (typeof goal !== 'string' || goal.trim() === '')) {
+interface ListWords {
+	list: string;
+	entry: string;
+	value: string;
+}
+
+const SLICE_WORDS: ListWords = { list: 'slices', entry: 'slice', value: 'goal' };
+const STATUS_WORDS: ListWords = { list: 'statuses', entry: 'status', value: 'colour' };
+
+function namedEntries(list: unknown[], words: ListWords, problems: string[]): NamedEntry[] {
+	const entries = list.map(splitEntry);
+	const named = entries.filter(({ name }) => !isPlainObject(name));
+	if (named.length < entries.length) {
+		problems.push(
+			`${STORY_MAP_FILE}: each ${words.entry} is a name, or a name and one ${words.value}`
+		);
+	}
+	checkList(
+		`"${words.list}"`,
+		named.map(({ name }) => name),
+		problems
+	);
+	return named;
+}
+
+function checkGoals(entries: NamedEntry[], problems: string[]): void {
+	for (const { name, value } of entries) {
+		if (value !== undefined && (typeof value !== 'string' || value.trim() === '')) {
 			problems.push(`${STORY_MAP_FILE}: the goal for "${String(name)}" must be text`);
+		}
+	}
+}
+
+function checkColours(entries: NamedEntry[], problems: string[]): void {
+	for (const { name, value } of entries) {
+		if (value !== undefined && !isCardColour(value)) {
+			problems.push(
+				`${STORY_MAP_FILE}: the colour for "${String(name)}" must be one of ${CARD_COLOURS.join(', ')}`
+			);
 		}
 	}
 }
@@ -120,10 +147,10 @@ function checkProperties({ card, frontMatter, type }: Entry, lists: Lists, repor
 	}
 	const required =
 		card.isDone || !type
-			? ['title']
+			? ['title', 'type']
 			: type === 'activity'
-				? ['title', 'rank']
-				: ['title', 'parent', 'rank'];
+				? ['title', 'type', 'rank']
+				: ['title', 'type', 'parent', 'rank'];
 	for (const key of required) {
 		if (!(key in frontMatter)) report(`property "${key}" is missing`);
 	}
@@ -177,11 +204,14 @@ function checkParent(
 	if (entry.type === 'step' && parent.type !== 'activity') {
 		report(`a step's parent must be an activity, and "${parentId}" is a ${parent.type}`);
 	}
-	if (entry.type !== 'story') return;
-	if (parent.type === 'story')
-		report(`a story's parent must be a step or an activity, and "${parentId}" is a story`);
+	if (!inSliceRows(entry.type)) return;
+	if (inSliceRows(parent.type)) {
+		report(
+			`a ${entry.type}'s parent must be a step or an activity, and "${parentId}" is a ${parent.type}`
+		);
+	}
 	if (parent.type === 'activity' && activeChildren(entries, parentId, 'step').length > 0) {
-		report(`activity "${parentId}" has steps, so this story's parent must be one of them`);
+		report(`activity "${parentId}" has steps, so this ${entry.type}'s parent must be one of them`);
 	}
 }
 
@@ -209,7 +239,7 @@ function rankGroup({ frontMatter, type }: Entry): string {
 	const parent = linkTarget(frontMatter.parent) ?? 'no parent';
 	if (type === 'step') return `steps of ${parent}`;
 	const slice = 'slice' in frontMatter ? String(frontMatter.slice) : 'no slice';
-	return `stories of ${parent} in ${slice}`;
+	return `stories and defects of ${parent} in ${slice}`;
 }
 
 function checkRanks(entries: Entry[], problems: string[]): void {

@@ -1,5 +1,6 @@
 ---
 title: Share the map and vision with stakeholders
+type: story
 parent: "[[view-the-work]]"
 slice: later
 status: raw

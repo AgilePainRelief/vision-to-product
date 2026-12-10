@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import type { Item, ItemType, StoryMapConfig } from '../src/backlog/cards.ts';
+import type { Item, StoryMapConfig } from '../src/backlog/cards.ts';
+import type { ItemType } from '../src/backlog/itemTypes.ts';
 import { type Move, MoveRefused, parseMove, planMove } from '../src/map/planMove.ts';
 import { inBacklog } from './support/paths.ts';
 
-const config: StoryMapConfig = { slices: ['first', 'later'], statuses: [], goals: {} };
+const config: StoryMapConfig = {
+	slices: ['first', 'later'],
+	statuses: [],
+	goals: {},
+	statusColours: {}
+};
 
 function item(
 	id: string,
@@ -138,7 +144,7 @@ describe('planMove to another layer', () => {
 		const stepless = items.filter(({ id }) => id !== 'four');
 		const move = { card: 'confirm-email', ...toPay, before: null };
 		expect(planMove(config, stepless, move, takenIds).writes[0]?.changes).toEqual({
-			type: null,
+			type: 'story',
 			parent: 'pay',
 			slice: 'first',
 			rank: 31
@@ -168,6 +174,50 @@ describe('planMove to another layer', () => {
 		const taken = new Set([...takenIds, 'pay-step']);
 		const { newFiles } = plan({ card: 'five', type: 'step', parent: 'pay' }, taken);
 		expect(newFiles[0]?.path).toBe(inBacklog('pay-step-2.md'));
+	});
+});
+
+describe('planMove with a defect', () => {
+	const bug = item('bug', 'defect', 'pay', 40, 'first');
+	const withBug = [...items, bug];
+
+	function planWithBug(move: Partial<Move> & Pick<Move, 'card' | 'type'>) {
+		const fullMove = { parent: null, slice: null, before: null, ...move };
+		return planMove(config, withBug, fullMove, new Set([...takenIds, 'bug']));
+	}
+
+	it('lets a defect move to another cell', () => {
+		const move = { card: 'bug', type: 'defect', parent: 'confirm-email', slice: 'later' } as const;
+		expect(planWithBug(move).writes).toEqual([
+			{
+				path: inBacklog('bug.md'),
+				changes: { parent: 'confirm-email', slice: 'later', rank: 20 }
+			}
+		]);
+	});
+
+	it('ranks a story among the defects in its cell', () => {
+		expect(planWithBug({ card: 'four', ...toPay }).writes[0]?.changes.rank).toBe(50);
+	});
+
+	it('moves the defects of an activity into its New step', () => {
+		const { writes } = planWithBug({ card: 'five', type: 'step', parent: 'pay' });
+		expect(writes).toContainEqual({ path: inBacklog('bug.md'), changes: { parent: 'pay-step' } });
+	});
+
+	it.each([
+		[{ card: 'bug', type: 'step', parent: 'sign-up' }, 'A defect moves only from cell to cell'],
+		[{ card: 'bug', type: 'activity' }, 'A defect moves only from cell to cell'],
+		[
+			{ card: 'one', type: 'defect', parent: 'pay', slice: 'first' },
+			'A drag cannot make a card a defect'
+		],
+		[
+			{ card: 'pay', type: 'story', parent: 'create-an-account', slice: 'first' },
+			"Move this activity's 3 stories and 1 defect first"
+		]
+	] as const)('refuses %o', (move, message) => {
+		expect(() => planWithBug(move)).toThrow(message);
 	});
 });
 

@@ -1,5 +1,6 @@
 ---
 title: A goal for each slice
+type: story
 parent: "[[map-the-work]]"
 slice: next
 rank: 60

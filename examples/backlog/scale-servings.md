@@ -1,5 +1,6 @@
 ---
 title: Scale servings
+type: story
 parent: "[[adjust-the-recipe]]"
 slice: first
 rank: 20

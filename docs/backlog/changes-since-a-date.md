@@ -1,5 +1,6 @@
 ---
 title: Changes since a date
+type: story
 parent: "[[view-the-work]]"
 slice: later
 rank: 20

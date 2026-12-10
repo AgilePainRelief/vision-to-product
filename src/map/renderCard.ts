@@ -2,10 +2,16 @@
 
 import MarkdownIt from 'markdown-it';
 import { type Card, idOf, isPlainObject, linkTarget, typeOf } from '../backlog/cards.ts';
+import type { ItemType } from '../backlog/itemTypes.ts';
 import { cardHref, statusLabel } from './render.ts';
 import { escapeHtml } from '../page/layout.ts';
 
-const TYPE_LABELS = { activity: 'Activity', step: 'User step', story: 'Story' };
+const TYPE_LABELS: Record<ItemType, string> = {
+	activity: 'Activity',
+	step: 'User step',
+	story: 'Story',
+	defect: 'Defect'
+};
 
 const markdown = new MarkdownIt({ html: false, linkify: false });
 

@@ -1,5 +1,6 @@
 ---
 title: First vision and story map within an hour
+type: story
 parent: "[[get-started]]"
 slice: next
 status: raw

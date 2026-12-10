@@ -1,5 +1,6 @@
 ---
 title: Debt tracker
+type: story
 parent: "[[view-the-work]]"
 slice: next
 rank: 10

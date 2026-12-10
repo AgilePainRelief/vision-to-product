@@ -1,5 +1,6 @@
 ---
 title: Hosted Workshop Rooms
+type: story
 parent: "[[run-a-workshop]]"
 slice: later
 rank: 10

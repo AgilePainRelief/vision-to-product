@@ -1,5 +1,6 @@
 ---
 title: Stories with no slice
+type: story
 parent: "[[map-the-work]]"
 slice: next
 rank: 50

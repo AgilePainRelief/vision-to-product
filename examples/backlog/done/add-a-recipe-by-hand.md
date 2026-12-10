@@ -1,5 +1,6 @@
 ---
 title: Add a recipe by hand
+type: story
 parent: "[[add-by-hand]]"
 done: 2026-11-20
 ---

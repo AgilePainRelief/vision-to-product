@@ -1,5 +1,6 @@
 ---
 title: Visualizing dependencies
+type: story
 parent: "[[order-the-work]]"
 slice: later
 rank: 20

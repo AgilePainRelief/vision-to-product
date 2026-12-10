@@ -1,5 +1,6 @@
 ---
 title: Open a card on the map
+type: story
 parent: "[[change-a-card]]"
 slice: next
 rank: 10

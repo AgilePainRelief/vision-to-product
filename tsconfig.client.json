@@ -7,9 +7,9 @@
 		"types": [],
 		"strict": true,
 		"noUncheckedIndexedAccess": true,
-		"skipLibCheck": true,
-		"rootDir": "src",
-		"outDir": "dist"
+		"allowImportingTsExtensions": true,
+		"noEmit": true,
+		"skipLibCheck": true
 	},
 	"include": ["src/map/client", "src/page/client"]
 }

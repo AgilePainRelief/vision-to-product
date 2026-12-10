@@ -1,8 +1,8 @@
-// The story map built from the item files: activities, their steps, and the stories under each column.
+// The story map built from the item files: activities, their steps, and the stories and defects under each column.
 
 import {
+	type CardColour,
 	type Item,
-	type ItemType,
 	type StoryMapConfig,
 	activeItemsByRank,
 	readCards,
@@ -10,6 +10,7 @@ import {
 	toStoryMapConfig
 } from '../backlog/cards.ts';
 import type { FileStore } from '../backlog/fileStore.ts';
+import { type ItemType, inSliceRows } from '../backlog/itemTypes.ts';
 
 export interface ActivityColumns {
 	activity: Item;
@@ -26,19 +27,24 @@ export interface StoryMap {
 	slices: (string | null)[];
 	statuses: string[];
 	goals: Record<string, string>;
-	stories: Item[];
+	statusColours: Record<string, CardColour>;
+	storiesAndDefects: Item[];
 }
 
 export function childrenOf(items: Item[], parent: string, type?: ItemType): Item[] {
 	return items.filter((item) => item.parent === parent && (!type || item.type === type));
 }
 
+export function storiesAndDefectsOf(items: Item[], parent: string): Item[] {
+	return items.filter((item) => item.parent === parent && inSliceRows(item.type));
+}
+
 export function parentOfColumn({ activity, step }: Column): Item {
 	return step ?? activity;
 }
 
-export function columnsOf(storyMap: StoryMap): Column[] {
-	return storyMap.activities.flatMap(({ activity, steps }): Column[] =>
+export function columnsOf({ activities }: Pick<StoryMap, 'activities'>): Column[] {
+	return activities.flatMap(({ activity, steps }): Column[] =>
 		steps.length === 0 ? [{ activity, step: null }] : steps.map((step) => ({ activity, step }))
 	);
 }
@@ -48,20 +54,19 @@ export function buildStoryMap(config: StoryMapConfig, items: Item[]): StoryMap {
 		.filter((item) => item.type === 'activity')
 		.map((activity) => ({ activity, steps: childrenOf(items, activity.id, 'step') }));
 	const columnParents = new Set(
-		columnsOf({ activities, slices: [], statuses: [], goals: {}, stories: [] }).map(
-			(column) => parentOfColumn(column).id
-		)
+		columnsOf({ activities }).map((column) => parentOfColumn(column).id)
 	);
-	const stories = items.filter(
-		(item) => item.type === 'story' && item.parent !== null && columnParents.has(item.parent)
+	const storiesAndDefects = items.filter(
+		(item) => inSliceRows(item.type) && item.parent !== null && columnParents.has(item.parent)
 	);
-	const hasStoryWithNoSlice = stories.some((story) => story.slice === null);
+	const hasCardWithNoSlice = storiesAndDefects.some((card) => card.slice === null);
 	return {
 		activities,
-		slices: hasStoryWithNoSlice ? [...config.slices, null] : config.slices,
+		slices: hasCardWithNoSlice ? [...config.slices, null] : config.slices,
 		statuses: config.statuses,
 		goals: config.goals,
-		stories
+		statusColours: config.statusColours,
+		storiesAndDefects
 	};
 }
 

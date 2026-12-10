@@ -1,5 +1,6 @@
 ---
 title: Product Vision Board
+type: story
 parent: "[[describe-the-product]]"
 slice: next
 rank: 10

@@ -1,5 +1,6 @@
 ---
 title: Product Box
+type: story
 parent: "[[describe-the-product]]"
 slice: next
 rank: 20

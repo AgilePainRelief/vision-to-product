@@ -1,5 +1,6 @@
 ---
 title: Every item is a card file
+type: story
 parent: "[[map-the-work]]"
 slice: next
 rank: 20

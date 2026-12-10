@@ -1,8 +1,10 @@
 // Browser half of the story map server: drag to move an item or change its layer, open a card in a dialog, reload on change.
 
+import { type ItemType, SLICE_ROW_TYPES, inSliceRows } from '../../backlog/itemTypes.ts';
+
 interface Move {
 	card: string;
-	type: 'activity' | 'step' | 'story';
+	type: ItemType;
 	parent: string | null;
 	slice: string | null;
 	before: string | null;
@@ -85,7 +87,7 @@ function targetAt(element: Element, event: DragEvent, item: HTMLElement): Target
 				before: firstPast(lanes, rightOfPointer)
 			},
 			hint: type === 'activity' ? null : 'Becomes an activity',
-			refusal: null
+			refusal: item.dataset.refuseActivity ?? null
 		};
 	}
 
@@ -114,20 +116,22 @@ function targetAt(element: Element, event: DragEvent, item: HTMLElement): Target
 	const cell = element.closest<HTMLElement>('.cell');
 	if (!cell) return null;
 	const parent = cell.dataset.parent ?? '';
-	const stories = [...cell.querySelectorAll<HTMLElement>('.story')].filter(
-		(story) => story !== item
+	const cards = [...cell.querySelectorAll<HTMLElement>('.story, .defect')].filter(
+		(card) => card !== item
 	);
+	const rowType = SLICE_ROW_TYPES.find((cellType) => cellType === type) ?? 'story';
+	const rowRefusal = rowType === 'defect' ? item.dataset.refuseDefect : item.dataset.refuseStory;
 	return {
 		element: cell,
 		move: {
 			card: id,
-			type: 'story',
+			type: rowType,
 			parent,
 			slice: cell.dataset.slice ?? null,
-			before: firstPast(stories, (box) => event.clientY < box.top + box.height / 2)
+			before: firstPast(cards, (box) => event.clientY < box.top + box.height / 2)
 		},
-		hint: type === 'story' ? null : `Becomes a story in ${cell.dataset.slice ?? 'No slice'}`,
-		refusal: parent === id ? 'A step cannot hold itself' : (item.dataset.refuseStory ?? null)
+		hint: type === rowType ? null : `Becomes a story in ${cell.dataset.slice ?? 'No slice'}`,
+		refusal: parent === id ? 'A step cannot hold itself' : (rowRefusal ?? null)
 	};
 }
 
@@ -144,8 +148,8 @@ function showHint(target: Target | null, event: DragEvent): void {
 	hintBox.style.top = `${event.clientY + 14}px`;
 }
 
-function previewStoryInCell(target: Target, item: HTMLElement): void {
-	if (item.dataset.type !== 'story' || target.move.type !== 'story') return;
+function previewInCell(target: Target, item: HTMLElement): void {
+	if (!inSliceRows(target.move.type) || item.dataset.type !== target.move.type) return;
 	const before = [...target.element.children].find(
 		(child) => child instanceof HTMLElement && child.dataset.card === target.move.before
 	);
@@ -170,7 +174,7 @@ document.addEventListener('dragover', (event) => {
 	showHint(target, event);
 	if (!target || target.refusal) return;
 	event.preventDefault();
-	previewStoryInCell(target, dragged);
+	previewInCell(target, dragged);
 });
 
 document.addEventListener('drop', (event) => {

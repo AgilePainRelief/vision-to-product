@@ -1,5 +1,6 @@
 ---
 title: Pixar Pitch
+type: story
 parent: "[[describe-the-product]]"
 slice: later
 rank: 30

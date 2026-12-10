@@ -9,6 +9,7 @@ export const BASE_STYLE = `	:root {
 		--activity: #a9ed92;
 		--step: #86e6d9;
 		--story: #9edcfa;
+		--defect: #f28b82;
 		--ink: hsl(210 68% 15%);
 		--ink-muted: hsl(210 14% 45%);
 		--hairline: #d4d4d4;
