@@ -31,9 +31,16 @@ Claude suggested this shape. Mark has not decided it yet:
 - The docs get a page about changing files, with undo in it. The story map page links to it.
 - Build it together with [[edit-a-card]], when a second kind of change arrives.
 
+### 2026-12-11
+
+Mark decided the scope of [[edit-a-card]]. It takes part of this story:
+
+- Undo for edits, on the map and on the vision page.
+- An Undo button that says what it will undo.
+
+Those two Confirmation items moved to [[edit-a-card]]. This story keeps one history across every page in the web app and the demo, Undo for "Create board", and Undo on later tool pages.
+
 ## Confirmation
 
 - An undo on any tool page puts back the latest change, whatever page it was made on.
-- An edit to a card can be undone.
 - "Create board" on the vision page can be undone.
-- The Undo button says what it will undo.
