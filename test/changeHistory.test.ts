@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readCards } from '../src/backlog/cards.ts';
 import { memoryFileStore } from '../src/backlog/fileStore.ts';
-import { moveHistory } from '../src/map/moveHistory.ts';
+import { changeHistory } from '../src/map/changeHistory.ts';
+import { CONFLICT, ChangeRefused } from '../src/map/changeRefused.ts';
 import { MoveRefused } from '../src/map/planMove.ts';
 import { BACKLOG_DIR_NAME } from '../src/backlog/folderNames.ts';
 import { SETTINGS_FILE } from '../src/settings/settings.ts';
@@ -29,7 +30,7 @@ const TO_FIRST_STEP = { card: 'pay-by-card', type: 'step', parent: 'pay' };
 const TO_LATER = { card: 'pay-by-card', type: 'story', parent: 'pay', slice: 'later' };
 
 function historyOver(files: Map<string, string>) {
-	return moveHistory(BACKLOG_DIR_NAME, memoryFileStore(files));
+	return changeHistory(BACKLOG_DIR_NAME, memoryFileStore(files));
 }
 
 describe('moves on files in memory', () => {
@@ -76,7 +77,7 @@ describe('undo', () => {
 		history.move(TO_FIRST_STEP);
 		expect(history.undo()).toEqual(['pay-step.md', 'pay-by-card.md', 'pay-by-invoice.md']);
 		expect(files).toEqual(original);
-		expect(history.canUndo()).toBe(false);
+		expect(history.undoLabel()).toBeNull();
 	});
 
 	it('undoes the moves in reverse order', () => {
@@ -99,9 +100,88 @@ describe('undo', () => {
 		expect(files.get(inBacklog('pay-by-card.md'))).toBe('edited');
 	});
 
-	it('refuses when there is no move to undo', () => {
+	it('refuses when there is nothing to undo', () => {
 		const history = historyOver(fixtureInMemory());
-		expect(history.canUndo()).toBe(false);
-		expect(() => history.undo()).toThrow('There is no move to undo');
+		expect(history.undoLabel()).toBeNull();
+		expect(() => history.undo()).toThrow('There is nothing to undo');
+	});
+});
+
+const PAY_BY_CARD = inBacklog('pay-by-card.md');
+
+function editOf(files: Map<string, string>, changes: { title?: string; card?: string }) {
+	return {
+		card: 'pay-by-card',
+		before: files.get(PAY_BY_CARD),
+		title: changes.title ?? 'Pay by card',
+		sections: [
+			{ name: 'Card', text: changes.card ?? 'Pay by card.' },
+			{ name: 'Conversation', text: 'Stripe.' },
+			{ name: 'Confirmation', text: 'A test card is charged.' }
+		]
+	};
+}
+
+describe('edits', () => {
+	it('writes the title and the changed section, and undo puts the card back', () => {
+		const files = fixtureInMemory();
+		const original = files.get(PAY_BY_CARD);
+		const history = historyOver(files);
+		history.edit(editOf(files, { title: 'Pay with a card', card: 'Pay with any card.' }));
+		expect(files.get(PAY_BY_CARD)).toBe(
+			original
+				?.replace('title: Pay by card', 'title: Pay with a card')
+				.replace('Pay by card.', 'Pay with any card.')
+		);
+		expect(history.undoLabel()).toBe('Undo edit of Pay with a card');
+		expect(history.undo()).toEqual(['pay-by-card.md']);
+		expect(files.get(PAY_BY_CARD)).toBe(original);
+	});
+
+	it('names the moved card in the Undo label', () => {
+		const history = historyOver(fixtureInMemory());
+		history.move(TO_LATER);
+		expect(history.undoLabel()).toBe('Undo move of Pay by card');
+	});
+
+	it('adds nothing to undo when the edit changes nothing', () => {
+		const files = fixtureInMemory();
+		const history = historyOver(files);
+		expect(history.edit(editOf(files, {}))).toEqual([]);
+		expect(history.undoLabel()).toBeNull();
+	});
+
+	it('refuses with a conflict when the card changed after the page read it', () => {
+		const files = fixtureInMemory();
+		const edit = editOf(files, { title: 'Pay with a card' });
+		files.set(PAY_BY_CARD, `${files.get(PAY_BY_CARD)}\nEdited outside.\n`);
+		expect(() => historyOver(files).edit(edit)).toThrow(
+			expect.objectContaining({ status: CONFLICT })
+		);
+	});
+
+	it.each([
+		['a title that is not plain words', { title: 'Pay: by card' }],
+		['an empty Card section', { card: '  ' }]
+	])('refuses %s and leaves the file as it is', (_name, changes) => {
+		const files = fixtureInMemory();
+		const original = files.get(PAY_BY_CARD);
+		expect(() => historyOver(files).edit(editOf(files, changes))).toThrow(ChangeRefused);
+		expect(files.get(PAY_BY_CARD)).toBe(original);
+	});
+
+	it('refuses an edit that adds or renames a section', () => {
+		const files = fixtureInMemory();
+		const edit = editOf(files, {});
+		edit.sections[2] = { name: 'Notes', text: 'A test card is charged.' };
+		expect(() => historyOver(files).edit(edit)).toThrow('An edit keeps the sections the card has');
+	});
+
+	it('refuses undo when the card changed after the edit', () => {
+		const files = fixtureInMemory();
+		const history = historyOver(files);
+		history.edit(editOf(files, { title: 'Pay with a card' }));
+		files.set(PAY_BY_CARD, 'edited');
+		expect(() => history.undo()).toThrow('pay-by-card.md changed after the edit');
 	});
 });

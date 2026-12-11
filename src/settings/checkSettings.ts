@@ -1,7 +1,8 @@
 // Lists every way product.yml breaks the settings format in docs/settings-format.md.
 
 import { parse } from 'yaml';
-import { isPlainObject, isPlainWords } from '../backlog/cards.ts';
+import { isPlainObject } from '../backlog/cards.ts';
+import { isPlainWords } from '../backlog/plainWords.ts';
 import type { FileStore } from '../backlog/fileStore.ts';
 import {
 	type NamedEntry,

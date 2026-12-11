@@ -1,38 +1,16 @@
+import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
+import CardContent from '../src/map/client/CardContent.svelte';
 import type { Card } from '../src/backlog/cards.ts';
-import { renderCard } from '../src/map/renderCard.ts';
-import { toSettings } from '../src/settings/settings.ts';
+import { card, email, signUp, viewOf } from './support/cardViews.ts';
 
-const settings = toSettings({ statuses: ['blocked'], 'story map': { slices: ['first'] } });
-
-function card(id: string, frontMatter: unknown, sections: Card['sections'] = []): Card {
-	return { path: `backlog/${id}.md`, isDone: false, frontMatter, sections };
+function shown(shownCard: Card): string {
+	const { body } = render(CardContent, { props: { view: viewOf(shownCard) } });
+	return body.replaceAll(/<!--.*?-->/g, '').replaceAll(/>\s+</g, '><');
 }
 
-const signUp = card('sign-up', { title: 'Sign up', type: 'activity', rank: 10 });
-const email = card(
-	'sign-up-with-email',
-	{
-		title: 'Sign up with email',
-		parent: '[[sign-up]]',
-		slice: 'first',
-		rank: 20,
-		status: 'blocked'
-	},
-	[
-		{ name: 'Card', text: 'Sign up with **email**.' },
-		{ name: 'Conversation', text: '' },
-		{ name: 'Confirmation', text: '<script>alert(1)</script>' }
-	]
-);
-const cards = [signUp, email];
-
-function shown(card: Card): string {
-	return renderCard(card, cards, settings);
-}
-
-describe('renderCard', () => {
-	it('formats the Markdown in each section', () => {
+describe('CardContent', () => {
+	it('shows the formatted Markdown of each section', () => {
 		expect(shown(email)).toContain('<h2>Card</h2><p>Sign up with <strong>email</strong>.</p>');
 	});
 

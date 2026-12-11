@@ -10,14 +10,9 @@ import { CHOSEN_BOX_FILE, type ProductBox } from './box.ts';
 
 const CREDIT = `The board follows Roman Pichler's <a href="${PICHLER_BOARD}">Product Vision Board</a>. The questions in the empty boxes are his, under <a href="${CC_BY_SA_4}">CC BY-SA 4.0</a>. The product box comes from Luke Hohmann's <a href="${INNOVATION_GAMES}">Innovation Games</a>. ${learnMore('product vision', 'vision')}`;
 const PAGE_TITLE = 'Product vision';
+export const VISION_SCRIPT_PATH = '/vision.js';
 const ADD_PHOTO = '<div class="frame"><p class="prompt">Add a photo of your box</p></div>';
 const markdown = new MarkdownIt({ html: false, linkify: false });
-const PAGE_SCRIPT = `new EventSource('/events').addEventListener('message', () => location.reload());
-document.querySelector('.create-board')?.addEventListener('click', async () => {
-	const response = await fetch('${VISION_PATH}', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
-	if (response.ok) location.reload();
-	else alert(await response.text());
-});`;
 
 function boxClass(name: string): string {
 	return name.toLowerCase().replaceAll(' ', '-');
@@ -73,9 +68,11 @@ export function renderVisionPage(
 ): string {
 	const boardContent = board === null ? blankBoard(joinPath(visionDir, BOARD_FILE)) : boxes(board);
 	const content = `<h1>${escapeHtml(board?.title ?? PAGE_TITLE)}</h1>
+<div class="vision-content">
 <h2 class="tool" id="${VISION_BOARD_SECTION}">Vision board</h2>
 ${boardContent}
-${productBoxSection(productBoxes, visionDir)}`;
+${productBoxSection(productBoxes, visionDir)}
+</div>`;
 	return `<!doctype html>
 <html lang="en">
 <head>
@@ -107,7 +104,7 @@ ${BASE_STYLE}
 ${pageNav(VISION_PATH, PAGE_TITLE, version)}
 ${content}
 ${aboutFooter(CREDIT)}
-<script>${PAGE_SCRIPT}</script>
+<script type="module" src="${VISION_SCRIPT_PATH}"></script>
 </body>
 </html>
 `;

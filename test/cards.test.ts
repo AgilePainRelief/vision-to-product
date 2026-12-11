@@ -1,7 +1,7 @@
 import { cpSync, mkdirSync, readFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { readCards, writeProperties } from '../src/backlog/cards.ts';
+import { readCards, withTitleAndSections, writeProperties } from '../src/backlog/cards.ts';
 import { diskFileStore } from '../src/backlog/diskFileStore.ts';
 import { copyFixtureBacklog } from './support/backlogCopy.ts';
 
@@ -66,5 +66,57 @@ describe('writeProperties', () => {
 		const before = readFileSync(path, 'utf8');
 		writeProperties(path, { slice: null }, diskFileStore);
 		expect(readFileSync(path, 'utf8')).toBe(before.replace('slice: first\n', ''));
+	});
+});
+
+describe('withTitleAndSections', () => {
+	const CARD = [
+		'---',
+		'title: "Pay by card"',
+		'type: story',
+		'---',
+		'',
+		'## Card',
+		'',
+		'Pay by card.',
+		'',
+		'## Conversation',
+		'',
+		'Stripe.',
+		'',
+		'## Confirmation',
+		'',
+		'A test card is charged.',
+		''
+	].join('\n');
+	const sections = (card: string, conversation: string, confirmation: string) => [
+		{ name: 'Card', text: card },
+		{ name: 'Conversation', text: conversation },
+		{ name: 'Confirmation', text: confirmation }
+	];
+
+	it('keeps the file byte for byte when nothing changed', () => {
+		const unchanged = sections('Pay by card.', 'Stripe.', 'A test card is charged.');
+		expect(withTitleAndSections(CARD, 'Pay by card', unchanged)).toBe(CARD);
+	});
+
+	it('changes only the title line and the edited section', () => {
+		const edited = sections('Pay by card.', 'Stripe.\n\nOr Square.', 'A test card is charged.');
+		expect(withTitleAndSections(CARD, 'Pay with $& a card', edited)).toBe(
+			CARD.replace('title: "Pay by card"', () => 'title: Pay with $& a card').replace(
+				'Stripe.',
+				'Stripe.\n\nOr Square.'
+			)
+		);
+	});
+
+	it('writes an emptied section as its heading alone', () => {
+		const emptied = sections('Pay by card.', '', '');
+		expect(withTitleAndSections(CARD, 'Pay by card', emptied)).toBe(
+			CARD.replace('## Conversation\n\nStripe.\n\n', '## Conversation\n\n').replace(
+				'## Confirmation\n\nA test card is charged.\n',
+				'## Confirmation\n'
+			)
+		);
 	});
 });

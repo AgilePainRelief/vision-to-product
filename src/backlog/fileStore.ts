@@ -11,6 +11,12 @@ export interface FileStore {
 	locate(path: string): string;
 }
 
+export interface FileChange {
+	path: string;
+	before: string | null;
+	after: string;
+}
+
 export function joinPath(dir: string, name: string): string {
 	return `${dir.replace(/[\\/]+$/, '')}/${name}`;
 }

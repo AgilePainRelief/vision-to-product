@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { type Plugin, defineConfig } from 'vite';
 import { markdownPageHtml } from './src/site/markdownPage.ts';
 import { VERSION } from './src/version.ts';
@@ -47,7 +48,7 @@ function versionLabel(): Plugin {
 export default defineConfig({
 	root,
 	base: './',
-	plugins: [markdownPages(), versionLabel()],
+	plugins: [svelte(), markdownPages(), versionLabel()],
 	build: {
 		outDir: resolve(import.meta.dirname, 'site'),
 		emptyOutDir: true,

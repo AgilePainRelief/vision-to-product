@@ -5,6 +5,7 @@ import { type Item, type PropertyChanges, linkTo } from '../backlog/cards.ts';
 import { countOf, isExtraType, layerOf } from '../backlog/itemTypes.ts';
 import { folderOf, joinPath } from '../backlog/fileStore.ts';
 import type { Settings } from '../settings/settings.ts';
+import { ChangeRefused } from './changeRefused.ts';
 import { cellCardsOf, childrenOf } from './storyMap.ts';
 
 export const RANK_GAP = 10;
@@ -33,7 +34,7 @@ export interface Plan {
 	newFiles: NewFile[];
 }
 
-export class MoveRefused extends Error {}
+export class MoveRefused extends ChangeRefused {}
 
 function countedByType(cards: Item[]): string {
 	const types = [...new Set(cards.map((card) => card.type))];

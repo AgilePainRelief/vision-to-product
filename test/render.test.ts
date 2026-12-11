@@ -128,10 +128,12 @@ describe('renderPage', () => {
 		);
 	});
 
-	it('shows Undo last move only when there is a move to undo', () => {
+	it('shows the Undo button, with what it undoes, only when there is a change to undo', () => {
 		const storyMap = buildStoryMap(settings, [pay]);
 		expect(renderPage(storyMap, [pay], '1.2.3')).not.toContain('class="undo"');
-		expect(renderPage(storyMap, [pay], '1.2.3', { canUndo: true })).toContain('class="undo"');
+		expect(renderPage(storyMap, [pay], '1.2.3', { undoLabel: 'Undo edit of <Pay>' })).toContain(
+			'title="Undo edit of &lt;Pay&gt; (⌘Z or Ctrl+Z)">Undo edit of &lt;Pay&gt;</button>'
+		);
 	});
 
 	it('shows the No slice row only when a story has no slice', () => {
@@ -157,10 +159,8 @@ describe('renderPage', () => {
 		expect(page([pay, ...steps])).toContain('<div class="map" style="--columns: 2">');
 	});
 
-	it('opens a card in the card dialog', () => {
-		const html = page([pay, item('one')]);
-		expect(html).toMatch(/data-card="one"[^>]*href="#card=one"/);
-		expect(html).toContain('<dialog class="card"');
+	it('links each card to the card dialog', () => {
+		expect(page([pay, item('one')])).toMatch(/data-card="one"[^>]*href="#card=one"/);
 	});
 
 	it('tells the browser why an item cannot become a story', () => {

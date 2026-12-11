@@ -3,7 +3,7 @@ import { memoryFileStore } from '../src/backlog/fileStore.ts';
 import { escapeHtml } from '../src/page/layout.ts';
 import { BOARD_BOXES, readBoard } from '../src/vision/board.ts';
 import { readBoxes } from '../src/vision/box.ts';
-import { renderVisionPage } from '../src/vision/renderVisionPage.ts';
+import { VISION_SCRIPT_PATH, renderVisionPage } from '../src/vision/renderVisionPage.ts';
 import { BOARD_PATH, CHOSEN_BOX_PATH, inVision } from './support/paths.ts';
 import { VISION_DIR_NAME } from '../src/backlog/folderNames.ts';
 
@@ -22,6 +22,14 @@ function page(text: string | null): string {
 }
 
 describe('renderVisionPage', () => {
+	it('puts the board and the product boxes in the part the page script redraws', () => {
+		const html = page('# Home cooking\n\n## Vision\n\nEasy.\n');
+		expect(html).toMatch(
+			/<h1>Home cooking<\/h1>\s*<div class="vision-content">\s*<h2 class="tool" id="vision-board">[\s\S]*<h2 class="tool" id="product-box">[\s\S]*<\/div>\s*<footer/
+		);
+		expect(html).toContain(`<script type="module" src="${VISION_SCRIPT_PATH}"></script>`);
+	});
+
 	it('shows each box with its text as formatted Markdown', () => {
 		const html = page('## Vision\n\nCooking at **home** is easy.\n');
 		expect(html).toMatch(/<section class="box vision">\s*<h2>Vision<\/h2>/);

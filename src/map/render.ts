@@ -12,18 +12,19 @@ import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
 
 export const CLIENT_SCRIPT_PATH = '/map.js';
 export const NO_SLICE = 'No slice';
-export const CARD_PATH = '/card/';
-
 export function cardHref(id: string): string {
 	return `#card=${encodeURIComponent(id)}`;
 }
 
 const STATUS_COLOURS = 4;
 
-export function statusLabel(status: string, statuses: string[]): string {
+export function statusClass(status: string, statuses: string[]): string {
 	const position = statuses.indexOf(status);
-	const colour = position === -1 ? '' : ` colour-${position % STATUS_COLOURS}`;
-	return `<span class="status${colour}">${escapeHtml(status)}</span>`;
+	return position === -1 ? 'status' : `status colour-${position % STATUS_COLOURS}`;
+}
+
+export function statusLabel(status: string, statuses: string[]): string {
+	return `<span class="${statusClass(status, statuses)}">${escapeHtml(status)}</span>`;
 }
 
 const BUILT_IN_LABELS: Record<Layer, string> = {
@@ -149,10 +150,12 @@ function visionStatement(vision: string): string {
 
 const BLANK_MAP = `<p class="no-map">This map is blank: there is no backlog folder yet. <a href="${GET_STARTED}">Get started</a> shows how to make your first story map.</p>`;
 
-const UNDO_BUTTON =
-	'<button type="button" class="undo" title="Undo last move (⌘Z or Ctrl+Z)">Undo last move</button>';
+function undoButton(label: string): string {
+	const text = escapeHtml(label);
+	return `<button type="button" class="undo" title="${text} (⌘Z or Ctrl+Z)">${text}</button>`;
+}
 
-function mapContent(storyMap: StoryMap, items: Item[], canUndo: boolean): string {
+function mapContent(storyMap: StoryMap, items: Item[], undoLabel: string | null): string {
 	const columns = columnsOf(storyMap);
 	const sliceRows = storyMap.slices
 		.map(
@@ -160,20 +163,20 @@ function mapContent(storyMap: StoryMap, items: Item[], canUndo: boolean): string
 				`<div class="slice">${escapeHtml(slice ?? NO_SLICE)}${sliceGoal(storyMap, slice)}</div>${columns.map((column) => cell(storyMap, items, slice, column)).join('')}`
 		)
 		.join('');
-	return `<p class="legend"><span>${cardCount(storyMap)}<span class="drag-tip"> Drag any item to move it.</span></span>${canUndo ? UNDO_BUTTON : ''}${typeLegend(storyMap.settings)}${statusLegend(storyMap.settings.statuses)}</p>
+	return `<p class="legend"><span>${cardCount(storyMap)}<span class="drag-tip"> Drag any item to move it.</span></span>${undoLabel === null ? '' : undoButton(undoLabel)}${typeLegend(storyMap.settings)}${statusLegend(storyMap.settings.statuses)}</p>
 <div class="map" style="--columns: ${columns.length}">${backbone(storyMap, items)}${sliceRows}</div>`;
 }
 
 export interface PageState {
 	vision?: string;
-	canUndo?: boolean;
+	undoLabel?: string | null;
 }
 
 export function renderPage(
 	storyMap: StoryMap | null,
 	items: Item[],
 	version: string,
-	{ vision = '', canUndo = false }: PageState = {}
+	{ vision = '', undoLabel = null }: PageState = {}
 ): string {
 	return `<!doctype html>
 <html lang="en">
@@ -220,8 +223,19 @@ ${BASE_STYLE}
 	.story { justify-content: space-between; gap: 8px; }
 	dialog.card { width: min(42rem, calc(100vw - 64px)); max-height: calc(100vh - 64px); box-sizing: border-box; padding: 20px 24px; border: 0; border-radius: var(--radius); color: var(--ink); box-shadow: 0 8px 32px rgb(0 0 0 / 0.25); }
 	dialog.card::backdrop { background: rgb(0 0 0 / 0.35); }
-	dialog.card .close { position: absolute; top: 12px; right: 12px; border: 0; background: none; font-size: 20px; line-height: 1; color: var(--ink-muted); cursor: pointer; }
-	dialog.card header { display: flex; flex-direction: column; gap: 6px; margin-right: 24px; padding: 16px 20px; border-radius: var(--radius); }
+	dialog.card .dialog-buttons { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; gap: 8px; }
+	dialog.card .close { border: 0; background: none; font-size: 20px; line-height: 1; color: var(--ink-muted); cursor: pointer; }
+	dialog.card .edit, dialog.card .edit-notice button, .card-editor button { padding: 3px 10px; border: 1px solid var(--hairline); border-radius: 6px; background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
+	.card-editor .save { border-color: var(--ink); background: var(--ink); color: #fff; }
+	.card-editor .save:disabled { opacity: 0.4; cursor: not-allowed; }
+	dialog.card .edit-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 88px 12px 0; padding: 8px 12px; border-radius: 6px; background: hsl(40 100% 92%); font-size: 14px; }
+	.card-editor { display: flex; flex-direction: column; gap: 12px; margin-top: 32px; }
+	.card-editor label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 14px; }
+	.card-editor input, .card-editor textarea { padding: 6px 8px; border: 1px solid var(--hairline); border-radius: 6px; font: inherit; font-weight: 400; color: var(--ink); }
+	.card-editor textarea { min-height: 5lh; max-height: 50vh; field-sizing: content; resize: vertical; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+	.card-editor .problems { margin: 0; padding-left: 20px; color: var(--accent); font-size: 14px; }
+	.card-editor .actions { display: flex; gap: 8px; }
+	dialog.card header { display: flex; flex-direction: column; gap: 6px; margin-right: 88px; padding: 16px 20px; border-radius: var(--radius); }
 	dialog.card .type { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
 	dialog.card dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 16px 0; }
 	dialog.card dt { color: var(--ink-muted); }
@@ -239,10 +253,9 @@ ${BASE_STYLE}
 ${pageNav(MAP_PATH, 'Story map', version)}
 <h1>Story map</h1>
 ${visionStatement(vision)}
-${storyMap ? mapContent(storyMap, items, canUndo) : BLANK_MAP}
+${storyMap ? mapContent(storyMap, items, undoLabel) : BLANK_MAP}
 ${aboutFooter(`Story mapping comes from <a href="${PATTON_STORY_MAP}">Jeff Patton</a>. ${learnMore('story mapping', 'story-mapping')}`)}
 <p class="drop-hint" hidden></p>
-<dialog class="card" aria-label="Card"><button type="button" class="close" aria-label="Close">×</button><div class="card-content"></div></dialog>
 <script type="module" src="${CLIENT_SCRIPT_PATH}"></script>
 </body>
 </html>

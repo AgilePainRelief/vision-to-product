@@ -1,6 +1,6 @@
 # The story map
 
-`vision-to-product map` and the web app draw the cards as a story map. [The card format](card-format.md) says what a card holds. This page says what the map writes when you drag a card.
+`vision-to-product map` and the web app draw the cards as a story map. [The card format](card-format.md) says what a card holds. This page says what the map writes when you drag a card or edit it.
 
 ## Moving a card
 
@@ -20,8 +20,18 @@ A drag onto another row of the map changes a card's `type`, `parent` and `slice`
 - The map refuses a move that would leave another card invalid: an activity with steps cannot become a step, and a card with children cannot become a story.
 - When a card becomes the first step of an activity that has cards in its cells, the map creates a step titled "New step" and moves those cards into it.
 
+## Editing a card
+
+- **Edit** in the card dialog shows the card's title and each section in a text box. **Save** writes them to the card file.
+- Saving writes only the title line and the sections you changed. The other front matter and sections stay as they were.
+- **Save** stays off while the title breaks the [card format](card-format.md) or the Card section is empty. The editor lists what to fix.
+- An edit keeps the card's sections. It cannot add, remove or rename one.
+- When the card file changes while you edit it, the dialog says "This card changed on disk". **Load the new text** drops your text and shows the file. **Keep mine** keeps your text, and the next **Save** writes over the file.
+- The published map is read-only. It has no **Edit** button.
+
 ## Undo
 
-- **Undo last move**, or ⌘Z or Ctrl+Z, puts back every file the last move changed. It removes a "New step" the move created.
-- The map keeps every move made since it opened. It undoes them one at a time, the latest first.
-- The map refuses to undo a move when one of its files changed after the move.
+- The Undo button says what it undoes, for example "Undo move of Pay by card" or "Undo edit of Pay by card". ⌘Z or Ctrl+Z does the same while the card dialog is closed.
+- Undo puts back every file the last change wrote. It removes a "New step" a move created.
+- The map keeps every move and edit made since it opened. It undoes them one at a time, the latest first.
+- The map refuses to undo a change when one of its files changed after it.

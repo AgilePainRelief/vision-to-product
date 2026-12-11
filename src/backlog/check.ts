@@ -6,12 +6,12 @@ import {
 	SECTIONS,
 	idOf,
 	isPlainObject,
-	isPlainWords,
 	linkTarget,
 	readCards,
 	typeOf
 } from './cards.ts';
 import { type FileStore, fileName, joinPath } from './fileStore.ts';
+import { isPlainWords } from './plainWords.ts';
 import { type Layer, layerOf } from './itemTypes.ts';
 import { type SettingsLists, checkSettingsFile } from '../settings/checkSettings.ts';
 import { SETTINGS_FILE } from '../settings/settings.ts';

@@ -1,8 +1,11 @@
-// Browser half of the story map server: drag to move an item or change its layer, undo a move, open a card in a dialog, redraw on change.
+// Browser half of the story map server: drag to move an item, open and edit a card, undo a change, redraw on change.
 
+import { mount } from 'svelte';
 import { isExtraType, layerOf } from '../../backlog/itemTypes.ts';
+import { pageRedrawer } from '../../page/client/redraw.ts';
 import { MAP_PATH } from '../../page/tools.ts';
 import { MOVE_PATH, UNDO_PATH } from '../routes.ts';
+import CardDialog from './CardDialog.svelte';
 
 interface Move {
 	card: string;
@@ -24,49 +27,14 @@ let dropped = false;
 let highlighted: HTMLElement | null = null;
 const hintBox = document.querySelector<HTMLElement>('.drop-hint');
 
-const cardDialog = document.querySelector<HTMLDialogElement>('dialog.card');
-const cardContent = cardDialog?.querySelector<HTMLElement>('.card-content');
-const CARD_HASH = /^#card=(.+)$/;
-const REDRAWN_PARTS = ['.vision-statement', '.legend', '.map'];
-let latestRedraw = 0;
-
 const isDragging = (): boolean => dragged !== null && !dropped;
+const redrawMapParts = pageRedrawer(MAP_PATH, ['.vision-statement', '.legend', '.map'], isDragging);
+const cardDialog = mount(CardDialog, { target: document.body, props: { onsaved: redraw } });
 
 // Every drag ends with a redraw, so a change that arrives during one is not lost.
 new EventSource('/events').addEventListener('message', () => {
 	if (!isDragging()) void redraw();
 });
-
-async function showCardInHash(): Promise<void> {
-	if (!cardDialog || !cardContent) return;
-	const encodedId = CARD_HASH.exec(location.hash)?.[1];
-	if (!encodedId) return cardDialog.close();
-	const response = await fetch(`/card/${encodeURIComponent(decodeURIComponent(encodedId))}`);
-	if (response.ok) cardContent.innerHTML = await response.text();
-	else cardContent.textContent = await response.text();
-	if (!cardDialog.open) cardDialog.showModal();
-}
-
-function isOutside(box: DOMRect, event: MouseEvent): boolean {
-	return (
-		event.clientX < box.left ||
-		event.clientX > box.right ||
-		event.clientY < box.top ||
-		event.clientY > box.bottom
-	);
-}
-
-window.addEventListener('hashchange', () => void showCardInHash());
-cardDialog?.addEventListener('close', () => {
-	history.replaceState(null, '', location.pathname + location.search);
-});
-cardDialog?.querySelector('.close')?.addEventListener('click', () => cardDialog.close());
-cardDialog?.addEventListener('click', (event) => {
-	if (event.target === cardDialog && isOutside(cardDialog.getBoundingClientRect(), event)) {
-		cardDialog.close();
-	}
-});
-void showCardInHash();
 
 function elements(selector: string): HTMLElement[] {
 	return [...document.querySelectorAll<HTMLElement>(selector)];
@@ -200,7 +168,7 @@ document.addEventListener('drop', (event) => {
 	if (!target || target.refusal) return;
 	event.preventDefault();
 	dropped = true;
-	void moveItem(target.move);
+	void change(MOVE_PATH, target.move, 'The item did not move');
 });
 
 document.addEventListener('dragend', (event) => {
@@ -212,19 +180,7 @@ document.addEventListener('dragend', (event) => {
 });
 
 async function redraw(): Promise<void> {
-	latestRedraw += 1;
-	const thisRedraw = latestRedraw;
-	const response = await fetch(MAP_PATH);
-	if (!response.ok) return location.reload();
-	const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-	if (thisRedraw !== latestRedraw || isDragging()) return;
-	for (const selector of REDRAWN_PARTS) {
-		const shown = document.querySelector(selector);
-		const fresh = page.querySelector(selector);
-		if (!shown || !fresh) return location.reload();
-		shown.replaceWith(fresh);
-	}
-	if (cardDialog?.open) await showCardInHash();
+	if (await redrawMapParts()) await cardDialog.refresh();
 }
 
 async function change(path: string, body: unknown, failure: string): Promise<void> {
@@ -237,12 +193,8 @@ async function change(path: string, body: unknown, failure: string): Promise<voi
 	await redraw();
 }
 
-function moveItem(move: Move): Promise<void> {
-	return change(MOVE_PATH, move, 'The item did not move');
-}
-
-function undoMove(): Promise<void> {
-	return change(UNDO_PATH, {}, 'The move was not undone');
+function undoChange(): Promise<void> {
+	return change(UNDO_PATH, {}, 'The change was not undone');
 }
 
 function isUndoKey(event: KeyboardEvent): boolean {
@@ -251,11 +203,17 @@ function isUndoKey(event: KeyboardEvent): boolean {
 }
 
 document.addEventListener('click', (event) => {
-	if (event.target instanceof Element && event.target.closest('button.undo')) void undoMove();
+	if (event.target instanceof Element && event.target.closest('button.undo')) void undoChange();
 });
 
 document.addEventListener('keydown', (event) => {
-	if (!isUndoKey(event) || cardDialog?.open || !document.querySelector('button.undo')) return;
+	if (
+		!isUndoKey(event) ||
+		document.querySelector('dialog.card[open]') ||
+		!document.querySelector('button.undo')
+	) {
+		return;
+	}
 	if (
 		event.target instanceof Element &&
 		event.target.closest('input, textarea, [contenteditable]')
@@ -263,5 +221,5 @@ document.addEventListener('keydown', (event) => {
 		return;
 	}
 	event.preventDefault();
-	void undoMove();
+	void undoChange();
 });

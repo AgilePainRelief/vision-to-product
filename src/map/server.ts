@@ -1,5 +1,5 @@
 // Serves the story map and the vision page on localhost, and tells them when a file changes.
-// Dragging an item writes its type, parent, slice and rank; undo puts back the last move.
+// A drag writes an item's type, parent, slice and rank; an edit writes a card's title and sections.
 
 import { type FSWatcher, existsSync, readFileSync, watch } from 'node:fs';
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
@@ -7,9 +7,9 @@ import { dirname, join } from 'node:path';
 import { idOf, readCards } from '../backlog/cards.ts';
 import { diskFileStore } from '../backlog/diskFileStore.ts';
 import { LOCAL_MAP_HOST, LOCAL_MAP_PORT } from '../links.ts';
-import { moveHistory } from './moveHistory.ts';
-import { MoveRefused } from './planMove.ts';
-import { MOVE_PATH, UNDO_PATH } from './routes.ts';
+import { changeHistory } from './changeHistory.ts';
+import { ChangeRefused, statusOf } from './changeRefused.ts';
+import { CARD_PATH, EDIT_PATH, MOVE_PATH, UNDO_PATH } from './routes.ts';
 import {
 	BOARD_FILE,
 	createBoard,
@@ -18,19 +18,21 @@ import {
 	visionStatement
 } from '../vision/board.ts';
 import { isPhotoName, readBoxes } from '../vision/box.ts';
-import { renderVisionPage } from '../vision/renderVisionPage.ts';
-import { CARD_PATH, CLIENT_SCRIPT_PATH, renderPage } from './render.ts';
+import { VISION_SCRIPT_PATH, renderVisionPage } from '../vision/renderVisionPage.ts';
+import { CLIENT_SCRIPT_PATH, renderPage } from './render.ts';
 import { SIDEBAR_SCRIPT_PATH } from '../page/layout.ts';
 import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
-import { renderCard } from './renderCard.ts';
+import { cardView } from './cardView.ts';
 import { readStoryMap } from './storyMap.ts';
 import { VERSION } from '../version.ts';
 import { SETTINGS_FILE, readSettings, settingsPathOf, toSettings } from '../settings/settings.ts';
 
-const MAX_BODY_BYTES = 10_000;
+const MAX_BODY_BYTES = 1_000_000;
+const TOO_LARGE = 413;
 const CHANGE_DELAY_MS = 150;
 const CLIENT_SCRIPT = join(import.meta.dirname, 'client', 'mapClient.js');
 const SIDEBAR_SCRIPT = join(import.meta.dirname, '..', 'page', 'client', 'sidebar.js');
+const VISION_SCRIPT = join(import.meta.dirname, '..', 'vision', 'client', 'visionClient.js');
 const PHOTO_CONTENT_TYPES: Record<string, string> = {
 	png: 'image/png',
 	jpg: 'image/jpeg',
@@ -56,7 +58,7 @@ function readBody(request: IncomingMessage): Promise<string> {
 		let body = '';
 		request.on('data', (chunk: Buffer) => {
 			body += chunk.toString('utf8');
-			if (body.length > MAX_BODY_BYTES) reject(new MoveRefused('Request too large'));
+			if (body.length > MAX_BODY_BYTES) reject(new ChangeRefused('Request too large', TOO_LARGE));
 		});
 		request.on('end', () => resolve(body));
 		request.on('error', reject);
@@ -68,7 +70,7 @@ export function startMapServer(options: MapServerOptions): Server {
 	const allowedOrigins = [`http://${host}:${port}`, `http://localhost:${port}`];
 	const visionDir = visionDirOf(backlogDir);
 	const listeners = new Set<ServerResponse>();
-	const history = moveHistory(backlogDir, diskFileStore);
+	const history = changeHistory(backlogDir, diskFileStore);
 
 	let changeTimer: NodeJS.Timeout | undefined;
 	const announceChange = (): void => {
@@ -113,8 +115,12 @@ export function startMapServer(options: MapServerOptions): Server {
 			console.log(`${label}: ${written.join(', ') || 'nothing changed'}`);
 			send(response, 200, 'application/json', JSON.stringify({ written: written.length }));
 		} catch (error) {
-			const status = error instanceof MoveRefused || error instanceof SyntaxError ? 400 : 500;
-			send(response, status, 'text/plain', error instanceof Error ? error.message : String(error));
+			send(
+				response,
+				statusOf(error),
+				'text/plain',
+				error instanceof Error ? error.message : String(error)
+			);
 		}
 	}
 
@@ -130,7 +136,8 @@ export function startMapServer(options: MapServerOptions): Server {
 		const card = cards.find((candidate) => idOf(candidate.path) === id);
 		if (!card) return send(response, 404, 'text/plain', `No card "${id}"`);
 		const settings = toSettings(readSettings(backlogDir, diskFileStore));
-		send(response, 200, 'text/html', renderCard(card, cards, settings));
+		const view = cardView(card, cards, settings, diskFileStore.read(card.path));
+		send(response, 200, 'application/json', JSON.stringify(view));
 	}
 
 	function handlePage(response: ServerResponse): void {
@@ -138,8 +145,8 @@ export function startMapServer(options: MapServerOptions): Server {
 		watchSettings();
 		const { storyMap, items } = readStoryMap(backlogDir, diskFileStore);
 		const vision = visionStatement(readBoard(visionDir, diskFileStore));
-		const canUndo = history.canUndo();
-		send(response, 200, 'text/html', renderPage(storyMap, items, VERSION, { vision, canUndo }));
+		const undoLabel = history.undoLabel();
+		send(response, 200, 'text/html', renderPage(storyMap, items, VERSION, { vision, undoLabel }));
 	}
 
 	function handleCreateBoard(request: IncomingMessage, response: ServerResponse): void {
@@ -175,6 +182,10 @@ export function startMapServer(options: MapServerOptions): Server {
 				void handleChange(request, response, (body) => history.move(body), 'Moved');
 				return;
 			}
+			if (request.method === 'POST' && pathname === EDIT_PATH) {
+				void handleChange(request, response, (body) => history.edit(body), 'Edited');
+				return;
+			}
 			if (request.method === 'POST' && pathname === UNDO_PATH) {
 				void handleChange(request, response, () => history.undo(), 'Undone');
 				return;
@@ -193,6 +204,9 @@ export function startMapServer(options: MapServerOptions): Server {
 			}
 			if (pathname === SIDEBAR_SCRIPT_PATH) {
 				return send(response, 200, 'text/javascript', readFileSync(SIDEBAR_SCRIPT, 'utf8'));
+			}
+			if (pathname === VISION_SCRIPT_PATH) {
+				return send(response, 200, 'text/javascript', readFileSync(VISION_SCRIPT, 'utf8'));
 			}
 			if (pathname === '/events') return handleEvents(request, response);
 			if (pathname.startsWith(CARD_PATH)) {

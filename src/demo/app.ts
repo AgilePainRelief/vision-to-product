@@ -10,16 +10,15 @@ import {
 } from '../backlog/folderFileStore.ts';
 import { PRODUCT_DIR } from '../backlog/folderNames.ts';
 import { BRAVE_FOLDER_ACCESS_FLAG, LOCAL_MAP_URL } from '../links.ts';
-import { moveHistory } from '../map/moveHistory.ts';
 import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
-import { checkVision, createBoard } from '../vision/board.ts';
+import { checkVision } from '../vision/board.ts';
 import { isPhotoName } from '../vision/box.ts';
 import { SETTINGS_FILE } from '../settings/settings.ts';
 import {
 	BACKLOG_DIR,
 	type Site,
 	VISION_DIR,
-	historyHost,
+	editableHost,
 	serveFromMemory,
 	showSource,
 	showStoryMap,
@@ -149,22 +148,20 @@ const readProduct = (product: FileSystemDirectoryHandle) =>
 
 async function photoUrls(
 	product: FileSystemDirectoryHandle,
-	files: Map<string, string>
+	store: FolderFileStore,
+	known: Record<string, string> = {}
 ): Promise<Record<string, string>> {
-	const prefix = `${VISION_DIR}/`;
-	const names = [...files.keys()]
-		.filter((path) => path.startsWith(prefix))
-		.map((path) => path.slice(prefix.length))
-		.filter(isPhotoName);
-	if (names.length === 0) return {};
+	const names = store.exists(VISION_DIR) ? store.listFilesUnder(VISION_DIR) : [];
+	const newNames = names.filter((name) => isPhotoName(name) && !(name in known));
+	if (newNames.length === 0) return known;
 	const vision = await product.getDirectoryHandle(VISION_DIR);
 	const entries = await Promise.all(
-		names.map(async (name) => {
+		newNames.map(async (name) => {
 			const file = await (await vision.getFileHandle(name)).getFile();
 			return [name, URL.createObjectURL(file)] as const;
 		})
 	);
-	return Object.fromEntries(entries);
+	return { ...known, ...Object.fromEntries(entries) };
 }
 
 async function openFolder(folder: FileSystemDirectoryHandle): Promise<void> {
@@ -178,12 +175,15 @@ async function openFolder(folder: FileSystemDirectoryHandle): Promise<void> {
 	const site: Site = {
 		files: store,
 		pageHrefs: { [MAP_PATH]: '?', [VISION_PATH]: `?${VISION_QUERY}` },
-		photoUrls: await photoUrls(folder, files)
+		photoUrls: await photoUrls(folder, store)
 	};
-	let showChange = (): void => location.reload();
+	let showChange: () => void | Promise<void> = () => location.reload();
 	try {
-		if (new URLSearchParams(location.search).has(VISION_QUERY)) showAppVisionPage(site, store);
-		else showChange = showAppStoryMap(site, store);
+		if (new URLSearchParams(location.search).has(VISION_QUERY)) {
+			showChange = showAppVisionPage(site, folder, store);
+		} else {
+			showChange = showAppStoryMap(site, store);
+		}
 	} catch (error) {
 		showOpenButtons(folder, `The story map cannot be drawn: ${errorText(error)}`);
 	}
@@ -195,18 +195,27 @@ function showAppStoryMap(site: Site, store: FolderFileStore): () => void {
 	showStoryMap(site);
 	const redrawMap = serveFromMemory(
 		site,
-		historyHost(moveHistory(BACKLOG_DIR, store), () => store.saved())
+		editableHost(store, () => store.saved())
 	);
 	void import('../map/client/mapClient.ts');
 	return redrawMap;
 }
 
-function showAppVisionPage(site: Site, store: FolderFileStore): void {
+function showAppVisionPage(
+	site: Site,
+	folder: FileSystemDirectoryHandle,
+	store: FolderFileStore
+): () => Promise<void> {
 	showVisionPage(site);
-	document.querySelector('.create-board')?.addEventListener('click', () => {
-		createBoard(VISION_DIR, store);
-		void store.saved().then(() => location.reload());
-	});
+	const redrawVision = serveFromMemory(
+		site,
+		editableHost(store, () => store.saved())
+	);
+	void import('../vision/client/visionClient.ts');
+	return async () => {
+		site.photoUrls = await photoUrls(folder, store, site.photoUrls);
+		redrawVision();
+	};
 }
 
 const NOTICE_STYLE = `
@@ -250,7 +259,7 @@ function showProduct(folder: FileSystemDirectoryHandle, store: FolderFileStore):
 function showFileChanges(
 	product: FileSystemDirectoryHandle,
 	store: FolderFileStore,
-	showChange: () => void
+	showChange: () => void | Promise<void>
 ): void {
 	const check = async () => {
 		if (!store.isSaving()) {
@@ -258,7 +267,7 @@ function showFileChanges(
 				const onDisk = await readProduct(product);
 				if (!store.isSaving() && store.replaceFiles(onDisk)) {
 					showCheck(product, store);
-					showChange();
+					await showChange();
 				}
 			} catch (error) {
 				return showNotice(element('span', `The folder cannot be read now: ${errorText(error)}`));

@@ -2,5 +2,5 @@
 	"extends": "./tsconfig.json",
 	"compilerOptions": { "declaration": true, "rootDir": "src", "outDir": "dist" },
 	"include": ["src"],
-	"exclude": ["src/map/client", "src/page/client", "src/demo", "src/site"]
+	"exclude": ["src/map/client", "src/page/client", "src/vision/client", "src/demo", "src/site"]
 }

@@ -9,12 +9,6 @@ export const PROPERTY_ORDER = ['title', 'type', 'parent', 'slice', 'rank', 'stat
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
 const SECTION_HEADING = /^## (.+)$/gm;
 const LINK = /^\[\[([^[\]|#]+)\]\]$/;
-// Plain words only, so Obsidian's YAML writer and Prettier cannot disagree on quoting.
-const UNQUOTED_VALUE = /^[A-Za-z0-9][^:#"'`]*$/;
-
-export function isPlainWords(value: unknown): boolean {
-	return typeof value === 'string' && UNQUOTED_VALUE.test(value);
-}
 
 export interface Section {
 	name: string;
@@ -131,7 +125,7 @@ function withProperty(frontMatter: string, key: string, value: string | number |
 	if (line.test(frontMatter)) {
 		return value === null
 			? frontMatter.replace(new RegExp(`^${key}: .*\\n?`, 'm'), '').replace(/\n$/, '')
-			: frontMatter.replace(line, `${key}: ${value}`);
+			: frontMatter.replace(line, () => `${key}: ${value}`);
 	}
 	if (value === null) return frontMatter;
 	const lines = frontMatter.split('\n');
@@ -153,6 +147,38 @@ export function writeProperties(path: string, changes: PropertyChanges, files: F
 		frontMatter = withProperty(frontMatter, key, written);
 	}
 	files.write(path, `---\n${frontMatter}\n---\n${match[2] ?? ''}`);
+}
+
+function sectionBody(text: string, isLast: boolean): string {
+	const trimmed = text.trim();
+	const gap = isLast ? '\n' : '\n\n';
+	return trimmed ? `\n\n${trimmed}${gap}` : gap;
+}
+
+function withSectionTexts(body: string, sections: Section[]): string {
+	const headings = [...body.matchAll(SECTION_HEADING)];
+	let written = '';
+	let copiedTo = 0;
+	headings.forEach((heading, position) => {
+		const start = heading.index + heading[0].length;
+		const end = headings[position + 1]?.index ?? body.length;
+		const text = sections[position]?.text ?? '';
+		if (body.slice(start, end).trim() === text.trim()) return;
+		written += body.slice(copiedTo, start) + sectionBody(text, position === headings.length - 1);
+		copiedTo = end;
+	});
+	return written + body.slice(copiedTo);
+}
+
+// Changes only the title line and the sections whose text changed, so the rest stays byte for byte.
+export function withTitleAndSections(text: string, title: string, sections: Section[]): string {
+	const match = FRONT_MATTER.exec(text);
+	if (!match) throw new Error('The card has no front matter');
+	const oldFrontMatter = match[1] ?? '';
+	const oldTitle: unknown = (parse(oldFrontMatter) as Record<string, unknown> | null)?.title;
+	const frontMatter =
+		oldTitle === title ? oldFrontMatter : withProperty(oldFrontMatter, 'title', title);
+	return `---\n${frontMatter}\n---\n${withSectionTexts(match[2] ?? '', sections)}`;
 }
 
 export function isPlainObject(value: unknown): value is Record<string, unknown> {

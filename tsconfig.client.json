@@ -4,12 +4,12 @@
 		"lib": ["ES2023", "DOM", "DOM.Iterable"],
 		"module": "ESNext",
 		"moduleResolution": "Bundler",
-		"types": [],
+		"types": ["svelte"],
 		"strict": true,
 		"noUncheckedIndexedAccess": true,
 		"allowImportingTsExtensions": true,
 		"noEmit": true,
 		"skipLibCheck": true
 	},
-	"include": ["src/map/client", "src/page/client"]
+	"include": ["src/map/client", "src/page/client", "src/vision/client"]
 }
