@@ -23,10 +23,10 @@ The file format is in `docs/vision-format.md` of the Vision to Product repositor
 ## Workflow
 
 1. **Gather what is already known.**
-   Ask for the context the user already holds: customer interviews, an empathy map, personas, the backlog. Read `product/vision/board.md` and the backlog if they exist.
+   Ask for the context the user already holds: notes from talks with users, anything already written about them, the backlog. Read `product/vision/board.md` and the backlog if they exist.
 
 2. **Work through the boxes in order, one box at a time.**
-   For each box, first ask Pichler's questions listed under it in [Boxes](#boxes), word for word and one at a time. Where the answers leave a gap, ask follow-up questions from the box's notes. Then offer two or three drafts built from the user's own words. Each draft has a different emphasis; say in one line what each one puts first and what it gives up. The drafts are material to choose from and rewrite, not answers.
+   For each box, first ask the questions listed under it in [Boxes](#boxes), word for word and one at a time. Where the answers leave a gap, ask follow-up questions from the box's notes. Then offer two or three drafts built from the user's own words. Each draft has a different emphasis; say in one line what each one puts first and what it gives up. The drafts are material to choose from and rewrite, not answers.
 
 3. **Write a box only when the user agrees.**
    Write the agreed wording into `product/vision/board.md` exactly as agreed. What the user cannot settle yet goes in the box as a line starting "Open:", to test later. A box is done when it holds agreed wording or an "Open:" line.
@@ -36,42 +36,46 @@ The file format is in `docs/vision-format.md` of the Vision to Product repositor
 
 ## Boxes
 
-Each box lists Pichler's questions from his Product Vision Board template, then notes for the follow-up questions and the drafts.
+Each box lists the questions to ask, then notes for the follow-up questions and the drafts. The questions adapt Pichler's Product Vision Board template into plain words, without business jargon.
+
+Write the Vision as a short statement. In the other boxes, prefer bullet points to organise the text: one item, group or goal per bullet. Keep each box to a few bullets. When a box seems to need a `###` subheading, it probably holds too much: ask the user which items matter most, and cut or merge the rest.
 
 ### Vision
 
 1. "What is the reason for creating the product?"
 2. "What positive change should it create?"
 
-The vision describes the change, not the product. Push for a short why. Check that every target group would recognise itself in it.
+When the reason is about money or the company, keep it for Business Goals and ask again about the change for people. The vision describes the change, not the product. Push for a short why. Check that every target group would recognise itself in it.
 
 ### Target Group
 
-1. "Which market or market segment does the product address?"
-2. "Who are the target customers and users?"
+1. "Who will use the product?"
+2. "Does someone else choose it or pay for it? Who?"
+
+When it helps to describe the wider group, ask it as a separate follow-up: "What do these people have in common, such as a job, an industry or a situation?" Do not use the words "market" or "segment".
 
 Separate the people who use the product directly from the people it serves through them, such as stakeholders a Product Owner reports to. Give each target group the name the user already uses for it.
 
 ### Needs
 
-1. "What problem does the product solve or which benefit does it offer?"
+1. "What problem does the product solve for these people?"
 
-When there are several needs, ask which matters most, and put it first. When one group's needs include another's, write them as layers: what everyone needs, then what some groups need on top.
+Ask what benefit it brings only as a follow-up. When there are several needs, ask which matters most, and put it first. When one group's needs include another's, write them as layers: what everyone needs, then what some groups need on top.
 
 ### Product
 
-1. "What product is it?"
-2. "What are its three to five stand-out features that set it apart from competing offering?"
-3. "Is it feasible to develop the product?"
+1. "In one sentence, what is the product?"
+2. "What can it do that other options cannot?"
+3. "What could stop you from building it?"
 
 Ask the user to choose the single feature that makes the product stand out most, then list the other features under it.
 
 ### Business Goals
 
-1. "How will the product benefit the company that develops and provides it?"
-2. "What are the desired business benefits?"
+1. "What do you, or your organisation, get from the product?"
+2. "How will you know it is working?"
 
-When there are several goals, ask which matters most, and put it first. Each goal needs a signal the user can watch, so ask how they will know it is working.
+When there are several goals, ask which matters most, and put it first. Each goal needs a signal the user can watch.
 
 ## Conversational Style
 
@@ -88,4 +92,4 @@ When there are several goals, ask which matters most, and put it first. Each goa
 
 ## Attribution
 
-The Product Vision Board is Roman Pichler's, published under CC BY-SA: <https://www.romanpichler.com/blog/the-product-vision-board/>. The questions in [Boxes](#boxes) are quoted from his Product Vision Board template, version 01/2023, licensed under CC BY-SA 4.0. Learn more about product vision at Agile Pain Relief: <https://agilepainrelief.com/glossary/vision/>.
+The Product Vision Board is Roman Pichler's, published under CC BY-SA: <https://www.romanpichler.com/blog/the-product-vision-board/>. The questions in [Boxes](#boxes) are adapted from his Product Vision Board template, version 01/2023, licensed under CC BY-SA 4.0. They put his questions in plain words. Learn more about product vision at Agile Pain Relief: <https://agilepainrelief.com/glossary/vision/>.

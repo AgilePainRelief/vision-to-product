@@ -16,7 +16,7 @@ import { fileName, joinPath } from '../backlog/fileStore.ts';
 import { BOARD_FILE, BOARD_TEMPLATE, type Board, type Box, boxesOf } from './board.ts';
 import { CHOSEN_BOX_FILE, type ProductBox } from './box.ts';
 
-const CREDIT = `The board follows Roman Pichler's <a href="${PICHLER_BOARD}">Product Vision Board</a>. The questions in the empty boxes are his, under <a href="${CC_BY_SA_4}">CC BY-SA 4.0</a>. The product box comes from Luke Hohmann's <a href="${INNOVATION_GAMES}">Innovation Games</a>. ${learnMore('product vision', 'vision')}`;
+const CREDIT = `The board follows Roman Pichler's <a href="${PICHLER_BOARD}">Product Vision Board</a>. The questions in the empty boxes adapt his, under <a href="${CC_BY_SA_4}">CC BY-SA 4.0</a>. The product box comes from Luke Hohmann's <a href="${INNOVATION_GAMES}">Innovation Games</a>. ${learnMore('product vision', 'vision')}`;
 const PAGE_TITLE = 'Product vision';
 export const VISION_SCRIPT_PATH = '/vision.js';
 const ADD_PHOTO = '<div class="frame"><p class="prompt">Add a photo of your box</p></div>';

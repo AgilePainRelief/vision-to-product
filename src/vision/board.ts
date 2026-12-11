@@ -10,7 +10,7 @@ const TITLE = /^# (.+)$/m;
 const TITLE_LINE = /^# .+\n*/m;
 const FIRST_SECTION = /^## /m;
 
-// Prompts quote Roman Pichler's Product Vision Board template (01/2023), CC BY-SA 4.0.
+// Prompts adapt Roman Pichler's Product Vision Board template (01/2023), CC BY-SA 4.0.
 export const BOARD_BOXES = [
 	{
 		name: 'Vision',
@@ -18,22 +18,21 @@ export const BOARD_BOXES = [
 	},
 	{
 		name: 'Target Group',
-		prompt:
-			'Which market or market segment does the product address? Who are the target customers and users?'
+		prompt: 'Who will use the product? Does someone else choose it or pay for it?'
 	},
 	{
 		name: 'Needs',
-		prompt: 'What problem does the product solve or which benefit does it offer?'
+		prompt: 'What problem does the product solve for these people?'
 	},
 	{
 		name: 'Product',
 		prompt:
-			'What product is it? What are its three to five stand-out features that set it apart from competing offering? Is it feasible to develop the product?'
+			'In one sentence, what is the product? What can it do that other options cannot? What could stop you from building it?'
 	},
 	{
 		name: 'Business Goals',
 		prompt:
-			'How will the product benefit the company that develops and provides it? What are the desired business benefits?'
+			'What do you, or your organisation, get from the product? How will you know it is working?'
 	}
 ] as const;
 

@@ -64,7 +64,7 @@ Start your agent in your project folder, and type:
 
 If you have a product backlog, tell the agent where it is. The agent uses it for its drafts.
 
-The agent asks about the five boxes of the board, one at a time: Vision, Target Group, Needs, Product and Business Goals. For each box, it first asks Roman Pichler's questions for that box. Then it offers two or three drafts in your words. When you agree on a box, the agent writes it to `product/vision/board.md` in your project folder.
+The agent asks about the five boxes of the board, one at a time: Vision, Target Group, Needs, Product and Business Goals. For each box, it first asks plain-language questions adapted from Roman Pichler's board. Then it offers two or three drafts in your words. When you agree on a box, the agent writes it to `product/vision/board.md` in your project folder.
 
 ## 4. See your product vision
 
