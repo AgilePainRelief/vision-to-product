@@ -1,27 +1,41 @@
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
-import CardEditor from '../src/map/client/CardEditor.svelte';
+import TextEditor from '../src/page/client/TextEditor.svelte';
+import { editProblems } from '../src/map/cardEdit.ts';
 
-function shown(title: string, card: string): string {
+function shown(title: string, card: string, placeholders: Record<string, string> = {}): string {
 	const sections = [
 		{ name: 'Card', text: card },
 		{ name: 'Conversation', text: 'Stripe.' }
 	];
-	const props = { title, sections, onsave: () => undefined, oncancel: () => undefined };
-	const { body } = render(CardEditor, { props });
+	const props = {
+		title,
+		sections,
+		problemsOf: editProblems,
+		placeholders,
+		onsave: () => undefined,
+		oncancel: () => undefined
+	};
+	const { body } = render(TextEditor, { props });
 	return body.replaceAll(/<!--.*?-->/g, '').replaceAll(/>\s+</g, '><');
 }
 
-describe('CardEditor', () => {
+describe('TextEditor', () => {
 	it('shows the title and one text box per section', () => {
 		const html = shown('Pay by card', 'Pay by card.');
 		expect(html).toContain('<label>Title <input value="Pay by card"/></label>');
-		expect(html).toContain('<label>Conversation <textarea rows="4">Stripe.</textarea></label>');
+		expect(html).toContain('Conversation <textarea rows="4">Stripe.</textarea></label>');
 		expect(html).not.toContain('class="problems"');
 		expect(html).toContain('<button type="submit" class="save">Save</button>');
 	});
 
-	it('lists the problems and turns off Save while the card breaks the format', () => {
+	it('shows a section prompt in its empty text box', () => {
+		expect(shown('Pay by card', '', { Card: 'What is it?' })).toContain(
+			'<textarea rows="4" placeholder="What is it?"></textarea>'
+		);
+	});
+
+	it('lists the problems and turns off Save while the text breaks the format', () => {
 		const html = shown('Pay: by card', '');
 		expect(html).toContain('<li>Card must not be empty.</li>');
 		expect(html).toContain('<li>The title must start with a letter or digit');

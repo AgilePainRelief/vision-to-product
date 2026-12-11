@@ -8,7 +8,7 @@ export default tseslint.config(
 	tseslint.configs.strict,
 	svelte.configs.recommended,
 	{
-		files: ['**/*.svelte'],
+		files: ['**/*.svelte', '**/*.svelte.ts'],
 		languageOptions: { parserOptions: { parser: tseslint.parser } },
 		// svelte-check finds undefined names with TypeScript.
 		rules: { 'no-undef': 'off' }

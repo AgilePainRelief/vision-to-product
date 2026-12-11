@@ -2,9 +2,10 @@
 
 import { mount } from 'svelte';
 import { isExtraType, layerOf } from '../../backlog/itemTypes.ts';
+import { postChange, undoOnRequest } from '../../page/client/changes.ts';
 import { pageRedrawer } from '../../page/client/redraw.ts';
 import { MAP_PATH } from '../../page/tools.ts';
-import { MOVE_PATH, UNDO_PATH } from '../routes.ts';
+import { MOVE_PATH } from '../routes.ts';
 import CardDialog from './CardDialog.svelte';
 
 interface Move {
@@ -168,7 +169,7 @@ document.addEventListener('drop', (event) => {
 	if (!target || target.refusal) return;
 	event.preventDefault();
 	dropped = true;
-	void change(MOVE_PATH, target.move, 'The item did not move');
+	void postChange(MOVE_PATH, target.move, 'The item did not move').then(redraw);
 });
 
 document.addEventListener('dragend', (event) => {
@@ -183,43 +184,4 @@ async function redraw(): Promise<void> {
 	if (await redrawMapParts()) await cardDialog.refresh();
 }
 
-async function change(path: string, body: unknown, failure: string): Promise<void> {
-	const response = await fetch(path, {
-		method: 'POST',
-		headers: { 'content-type': 'application/json' },
-		body: JSON.stringify(body)
-	});
-	if (!response.ok) alert(`${failure}: ${await response.text()}`);
-	await redraw();
-}
-
-function undoChange(): Promise<void> {
-	return change(UNDO_PATH, {}, 'The change was not undone');
-}
-
-function isUndoKey(event: KeyboardEvent): boolean {
-	const isCommand = event.metaKey || event.ctrlKey;
-	return isCommand && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'z';
-}
-
-document.addEventListener('click', (event) => {
-	if (event.target instanceof Element && event.target.closest('button.undo')) void undoChange();
-});
-
-document.addEventListener('keydown', (event) => {
-	if (
-		!isUndoKey(event) ||
-		document.querySelector('dialog.card[open]') ||
-		!document.querySelector('button.undo')
-	) {
-		return;
-	}
-	if (
-		event.target instanceof Element &&
-		event.target.closest('input, textarea, [contenteditable]')
-	) {
-		return;
-	}
-	event.preventDefault();
-	void undoChange();
-});
+undoOnRequest(redraw);

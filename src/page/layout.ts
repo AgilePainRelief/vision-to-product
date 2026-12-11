@@ -49,7 +49,28 @@ export const BASE_STYLE = `	:root {
 	.breadcrumb [aria-current] { color: var(--ink); font-weight: 600; }
 	.about { max-width: 72rem; margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--hairline); color: var(--ink-muted); }
 	.about a { color: var(--accent); }
+	.undo, .edit, .edit-notice button, .text-editor button { padding: 3px 10px; border: 1px solid var(--hairline); border-radius: 6px; background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
+	.edit { display: inline-flex; align-items: center; gap: 6px; }
+	.undo:hover, .undo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+	dialog.modal { width: min(42rem, calc(100vw - 64px)); max-height: calc(100vh - 64px); box-sizing: border-box; padding: 20px 24px; border: 0; border-radius: var(--radius); color: var(--ink); box-shadow: 0 8px 32px rgb(0 0 0 / 0.25); }
+	dialog.modal::backdrop { background: rgb(0 0 0 / 0.35); }
+	dialog.modal .dialog-buttons { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; gap: 8px; }
+	dialog.modal .close { border: 0; background: none; font-size: 20px; line-height: 1; color: var(--ink-muted); cursor: pointer; }
+	.edit-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 88px 12px 0; padding: 8px 12px; border-radius: 6px; background: hsl(40 100% 92%); font-size: 14px; }
+	.text-editor { display: flex; flex-direction: column; gap: 12px; margin-top: 32px; }
+	.text-editor label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 14px; }
+	.text-editor input, .text-editor textarea { padding: 6px 8px; border: 1px solid var(--hairline); border-radius: 6px; font: inherit; font-weight: 400; color: var(--ink); }
+	.text-editor textarea { min-height: 5lh; max-height: 50vh; field-sizing: content; resize: vertical; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+	.text-editor .problems { margin: 0; padding-left: 20px; color: var(--accent); font-size: 14px; }
+	.text-editor .actions { position: sticky; bottom: -20px; display: flex; justify-content: flex-end; gap: 8px; margin: 0 -24px -20px; padding: 12px 24px 20px; border-top: 1px solid var(--hairline); background: #fff; }
+	.text-editor .save { border-color: var(--ink); background: var(--ink); color: #fff; }
+	.text-editor .save:disabled { opacity: 0.4; cursor: not-allowed; }
 `;
+
+export function undoButton(label: string): string {
+	const text = escapeHtml(label);
+	return `<button type="button" class="undo" title="${text} (⌘Z or Ctrl+Z)">${text}</button>`;
+}
 
 export function escapeHtml(text: unknown): string {
 	return String(text)

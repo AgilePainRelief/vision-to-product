@@ -9,10 +9,18 @@ import { diskFileStore } from '../backlog/diskFileStore.ts';
 import { LOCAL_MAP_HOST, LOCAL_MAP_PORT } from '../links.ts';
 import { changeHistory } from './changeHistory.ts';
 import { ChangeRefused, statusOf } from './changeRefused.ts';
-import { CARD_PATH, EDIT_PATH, MOVE_PATH, UNDO_PATH } from './routes.ts';
+import {
+	BOARD_PATH,
+	CARD_PATH,
+	EDIT_BOARD_PATH,
+	EDIT_CARD_PATH,
+	MOVE_PATH,
+	UNDO_PATH
+} from './routes.ts';
 import {
 	BOARD_FILE,
 	createBoard,
+	boardForEditing,
 	readBoard,
 	visionDirOf,
 	visionStatement
@@ -160,7 +168,20 @@ export function startMapServer(options: MapServerOptions): Server {
 	function handleVision(response: ServerResponse): void {
 		const board = readBoard(visionDir, diskFileStore);
 		const boxes = readBoxes(visionDir, diskFileStore);
-		send(response, 200, 'text/html', renderVisionPage(board, boxes, visionDir, VERSION));
+		const undoLabel = history.undoLabel();
+		send(
+			response,
+			200,
+			'text/html',
+			renderVisionPage(board, boxes, visionDir, VERSION, { undoLabel })
+		);
+	}
+
+	function handleBoard(response: ServerResponse): void {
+		const board = readBoard(visionDir, diskFileStore);
+		if (!board) return send(response, 404, 'text/plain', 'There is no vision board');
+		const view = boardForEditing(board, diskFileStore.read(board.path));
+		send(response, 200, 'application/json', JSON.stringify(view));
 	}
 
 	function handlePhoto(response: ServerResponse, name: string): void {
@@ -182,8 +203,12 @@ export function startMapServer(options: MapServerOptions): Server {
 				void handleChange(request, response, (body) => history.move(body), 'Moved');
 				return;
 			}
-			if (request.method === 'POST' && pathname === EDIT_PATH) {
-				void handleChange(request, response, (body) => history.edit(body), 'Edited');
+			if (request.method === 'POST' && pathname === EDIT_CARD_PATH) {
+				void handleChange(request, response, (body) => history.editCard(body), 'Edited');
+				return;
+			}
+			if (request.method === 'POST' && pathname === EDIT_BOARD_PATH) {
+				void handleChange(request, response, (body) => history.editBoard(body), 'Edited');
 				return;
 			}
 			if (request.method === 'POST' && pathname === UNDO_PATH) {
@@ -209,6 +234,7 @@ export function startMapServer(options: MapServerOptions): Server {
 				return send(response, 200, 'text/javascript', readFileSync(VISION_SCRIPT, 'utf8'));
 			}
 			if (pathname === '/events') return handleEvents(request, response);
+			if (pathname === BOARD_PATH) return handleBoard(response);
 			if (pathname.startsWith(CARD_PATH)) {
 				return handleCard(response, decodeURIComponent(pathname.slice(CARD_PATH.length)));
 			}

@@ -1,9 +1,17 @@
 import { type Section, idOf, readCards, withTitleAndSections } from '../backlog/cards.ts';
 import type { FileChange, FileStore } from '../backlog/fileStore.ts';
+import { type TextEdit, sectionProblems } from '../page/textEdit.ts';
+import { readBoard, withBoardText } from '../vision/board.ts';
 import { type CardEdit, editProblems } from './cardEdit.ts';
 import { CONFLICT, ChangeRefused } from './changeRefused.ts';
 
 const NOT_FOUND = 404;
+export const BOARD_TITLE = 'the vision board';
+
+export interface Edited {
+	title: string;
+	changes: FileChange[];
+}
 
 function isSection(value: unknown): value is Section {
 	if (typeof value !== 'object' || value === null) return false;
@@ -11,40 +19,65 @@ function isSection(value: unknown): value is Section {
 	return typeof name === 'string' && typeof text === 'string';
 }
 
-export function parseEdit(body: unknown): CardEdit {
+function parseTextEdit(body: unknown): TextEdit {
 	if (typeof body !== 'object' || body === null)
 		throw new ChangeRefused('An edit must be an object');
-	const { card, before, title, sections } = body as Record<string, unknown>;
+	const { before, title, sections } = body as Record<string, unknown>;
 	const isEdit =
-		typeof card === 'string' &&
 		typeof before === 'string' &&
 		typeof title === 'string' &&
 		Array.isArray(sections) &&
 		sections.every(isSection);
-	if (!isEdit)
-		throw new ChangeRefused('An edit needs a card, its text before, a title and sections');
-	return { card, before, title: title.trim(), sections };
+	if (!isEdit) throw new ChangeRefused('An edit needs the text before, a title and sections');
+	return { before, title: title.trim(), sections };
 }
 
-export function applyEdit(
-	backlogDir: string,
+export function parseCardEdit(body: unknown): CardEdit {
+	const edit = parseTextEdit(body);
+	const { card } = body as Record<string, unknown>;
+	if (typeof card !== 'string') throw new ChangeRefused('An edit to a card needs the card');
+	return { ...edit, card };
+}
+
+function writeEdit(
 	files: FileStore,
-	body: unknown
-): { title: string; changes: FileChange[] } {
-	const edit = parseEdit(body);
-	const card = readCards(backlogDir, files).find((candidate) => idOf(candidate.path) === edit.card);
-	if (!card) throw new ChangeRefused(`No card "${edit.card}"`, NOT_FOUND);
-	const before = files.read(card.path);
+	path: string,
+	edit: TextEdit,
+	problems: string[],
+	sectionsNow: Section[],
+	withEdit: (text: string) => string
+): FileChange[] {
+	const before = files.read(path);
 	if (before !== edit.before)
-		throw new ChangeRefused('This card changed after you opened it', CONFLICT);
-	const problems = editProblems(edit);
+		throw new ChangeRefused('The file changed after you opened it', CONFLICT);
 	if (problems.length > 0) throw new ChangeRefused(problems.join(' '));
 	const sectionNames = (sections: Section[]) => sections.map(({ name }) => name).join('\n');
-	if (sectionNames(edit.sections) !== sectionNames(card.sections)) {
-		throw new ChangeRefused('An edit keeps the sections the card has');
+	if (sectionNames(edit.sections) !== sectionNames(sectionsNow)) {
+		throw new ChangeRefused('An edit keeps the sections the file has');
 	}
-	const after = withTitleAndSections(before, edit.title, edit.sections);
-	if (after === before) return { title: edit.title, changes: [] };
-	files.write(card.path, after);
-	return { title: edit.title, changes: [{ path: card.path, before, after }] };
+	const after = withEdit(before);
+	if (after === before) return [];
+	files.write(path, after);
+	return [{ path, before, after }];
+}
+
+export function applyCardEdit(backlogDir: string, files: FileStore, body: unknown): Edited {
+	const edit = parseCardEdit(body);
+	const card = readCards(backlogDir, files).find((candidate) => idOf(candidate.path) === edit.card);
+	if (!card) throw new ChangeRefused(`No card "${edit.card}"`, NOT_FOUND);
+	const changes = writeEdit(files, card.path, edit, editProblems(edit), card.sections, (text) =>
+		withTitleAndSections(text, edit.title, edit.sections)
+	);
+	return { title: edit.title, changes };
+}
+
+export function applyBoardEdit(visionDir: string, files: FileStore, body: unknown): Edited {
+	const edit = parseTextEdit(body);
+	const board = readBoard(visionDir, files);
+	if (!board) throw new ChangeRefused('There is no vision board', NOT_FOUND);
+	const problems = sectionProblems(edit.sections);
+	const changes = writeEdit(files, board.path, edit, problems, board.sections, (text) =>
+		withBoardText(text, edit.title, edit.sections)
+	);
+	return { title: BOARD_TITLE, changes };
 }

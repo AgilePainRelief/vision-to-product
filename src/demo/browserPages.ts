@@ -6,13 +6,21 @@ import { BACKLOG_DIR_NAME } from '../backlog/folderNames.ts';
 import { changeHistory } from '../map/changeHistory.ts';
 import { statusOf } from '../map/changeRefused.ts';
 import { renderPage } from '../map/render.ts';
-import { CARD_PATH, EDIT_PATH, MOVE_PATH, UNDO_PATH } from '../map/routes.ts';
+import {
+	BOARD_PATH,
+	CARD_PATH,
+	EDIT_BOARD_PATH,
+	EDIT_CARD_PATH,
+	MOVE_PATH,
+	UNDO_PATH
+} from '../map/routes.ts';
 import { startSidebar } from '../page/client/sidebar.ts';
 import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import { cardView } from '../map/cardView.ts';
 import { readStoryMap } from '../map/storyMap.ts';
 import {
 	BOARD_FILE,
+	boardForEditing,
 	createBoard,
 	readBoard,
 	visionDirOf,
@@ -34,7 +42,8 @@ export interface Site {
 
 export interface PageHost {
 	move(body: string): Response | Promise<Response>;
-	edit(body: string): Response | Promise<Response>;
+	editCard(body: string): Response | Promise<Response>;
+	editBoard(body: string): Response | Promise<Response>;
 	undo(): Response | Promise<Response>;
 	undoLabel(): string | null;
 	createBoard(): Response | Promise<Response>;
@@ -116,6 +125,12 @@ function cardResponse(id: string, files: FileStore): Response {
 	return Response.json(cardView(card, cards, settings, files.read(card.path)));
 }
 
+function boardResponse(files: FileStore): Response {
+	const board = readBoard(VISION_DIR, files);
+	if (!board) return new Response('There is no vision board', { status: 404 });
+	return Response.json(boardForEditing(board, files.read(board.path)));
+}
+
 export function editableHost(files: FileStore, saved: () => void | Promise<void>): PageHost {
 	const history = changeHistory(BACKLOG_DIR, files);
 	const respond = async (change: () => string[]): Promise<Response> => {
@@ -130,7 +145,8 @@ export function editableHost(files: FileStore, saved: () => void | Promise<void>
 	};
 	return {
 		move: (body) => respond(() => history.move(JSON.parse(body))),
-		edit: (body) => respond(() => history.edit(JSON.parse(body))),
+		editCard: (body) => respond(() => history.editCard(JSON.parse(body))),
+		editBoard: (body) => respond(() => history.editBoard(JSON.parse(body))),
 		undo: () => respond(() => history.undo()),
 		undoLabel: () => history.undoLabel(),
 		createBoard: () =>
@@ -147,13 +163,10 @@ function storyMapPage({ files }: Site, undoLabel: string | null = null): string 
 	return renderPage(storyMap, items, version, { vision, undoLabel });
 }
 
-function visionPage({ files }: Site): string {
-	return renderVisionPage(
-		readBoard(VISION_DIR, files),
-		readBoxes(VISION_DIR, files),
-		VISION_DIR,
-		version
-	);
+function visionPage({ files }: Site, undoLabel: string | null = null): string {
+	const board = readBoard(VISION_DIR, files);
+	const boxes = readBoxes(VISION_DIR, files);
+	return renderVisionPage(board, boxes, VISION_DIR, version, { undoLabel });
 }
 
 function pageResponse(site: Site, drawPage: () => string): Response {
@@ -172,11 +185,16 @@ export function serveFromMemory(site: Site, host: PageHost): () => void {
 	const networkFetch = window.fetch.bind(window);
 	window.fetch = async (input, init) => {
 		if (input === MOVE_PATH && init?.method === 'POST') return host.move(String(init.body));
-		if (input === EDIT_PATH && init?.method === 'POST') return host.edit(String(init.body));
+		if (input === EDIT_CARD_PATH && init?.method === 'POST')
+			return host.editCard(String(init.body));
+		if (input === EDIT_BOARD_PATH && init?.method === 'POST') {
+			return host.editBoard(String(init.body));
+		}
 		if (input === UNDO_PATH && init?.method === 'POST') return host.undo();
 		if (input === VISION_PATH && init?.method === 'POST') return host.createBoard();
 		if (input === MAP_PATH) return pageResponse(site, () => storyMapPage(site, host.undoLabel()));
-		if (input === VISION_PATH) return pageResponse(site, () => visionPage(site));
+		if (input === VISION_PATH) return pageResponse(site, () => visionPage(site, host.undoLabel()));
+		if (input === BOARD_PATH) return boardResponse(site.files);
 		if (typeof input === 'string' && input.startsWith(CARD_PATH)) {
 			return cardResponse(decodeURIComponent(input.slice(CARD_PATH.length)), site.files);
 		}

@@ -41,7 +41,7 @@ function readOnly(): Response {
 
 if (document.body.dataset.page === 'vision') {
 	showVisionPage(site);
-	document.querySelector('.no-board button')?.remove();
+	document.querySelectorAll('.no-board button, .board-buttons').forEach((shown) => shown.remove());
 } else {
 	showStoryMap(site);
 	document.querySelector('.drag-tip')?.remove();
@@ -50,7 +50,8 @@ if (document.body.dataset.page === 'vision') {
 		.forEach((note) => note.setAttribute('draggable', 'false'));
 	serveFromMemory(site, {
 		move: readOnly,
-		edit: readOnly,
+		editCard: readOnly,
+		editBoard: readOnly,
 		undo: readOnly,
 		undoLabel: () => null,
 		createBoard: readOnly

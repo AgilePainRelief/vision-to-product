@@ -5,6 +5,7 @@ parent: "[[change-a-card]]"
 slice: next
 rank: 15
 status: refined
+done: 2026-12-11
 ---
 
 ## Card
@@ -39,6 +40,12 @@ Scope, decided by Mark later the same day:
 - Each page has Undo for edits. On the local map, both pages share the server's history. In the web app and the demo, each page keeps its own history, because going to another page loads a new page.
 - Build order: the card dialog as a Svelte component that shows what it shows today; then editing a card, with Undo; then the vision page redraw; then editing the board, with Undo on the vision page.
 - Out: the product box, `product.yml`, adding and deleting cards, and one history across pages in the web app and the demo. One shared history stays in [[undo-everywhere]].
+
+Finished the same day:
+
+- Mark tried a card edit in the web app in Edge. Claude tried card and board edits on the local map and in the demo.
+- The demo keeps edits in the browser tab, as it keeps moves.
+- [[personas]] holds a note: replace the separate edit routes with one route when persona editing is built.
 
 ## Confirmation
 

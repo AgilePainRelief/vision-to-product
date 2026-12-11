@@ -1,13 +1,15 @@
 // The moves and edits made since the page opened, so the last one can be undone.
 
 import { type FileChange, type FileStore, fileName } from '../backlog/fileStore.ts';
-import { applyEdit } from './applyEdit.ts';
+import { type Edited, applyBoardEdit, applyCardEdit } from './applyEdit.ts';
 import { applyMove } from './applyMove.ts';
 import { ChangeRefused } from './changeRefused.ts';
+import { visionDirOf } from '../vision/board.ts';
 
 export interface ChangeHistory {
 	move(body: unknown): string[];
-	edit(body: unknown): string[];
+	editCard(body: unknown): string[];
+	editBoard(body: unknown): string[];
 	undo(): string[];
 	undoLabel(): string | null;
 }
@@ -37,16 +39,14 @@ function undoFiles(files: FileStore, { kind, files: changed }: Change): void {
 
 export function changeHistory(backlogDir: string, files: FileStore): ChangeHistory {
 	const changes: Change[] = [];
-	const record = (
-		kind: Change['kind'],
-		{ title, changes: changed }: { title: string; changes: FileChange[] }
-	) => {
+	const record = (kind: Change['kind'], { title, changes: changed }: Edited) => {
 		if (changed.length > 0) changes.push({ kind, title, files: changed });
 		return fileNames(changed);
 	};
 	return {
 		move: (body) => record('move', applyMove(backlogDir, files, body)),
-		edit: (body) => record('edit', applyEdit(backlogDir, files, body)),
+		editCard: (body) => record('edit', applyCardEdit(backlogDir, files, body)),
+		editBoard: (body) => record('edit', applyBoardEdit(visionDirOf(backlogDir), files, body)),
 		undo() {
 			const change = changes.at(-1);
 			if (!change) throw new ChangeRefused('There is nothing to undo');

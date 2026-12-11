@@ -47,7 +47,7 @@ function showDemoSource(): void {
 	});
 	showSource({
 		name: 'Demo',
-		note: 'Your moves stay in this browser tab until you close it.',
+		note: 'Your changes stay in this browser tab until you close it.',
 		action: reset
 	});
 }

@@ -2,7 +2,15 @@
 
 import MarkdownIt from 'markdown-it';
 import { CC_BY_SA_4, INNOVATION_GAMES, PICHLER_BOARD } from '../links.ts';
-import { BASE_STYLE, aboutFooter, escapeHtml, learnMore, pageNav } from '../page/layout.ts';
+import {
+	BASE_STYLE,
+	aboutFooter,
+	escapeHtml,
+	learnMore,
+	pageNav,
+	undoButton
+} from '../page/layout.ts';
+import { EDIT_ICON } from '../page/editIcon.ts';
 import { PRODUCT_BOX_SECTION, VISION_BOARD_SECTION, VISION_PATH } from '../page/tools.ts';
 import { fileName, joinPath } from '../backlog/fileStore.ts';
 import { BOARD_FILE, BOARD_TEMPLATE, type Board, type Box, boxesOf } from './board.ts';
@@ -27,6 +35,15 @@ ${body}</section>`;
 
 function boxes(board: Board): string {
 	return `<div class="board">${boxesOf(board).map(box).join('')}</div>`;
+}
+
+function boardHeading(hasBoard: boolean, undoLabel: string | null): string {
+	const edit = hasBoard
+		? `<button type="button" class="edit edit-board">${EDIT_ICON}Edit</button>`
+		: '';
+	const undo = undoLabel === null ? '' : undoButton(undoLabel);
+	const buttons = edit || undo ? `<span class="board-buttons">${edit}${undo}</span>` : '';
+	return `<div class="board-heading"><h2 class="tool" id="${VISION_BOARD_SECTION}">Vision board</h2>${buttons}</div>`;
 }
 
 function blankBoard(expectedPath: string): string {
@@ -64,12 +81,13 @@ export function renderVisionPage(
 	board: Board | null,
 	productBoxes: ProductBox[],
 	visionDir: string,
-	version: string
+	version: string,
+	{ undoLabel = null }: { undoLabel?: string | null } = {}
 ): string {
 	const boardContent = board === null ? blankBoard(joinPath(visionDir, BOARD_FILE)) : boxes(board);
 	const content = `<h1>${escapeHtml(board?.title ?? PAGE_TITLE)}</h1>
 <div class="vision-content">
-<h2 class="tool" id="${VISION_BOARD_SECTION}">Vision board</h2>
+${boardHeading(board !== null, undoLabel)}
 ${boardContent}
 ${productBoxSection(productBoxes, visionDir)}
 </div>`;
@@ -80,6 +98,10 @@ ${productBoxSection(productBoxes, visionDir)}
 <title>${PAGE_TITLE}</title>
 <style>
 ${BASE_STYLE}
+	.board-heading { display: flex; align-items: center; gap: 16px; margin: 32px 0 0; }
+	.board-heading h2.tool { margin: 0; }
+	.board-buttons { display: flex; gap: 8px; }
+	dialog.board-dialog { width: min(56rem, calc(100vw - 64px)); }
 	.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 72rem; margin-top: 16px; }
 	.box { min-height: 12rem; padding: 12px 16px; border-radius: var(--radius); background: hsl(210 20% 97%); box-shadow: inset 0 0 0 1px var(--hairline); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 	.box.vision { grid-column: 1 / -1; min-height: 6rem; background: var(--activity); box-shadow: none; }

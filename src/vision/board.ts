@@ -1,12 +1,14 @@
 // Reads and checks the Product Vision Board. Format: docs/vision-format.md
 
-import { type Section, splitSections } from '../backlog/cards.ts';
+import { type Section, splitSections, withSectionTexts } from '../backlog/cards.ts';
 import { type FileStore, joinPath } from '../backlog/fileStore.ts';
 import { VISION_DIR_NAME } from '../backlog/folderNames.ts';
 import { boxProblems, readBoxes } from './box.ts';
 
 export const BOARD_FILE = 'board.md';
 const TITLE = /^# (.+)$/m;
+const TITLE_LINE = /^# .+\n*/m;
+const FIRST_SECTION = /^## /m;
 
 // Prompts quote Roman Pichler's Product Vision Board template (01/2023), CC BY-SA 4.0.
 export const BOARD_BOXES = [
@@ -55,12 +57,46 @@ export function readBoard(visionDir: string, files: FileStore): Board | null {
 	const path = joinPath(visionDir, BOARD_FILE);
 	if (!files.exists(path)) return null;
 	const text = files.read(path);
-	const firstSection = text.search(/^## /m);
-	const beforeSections = firstSection === -1 ? text : text.slice(0, firstSection);
+	return { path, title: titleOf(beforeSections(text)), sections: splitSections(text) };
+}
+
+function beforeSections(text: string): string {
+	const firstSection = text.search(FIRST_SECTION);
+	return firstSection === -1 ? text : text.slice(0, firstSection);
+}
+
+function titleOf(textBeforeSections: string): string | null {
+	return TITLE.exec(textBeforeSections)?.[1]?.trim() ?? null;
+}
+
+function withTitle(textBeforeSections: string, title: string): string {
+	const trimmed = title.trim();
+	if (trimmed === (titleOf(textBeforeSections) ?? '')) return textBeforeSections;
+	if (!trimmed) return textBeforeSections.replace(TITLE_LINE, '');
+	if (TITLE.test(textBeforeSections))
+		return textBeforeSections.replace(TITLE, () => `# ${trimmed}`);
+	return `# ${trimmed}\n\n${textBeforeSections}`;
+}
+
+// Changes only the title line and the boxes whose text changed, so the rest stays byte for byte.
+export function withBoardText(text: string, title: string, sections: Section[]): string {
+	const start = beforeSections(text);
+	return withTitle(start, title) + withSectionTexts(text.slice(start.length), sections);
+}
+
+export interface BoardForEditing {
+	title: string;
+	sections: Section[];
+	prompts: Record<string, string>;
+	fileText: string;
+}
+
+export function boardForEditing(board: Board, fileText: string): BoardForEditing {
 	return {
-		path,
-		title: TITLE.exec(beforeSections)?.[1]?.trim() ?? null,
-		sections: splitSections(text)
+		title: board.title ?? '',
+		sections: board.sections,
+		prompts: Object.fromEntries(BOARD_BOXES.map(({ name, prompt }) => [name, prompt])),
+		fileText
 	};
 }
 

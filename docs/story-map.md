@@ -24,14 +24,15 @@ A drag onto another row of the map changes a card's `type`, `parent` and `slice`
 
 - **Edit** in the card dialog shows the card's title and each section in a text box. **Save** writes them to the card file.
 - Saving writes only the title line and the sections you changed. The other front matter and sections stay as they were.
-- **Save** stays off while the title breaks the [card format](card-format.md) or the Card section is empty. The editor lists what to fix.
+- **Save** stays off while the title breaks the [card format](card-format.md), the Card section is empty, or a section has a line that starts with `## `. The editor lists what to fix.
 - An edit keeps the card's sections. It cannot add, remove or rename one.
-- When the card file changes while you edit it, the dialog says "This card changed on disk". **Load the new text** drops your text and shows the file. **Keep mine** keeps your text, and the next **Save** writes over the file.
+- When the card file changes while you edit it, the dialog says "This card changed on disk". **Load the new text** puts the file's text in the editor in place of yours. **Keep mine** keeps your text, and the next **Save** writes over the file.
 - The published map is read-only. It has no **Edit** button.
 
 ## Undo
 
-- The Undo button says what it undoes, for example "Undo move of Pay by card" or "Undo edit of Pay by card". ⌘Z or Ctrl+Z does the same while the card dialog is closed.
+- The story map and the vision page each have an Undo button. It says what it undoes, for example "Undo move of Pay by card", "Undo edit of Pay by card" or "Undo edit of the vision board". ⌘Z or Ctrl+Z does the same while no dialog is open.
 - Undo puts back every file the last change wrote. It removes a "New step" a move created.
-- The map keeps every move and edit made since it opened. It undoes them one at a time, the latest first.
-- The map refuses to undo a change when one of its files changed after it.
+- With `vision-to-product map`, both pages share one list of changes. In the web app and the demo, each page keeps its own list, from when the page opened.
+- Undo takes the changes back one at a time, the latest first.
+- Undo refuses a change when one of its files changed after it.

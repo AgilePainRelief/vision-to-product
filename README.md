@@ -86,7 +86,7 @@ You do not need GenAI to use Vision to Product. These principles apply when you 
 
 ## Try it
 
-The [online demo](https://visiontoproduct.ca/demo/) shows an example backlog for a small recipe app, with nothing to install. Drag a card to move it. Your moves stay in that browser tab. They go away when you close the tab or select **Reset**.
+The [online demo](https://visiontoproduct.ca/demo/) shows an example backlog for a small recipe app, with nothing to install. Drag a card to move it, or open a card and choose **Edit**. Your changes stay in that browser tab. They go away when you close the tab or select **Reset**.
 
 ## Open your product folder
 
@@ -98,7 +98,7 @@ The live website opens the product folder on your computer and changes its files
 2. Select **Open product folder**, then select the `product` folder in your project.
 3. Allow the browser to view and save changes to the folder.
 
-Drag a card, and its file changes. The page lists each card or vision file that breaks the format. When an editor or a GenAI agent changes a file, the page updates within a few seconds. The browser remembers the folder, and asks again for permission when it needs to. Your files stay on your computer.
+Drag or edit a card, and its file changes. The page lists each card or vision file that breaks the format. When an editor or a GenAI agent changes a file, the page updates within a few seconds. The browser remembers the folder, and asks again for permission when it needs to. Your files stay on your computer.
 
 ## Install
 
@@ -165,7 +165,7 @@ npm install
 npm run verify
 ```
 
-In a copy of this repository, `npm run map -- --dir examples` serves the example backlog. To undo your moves, run `git checkout examples`.
+In a copy of this repository, `npm run map -- --dir examples` serves the example backlog. To undo your changes, run `git checkout examples`.
 
 `verify` runs the type check, ESLint, Prettier, the tests, the build, the demo build and `vision-to-product check` on this repository's own backlog. Each fails on a warning.
 

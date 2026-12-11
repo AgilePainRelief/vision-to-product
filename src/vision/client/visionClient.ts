@@ -1,22 +1,25 @@
-// Browser half of the vision page: create the board, redraw on change.
+// Browser half of the vision page: create and edit the board, undo a change, redraw on change.
 
+import { mount } from 'svelte';
+import { postChange, undoOnRequest } from '../../page/client/changes.ts';
 import { pageRedrawer } from '../../page/client/redraw.ts';
 import { VISION_PATH } from '../../page/tools.ts';
+import BoardDialog from './BoardDialog.svelte';
 
-const redraw = pageRedrawer(VISION_PATH, ['h1', '.vision-content']);
+const redrawPageParts = pageRedrawer(VISION_PATH, ['h1', '.vision-content']);
+const boardDialog = mount(BoardDialog, { target: document.body, props: { onsaved: redraw } });
 
-async function createBoard(): Promise<void> {
-	const response = await fetch(VISION_PATH, {
-		method: 'POST',
-		headers: { 'content-type': 'application/json' },
-		body: '{}'
-	});
-	if (!response.ok) alert(await response.text());
-	await redraw();
+async function redraw(): Promise<void> {
+	if (await redrawPageParts()) await boardDialog.refresh();
 }
 
 new EventSource('/events').addEventListener('message', () => void redraw());
+undoOnRequest(redraw);
 
 document.addEventListener('click', (event) => {
-	if (event.target instanceof Element && event.target.closest('.create-board')) void createBoard();
+	if (!(event.target instanceof Element)) return;
+	if (event.target.closest('.create-board')) {
+		void postChange(VISION_PATH, {}, 'The board was not created').then(redraw);
+	}
+	if (event.target.closest('.edit-board')) void boardDialog.open();
 });

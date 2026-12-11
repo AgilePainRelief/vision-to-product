@@ -9,7 +9,8 @@ import {
 	createBoard,
 	readBoard,
 	visionDirOf,
-	visionStatement
+	visionStatement,
+	withBoardText
 } from '../src/vision/board.ts';
 import { BOARD_PATH } from './support/paths.ts';
 import {
@@ -162,5 +163,31 @@ describe('visionStatement', () => {
 
 	it('is empty when there is no board', () => {
 		expect(visionStatement(null)).toBe('');
+	});
+});
+
+describe('withBoardText', () => {
+	const sectionsOf = (text: string) => boardFrom(text).sections;
+
+	it('keeps the file byte for byte when nothing changed', () => {
+		expect(withBoardText(FULL_BOARD, 'Recipe Box', sectionsOf(FULL_BOARD))).toBe(FULL_BOARD);
+	});
+
+	it('changes only the title line and the edited box', () => {
+		const sections = sectionsOf(FULL_BOARD).map((section) =>
+			section.name === 'Needs' ? { ...section, text: 'Plan a week in $& minutes.' } : section
+		);
+		expect(withBoardText(FULL_BOARD, 'Recipe Box Plus', sections)).toBe(
+			FULL_BOARD.replace('# Recipe Box', '# Recipe Box Plus').replace(
+				'Plan a week of meals in minutes.',
+				() => 'Plan a week in $& minutes.'
+			)
+		);
+	});
+
+	it('adds the title line to a board with none, and removes it when the title is emptied', () => {
+		const untitled = FULL_BOARD.replace('# Recipe Box\n\n', '');
+		expect(withBoardText(untitled, 'Recipe Box', sectionsOf(untitled))).toBe(FULL_BOARD);
+		expect(withBoardText(FULL_BOARD, '', sectionsOf(FULL_BOARD))).toBe(untitled);
 	});
 });

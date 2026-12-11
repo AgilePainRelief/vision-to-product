@@ -155,7 +155,7 @@ function sectionBody(text: string, isLast: boolean): string {
 	return trimmed ? `\n\n${trimmed}${gap}` : gap;
 }
 
-function withSectionTexts(body: string, sections: Section[]): string {
+export function withSectionTexts(body: string, sections: Section[]): string {
 	const headings = [...body.matchAll(SECTION_HEADING)];
 	let written = '';
 	let copiedTo = 0;

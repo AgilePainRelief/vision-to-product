@@ -20,6 +20,8 @@ The board follows Roman Pichler's [Product Vision Board](https://www.romanpichle
 - It has one `## ` heading per box, each spelled as here: `Vision`, `Target Group`, `Needs`, `Product`, `Business Goals`.
 - Each heading is used once. No other `## ` heading is allowed.
 - A box can be empty. The map shows its prompt instead.
+- **Edit**, above the board, shows the product name and each box in a text box. **Save** writes them to `board.md`. It keeps the headings and their order, and changes only the lines you edited.
+- **Save** stays off while a box has a line that starts with `## `. [Undo](story-map.md#undo) takes the edit back.
 - With no `board.md`, the map shows a blank board with every prompt, and a button that creates the file from the template below.
 
 ```markdown
