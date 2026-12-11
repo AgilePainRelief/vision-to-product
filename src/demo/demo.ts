@@ -1,7 +1,6 @@
 // The editable demo: the example files live in this tab's sessionStorage.
 
-import { applyMove } from '../map/applyMove.ts';
-import { MoveRefused } from '../map/planMove.ts';
+import { moveHistory } from '../map/moveHistory.ts';
 import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import { createBoard } from '../vision/board.ts';
 import {
@@ -9,6 +8,7 @@ import {
 	type Site,
 	VISION_DIR,
 	filesFrom,
+	historyHost,
 	serveFromMemory,
 	showSource,
 	showStoryMap,
@@ -41,17 +41,6 @@ function save(): void {
 	sessionStorage.setItem(SAVED_KEY, JSON.stringify([...fileMap]));
 }
 
-function moveResponse(body: string): Response {
-	try {
-		const moved = applyMove(BACKLOG_DIR, site.files, JSON.parse(body));
-		save();
-		return Response.json({ written: moved.length });
-	} catch (error) {
-		const status = error instanceof MoveRefused || error instanceof SyntaxError ? 400 : 500;
-		return new Response(error instanceof Error ? error.message : String(error), { status });
-	}
-}
-
 function showDemoSource(): void {
 	const reset = document.createElement('button');
 	reset.type = 'button';
@@ -70,7 +59,7 @@ function showDemoSource(): void {
 function showDemoStoryMap(): void {
 	showStoryMap(site);
 	showDemoSource();
-	serveFromMemory(site.files, moveResponse);
+	serveFromMemory(site, historyHost(moveHistory(BACKLOG_DIR, site.files), save));
 	void import('../map/client/mapClient.ts');
 }
 

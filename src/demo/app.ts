@@ -11,8 +11,7 @@ import {
 } from '../backlog/folderFileStore.ts';
 import { PRODUCT_DIR } from '../backlog/folderNames.ts';
 import { BRAVE_FOLDER_ACCESS_FLAG, LOCAL_MAP_URL } from '../links.ts';
-import { applyMove } from '../map/applyMove.ts';
-import { MoveRefused } from '../map/planMove.ts';
+import { moveHistory } from '../map/moveHistory.ts';
 import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import { checkVision, createBoard } from '../vision/board.ts';
 import { isPhotoName } from '../vision/box.ts';
@@ -21,6 +20,7 @@ import {
 	BACKLOG_DIR,
 	type Site,
 	VISION_DIR,
+	historyHost,
 	serveFromMemory,
 	showSource,
 	showStoryMap,
@@ -191,22 +191,12 @@ async function openFolder(folder: FileSystemDirectoryHandle): Promise<void> {
 	reloadWhenFilesChange(folder, store, files);
 }
 
-function moveResponse(store: FolderFileStore): (body: string) => Promise<Response> {
-	return async (body) => {
-		try {
-			const moved = applyMove(BACKLOG_DIR, store, JSON.parse(body));
-			await store.saved();
-			return Response.json({ written: moved.length });
-		} catch (error) {
-			const status = error instanceof MoveRefused || error instanceof SyntaxError ? 400 : 500;
-			return new Response(errorText(error), { status });
-		}
-	};
-}
-
 function showAppStoryMap(site: Site, store: FolderFileStore): void {
 	showStoryMap(site);
-	serveFromMemory(store, moveResponse(store));
+	serveFromMemory(
+		site,
+		historyHost(moveHistory(BACKLOG_DIR, store), () => store.saved())
+	);
 	void import('../map/client/mapClient.ts');
 }
 

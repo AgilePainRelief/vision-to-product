@@ -4,6 +4,7 @@ export interface FileStore {
 	exists(path: string): boolean;
 	read(path: string): string;
 	write(path: string, text: string): void;
+	remove(path: string): void;
 	/** Every file under dir, at any depth, as a path relative to dir. */
 	listFilesUnder(dir: string): string[];
 	/** Where the user finds path: the full path on disk, or the path from the folder they selected. */
@@ -32,6 +33,7 @@ export function memoryFileStore(files: Map<string, string>): FileStore {
 			return text;
 		},
 		write: (path, text) => void files.set(path, text),
+		remove: (path) => void files.delete(path),
 		listFilesUnder: (dir) =>
 			[...files.keys()]
 				.filter((path) => path.startsWith(`${dir}/`))

@@ -46,6 +46,9 @@ function folderAt(root: MemoryFolder, dir: string): FolderHandle {
 					};
 				}
 			};
+		},
+		async removeEntry(name) {
+			if (!root.files.delete(`${prefix}${name}`)) throw notFound(name);
 		}
 	};
 }

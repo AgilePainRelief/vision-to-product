@@ -71,6 +71,15 @@ describe('folderFileStore', () => {
 		expect(opened.files.get(NEW_CARD)).toBe('new');
 	});
 
+	it('removes a file from the folder', async () => {
+		const opened = folder();
+		const store = folderFileStore(opened, await readFolder(opened, DOCS, isPhoto), SELECTED);
+		store.remove(CARD);
+		expect(store.exists(CARD)).toBe(false);
+		await store.saved();
+		expect(opened.files.has(CARD)).toBe(false);
+	});
+
 	it('locates a path from the folder the user selected', () => {
 		const store = folderFileStore(folder(), new Map(), SELECTED);
 		expect(store.locate(SETTINGS_FILE)).toBe(`${SELECTED}/${SETTINGS_FILE}`);

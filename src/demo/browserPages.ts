@@ -3,9 +3,12 @@
 import { idOf, readCards } from '../backlog/cards.ts';
 import { type FileStore, fileName, memoryFileStore } from '../backlog/fileStore.ts';
 import { BACKLOG_DIR_NAME } from '../backlog/folderNames.ts';
+import type { MoveHistory } from '../map/moveHistory.ts';
+import { MoveRefused } from '../map/planMove.ts';
 import { CARD_PATH, renderPage } from '../map/render.ts';
+import { MOVE_PATH, UNDO_PATH } from '../map/routes.ts';
 import { startSidebar } from '../page/client/sidebar.ts';
-import { VISION_PATH } from '../page/tools.ts';
+import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import { renderCard } from '../map/renderCard.ts';
 import { readStoryMap } from '../map/storyMap.ts';
 import { readBoard, visionDirOf, visionStatement } from '../vision/board.ts';
@@ -21,6 +24,12 @@ export interface Site {
 	files: FileStore;
 	pageHrefs: Record<string, string>;
 	photoUrls: Record<string, string>;
+}
+
+export interface MapHost {
+	move(body: string): Response | Promise<Response>;
+	undo(): Response | Promise<Response>;
+	canUndo(): boolean;
 }
 
 export interface Source {
@@ -100,15 +109,42 @@ function cardResponse(id: string, files: FileStore): Response {
 	});
 }
 
-export function serveFromMemory(
-	files: FileStore,
-	move: (body: string) => Response | Promise<Response>
-): void {
+export function historyHost(history: MoveHistory, saved: () => void | Promise<void>): MapHost {
+	const respond = async (change: () => string[]): Promise<Response> => {
+		try {
+			const written = change();
+			await saved();
+			return Response.json({ written: written.length });
+		} catch (error) {
+			const status = error instanceof MoveRefused || error instanceof SyntaxError ? 400 : 500;
+			return new Response(error instanceof Error ? error.message : String(error), { status });
+		}
+	};
+	return {
+		move: (body) => respond(() => history.move(JSON.parse(body))),
+		undo: () => respond(() => history.undo()),
+		canUndo: () => history.canUndo()
+	};
+}
+
+function storyMapPage({ files }: Site, canUndo: boolean): string {
+	const { storyMap, items } = readStoryMap(BACKLOG_DIR, files);
+	const vision = visionStatement(readBoard(VISION_DIR, files));
+	return renderPage(storyMap, items, version, { vision, canUndo });
+}
+
+export function serveFromMemory(site: Site, host: MapHost): void {
 	const networkFetch = window.fetch.bind(window);
 	window.fetch = async (input, init) => {
-		if (input === '/move' && init?.method === 'POST') return move(String(init.body));
+		if (input === MOVE_PATH && init?.method === 'POST') return host.move(String(init.body));
+		if (input === UNDO_PATH && init?.method === 'POST') return host.undo();
+		if (input === MAP_PATH) {
+			return new Response(storyMapPage(site, host.canUndo()), {
+				headers: { 'content-type': 'text/html' }
+			});
+		}
 		if (typeof input === 'string' && input.startsWith(CARD_PATH)) {
-			return cardResponse(decodeURIComponent(input.slice(CARD_PATH.length)), files);
+			return cardResponse(decodeURIComponent(input.slice(CARD_PATH.length)), site.files);
 		}
 		return networkFetch(input, init);
 	};
@@ -118,10 +154,7 @@ export function serveFromMemory(
 }
 
 export function showStoryMap(site: Site): void {
-	const { files } = site;
-	const { storyMap, items } = readStoryMap(BACKLOG_DIR, files);
-	const vision = visionStatement(readBoard(VISION_DIR, files));
-	showPage(renderPage(storyMap, items, version, vision), site);
+	showPage(storyMapPage(site, false), site);
 }
 
 export function showVisionPage(site: Site): void {

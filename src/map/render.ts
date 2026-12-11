@@ -5,7 +5,7 @@ import type { Item } from '../backlog/cards.ts';
 import { type Layer, countOf, isExtraType, layerOf } from '../backlog/itemTypes.ts';
 import type { Settings } from '../settings/settings.ts';
 import { GET_STARTED, PATTON_STORY_MAP } from '../links.ts';
-import { layerRefusal } from './planMove.ts';
+import { layerRefusal, parentWhenDroppedInOwnColumn } from './planMove.ts';
 import { type Column, type StoryMap, columnsOf, parentOfColumn } from './storyMap.ts';
 import { BASE_STYLE, aboutFooter, escapeHtml, learnMore, pageNav } from '../page/layout.ts';
 import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
@@ -47,23 +47,31 @@ export function backgroundStyle(colour: string): string {
 	return `style="background: ${escapeHtml(colour)}"`;
 }
 
-function refusalAttributes(items: Item[], item: Item): string {
+function ownColumnAttributes(items: Item[], step: Item): string {
+	const parent = parentWhenDroppedInOwnColumn(items, step);
+	if (!parent) return '';
+	return ` data-own-column-parent="${escapeHtml(parent.id)}" data-own-column-title="${escapeHtml(parent.title)}"`;
+}
+
+function dragAttributes(items: Item[], item: Item): string {
 	const cellType = layerOf(item.type) === 'story' ? item.type : 'story';
 	const refusals = {
 		activity: layerRefusal(items, item, 'activity'),
 		step: layerRefusal(items, item, 'step'),
 		cell: layerRefusal(items, item, cellType)
 	};
-	return Object.entries(refusals)
+	const refusalText = Object.entries(refusals)
 		.map(([target, refusal]) => (refusal ? ` data-refuse-${target}="${escapeHtml(refusal)}"` : ''))
 		.join('');
+	const canBecomeStory = item.type === 'step' && refusals.cell === null;
+	return refusalText + (canBecomeStory ? ownColumnAttributes(items, item) : '');
 }
 
 function note(item: Item, items: Item[], settings: Settings): string {
 	const id = escapeHtml(item.id);
 	const label = item.status === null ? '' : statusLabel(item.status, settings.statuses);
 	const background = backgroundStyle(cardColour(item.type, item.status, settings));
-	return `<a class="note ${layerOf(item.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(item.type)}"${refusalAttributes(items, item)} href="${escapeHtml(cardHref(item.id))}"><span>${escapeHtml(item.title)}</span>${label}</a>`;
+	return `<a class="note ${layerOf(item.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(item.type)}"${dragAttributes(items, item)} href="${escapeHtml(cardHref(item.id))}"><span>${escapeHtml(item.title)}</span>${label}</a>`;
 }
 
 function swatch(colour: string, label: string): string {
@@ -141,22 +149,35 @@ function visionStatement(vision: string): string {
 
 const BLANK_MAP = `<p class="no-map">This map is blank: there is no backlog folder yet. <a href="${GET_STARTED}">Get started</a> shows how to make your first story map.</p>`;
 
-function mapContent(storyMap: StoryMap, items: Item[], columns: Column[]): string {
+const UNDO_BUTTON =
+	'<button type="button" class="undo" title="Undo last move (⌘Z or Ctrl+Z)">Undo last move</button>';
+
+function mapContent(
+	storyMap: StoryMap,
+	items: Item[],
+	columns: Column[],
+	canUndo: boolean
+): string {
 	const sliceRows = storyMap.slices
 		.map(
 			(slice) =>
 				`<div class="slice">${escapeHtml(slice ?? NO_SLICE)}${sliceGoal(storyMap, slice)}</div>${columns.map((column) => cell(storyMap, items, slice, column)).join('')}`
 		)
 		.join('');
-	return `<p class="legend"><span>${cardCount(storyMap)}<span class="drag-tip"> Drag any item to move it.</span></span>${typeLegend(storyMap.settings)}${statusLegend(storyMap.settings.statuses)}</p>
+	return `<p class="legend"><span>${cardCount(storyMap)}<span class="drag-tip"> Drag any item to move it.</span></span>${canUndo ? UNDO_BUTTON : ''}${typeLegend(storyMap.settings)}${statusLegend(storyMap.settings.statuses)}</p>
 <div class="map">${backbone(storyMap, items)}${sliceRows}</div>`;
+}
+
+export interface PageState {
+	vision?: string;
+	canUndo?: boolean;
 }
 
 export function renderPage(
 	storyMap: StoryMap | null,
 	items: Item[],
 	version: string,
-	vision = ''
+	{ vision = '', canUndo = false }: PageState = {}
 ): string {
 	const columns = storyMap ? columnsOf(storyMap) : [];
 
@@ -189,6 +210,8 @@ ${BASE_STYLE}
 	.drop-target { background: hsl(210 60% 96%); }
 	.drop-hint { position: fixed; z-index: 2; margin: 0; padding: 4px 8px; border-radius: var(--radius); background: var(--ink); color: #fff; pointer-events: none; }
 	.drop-hint.refused { background: var(--accent); }
+	.undo { padding: 3px 10px; border: 1px solid var(--hairline); border-radius: 6px; background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
+	.undo:hover, .undo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 	.vision-statement { max-width: 48rem; margin: 8px 0 16px; padding: 8px 16px; border-left: 4px solid var(--activity); font-size: 15px; }
 	.vision-statement p { margin: 4px 0; }
 	.vision-statement .label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); text-decoration: none; }
@@ -222,7 +245,7 @@ ${BASE_STYLE}
 ${pageNav(MAP_PATH, 'Story map', version)}
 <h1>Story map</h1>
 ${visionStatement(vision)}
-${storyMap ? mapContent(storyMap, items, columns) : BLANK_MAP}
+${storyMap ? mapContent(storyMap, items, columns, canUndo) : BLANK_MAP}
 ${aboutFooter(`Story mapping comes from <a href="${PATTON_STORY_MAP}">Jeff Patton</a>. ${learnMore('story mapping', 'story-mapping')}`)}
 <p class="drop-hint" hidden></p>
 <dialog class="card" aria-label="Card"><button type="button" class="close" aria-label="Close">×</button><div class="card-content"></div></dialog>

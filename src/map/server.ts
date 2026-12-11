@@ -1,5 +1,5 @@
 // Serves the story map and the vision page on localhost, and reloads them when a file changes.
-// Dragging an item writes its type, parent, slice and rank.
+// Dragging an item writes its type, parent, slice and rank; undo puts back the last move.
 
 import { type FSWatcher, existsSync, readFileSync, watch } from 'node:fs';
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
@@ -7,8 +7,9 @@ import { join } from 'node:path';
 import { idOf, readCards } from '../backlog/cards.ts';
 import { diskFileStore } from '../backlog/diskFileStore.ts';
 import { LOCAL_MAP_HOST, LOCAL_MAP_PORT } from '../links.ts';
-import { applyMove } from './applyMove.ts';
+import { moveHistory } from './moveHistory.ts';
 import { MoveRefused } from './planMove.ts';
+import { MOVE_PATH, UNDO_PATH } from './routes.ts';
 import {
 	BOARD_FILE,
 	createBoard,
@@ -67,6 +68,7 @@ export function startMapServer(options: MapServerOptions): Server {
 	const allowedOrigins = [`http://${host}:${port}`, `http://localhost:${port}`];
 	const visionDir = visionDirOf(backlogDir);
 	const listeners = new Set<ServerResponse>();
+	const history = moveHistory(backlogDir, diskFileStore);
 
 	let reloadTimer: NodeJS.Timeout | undefined;
 	const reload = (): void => {
@@ -89,12 +91,17 @@ export function startMapServer(options: MapServerOptions): Server {
 		return isSameOrigin && request.headers['content-type'] === 'application/json';
 	}
 
-	async function handleMove(request: IncomingMessage, response: ServerResponse): Promise<void> {
+	async function handleChange(
+		request: IncomingMessage,
+		response: ServerResponse,
+		change: (body: unknown) => string[],
+		label: string
+	): Promise<void> {
 		if (!isSameOriginJson(request)) return send(response, 403, 'text/plain', 'Forbidden');
 		try {
-			const moved = applyMove(backlogDir, diskFileStore, JSON.parse(await readBody(request)));
-			console.log(`Moved: ${moved.join(', ') || 'nothing changed'}`);
-			send(response, 200, 'application/json', JSON.stringify({ written: moved.length }));
+			const written = change(JSON.parse(await readBody(request)));
+			console.log(`${label}: ${written.join(', ') || 'nothing changed'}`);
+			send(response, 200, 'application/json', JSON.stringify({ written: written.length }));
 		} catch (error) {
 			const status = error instanceof MoveRefused || error instanceof SyntaxError ? 400 : 500;
 			send(response, status, 'text/plain', error instanceof Error ? error.message : String(error));
@@ -119,7 +126,8 @@ export function startMapServer(options: MapServerOptions): Server {
 		watchIfPresent(backlogDir);
 		const { storyMap, items } = readStoryMap(backlogDir, diskFileStore);
 		const vision = visionStatement(readBoard(visionDir, diskFileStore));
-		send(response, 200, 'text/html', renderPage(storyMap, items, VERSION, vision));
+		const canUndo = history.canUndo();
+		send(response, 200, 'text/html', renderPage(storyMap, items, VERSION, { vision, canUndo }));
 	}
 
 	function handleCreateBoard(request: IncomingMessage, response: ServerResponse): void {
@@ -151,8 +159,12 @@ export function startMapServer(options: MapServerOptions): Server {
 	const server = createServer((request, response) => {
 		const { pathname } = new URL(request.url ?? '/', `http://${host}`);
 		try {
-			if (request.method === 'POST' && pathname === '/move') {
-				void handleMove(request, response);
+			if (request.method === 'POST' && pathname === MOVE_PATH) {
+				void handleChange(request, response, (body) => history.move(body), 'Moved');
+				return;
+			}
+			if (request.method === 'POST' && pathname === UNDO_PATH) {
+				void handleChange(request, response, () => history.undo(), 'Undone');
 				return;
 			}
 			if (request.method === 'POST' && pathname === VISION_PATH) {

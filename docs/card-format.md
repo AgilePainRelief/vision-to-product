@@ -70,18 +70,6 @@ Each card has these sections, in this order:
 - `rank` orders a card among its siblings. Activities are ordered among all activities. Steps are ordered among the steps of their activity. Stories and cards of extra types are ordered together inside one cell of the map: one parent and one slice.
 - Two active siblings cannot have the same `rank`. A finished card's `rank` does not count.
 - To move a card by hand, type a new `rank` between its neighbours, for example `15` between `10` and `20`.
-- A drag on the story map takes the whole number halfway between the neighbours. When no whole number is left, every sibling gets a new `rank` in gaps of 10.
-
-## Moving to another layer
-
-A drag onto another row of the map changes a card's `type`, `parent` and `slice`, and nothing else in it. Its Conversation and Confirmation stay.
-
-- A story can become a step or an activity.
-- A step can become an activity. A step with no stories can become a story.
-- An activity with no steps can become a step of another activity.
-- A card of an extra type moves only from cell to cell, and keeps its type. A drag never gives a card an extra type.
-- The map refuses a move that would leave another card invalid: an activity with steps cannot become a step, and a card with children cannot become a story.
-- When a card becomes the first step of an activity that has cards in its cells, the map creates a step titled "New step" and moves those cards into it.
 
 ## Rules for values
 

@@ -1,6 +1,6 @@
 # Vision to Product
 
-A TypeScript CLI (`vision-to-product`) for a product backlog kept as Markdown cards. [docs/card-format.md](docs/card-format.md) specifies the cards, [docs/settings-format.md](docs/settings-format.md) specifies `product.yml`, the settings for every map, and [docs/vision-format.md](docs/vision-format.md) specifies the vision files. The code follows them.
+A TypeScript CLI (`vision-to-product`) for a product backlog kept as Markdown cards. [docs/card-format.md](docs/card-format.md) specifies the cards, [docs/settings-format.md](docs/settings-format.md) specifies `product.yml`, the settings for every map, and [docs/vision-format.md](docs/vision-format.md) specifies the vision files. [docs/story-map.md](docs/story-map.md) says what the story map writes when you drag a card. The code follows them.
 
 ## Commands
 

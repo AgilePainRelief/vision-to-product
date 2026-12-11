@@ -1,5 +1,5 @@
 // Works out which files a drag writes. Takes the rank between the neighbours; renumbers only when no whole number is left.
-// Moves between layers: docs/card-format.md, "Moving to another layer".
+// The move rules: docs/story-map.md.
 
 import { type Item, type PropertyChanges, linkTo } from '../backlog/cards.ts';
 import { countOf, isExtraType, layerOf } from '../backlog/itemTypes.ts';
@@ -43,10 +43,7 @@ function countedByType(cards: Item[]): string {
 }
 
 export function layerRefusal(items: Item[], moving: Item, type: string): string | null {
-	if (isExtraType(moving.type) && type !== moving.type) {
-		return `A ${moving.type} moves only from cell to cell`;
-	}
-	if (!isExtraType(moving.type) && isExtraType(type)) return `A drag cannot make a card a ${type}`;
+	if (isExtraType(type) && type !== moving.type) return `A drag cannot make a card a ${type}`;
 	const steps = childrenOf(items, moving.id, 'step');
 	const cards = cellCardsOf(items, moving.id);
 	if (type === 'step' && steps.length > 0) {
@@ -57,6 +54,12 @@ export function layerRefusal(items: Item[], moving: Item, type: string): string 
 		return `Move this ${moving.type}'s ${children} first`;
 	}
 	return null;
+}
+
+export function parentWhenDroppedInOwnColumn(items: Item[], step: Item): Item | undefined {
+	const steps = childrenOf(items, step.parent ?? '', 'step');
+	const index = steps.indexOf(step);
+	return steps[index - 1] ?? steps[index + 1] ?? findActive(items, step.parent, 'activity');
 }
 
 function optionalText(body: Record<string, unknown>, name: string): string | null {

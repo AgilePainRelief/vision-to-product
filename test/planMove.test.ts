@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Item } from '../src/backlog/cards.ts';
-import { type Move, MoveRefused, parseMove, planMove } from '../src/map/planMove.ts';
+import {
+	type Move,
+	MoveRefused,
+	parentWhenDroppedInOwnColumn,
+	parseMove,
+	planMove
+} from '../src/map/planMove.ts';
 import { toSettings } from '../src/settings/settings.ts';
 import { inBacklog } from './support/paths.ts';
 
@@ -201,9 +207,36 @@ describe('planMove with a defect', () => {
 		expect(writes).toContainEqual({ path: inBacklog('bug.md'), changes: { parent: 'pay-step' } });
 	});
 
+	it('lets a defect become a step', () => {
+		expect(planWithBug({ card: 'bug', type: 'step', parent: 'sign-up' }).writes).toEqual([
+			{
+				path: inBacklog('bug.md'),
+				changes: { type: 'step', parent: 'sign-up', slice: null, rank: 30 }
+			}
+		]);
+	});
+
+	it('lets a defect become an activity', () => {
+		expect(planWithBug({ card: 'bug', type: 'activity' }).writes).toEqual([
+			{
+				path: inBacklog('bug.md'),
+				changes: { type: 'activity', parent: null, slice: null }
+			}
+		]);
+	});
+
+	it('refuses to make a defect another extra type', () => {
+		const withSpikes = toSettings({
+			types: [{ spike: 'yellow' }, { defect: 'red' }],
+			...STORY_MAP
+		});
+		const move = { card: 'bug', type: 'spike', parent: 'pay', slice: 'first', before: null };
+		expect(() => planMove(withSpikes, withBug, move, takenIds)).toThrow(
+			'A drag cannot make a card a spike'
+		);
+	});
+
 	it.each([
-		[{ card: 'bug', type: 'step', parent: 'sign-up' }, 'A defect moves only from cell to cell'],
-		[{ card: 'bug', type: 'activity' }, 'A defect moves only from cell to cell'],
 		[
 			{ card: 'one', type: 'defect', parent: 'pay', slice: 'first' },
 			'A drag cannot make a card a defect'
@@ -222,6 +255,27 @@ describe('planMove with a defect', () => {
 		expect(() => planMove(spikesOnly, withBug, move, takenIds)).toThrow(
 			'A move needs a type: activity, step, story, spike'
 		);
+	});
+});
+
+describe('parentWhenDroppedInOwnColumn', () => {
+	const byId = (id: string) => items.find((candidate) => candidate.id === id) as Item;
+
+	it('gives the step before it', () => {
+		expect(parentWhenDroppedInOwnColumn(items, byId('confirm-email'))?.id).toBe(
+			'create-an-account'
+		);
+	});
+
+	it('gives the step after it when it is the first step', () => {
+		expect(parentWhenDroppedInOwnColumn(items, byId('create-an-account'))?.id).toBe(
+			'confirm-email'
+		);
+	});
+
+	it('gives the activity when it is the only step', () => {
+		const only = item('choose', 'step', 'plan', 10);
+		expect(parentWhenDroppedInOwnColumn([...items, only], only)?.id).toBe('plan');
 	});
 });
 

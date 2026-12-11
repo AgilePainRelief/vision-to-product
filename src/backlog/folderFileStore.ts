@@ -17,6 +17,7 @@ export interface FolderHandle {
 	values(): AsyncIterable<FolderEntry>;
 	getDirectoryHandle(name: string, options?: { create?: boolean }): Promise<FolderHandle>;
 	getFileHandle(name: string, options?: { create?: boolean }): Promise<FileHandle>;
+	removeEntry(name: string): Promise<void>;
 }
 
 export interface FolderFileStore extends FileStore {
@@ -78,16 +79,25 @@ export function sameFiles(first: Map<string, string>, second: Map<string, string
 	);
 }
 
-async function writeFile(folder: FolderHandle, path: string, text: string): Promise<void> {
+async function folderOfPath(folder: FolderHandle, path: string): Promise<FolderHandle> {
 	let dir = folder;
 	for (const name of path.split('/').slice(0, -1)) {
 		dir = await dir.getDirectoryHandle(name, { create: true });
 	}
+	return dir;
+}
+
+async function writeFile(folder: FolderHandle, path: string, text: string): Promise<void> {
+	const dir = await folderOfPath(folder, path);
 	const writable = await (
 		await dir.getFileHandle(fileName(path), { create: true })
 	).createWritable();
 	await writable.write(text);
 	await writable.close();
+}
+
+async function removeFile(folder: FolderHandle, path: string): Promise<void> {
+	await (await folderOfPath(folder, path)).removeEntry(fileName(path));
 }
 
 export function folderFileStore(
@@ -99,20 +109,27 @@ export function folderFileStore(
 	let writes = Promise.resolve();
 	let pending = 0;
 	let failure: unknown = null;
+	const queue = (change: () => Promise<void>): void => {
+		pending += 1;
+		writes = writes
+			.then(change)
+			.catch((error: unknown) => {
+				failure ??= error;
+			})
+			.finally(() => {
+				pending -= 1;
+			});
+	};
 	return {
 		...memory,
 		locate: (path) => `${selected}/${path}`,
 		write(path, text) {
 			memory.write(path, text);
-			pending += 1;
-			writes = writes
-				.then(() => writeFile(folder, path, text))
-				.catch((error: unknown) => {
-					failure ??= error;
-				})
-				.finally(() => {
-					pending -= 1;
-				});
+			queue(() => writeFile(folder, path, text));
+		},
+		remove(path) {
+			memory.remove(path);
+			queue(() => removeFile(folder, path));
 		},
 		isSaving: () => pending > 0,
 		async saved() {

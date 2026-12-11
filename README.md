@@ -35,7 +35,7 @@ Revisit the vision as a team whenever a team member joins. Update it at least ev
 
 [![A snapshot of the Vision to Product story map: activities and steps across the top, the Next and Later slices down the side](docs/snapshots/story-map.png)](https://visiontoproduct.ca/map/)
 
-The story map is the strategy: how the product gets from where it is today to the vision. It shows the whole product on one page. Activities run across the top: what people do with the product. Slices run down the side: what we build next, and what can wait. Drag a card to move it, and its file changes to match. Story mapping comes from [Jeff Patton](https://www.jpattonassociates.com/the-new-backlog/).
+The story map is the strategy: how the product gets from where it is today to the vision. It shows the whole product on one page. Activities run across the top: what people do with the product. Slices run down the side: what we build next, and what can wait. Drag a card to move it, and its file changes to match. **Undo last move**, or ⌘Z or Ctrl+Z, puts it back. [The story map](docs/story-map.md) says what a drag changes. Story mapping comes from [Jeff Patton](https://www.jpattonassociates.com/the-new-backlog/).
 
 Keep a story map small. A map with 100 or more cards is too large to read. Put less detail further out: the next few Sprints need cards, and later work needs only activities and steps.
 

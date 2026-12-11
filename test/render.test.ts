@@ -34,6 +34,10 @@ function page(items: Item[], pageSettings: Settings = settings): string {
 	return renderPage(buildStoryMap(pageSettings, items), items, '1.2.3');
 }
 
+function noteTag(html: string, id: string): string {
+	return new RegExp(`<a class="note[^>]*data-card="${id}"[^>]*>`).exec(html)?.[0] ?? '';
+}
+
 describe('renderPage', () => {
 	it('shows a blank map that points to Get started when there is no backlog yet', () => {
 		const html = renderPage(null, [], '1.2.3');
@@ -110,10 +114,24 @@ describe('renderPage', () => {
 		expect(page([pay, item('one'), item('two', { rank: 20 })])).toContain('2 stories.');
 	});
 
-	it('tells the browser that a defect moves only from cell to cell', () => {
-		expect(page([pay, item('bug', { type: 'defect' })])).toContain(
-			'data-refuse-step="A defect moves only from cell to cell"'
+	it('lets a defect move to the step row', () => {
+		const html = page([pay, item('bug', { type: 'defect' })]);
+		expect(noteTag(html, 'bug')).not.toContain('data-refuse-step');
+	});
+
+	it('tells the browser which column takes a step dropped in its own column', () => {
+		const choose = item('choose', { type: 'step', slice: null, title: 'Choose a dish' });
+		const cook = item('cook', { type: 'step', slice: null, rank: 20 });
+		const html = page([pay, choose, cook]);
+		expect(noteTag(html, 'cook')).toContain(
+			'data-own-column-parent="choose" data-own-column-title="Choose a dish"'
 		);
+	});
+
+	it('shows Undo last move only when there is a move to undo', () => {
+		const storyMap = buildStoryMap(settings, [pay]);
+		expect(renderPage(storyMap, [pay], '1.2.3')).not.toContain('class="undo"');
+		expect(renderPage(storyMap, [pay], '1.2.3', { canUndo: true })).toContain('class="undo"');
 	});
 
 	it('shows the No slice row only when a story has no slice', () => {
@@ -151,12 +169,9 @@ describe('renderPage', () => {
 	});
 
 	it('shows the vision statement above the map', () => {
-		const html = renderPage(
-			buildStoryMap(settings, [pay]),
-			[pay],
-			'1.2.3',
-			'Cooking at **home** is easy.'
-		);
+		const html = renderPage(buildStoryMap(settings, [pay]), [pay], '1.2.3', {
+			vision: 'Cooking at **home** is easy.'
+		});
 		expect(html).toMatch(
 			/<div class="vision-statement">.*<p>Cooking at <strong>home<\/strong> is easy.<\/p>/s
 		);

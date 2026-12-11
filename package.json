@@ -1,6 +1,6 @@
 {
 	"name": "vision-to-product",
-	"version": "0.1.8",
+	"version": "0.1.9",
 	"description": "Tools for a product backlog kept as Markdown cards: a story map you can drag, and a card checker.",
 	"license": "Apache-2.0",
 	"homepage": "https://visiontoproduct.ca",
@@ -36,7 +36,7 @@
 		"demo": "vite --config vite.demo.config.ts",
 		"build:demo": "vite build --config vite.demo.config.ts",
 		"preview": "npm run build:demo && vite preview --config vite.demo.config.ts",
-		"snapshots": "node scripts/readme-snapshots.ts",
+		"snapshots": "npm run build && node scripts/readme-snapshots.ts",
 		"verify": "npm run typecheck && npm run lint && npm test && npm run build && npm run build:demo && node dist/cli.js check",
 		"prepublishOnly": "npm run verify"
 	},

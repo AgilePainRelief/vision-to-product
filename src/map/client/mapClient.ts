@@ -1,6 +1,8 @@
-// Browser half of the story map server: drag to move an item or change its layer, open a card in a dialog, reload on change.
+// Browser half of the story map server: drag to move an item or change its layer, undo a move, open a card in a dialog, reload on change.
 
-import { layerOf } from '../../backlog/itemTypes.ts';
+import { isExtraType, layerOf } from '../../backlog/itemTypes.ts';
+import { MAP_PATH } from '../../page/tools.ts';
+import { MOVE_PATH, UNDO_PATH } from '../routes.ts';
 
 interface Move {
 	card: string;
@@ -25,6 +27,7 @@ const hintBox = document.querySelector<HTMLElement>('.drop-hint');
 const cardDialog = document.querySelector<HTMLDialogElement>('dialog.card');
 const cardContent = cardDialog?.querySelector<HTMLElement>('.card-content');
 const CARD_HASH = /^#card=(.+)$/;
+const REDRAWN_PARTS = ['.legend', '.map'];
 
 new EventSource('/events').addEventListener('message', () => location.reload());
 
@@ -69,6 +72,10 @@ function firstPast(candidates: HTMLElement[], isPast: (box: DOMRect) => boolean)
 	);
 }
 
+function becomes(type: string, result: string): string {
+	return isExtraType(type) ? `Becomes ${result}, no longer a ${type}` : `Becomes ${result}`;
+}
+
 function targetAt(element: Element, event: DragEvent, item: HTMLElement): Target | null {
 	const id = item.dataset.card ?? '';
 	const type = item.dataset.type ?? 'story';
@@ -86,7 +93,7 @@ function targetAt(element: Element, event: DragEvent, item: HTMLElement): Target
 				slice: null,
 				before: firstPast(lanes, rightOfPointer)
 			},
-			hint: type === 'activity' ? null : 'Becomes an activity',
+			hint: type === 'activity' ? null : becomes(type, 'an activity'),
 			refusal: item.dataset.refuseActivity ?? null
 		};
 	}
@@ -107,7 +114,9 @@ function targetAt(element: Element, event: DragEvent, item: HTMLElement): Target
 				before: firstPast(lanes, rightOfPointer)
 			},
 			hint:
-				type === 'step' ? null : `Becomes a step of ${stepLane.dataset.activityTitle ?? activity}`,
+				type === 'step'
+					? null
+					: becomes(type, `a step of ${stepLane.dataset.activityTitle ?? activity}`),
 			refusal:
 				activity === id ? 'An activity cannot be its own step' : (item.dataset.refuseStep ?? null)
 		};
@@ -115,20 +124,25 @@ function targetAt(element: Element, event: DragEvent, item: HTMLElement): Target
 
 	const cell = element.closest<HTMLElement>('.cell');
 	if (!cell) return null;
-	const parent = cell.dataset.parent ?? '';
+	const isOwnColumn = cell.dataset.parent === id;
+	const parent = isOwnColumn ? item.dataset.ownColumnParent : cell.dataset.parent;
 	const cards = [...cell.querySelectorAll<HTMLElement>('.note')].filter((card) => card !== item);
 	const cellType = layerOf(type) === 'story' ? type : 'story';
+	const sliceName = cell.dataset.slice ?? 'No slice';
+	const story = isOwnColumn
+		? `a story of ${item.dataset.ownColumnTitle ?? ''} in ${sliceName}`
+		: `a story in ${sliceName}`;
 	return {
 		element: cell,
 		move: {
 			card: id,
 			type: cellType,
-			parent,
+			parent: parent ?? '',
 			slice: cell.dataset.slice ?? null,
 			before: firstPast(cards, (box) => event.clientY < box.top + box.height / 2)
 		},
-		hint: type === cellType ? null : `Becomes a story in ${cell.dataset.slice ?? 'No slice'}`,
-		refusal: parent === id ? 'A step cannot hold itself' : (item.dataset.refuseCell ?? null)
+		hint: type === cellType ? null : becomes(type, story),
+		refusal: item.dataset.refuseCell ?? (parent ? null : 'Drop it in another column')
 	};
 }
 
@@ -184,21 +198,60 @@ document.addEventListener('drop', (event) => {
 });
 
 document.addEventListener('dragend', (event) => {
-	dragged?.classList.remove('dragging');
+	if (!dragged) return;
+	dragged.classList.remove('dragging');
 	dragged = null;
 	showHint(null, event);
-	if (!dropped) location.reload();
+	if (!dropped) void redraw();
 });
 
-async function moveItem(move: Move): Promise<void> {
-	const response = await fetch('/move', {
-		method: 'POST',
-		headers: { 'content-type': 'application/json' },
-		body: JSON.stringify(move)
-	});
-	if (response.ok) return;
-	alert(`The item did not move: ${await response.text()}`);
-	location.reload();
+async function redraw(): Promise<void> {
+	const response = await fetch(MAP_PATH);
+	if (!response.ok) return location.reload();
+	const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+	for (const selector of REDRAWN_PARTS) {
+		const shown = document.querySelector(selector);
+		const fresh = page.querySelector(selector);
+		if (!shown || !fresh) return location.reload();
+		shown.replaceWith(fresh);
+	}
 }
 
-export {};
+async function change(path: string, body: unknown, failure: string): Promise<void> {
+	const response = await fetch(path, {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify(body)
+	});
+	if (!response.ok) alert(`${failure}: ${await response.text()}`);
+	await redraw();
+}
+
+function moveItem(move: Move): Promise<void> {
+	return change(MOVE_PATH, move, 'The item did not move');
+}
+
+function undoMove(): Promise<void> {
+	return change(UNDO_PATH, {}, 'The move was not undone');
+}
+
+function isUndoKey(event: KeyboardEvent): boolean {
+	const isCommand = event.metaKey || event.ctrlKey;
+	return isCommand && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'z';
+}
+
+document.addEventListener('click', (event) => {
+	if (event.target instanceof Element && event.target.closest('button.undo')) void undoMove();
+});
+
+document.addEventListener('keydown', (event) => {
+	if (!isUndoKey(event) || cardDialog?.open || !document.querySelector('button.undo')) return;
+	if (
+		event.target instanceof Element &&
+		event.target.closest('input, textarea, [contenteditable]')
+	) {
+		return;
+	}
+	event.preventDefault();
+	void undoMove();
+});

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import type { FileStore } from './fileStore.ts';
 
@@ -9,6 +9,7 @@ export const diskFileStore: FileStore = {
 		mkdirSync(dirname(path), { recursive: true });
 		writeFileSync(path, text);
 	},
+	remove: (path) => rmSync(path),
 	listFilesUnder: (dir) =>
 		readdirSync(dir, { withFileTypes: true, recursive: true })
 			.filter((entry) => entry.isFile())

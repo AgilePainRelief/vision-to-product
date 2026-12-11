@@ -48,7 +48,7 @@ if (document.body.dataset.page === 'vision') {
 	document
 		.querySelectorAll('[draggable="true"]')
 		.forEach((note) => note.setAttribute('draggable', 'false'));
-	serveFromMemory(site.files, readOnly);
+	serveFromMemory(site, { move: readOnly, undo: readOnly, canUndo: () => false });
 	void import('../map/client/mapClient.ts');
 }
 showPublishedSource();
