@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { clickedOutside } from '../../page/client/dialogs.ts';
-	import { EDIT_ICON_ATTRIBUTES, EDIT_ICON_PATH } from '../../page/editIcon.ts';
+	import Icon from '../../page/client/Icon.svelte';
 	import EditPanel from '../../page/client/EditPanel.svelte';
 	import { EditSession } from '../../page/client/editSession.svelte.ts';
 	import { type CardEdit, editProblems } from '../cardEdit.ts';
@@ -111,11 +111,13 @@
 				class="edit"
 				onclick={() => view?.readable && session.start(editOf(view))}
 			>
-				<svg {...EDIT_ICON_ATTRIBUTES}><path d={EDIT_ICON_PATH} /></svg>
+				<Icon name="edit" size={14} />
 				Edit
 			</button>
 		{/if}
-		<button type="button" class="close" aria-label="Close" onclick={close}>×</button>
+		<button type="button" class="close" aria-label="Close" onclick={close}>
+			<Icon name="close" size={20} />
+		</button>
 	</div>
 	<div class="card-content">
 		{#if session.draft}

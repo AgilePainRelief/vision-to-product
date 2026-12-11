@@ -2,6 +2,7 @@
 	import { BOARD_PATH, EDIT_BOARD_PATH } from '../../map/routes.ts';
 	import { clickedOutside } from '../../page/client/dialogs.ts';
 	import EditPanel from '../../page/client/EditPanel.svelte';
+	import Icon from '../../page/client/Icon.svelte';
 	import { EditSession } from '../../page/client/editSession.svelte.ts';
 	import { type TextEdit, sectionProblems } from '../../page/textEdit.ts';
 	import type { BoardForEditing } from '../board.ts';
@@ -58,7 +59,9 @@
 	}}
 >
 	<div class="dialog-buttons">
-		<button type="button" class="close" aria-label="Close" onclick={close}>×</button>
+		<button type="button" class="close" aria-label="Close" onclick={close}>
+			<Icon name="close" size={20} />
+		</button>
 	</div>
 	<EditPanel
 		{session}

@@ -10,7 +10,7 @@ import {
 	pageNav,
 	undoButton
 } from '../page/layout.ts';
-import { EDIT_ICON } from '../page/editIcon.ts';
+import { iconSvg } from '../page/icons.ts';
 import { PRODUCT_BOX_SECTION, VISION_BOARD_SECTION, VISION_PATH } from '../page/tools.ts';
 import { fileName, joinPath } from '../backlog/fileStore.ts';
 import { BOARD_FILE, BOARD_TEMPLATE, type Board, type Box, boxesOf } from './board.ts';
@@ -39,7 +39,7 @@ function boxes(board: Board): string {
 
 function boardHeading(hasBoard: boolean, undoLabel: string | null): string {
 	const edit = hasBoard
-		? `<button type="button" class="edit edit-board">${EDIT_ICON}Edit</button>`
+		? `<button type="button" class="edit edit-board">${iconSvg('edit', 14)}Edit</button>`
 		: '';
 	const undo = undoLabel === null ? '' : undoButton(undoLabel);
 	const buttons = edit || undo ? `<span class="board-buttons">${edit}${undo}</span>` : '';

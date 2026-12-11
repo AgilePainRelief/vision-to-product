@@ -13,5 +13,10 @@ export default tseslint.config(
 		// svelte-check finds undefined names with TypeScript.
 		rules: { 'no-undef': 'off' }
 	},
-	{ rules: { 'id-length': ['error', { min: 2, exceptions: ['i'] }] } }
+	{ rules: { 'id-length': ['error', { min: 2, exceptions: ['i'] }] } },
+	{
+		files: ['src/page/icons.ts'],
+		// SVG attribute names such as x, y and d come from Lucide's shapes.
+		rules: { 'id-length': ['error', { min: 2, exceptions: ['i'], properties: 'never' }] }
+	}
 );

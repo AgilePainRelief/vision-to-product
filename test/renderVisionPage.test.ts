@@ -3,7 +3,7 @@ import { memoryFileStore } from '../src/backlog/fileStore.ts';
 import { escapeHtml } from '../src/page/layout.ts';
 import { BOARD_BOXES, readBoard } from '../src/vision/board.ts';
 import { readBoxes } from '../src/vision/box.ts';
-import { EDIT_ICON } from '../src/page/editIcon.ts';
+import { iconSvg } from '../src/page/icons.ts';
 import { VISION_SCRIPT_PATH, renderVisionPage } from '../src/vision/renderVisionPage.ts';
 import { BOARD_PATH, CHOSEN_BOX_PATH, inVision } from './support/paths.ts';
 import { VISION_DIR_NAME } from '../src/backlog/folderNames.ts';
@@ -36,7 +36,7 @@ describe('renderVisionPage', () => {
 		const undoLabel = 'Undo edit of the vision board';
 		const withUndo = renderVisionPage(null, [], VISION_DIR_NAME, '1.2.3', { undoLabel });
 		expect(visionPage(files)).toContain(
-			`Vision board</h2><span class="board-buttons"><button type="button" class="edit edit-board">${EDIT_ICON}Edit</button></span></div>`
+			`Vision board</h2><span class="board-buttons"><button type="button" class="edit edit-board">${iconSvg('edit', 14)}Edit</button></span></div>`
 		);
 		expect(withUndo).toContain(`>${undoLabel}</button></span></div>`);
 		expect(withUndo).not.toContain('class="edit edit-board"');

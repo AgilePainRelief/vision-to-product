@@ -1,7 +1,8 @@
 // The frame of every tool page: shared style, sidebar, breadcrumb and footer.
 
 import { AGILE_PAIN_RELIEF, VISION_TO_PRODUCT } from '../links.ts';
-import { TOOLS, type Tool, icon } from './tools.ts';
+import { iconSvg } from './icons.ts';
+import { TOOLS, type Tool } from './tools.ts';
 
 export const SIDEBAR_SCRIPT_PATH = '/sidebar.js';
 
@@ -55,7 +56,7 @@ export const BASE_STYLE = `	:root {
 	dialog.modal { width: min(42rem, calc(100vw - 64px)); max-height: calc(100vh - 64px); box-sizing: border-box; padding: 20px 24px; border: 0; border-radius: var(--radius); color: var(--ink); box-shadow: 0 8px 32px rgb(0 0 0 / 0.25); }
 	dialog.modal::backdrop { background: rgb(0 0 0 / 0.35); }
 	dialog.modal .dialog-buttons { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; gap: 8px; }
-	dialog.modal .close { border: 0; background: none; font-size: 20px; line-height: 1; color: var(--ink-muted); cursor: pointer; }
+	dialog.modal .close { display: inline-flex; padding: 2px; border: 0; background: none; color: var(--ink-muted); cursor: pointer; }
 	.edit-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 88px 12px 0; padding: 8px 12px; border-radius: 6px; background: hsl(40 100% 92%); font-size: 14px; }
 	.text-editor { display: flex; flex-direction: column; gap: 12px; margin-top: 32px; }
 	.text-editor label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 14px; }
@@ -101,7 +102,7 @@ function sidebar(currentPath: string, version: string): string {
 		);
 		return `<p class="group" id="${id}">${group}</p><ul aria-labelledby="${id}">${links.join('')}</ul>`;
 	});
-	const toggle = `<button type="button" class="sidebar-toggle" aria-expanded="true">${icon('<rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M6 2.5v11"/>')}<span class="toggle-label">Close sidebar</span></button>`;
+	const toggle = `<button type="button" class="sidebar-toggle" aria-expanded="true">${iconSvg('sidebar')}<span class="toggle-label">Close sidebar</span></button>`;
 	const footer = `<div class="sidebar-footer"><a href="${VISION_TO_PRODUCT}">About Vision to Product</a><span class="version">v${escapeHtml(version)}</span></div>`;
 	return `<nav class="sidebar" aria-label="Tools">${toggle}${lists.join('')}${footer}</nav>`;
 }

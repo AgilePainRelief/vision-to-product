@@ -2,13 +2,19 @@
 
 <img src="docs/snapshots/text-to-picture.png" align="right" width="33%" alt="A long product backlog of blurred text, with arrows to a vision board and a story map">
 
-**See the same picture. Build the same product (with or without GenAI).**
+**Know which feature to build next, and why.**
 
-Vision to Product is a free, open-source suite of product tools, kept as Markdown files in your project, with no account. Today it has a vision board and a story map. More tools are coming, such as a Lean Canvas and an Opportunity Solution Tree.
+One picture for you, your team and your GenAI agent.
+
+A customer request is a pain point, not a useful feature. See where it fits before you build anything.
+
+**Is your team using GenAI to build the product? Make sure they're building the product you expect.**
+
+Vision to Product is a free, open-source suite of product tools, kept as Markdown files in your project, with no account. Today it has a vision board and a story map. More tools are coming, such as a Lean Canvas and an Opportunity Solution Tree. They will show where to experiment, and where you build too much or too little.
 
 I'm building a personal expense management app. I was getting lost in the details. I had a vision and it was only stored in my head. My product backlog was a text file with over 100 lines of work. Vision to Product was born from this problem.
 
-It works for the solo builder and it works with a larger team. You can use it with GenAI or without. Everybody benefits from having a vision and a strategy. If you're using GenAI, you also need a way to see the work. The LLM works on whatever text it thinks matters most, or on the next item in your product backlog, even when you don't understand that item well. GenAI tools can generate a wall of text in seconds. Understanding it can cost hours.
+It works for the solo builder, for a small team, and for a Product Owner whose team builds with GenAI. You can use it with GenAI or without. Everybody benefits from having a vision and a strategy. If you're using GenAI, you also need a way to see the work. The LLM works on whatever text it thinks matters most, or on the next item in your product backlog, even when you don't understand that item well. GenAI tools can generate a wall of text in seconds. Understanding it can cost hours.
 
 I have over 20 years experience coaching teams, yet with the help of Claude I still fell into the trap. The first questions I ask any new team I work with: "Can you show me or describe your product vision?", "What about your strategy?". I coach this for a living.
 
@@ -19,7 +25,7 @@ Vision to Product is how I'm getting out of the trap. It shows the whole product
 - **[Get started](https://visiontoproduct.ca/get-started/)**: make a product folder, get the skills for your GenAI agent, and make your first vision in about 10 minutes. The first version of your product strategy follows within an hour.
 - **[Open your product folder](https://visiontoproduct.ca/app/)**: when you have a vision or a story map, see it and change it in Chrome, Edge or another browser built on Chromium, with nothing to install.
 
-**See it on this product.** We build Vision to Product with Vision to Product. See both the [vision](https://visiontoproduct.ca/vision/) and the [strategy](https://visiontoproduct.ca/map/) for this product: our vision board and product box, and our story map of what we build next and what comes later. The vision and the strategy are drawn from the files in [docs/vision](docs/vision) and [docs/backlog](docs/backlog), and they update each time the plan changes.
+**See it on this product.** We build Vision to Product with Vision to Product. See both the [vision](https://visiontoproduct.ca/vision/) and the [strategy](https://visiontoproduct.ca/map/) for this product: our vision board and product box, and our story map of what we build next and what comes later. The vision and the strategy are drawn from the files in [product/vision](product/vision) and [product/backlog](product/backlog), and they update each time the plan changes.
 
 **Try it first:** the [demo](https://visiontoproduct.ca/demo/) lets you drag the cards of an example backlog, with nothing to install.
 
@@ -48,8 +54,8 @@ This picture is a snapshot and can be out of date. The [current story map](https
 
 We build Vision to Product:
 
-- **For Product Owners**, so your skills stay relevant. Product development is turning into spray and pray: spray features everywhere, and pray that someone uses them.
-- **For solo builders**, so the text an LLM writes does not bury you.
+- **For solo builders and small teams**, so you know which feature to build next, and the text an LLM writes does not bury you.
+- **For Product Owners**, so you stay close to a team that builds with GenAI, and your skills stay relevant. Product development is turning into spray and pray: spray features everywhere, and pray that someone uses them.
 - **For everyone**, because we see more and more products released that are complicated, messy and hard to use.
 
 These principles say how. They apply whether or not you use GenAI. Several build on the [Manifesto for Agile Software Development](https://agilemanifesto.org/).

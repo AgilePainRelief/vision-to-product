@@ -35,6 +35,7 @@ npm run build      # tsc and Vite to dist/
 - `test/sidebar.test.ts` tests the navigation of every tool page: the sidebar, breadcrumb and tooltips. A tool page's own tests check only that tool's content.
 - File and folder names that a format defines are constants: `src/backlog/folderNames.ts` for folders, and next to their reader for files (`SETTINGS_FILE`, `BOARD_FILE`). Code and tests use the constants, never the bare string.
 - Card colours, and every type beyond `activity`, `step` and `story`, come from the settings. Code never names an extra type such as `defect`.
+- Every icon comes from Lucide. `src/page/icons.ts` holds a copy of each one the pages use, and `test/icons.test.ts` checks the copies against the `lucide` dev dependency. HTML strings draw an icon with `iconSvg`, and Svelte components with `Icon.svelte`.
 - Web addresses that the code links to, and the local map's host and port, are constants in `src/links.ts`.
 - Source imports use `.ts` extensions. `tsc` rewrites them to `.js` on build.
 - The story map server listens on `127.0.0.1` only, and refuses a move from another origin.
