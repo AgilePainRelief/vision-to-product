@@ -6,7 +6,7 @@ This is version 1.1 of the format. It builds on the card format of Mario Melo's 
 
 ## The product folder
 
-The product folder holds every file that Vision to Product reads. The default is `product/`, at the top of your project. To use another folder, name it with `--dir`, or select it in the web app. The product folder holds:
+The product folder holds every file that Vision to Product reads. The default is `product/`, at the top of your project. To use another folder, name it with `--dir`, or select it in the web app. The web app also finds a product folder of any name inside the folder you select. The product folder holds:
 
 - `backlog/`: the cards.
 - `vision/`: the vision files, as in [the vision format](vision-format.md).

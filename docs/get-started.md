@@ -69,11 +69,11 @@ The agent asks about the five boxes of the board, one at a time: Vision, Target 
 ## 4. See your product vision
 
 1. Open [visiontoproduct.ca/app](https://visiontoproduct.ca/app/) in Chrome, Edge or another browser built on Chromium.
-2. Select **Open product folder**, then select the `product` folder in your project folder.
+2. Select **Open project folder**, then select your project folder. The page opens the product folder inside it. If there is no product folder yet, the page offers to make one. It also opens the product folder as soon as it appears, whoever makes it.
 3. Allow the browser to view and save changes to the folder.
 4. Select **Vision board** in the sidebar.
 
-Keep this tab open. When your agent changes a file, the page updates within a few seconds. The browser remembers your product folder for the next time.
+Keep this tab open. When your agent changes a file, the page updates within a few seconds. The browser remembers your project folder for the next time.
 
 Your files stay on your computer. Vision to Product reads and changes files only in `product/backlog` and `product/vision`.
 

@@ -15,6 +15,7 @@ The card format is in `docs/card-format.md` of the Vision to Product repository 
 ## Running the tools
 
 - If the `vision-to-product` command exists, run it.
+- The product folder is `product/`. When the user names another folder, use it in place of `product/` in every path, and pass it to every command with `--dir`.
 - If it does not, run the same command with `npx vision-to-product`. npx downloads the tools. It needs Node.js 22 or later.
 - If npx refuses because the project's `.npmrc` sets `min-release-age`, ask the user before adding `--min-release-age=0` to that one command.
 - If Node.js is missing, say that the files are written but not checked. Point the user to the live website at https://visiontoproduct.ca/app/. In Chrome or Edge on a desktop computer, it opens the product folder, checks the files, and shows the story map and vision. The user installs nothing.

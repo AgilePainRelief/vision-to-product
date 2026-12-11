@@ -1,7 +1,12 @@
-// The web app: opens a product folder on the user's computer and edits its files in place.
+// The web app: opens a project or product folder on the user's computer and edits its files in place.
 
 import { checkBacklog } from '../backlog/check.ts';
-import { type FolderFileStore, folderFileStore, readFolder } from '../backlog/folderFileStore.ts';
+import {
+	type FolderFileStore,
+	folderFileStore,
+	productLocation,
+	readFolder
+} from '../backlog/folderFileStore.ts';
 import { PRODUCT_DIR } from '../backlog/folderNames.ts';
 import { BRAVE_FOLDER_ACCESS_FLAG, LOCAL_MAP_URL } from '../links.ts';
 import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
@@ -24,6 +29,7 @@ const VISION_QUERY = 'vision';
 const CHANGE_CHECK_MS = 3000;
 const READ_WRITE = { mode: 'readwrite' } as const;
 const LOCAL_MAP_COMMAND = 'npx vision-to-product map';
+const AGENT_REQUEST = 'Make a product vision board for <one sentence about your product>.';
 
 function element<Tag extends keyof HTMLElementTagNameMap>(
 	tag: Tag,
@@ -85,22 +91,20 @@ function showUnsupported(): void {
 function showOpenButtons(saved: FileSystemDirectoryHandle | undefined, error = ''): void {
 	const buttons = paragraph(
 		button(
-			'Open product folder',
+			'Open project folder',
 			() => void pickFolder(openFolder, (text) => showOpenButtons(saved, text))
 		)
 	);
 	if (saved) buttons.append(button(`Open ${saved.name} again`, () => void reopen(saved)));
 	showStart(
 		paragraph(
-			'Select the product folder, such as ',
-			element('code', PRODUCT_DIR),
-			' in your project. It holds ',
+			'Select your project folder: the folder your GenAI agent works in. The app finds the product folder in it, which holds ',
 			element('code', BACKLOG_DIR),
 			', ',
 			element('code', VISION_DIR),
-			' and ',
+			' or ',
 			element('code', SETTINGS_FILE),
-			'. For a new product, select any folder. The story map reads the cards there, and a card you drag is saved to its file. Nothing leaves your computer.'
+			'. For a new product, select any folder. A card you drag is saved to its file. Nothing leaves your computer.'
 		),
 		buttons,
 		...(error ? [element('p', error, 'error')] : []),
@@ -147,8 +151,10 @@ async function reopen(saved: FileSystemDirectoryHandle): Promise<void> {
 	else showOpenButtons(saved, `The browser did not allow access to ${saved.name}.`);
 }
 
+const PRODUCT_PARTS = [BACKLOG_DIR, VISION_DIR, SETTINGS_FILE];
+
 const readProduct = (product: FileSystemDirectoryHandle) =>
-	readFolder(product, [BACKLOG_DIR, VISION_DIR, SETTINGS_FILE], isPhotoName);
+	readFolder(product, PRODUCT_PARTS, isPhotoName);
 
 async function photoUrls(
 	product: FileSystemDirectoryHandle,
@@ -168,10 +174,18 @@ async function photoUrls(
 	return { ...known, ...Object.fromEntries(entries) };
 }
 
-async function openFolder(folder: FileSystemDirectoryHandle): Promise<void> {
-	await saveFolder(folder);
+async function openFolder(selected: FileSystemDirectoryHandle): Promise<void> {
+	await saveFolder(selected);
+	const where = await productLocation(selected, PRODUCT_PARTS);
+	if (where.found === 'none') return showNoProduct(selected);
+	if (where.found === 'inside' && where.folders.length > 1) {
+		return showProductChoice(selected, where.folders);
+	}
+	const [inside] = where.found === 'inside' ? where.folders : [];
+	const folder = inside ? await selected.getDirectoryHandle(inside) : selected;
+	const name = inside ? `${selected.name}/${inside}` : selected.name;
 	const files = await readProduct(folder);
-	const store = folderFileStore(folder, files, folder.name);
+	const store = folderFileStore(folder, files, name);
 	const site: Site = {
 		files: store,
 		pageHrefs: { [MAP_PATH]: '?', [VISION_PATH]: `?${VISION_QUERY}` },
@@ -185,10 +199,62 @@ async function openFolder(folder: FileSystemDirectoryHandle): Promise<void> {
 			showChange = showAppStoryMap(site, store);
 		}
 	} catch (error) {
-		showOpenButtons(folder, `The story map cannot be drawn: ${errorText(error)}`);
+		showOpenButtons(selected, `The story map cannot be drawn: ${errorText(error)}`);
 	}
-	showProduct(folder, store);
-	showFileChanges(folder, store, showChange);
+	showProduct(name, store);
+	showFileChanges(folder, name, store, showChange);
+}
+
+function showNoProduct(selected: FileSystemDirectoryHandle): void {
+	showStart(
+		paragraph(element('code', selected.name), ' holds no product folder yet.'),
+		element('h2', 'Start with your agent'),
+		paragraph('In this folder, ask your GenAI agent: ', element('code', AGENT_REQUEST)),
+		paragraph(
+			'This page opens the product folder as soon as it appears. ',
+			link('Get started', '../get-started/'),
+			' shows how to give your agent the skills.'
+		),
+		element('h2', 'Or start here'),
+		paragraph(
+			button(`Create ${PRODUCT_DIR} folder`, () => void createProductFolder(selected)),
+			button('Open another folder', () => void pickFolder(switchToFolder, showProblemNotice))
+		),
+		paragraph(link('About Vision to Product', '../'))
+	);
+	watchForProduct(selected);
+}
+
+function showProductChoice(selected: FileSystemDirectoryHandle, folders: string[]): void {
+	const openOne = async (name: string) => switchToFolder(await selected.getDirectoryHandle(name));
+	showStart(
+		paragraph(element('code', selected.name), ' holds more than one product folder. Select one:'),
+		paragraph(...folders.map((name) => button(name, () => void openOne(name)))),
+		paragraph(link('About Vision to Product', '../'))
+	);
+}
+
+async function createProductFolder(selected: FileSystemDirectoryHandle): Promise<void> {
+	try {
+		await selected.getDirectoryHandle(PRODUCT_DIR, { create: true });
+		location.assign(`?${VISION_QUERY}`);
+	} catch (error) {
+		showProblemNotice(`The ${PRODUCT_DIR} folder cannot be created: ${errorText(error)}`);
+	}
+}
+
+function watchForProduct(selected: FileSystemDirectoryHandle): void {
+	const check = async () => {
+		try {
+			if ((await productLocation(selected, PRODUCT_PARTS)).found !== 'none') {
+				return location.reload();
+			}
+		} catch (error) {
+			return showProblemNotice(`The folder cannot be read now: ${errorText(error)}`);
+		}
+		setTimeout(() => void check(), CHANGE_CHECK_MS);
+	};
+	setTimeout(() => void check(), CHANGE_CHECK_MS);
 }
 
 function showAppStoryMap(site: Site, store: FolderFileStore): () => void {
@@ -230,14 +296,14 @@ function showNotice(...content: Node[]): void {
 	else document.body.prepend(notice);
 }
 
-function showCheck(folder: FileSystemDirectoryHandle, store: FolderFileStore): void {
+function showCheck(name: string, store: FolderFileStore): void {
 	document.querySelectorAll('.notice, .sidebar-footer .check').forEach((shown) => shown.remove());
 	const backlog = checkBacklog(BACKLOG_DIR, store);
 	const problems = [...backlog.problems, ...checkVision(VISION_DIR, store).problems];
 	if (problems.length > 0) {
 		const list = document.createElement('ul');
 		list.append(...problems.map((problem) => element('li', problem)));
-		showNotice(element('strong', `${problems.length} problem(s) in ${folder.name}:`), list);
+		showNotice(element('strong', `${problems.length} problem(s) in ${name}:`), list);
 		return;
 	}
 	document
@@ -251,18 +317,18 @@ function allFollowText(store: FolderFileStore, cardCount: number): string {
 	return 'No backlog or vision yet.';
 }
 
-function showProduct(folder: FileSystemDirectoryHandle, store: FolderFileStore): void {
-	document.head.append(element('style', NOTICE_STYLE));
+function showProduct(name: string, store: FolderFileStore): void {
 	showSource({
-		name: folder.name,
+		name,
 		note: 'Changes are saved to its files.',
 		action: button('Open another product', () => void pickFolder(switchToFolder, showProblemNotice))
 	});
-	showCheck(folder, store);
+	showCheck(name, store);
 }
 
 function showFileChanges(
 	product: FileSystemDirectoryHandle,
+	name: string,
 	store: FolderFileStore,
 	showChange: () => void | Promise<void>
 ): void {
@@ -271,7 +337,7 @@ function showFileChanges(
 			try {
 				const onDisk = await readProduct(product);
 				if (!store.isSaving() && store.replaceFiles(onDisk)) {
-					showCheck(product, store);
+					showCheck(name, store);
 					await showChange();
 				}
 			} catch (error) {
@@ -284,6 +350,7 @@ function showFileChanges(
 }
 
 async function start(): Promise<void> {
+	document.head.append(element('style', NOTICE_STYLE));
 	if (!window.showDirectoryPicker) return showUnsupported();
 	const saved = await loadSavedFolder();
 	if (saved && (await saved.queryPermission(READ_WRITE)) === 'granted') {

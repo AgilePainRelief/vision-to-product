@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { readCards } from '../src/backlog/cards.ts';
-import { folderFileStore, readFolder, sameFiles } from '../src/backlog/folderFileStore.ts';
-import { BACKLOG_DIR_NAME, VISION_DIR_NAME } from '../src/backlog/folderNames.ts';
+import {
+	folderFileStore,
+	productLocation,
+	readFolder,
+	sameFiles
+} from '../src/backlog/folderFileStore.ts';
+import { BACKLOG_DIR_NAME, PRODUCT_DIR, VISION_DIR_NAME } from '../src/backlog/folderNames.ts';
 import { memoryFolder } from './support/memoryFolder.ts';
 import { SETTINGS_FILE } from '../src/settings/settings.ts';
 import { BOARD_PATH, inBacklog, inVision } from './support/paths.ts';
@@ -113,5 +118,47 @@ describe('sameFiles', () => {
 		expect(sameFiles(files, new Map([[CARD, 'B']]))).toBe(false);
 		expect(sameFiles(files, new Map([[NEW_CARD, 'A']]))).toBe(false);
 		expect(sameFiles(files, new Map())).toBe(false);
+	});
+});
+
+describe('productLocation', () => {
+	const productIn = (folder: string) => `${folder}/${BOARD_PATH}`;
+
+	it('takes the subfolder named product, even when another subfolder holds a vision', async () => {
+		const project = memoryFolder({ [productIn(PRODUCT_DIR)]: '', [productIn('APR Roadmap')]: '' });
+		expect(await productLocation(project, DOCS)).toEqual({
+			found: 'inside',
+			folders: [PRODUCT_DIR]
+		});
+	});
+
+	it('takes the selected folder when it holds a vision, a backlog or settings', async () => {
+		for (const path of [BOARD_PATH, CARD, SETTINGS_FILE]) {
+			expect(await productLocation(memoryFolder({ [path]: '' }), DOCS)).toEqual({
+				found: 'selected'
+			});
+		}
+	});
+
+	it('finds a product folder of any name inside the project folder', async () => {
+		const project = memoryFolder({ [productIn('APR Roadmap')]: '', [OUTSIDE_FILE]: 'code' });
+		expect(await productLocation(project, DOCS)).toEqual({
+			found: 'inside',
+			folders: ['APR Roadmap']
+		});
+	});
+
+	it('lists every subfolder that holds a product', async () => {
+		const project = memoryFolder({ [productIn('Recipes')]: '', [`Shop/${CARD}`]: '' });
+		expect(await productLocation(project, DOCS)).toEqual({
+			found: 'inside',
+			folders: ['Recipes', 'Shop']
+		});
+	});
+
+	it('finds none in a folder with no product folder yet', async () => {
+		expect(await productLocation(memoryFolder({ [OUTSIDE_FILE]: 'code' }), DOCS)).toEqual({
+			found: 'none'
+		});
 	});
 });

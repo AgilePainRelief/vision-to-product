@@ -1,6 +1,7 @@
 // A FileStore over a folder opened in the browser: it holds the files in memory and writes each change to the folder.
 
 import { type FileStore, fileName, memoryFileStore } from './fileStore.ts';
+import { PRODUCT_DIR } from './folderNames.ts';
 
 export interface FolderEntry {
 	readonly kind: 'file' | 'directory';
@@ -61,6 +62,50 @@ export async function readFolder(
 		}
 	}
 	return files;
+}
+
+export type ProductLocation =
+	{ found: 'selected' } | { found: 'inside'; folders: string[] } | { found: 'none' };
+
+function isMissing(error: unknown): boolean {
+	return (
+		error instanceof DOMException && ['NotFoundError', 'TypeMismatchError'].includes(error.name)
+	);
+}
+
+async function holdsEntry(folder: FolderHandle, name: string): Promise<boolean> {
+	for (const lookUp of [() => folder.getDirectoryHandle(name), () => folder.getFileHandle(name)]) {
+		try {
+			await lookUp();
+			return true;
+		} catch (error) {
+			if (!isMissing(error)) throw error;
+		}
+	}
+	return false;
+}
+
+async function holdsAny(folder: FolderHandle, names: string[]): Promise<boolean> {
+	for (const name of names) if (await holdsEntry(folder, name)) return true;
+	return false;
+}
+
+/** Where the product folder is: a subfolder named product, selected itself, or the subfolders that hold productParts. */
+export async function productLocation(
+	selected: FolderHandle,
+	productParts: string[]
+): Promise<ProductLocation> {
+	const subfolders: string[] = [];
+	for await (const entry of selected.values()) {
+		if (entry.kind === 'directory' && !entry.name.startsWith('.')) subfolders.push(entry.name);
+	}
+	if (subfolders.includes(PRODUCT_DIR)) return { found: 'inside', folders: [PRODUCT_DIR] };
+	if (await holdsAny(selected, productParts)) return { found: 'selected' };
+	const folders: string[] = [];
+	for (const name of subfolders) {
+		if (await holdsAny(await selected.getDirectoryHandle(name), productParts)) folders.push(name);
+	}
+	return folders.length > 0 ? { found: 'inside', folders } : { found: 'none' };
 }
 
 export function sameFiles(first: Map<string, string>, second: Map<string, string>): boolean {
