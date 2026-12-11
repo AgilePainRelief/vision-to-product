@@ -24,6 +24,8 @@ export interface FolderFileStore extends FileStore {
 	isSaving(): boolean;
 	/** Settles once every write so far is on disk; rejects with the first write that failed. */
 	saved(): Promise<void>;
+	/** Holds these files, read again from the folder, in place of what it held. Returns whether any differed. */
+	replaceFiles(fresh: Map<string, string>): boolean;
 }
 
 export async function hasFolder(folder: FolderHandle, name: string): Promise<boolean> {
@@ -132,6 +134,12 @@ export function folderFileStore(
 			queue(() => removeFile(folder, path));
 		},
 		isSaving: () => pending > 0,
+		replaceFiles(fresh) {
+			if (sameFiles(fresh, files)) return false;
+			files.clear();
+			fresh.forEach((text, path) => files.set(path, text));
+			return true;
+		},
 		async saved() {
 			await writes;
 			const error = failure;

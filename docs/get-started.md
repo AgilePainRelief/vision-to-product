@@ -73,7 +73,7 @@ The agent asks about the five boxes of the board, one at a time: Vision, Target 
 3. Allow the browser to view and save changes to the folder.
 4. Select **Vision board** in the sidebar.
 
-Keep this tab open. When your agent changes a file, the page reloads within a few seconds. The browser remembers your product folder for the next time.
+Keep this tab open. When your agent changes a file, the page updates within a few seconds. The browser remembers your product folder for the next time.
 
 Your files stay on your computer. Vision to Product reads and changes files only in `product/backlog` and `product/vision`.
 

@@ -80,6 +80,19 @@ describe('folderFileStore', () => {
 		expect(opened.files.has(CARD)).toBe(false);
 	});
 
+	it('holds the files read again from the folder, and says whether any differed', async () => {
+		const opened = folder();
+		const store = folderFileStore(opened, await readFolder(opened, DOCS, isPhoto), SELECTED);
+		opened.files.set(NEW_CARD, 'new');
+		opened.files.delete(CARD);
+		const onDisk = await readFolder(opened, DOCS, isPhoto);
+		expect(store.replaceFiles(onDisk)).toBe(true);
+		expect(store.read(NEW_CARD)).toBe('new');
+		expect(store.exists(CARD)).toBe(false);
+		expect(store.isSaving()).toBe(false);
+		expect(store.replaceFiles(await readFolder(opened, DOCS, isPhoto))).toBe(false);
+	});
+
 	it('locates a path from the folder the user selected', () => {
 		const store = folderFileStore(folder(), new Map(), SELECTED);
 		expect(store.locate(SETTINGS_FILE)).toBe(`${SELECTED}/${SETTINGS_FILE}`);

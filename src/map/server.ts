@@ -1,9 +1,9 @@
-// Serves the story map and the vision page on localhost, and reloads them when a file changes.
+// Serves the story map and the vision page on localhost, and tells them when a file changes.
 // Dragging an item writes its type, parent, slice and rank; undo puts back the last move.
 
 import { type FSWatcher, existsSync, readFileSync, watch } from 'node:fs';
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { idOf, readCards } from '../backlog/cards.ts';
 import { diskFileStore } from '../backlog/diskFileStore.ts';
 import { LOCAL_MAP_HOST, LOCAL_MAP_PORT } from '../links.ts';
@@ -25,10 +25,10 @@ import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import { renderCard } from './renderCard.ts';
 import { readStoryMap } from './storyMap.ts';
 import { VERSION } from '../version.ts';
-import { readSettings, toSettings } from '../settings/settings.ts';
+import { SETTINGS_FILE, readSettings, settingsPathOf, toSettings } from '../settings/settings.ts';
 
 const MAX_BODY_BYTES = 10_000;
-const RELOAD_DELAY_MS = 150;
+const CHANGE_DELAY_MS = 150;
 const CLIENT_SCRIPT = join(import.meta.dirname, 'client', 'mapClient.js');
 const SIDEBAR_SCRIPT = join(import.meta.dirname, '..', 'page', 'client', 'sidebar.js');
 const PHOTO_CONTENT_TYPES: Record<string, string> = {
@@ -70,20 +70,30 @@ export function startMapServer(options: MapServerOptions): Server {
 	const listeners = new Set<ServerResponse>();
 	const history = moveHistory(backlogDir, diskFileStore);
 
-	let reloadTimer: NodeJS.Timeout | undefined;
-	const reload = (): void => {
-		clearTimeout(reloadTimer);
-		reloadTimer = setTimeout(() => {
+	let changeTimer: NodeJS.Timeout | undefined;
+	const announceChange = (): void => {
+		clearTimeout(changeTimer);
+		changeTimer = setTimeout(() => {
 			for (const listener of listeners) listener.write('data: changed\n\n');
-		}, RELOAD_DELAY_MS);
+		}, CHANGE_DELAY_MS);
 	};
 	const watchers = new Map<string, FSWatcher>();
 	const watchIfPresent = (dir: string): void => {
 		if (watchers.has(dir) || !existsSync(dir)) return;
-		watchers.set(dir, watch(dir, { recursive: true }, reload));
+		watchers.set(dir, watch(dir, { recursive: true }, announceChange));
+	};
+	// Watches the folder, not the file: an editor that saves by replacing a file ends a watch on it.
+	const watchSettings = (): void => {
+		const productDir = dirname(settingsPathOf(backlogDir));
+		if (watchers.has(productDir) || !existsSync(productDir)) return;
+		const onChange = (_event: string, name: string | null): void => {
+			if (name === null || name === SETTINGS_FILE) announceChange();
+		};
+		watchers.set(productDir, watch(productDir, onChange));
 	};
 	watchIfPresent(backlogDir);
 	watchIfPresent(visionDir);
+	watchSettings();
 
 	// A JSON content type forces a CORS preflight, which this server never answers.
 	function isSameOriginJson(request: IncomingMessage): boolean {
@@ -110,6 +120,7 @@ export function startMapServer(options: MapServerOptions): Server {
 
 	function handleEvents(request: IncomingMessage, response: ServerResponse): void {
 		response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
+		response.flushHeaders();
 		listeners.add(response);
 		request.on('close', () => listeners.delete(response));
 	}
@@ -124,6 +135,7 @@ export function startMapServer(options: MapServerOptions): Server {
 
 	function handlePage(response: ServerResponse): void {
 		watchIfPresent(backlogDir);
+		watchSettings();
 		const { storyMap, items } = readStoryMap(backlogDir, diskFileStore);
 		const vision = visionStatement(readBoard(visionDir, diskFileStore));
 		const canUndo = history.canUndo();

@@ -3,7 +3,7 @@ title: Undo everywhere
 type: story
 parent: "[[change-a-card]]"
 slice: next
-rank: 25
+rank: 19
 status: raw
 ---
 

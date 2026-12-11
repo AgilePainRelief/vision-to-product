@@ -6,8 +6,7 @@ import {
 	folderFileStore,
 	hasFolder,
 	holdsBacklogOrVision,
-	readFolder,
-	sameFiles
+	readFolder
 } from '../backlog/folderFileStore.ts';
 import { PRODUCT_DIR } from '../backlog/folderNames.ts';
 import { BRAVE_FOLDER_ACCESS_FLAG, LOCAL_MAP_URL } from '../links.ts';
@@ -29,7 +28,7 @@ import {
 import { loadSavedFolder, saveFolder } from './savedFolder.ts';
 
 const VISION_QUERY = 'vision';
-const RELOAD_CHECK_MS = 3000;
+const CHANGE_CHECK_MS = 3000;
 const READ_WRITE = { mode: 'readwrite' } as const;
 const LOCAL_MAP_COMMAND = 'npx vision-to-product map';
 
@@ -181,23 +180,25 @@ async function openFolder(folder: FileSystemDirectoryHandle): Promise<void> {
 		pageHrefs: { [MAP_PATH]: '?', [VISION_PATH]: `?${VISION_QUERY}` },
 		photoUrls: await photoUrls(folder, files)
 	};
+	let showChange = (): void => location.reload();
 	try {
 		if (new URLSearchParams(location.search).has(VISION_QUERY)) showAppVisionPage(site, store);
-		else showAppStoryMap(site, store);
+		else showChange = showAppStoryMap(site, store);
 	} catch (error) {
 		showOpenButtons(folder, `The story map cannot be drawn: ${errorText(error)}`);
 	}
 	showProduct(folder, store);
-	reloadWhenFilesChange(folder, store, files);
+	showFileChanges(folder, store, showChange);
 }
 
-function showAppStoryMap(site: Site, store: FolderFileStore): void {
+function showAppStoryMap(site: Site, store: FolderFileStore): () => void {
 	showStoryMap(site);
-	serveFromMemory(
+	const redrawMap = serveFromMemory(
 		site,
 		historyHost(moveHistory(BACKLOG_DIR, store), () => store.saved())
 	);
 	void import('../map/client/mapClient.ts');
+	return redrawMap;
 }
 
 function showAppVisionPage(site: Site, store: FolderFileStore): void {
@@ -221,6 +222,7 @@ function showNotice(...content: Node[]): void {
 }
 
 function showCheck(folder: FileSystemDirectoryHandle, store: FolderFileStore): void {
+	document.querySelectorAll('.notice, .sidebar-footer .check').forEach((shown) => shown.remove());
 	const backlog = checkBacklog(BACKLOG_DIR, store);
 	const problems = [...backlog.problems, ...checkVision(VISION_DIR, store).problems];
 	if (problems.length > 0) {
@@ -245,23 +247,26 @@ function showProduct(folder: FileSystemDirectoryHandle, store: FolderFileStore):
 	showCheck(folder, store);
 }
 
-function reloadWhenFilesChange(
+function showFileChanges(
 	product: FileSystemDirectoryHandle,
 	store: FolderFileStore,
-	shown: Map<string, string>
+	showChange: () => void
 ): void {
 	const check = async () => {
 		if (!store.isSaving()) {
 			try {
 				const onDisk = await readProduct(product);
-				if (!store.isSaving() && !sameFiles(onDisk, shown)) return location.reload();
+				if (!store.isSaving() && store.replaceFiles(onDisk)) {
+					showCheck(product, store);
+					showChange();
+				}
 			} catch (error) {
 				return showNotice(element('span', `The folder cannot be read now: ${errorText(error)}`));
 			}
 		}
-		setTimeout(() => void check(), RELOAD_CHECK_MS);
+		setTimeout(() => void check(), CHANGE_CHECK_MS);
 	};
-	setTimeout(() => void check(), RELOAD_CHECK_MS);
+	setTimeout(() => void check(), CHANGE_CHECK_MS);
 }
 
 async function start(): Promise<void> {

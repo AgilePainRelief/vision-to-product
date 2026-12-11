@@ -43,7 +43,7 @@ describe('renderPage', () => {
 		const html = renderPage(null, [], '1.2.3');
 		expect(html).toContain('This map is blank');
 		expect(html).toContain('href="https://visiontoproduct.ca/get-started/"');
-		expect(html).not.toContain('<div class="map">');
+		expect(html).not.toContain('class="map"');
 	});
 
 	it(`lists the statuses from ${SETTINGS_FILE} in the legend, in order`, () => {
@@ -150,6 +150,11 @@ describe('renderPage', () => {
 	it('draws the steps of an activity in the step row', () => {
 		const step = item('card', { type: 'step', slice: null, title: 'Pay by card' });
 		expect(page([pay, step])).toMatch(/class="lane step-lane"[^>]*data-card="card"/);
+	});
+
+	it('puts the column count on the map, so a redraw of the map can change it', () => {
+		const steps = ['card', 'invoice'].map((id) => item(id, { type: 'step', slice: null }));
+		expect(page([pay, ...steps])).toContain('<div class="map" style="--columns: 2">');
 	});
 
 	it('opens a card in the card dialog', () => {

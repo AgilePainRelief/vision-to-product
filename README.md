@@ -98,7 +98,7 @@ The live website opens the product folder on your computer and changes its files
 2. Select **Open product folder**, then select the `product` folder in your project.
 3. Allow the browser to view and save changes to the folder.
 
-Drag a card, and its file changes. The page lists each card or vision file that breaks the format. When an editor or a GenAI agent changes a file, the page reloads within a few seconds. The browser remembers the folder, and asks again for permission when it needs to. Your files stay on your computer.
+Drag a card, and its file changes. The page lists each card or vision file that breaks the format. When an editor or a GenAI agent changes a file, the page updates within a few seconds. The browser remembers the folder, and asks again for permission when it needs to. Your files stay on your computer.
 
 ## Install
 
@@ -130,7 +130,7 @@ npx vision-to-product map
 
 Once the tools are installed in your project, `v2p` is a short name for the same command, for example `npx v2p check`.
 
-The map opens at `http://127.0.0.1:5180`. Select **Vision board** or **Product box** in the sidebar to see them. Each page reloads when a file changes. Stop it with Ctrl-C.
+The map opens at `http://127.0.0.1:5180`. Select **Vision board** or **Product box** in the sidebar to see them. Each page updates when a file changes. Stop it with Ctrl-C.
 
 Options:
 

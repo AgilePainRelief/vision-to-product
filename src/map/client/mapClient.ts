@@ -1,4 +1,4 @@
-// Browser half of the story map server: drag to move an item or change its layer, undo a move, open a card in a dialog, reload on change.
+// Browser half of the story map server: drag to move an item or change its layer, undo a move, open a card in a dialog, redraw on change.
 
 import { isExtraType, layerOf } from '../../backlog/itemTypes.ts';
 import { MAP_PATH } from '../../page/tools.ts';
@@ -27,9 +27,15 @@ const hintBox = document.querySelector<HTMLElement>('.drop-hint');
 const cardDialog = document.querySelector<HTMLDialogElement>('dialog.card');
 const cardContent = cardDialog?.querySelector<HTMLElement>('.card-content');
 const CARD_HASH = /^#card=(.+)$/;
-const REDRAWN_PARTS = ['.legend', '.map'];
+const REDRAWN_PARTS = ['.vision-statement', '.legend', '.map'];
+let latestRedraw = 0;
 
-new EventSource('/events').addEventListener('message', () => location.reload());
+const isDragging = (): boolean => dragged !== null && !dropped;
+
+// Every drag ends with a redraw, so a change that arrives during one is not lost.
+new EventSource('/events').addEventListener('message', () => {
+	if (!isDragging()) void redraw();
+});
 
 async function showCardInHash(): Promise<void> {
 	if (!cardDialog || !cardContent) return;
@@ -206,15 +212,19 @@ document.addEventListener('dragend', (event) => {
 });
 
 async function redraw(): Promise<void> {
+	latestRedraw += 1;
+	const thisRedraw = latestRedraw;
 	const response = await fetch(MAP_PATH);
 	if (!response.ok) return location.reload();
 	const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+	if (thisRedraw !== latestRedraw || isDragging()) return;
 	for (const selector of REDRAWN_PARTS) {
 		const shown = document.querySelector(selector);
 		const fresh = page.querySelector(selector);
 		if (!shown || !fresh) return location.reload();
 		shown.replaceWith(fresh);
 	}
+	if (cardDialog?.open) await showCardInHash();
 }
 
 async function change(path: string, body: unknown, failure: string): Promise<void> {

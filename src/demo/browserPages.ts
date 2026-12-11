@@ -74,28 +74,29 @@ export function siteFiles(
 	return memoryFileStore(files);
 }
 
-function pointAtSite(site: Site): void {
+function parsePage(html: string, site: Site): Document {
+	const page = new DOMParser().parseFromString(html, 'text/html');
 	for (const [path, href] of Object.entries(site.pageHrefs)) {
-		const links = document.querySelectorAll<HTMLAnchorElement>(
+		const links = page.querySelectorAll<HTMLAnchorElement>(
 			`a[href="${path}"], a[href^="${path}#"]`
 		);
 		links.forEach((link) => {
 			link.href = href + (link.getAttribute('href') ?? '').slice(path.length);
 		});
 	}
-	document.querySelectorAll<HTMLImageElement>(`img[src^="${VISION_PATH}/"]`).forEach((image) => {
+	page.querySelectorAll<HTMLImageElement>(`img[src^="${VISION_PATH}/"]`).forEach((image) => {
 		const name = decodeURIComponent(image.getAttribute('src')?.slice(VISION_PATH.length + 1) ?? '');
 		const url = site.photoUrls[name];
 		if (url) image.src = url;
 	});
+	return page;
 }
 
 function showPage(html: string, site: Site): void {
-	const page = new DOMParser().parseFromString(html, 'text/html');
+	const page = parsePage(html, site);
 	page.querySelectorAll('script').forEach((script) => script.remove());
 	document.head.append(...page.head.querySelectorAll('style'));
 	document.body.replaceChildren(...page.body.childNodes);
-	pointAtSite(site);
 	startSidebar();
 }
 
@@ -133,24 +134,36 @@ function storyMapPage({ files }: Site, canUndo: boolean): string {
 	return renderPage(storyMap, items, version, { vision, canUndo });
 }
 
-export function serveFromMemory(site: Site, host: MapHost): void {
+function storyMapResponse(site: Site, canUndo: boolean): Response {
+	try {
+		const page = parsePage(storyMapPage(site, canUndo), site);
+		return new Response(page.documentElement.outerHTML, {
+			headers: { 'content-type': 'text/html' }
+		});
+	} catch (error) {
+		return new Response(error instanceof Error ? error.message : String(error), { status: 500 });
+	}
+}
+
+/** Returns a function that tells the story map its files changed, so it redraws. */
+export function serveFromMemory(site: Site, host: MapHost): () => void {
 	const networkFetch = window.fetch.bind(window);
 	window.fetch = async (input, init) => {
 		if (input === MOVE_PATH && init?.method === 'POST') return host.move(String(init.body));
 		if (input === UNDO_PATH && init?.method === 'POST') return host.undo();
-		if (input === MAP_PATH) {
-			return new Response(storyMapPage(site, host.canUndo()), {
-				headers: { 'content-type': 'text/html' }
-			});
-		}
+		if (input === MAP_PATH) return storyMapResponse(site, host.canUndo());
 		if (typeof input === 'string' && input.startsWith(CARD_PATH)) {
 			return cardResponse(decodeURIComponent(input.slice(CARD_PATH.length)), site.files);
 		}
 		return networkFetch(input, init);
 	};
+	const changeListeners: (() => void)[] = [];
 	window.EventSource = class {
-		addEventListener(): void {}
+		addEventListener(_type: string, listener: () => void): void {
+			changeListeners.push(listener);
+		}
 	} as unknown as typeof EventSource;
+	return () => changeListeners.forEach((listener) => listener());
 }
 
 export function showStoryMap(site: Site): void {

@@ -152,12 +152,8 @@ const BLANK_MAP = `<p class="no-map">This map is blank: there is no backlog fold
 const UNDO_BUTTON =
 	'<button type="button" class="undo" title="Undo last move (⌘Z or Ctrl+Z)">Undo last move</button>';
 
-function mapContent(
-	storyMap: StoryMap,
-	items: Item[],
-	columns: Column[],
-	canUndo: boolean
-): string {
+function mapContent(storyMap: StoryMap, items: Item[], canUndo: boolean): string {
+	const columns = columnsOf(storyMap);
 	const sliceRows = storyMap.slices
 		.map(
 			(slice) =>
@@ -165,7 +161,7 @@ function mapContent(
 		)
 		.join('');
 	return `<p class="legend"><span>${cardCount(storyMap)}<span class="drag-tip"> Drag any item to move it.</span></span>${canUndo ? UNDO_BUTTON : ''}${typeLegend(storyMap.settings)}${statusLegend(storyMap.settings.statuses)}</p>
-<div class="map">${backbone(storyMap, items)}${sliceRows}</div>`;
+<div class="map" style="--columns: ${columns.length}">${backbone(storyMap, items)}${sliceRows}</div>`;
 }
 
 export interface PageState {
@@ -179,8 +175,6 @@ export function renderPage(
 	version: string,
 	{ vision = '', canUndo = false }: PageState = {}
 ): string {
-	const columns = storyMap ? columnsOf(storyMap) : [];
-
 	return `<!doctype html>
 <html lang="en">
 <head>
@@ -195,7 +189,7 @@ ${BASE_STYLE}
 	.status.colour-3 { background: hsl(265 50% 94%); color: hsl(265 40% 30%); }
 	.legend { margin: 0 0 20px; color: var(--ink-muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 	.swatch { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -3px; border-radius: 3px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.15); }
-	.map { display: grid; grid-template-columns: 108px repeat(${columns.length}, var(--column)); align-items: start; width: max-content; }
+	.map { display: grid; grid-template-columns: 108px repeat(var(--columns), var(--column)); align-items: start; width: max-content; }
 	.backbone { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; grid-template-rows: auto auto; position: sticky; top: 0; z-index: 1; background: #fff; }
 	.lane, .cell, .slice { box-sizing: border-box; padding: 12px var(--gutter) 12px 0; border-bottom: 1px solid var(--hairline); }
 	.corner { grid-row: span 2; }
@@ -245,7 +239,7 @@ ${BASE_STYLE}
 ${pageNav(MAP_PATH, 'Story map', version)}
 <h1>Story map</h1>
 ${visionStatement(vision)}
-${storyMap ? mapContent(storyMap, items, columns, canUndo) : BLANK_MAP}
+${storyMap ? mapContent(storyMap, items, canUndo) : BLANK_MAP}
 ${aboutFooter(`Story mapping comes from <a href="${PATTON_STORY_MAP}">Jeff Patton</a>. ${learnMore('story mapping', 'story-mapping')}`)}
 <p class="drop-hint" hidden></p>
 <dialog class="card" aria-label="Card"><button type="button" class="close" aria-label="Close">×</button><div class="card-content"></div></dialog>
