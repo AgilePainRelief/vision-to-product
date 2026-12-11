@@ -101,7 +101,7 @@ The live website opens the product folder on your computer and changes its files
 > **On the live website, use a desktop browser built on Chromium, such as Google Chrome, Microsoft Edge or Opera.** Only these browsers let a website open a folder on your computer. Safari and Firefox do not. Brave turns this off: to turn it on, open `brave://flags/#file-system-access-api`, select **Enabled**, and relaunch Brave. When you run Vision to Product on your own computer, any browser works. [Use](#use) says how.
 
 1. Open [visiontoproduct.ca/app](https://visiontoproduct.ca/app/).
-2. Select **Open product folder**, then select the `product` folder in your project.
+2. Select **Open product folder**, then select the `product` folder in your project. For a new product, select any folder.
 3. Allow the browser to view and save changes to the folder.
 
 Drag or edit a card, and its file changes. The page lists each card or vision file that breaks the format. When an editor or a GenAI agent changes a file, the page updates within a few seconds. The browser remembers the folder, and asks again for permission when it needs to. Your files stay on your computer.

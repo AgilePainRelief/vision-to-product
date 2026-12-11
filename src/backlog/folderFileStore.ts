@@ -1,7 +1,6 @@
 // A FileStore over a folder opened in the browser: it holds the files in memory and writes each change to the folder.
 
 import { type FileStore, fileName, memoryFileStore } from './fileStore.ts';
-import { BACKLOG_DIR_NAME, VISION_DIR_NAME } from './folderNames.ts';
 
 export interface FolderEntry {
 	readonly kind: 'file' | 'directory';
@@ -26,17 +25,6 @@ export interface FolderFileStore extends FileStore {
 	saved(): Promise<void>;
 	/** Holds these files, read again from the folder, in place of what it held. Returns whether any differed. */
 	replaceFiles(fresh: Map<string, string>): boolean;
-}
-
-export async function hasFolder(folder: FolderHandle, name: string): Promise<boolean> {
-	for await (const entry of folder.values()) {
-		if (entry.kind === 'directory' && entry.name === name) return true;
-	}
-	return false;
-}
-
-export async function holdsBacklogOrVision(folder: FolderHandle): Promise<boolean> {
-	return (await hasFolder(folder, BACKLOG_DIR_NAME)) || (await hasFolder(folder, VISION_DIR_NAME));
 }
 
 async function readEntry(

@@ -1,13 +1,7 @@
 // The web app: opens a product folder on the user's computer and edits its files in place.
 
 import { checkBacklog } from '../backlog/check.ts';
-import {
-	type FolderFileStore,
-	folderFileStore,
-	hasFolder,
-	holdsBacklogOrVision,
-	readFolder
-} from '../backlog/folderFileStore.ts';
+import { type FolderFileStore, folderFileStore, readFolder } from '../backlog/folderFileStore.ts';
 import { PRODUCT_DIR } from '../backlog/folderNames.ts';
 import { BRAVE_FOLDER_ACCESS_FLAG, LOCAL_MAP_URL } from '../links.ts';
 import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
@@ -89,7 +83,12 @@ function showUnsupported(): void {
 }
 
 function showOpenButtons(saved: FileSystemDirectoryHandle | undefined, error = ''): void {
-	const buttons = paragraph(button('Open product folder', () => void pickFolder()));
+	const buttons = paragraph(
+		button(
+			'Open product folder',
+			() => void pickFolder(openFolder, (text) => showOpenButtons(saved, text))
+		)
+	);
 	if (saved) buttons.append(button(`Open ${saved.name} again`, () => void reopen(saved)));
 	showStart(
 		paragraph(
@@ -101,7 +100,7 @@ function showOpenButtons(saved: FileSystemDirectoryHandle | undefined, error = '
 			element('code', VISION_DIR),
 			' and ',
 			element('code', SETTINGS_FILE),
-			'. The story map reads the cards there, and a card you drag is saved to its file. Nothing leaves your computer.'
+			'. For a new product, select any folder. The story map reads the cards there, and a card you drag is saved to its file. Nothing leaves your computer.'
 		),
 		buttons,
 		...(error ? [element('p', error, 'error')] : []),
@@ -122,25 +121,30 @@ function errorText(error: unknown): string {
 	return error instanceof Error ? error.message : String(error);
 }
 
-async function pickFolder(): Promise<void> {
+async function pickFolder(
+	open: (folder: FileSystemDirectoryHandle) => Promise<void>,
+	showProblem: (text: string) => void
+): Promise<void> {
 	try {
 		const picked = await window.showDirectoryPicker?.({ id: 'backlog', mode: 'readwrite' });
-		if (picked) await openFolder(picked);
+		if (picked) await open(picked);
 	} catch (error) {
-		if (!isPickerCancelled(error)) showOpenButtons(undefined, errorText(error));
+		if (!isPickerCancelled(error)) showProblem(errorText(error));
 	}
+}
+
+function showProblemNotice(text: string): void {
+	showNotice(element('span', text));
+}
+
+async function switchToFolder(folder: FileSystemDirectoryHandle): Promise<void> {
+	await saveFolder(folder);
+	location.reload();
 }
 
 async function reopen(saved: FileSystemDirectoryHandle): Promise<void> {
 	if ((await saved.requestPermission(READ_WRITE)) === 'granted') await openFolder(saved);
 	else showOpenButtons(saved, `The browser did not allow access to ${saved.name}.`);
-}
-
-async function notProductFolderText(folder: FileSystemDirectoryHandle): Promise<string> {
-	if (await hasFolder(folder, PRODUCT_DIR)) {
-		return `${folder.name} holds a ${PRODUCT_DIR} folder. Select that folder instead.`;
-	}
-	return `${folder.name} holds no ${BACKLOG_DIR} or ${VISION_DIR} folder. Select the product folder, which holds them.`;
 }
 
 const readProduct = (product: FileSystemDirectoryHandle) =>
@@ -165,10 +169,6 @@ async function photoUrls(
 }
 
 async function openFolder(folder: FileSystemDirectoryHandle): Promise<void> {
-	if (!(await holdsBacklogOrVision(folder))) {
-		showOpenButtons(folder, await notProductFolderText(folder));
-		return;
-	}
 	await saveFolder(folder);
 	const files = await readProduct(folder);
 	const store = folderFileStore(folder, files, folder.name);
@@ -240,10 +240,15 @@ function showCheck(folder: FileSystemDirectoryHandle, store: FolderFileStore): v
 		showNotice(element('strong', `${problems.length} problem(s) in ${folder.name}:`), list);
 		return;
 	}
-	const allFollow = store.exists(BACKLOG_DIR)
-		? `All ${backlog.cardCount} cards follow the rules.`
-		: 'No backlog yet. The vision files follow the rules.';
-	document.querySelector('.sidebar-footer')?.prepend(element('span', allFollow, 'check'));
+	document
+		.querySelector('.sidebar-footer')
+		?.prepend(element('span', allFollowText(store, backlog.cardCount), 'check'));
+}
+
+function allFollowText(store: FolderFileStore, cardCount: number): string {
+	if (store.exists(BACKLOG_DIR)) return `All ${cardCount} cards follow the rules.`;
+	if (store.exists(VISION_DIR)) return 'No backlog yet. The vision files follow the rules.';
+	return 'No backlog or vision yet.';
 }
 
 function showProduct(folder: FileSystemDirectoryHandle, store: FolderFileStore): void {
@@ -251,7 +256,7 @@ function showProduct(folder: FileSystemDirectoryHandle, store: FolderFileStore):
 	showSource({
 		name: folder.name,
 		note: 'Changes are saved to its files.',
-		action: button('Open another product', () => void pickFolder())
+		action: button('Open another product', () => void pickFolder(switchToFolder, showProblemNotice))
 	});
 	showCheck(folder, store);
 }
