@@ -20,6 +20,7 @@ export const BASE_STYLE = `	:root {
 	html.sidebar-closed { --sidebar: 3rem; }
 	body { margin: 0; padding: 24px 32px 24px calc(var(--sidebar) + 32px); font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; background: #fff; color: var(--ink); }
 	h1 { font: 600 28px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; margin: 0 0 4px; }
+	ul, ol { padding-left: 1.5em; }
 	.sidebar { position: fixed; inset: 0 auto 0 0; z-index: 3; display: flex; flex-direction: column; width: var(--sidebar); box-sizing: border-box; padding: 12px 8px; background: hsl(210 20% 97%); border-right: 1px solid var(--hairline); }
 	.sidebar ul { margin: 0; padding: 0; list-style: none; }
 	.sidebar li { position: relative; }
