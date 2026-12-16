@@ -10,7 +10,6 @@ const homePage = resolve(root, 'index.html');
 const getStartedPage = resolve(root, 'get-started/index.html');
 
 const markdownSources = new Map([
-	[homePage, { sourcePath: 'README.md', pathToSiteRoot: '', assetPrefix: '../' }],
 	[
 		getStartedPage,
 		{ sourcePath: 'docs/get-started.md', pathToSiteRoot: '../', assetPrefix: '../../docs/' }

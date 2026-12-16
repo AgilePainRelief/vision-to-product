@@ -3,11 +3,317 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Vision to Product</title>
-		<link rel="stylesheet" href="./page.css" />
+		<title>Vision to Product: know which feature to build next, and why</title>
+		<meta
+			name="description"
+			content="Free, open-source tools that show your product's vision and strategy as pictures, drawn from Markdown files in your project."
+		/>
+		<link rel="stylesheet" href="./home.css" />
 	</head>
 	<body>
-		<!-- version -->
-		<!-- markdown -->
+		<header class="topbar">
+			<a class="brand" href="./">Vision to Product</a>
+			<nav aria-label="Main">
+				<a href="get-started/">Get started</a>
+				<a href="demo/">Demo</a>
+				<a href="app/">Open your folder</a>
+				<a href="https://github.com/AgilePainRelief/vision-to-product">GitHub</a>
+			</nav>
+		</header>
+
+		<main>
+			<section class="hero">
+				<h1>Vision to Product</h1>
+				<p class="tagline">Know which feature to build next, and why.</p>
+				<p class="lede">
+					See your product's vision and strategy as pictures, drawn from Markdown files in your
+					project. One picture for you, your team and your GenAI agent.
+				</p>
+				<p class="actions">
+					<a class="button primary" href="get-started/">Get started</a>
+					<a class="button" href="demo/">Try the demo</a>
+					<a class="button" href="https://github.com/AgilePainRelief/vision-to-product"
+						>Source on GitHub</a
+					>
+				</p>
+				<p class="fine">
+					<!-- version -->
+					· Free, open-source software under Apache-2.0 · No account
+				</p>
+			</section>
+
+			<figure class="window">
+				<a href="map/">
+					<img
+						src="../docs/snapshots/story-map.png"
+						width="1400"
+						height="900"
+						alt="The story map for Vision to Product: activities across the top, cards in the Next and Later slices below"
+					/>
+				</a>
+				<figcaption>
+					The story map for Vision to Product itself. Activities run across the top. Slices run down
+					the side: what comes next, and what can wait.
+				</figcaption>
+			</figure>
+
+			<section class="closer">
+				<h2>A closer look</h2>
+
+				<div class="row">
+					<figure class="crop">
+						<a href="vision/">
+							<img
+								src="../docs/snapshots/vision-board.png"
+								width="1120"
+								height="1178"
+								alt="The vision board for Vision to Product: the vision, then the target group, needs, product and business goals"
+							/>
+						</a>
+					</figure>
+					<div class="text">
+						<h3>Start with why</h3>
+						<p>
+							The vision board says who the product is for, what they need, and why you build it. It
+							follows Roman Pichler's
+							<a href="https://www.romanpichler.com/blog/the-product-vision-board/"
+								>Product Vision Board</a
+							>.
+						</p>
+						<p>The vision-board skill takes your group through it, one box at a time.</p>
+						<p><a href="vision/">See the vision board for Vision to Product</a></p>
+					</div>
+				</div>
+
+				<div class="row reverse">
+					<figure>
+						<img
+							src="../docs/snapshots/card.png"
+							width="672"
+							height="570"
+							alt="A story card open on the map: Import a recipe from a website, with its Card, Conversation and Confirmation"
+						/>
+					</figure>
+					<div class="text">
+						<h3>Every card is a Markdown file</h3>
+						<p>
+							A card says what to build, holds the conversation about it, and says how you confirm
+							it works. The three parts come from Ron Jeffries'
+							<a href="https://ronjeffries.com/xprog/articles/expcardconversationconfirmation/"
+								>Card, Conversation, Confirmation</a
+							>.
+						</p>
+						<p>
+							Drag or edit a card, and its file changes. When an editor or a GenAI agent changes a
+							file, the map updates within a few seconds.
+						</p>
+						<pre><code>---
+title: Import a recipe from a website
+type: story
+slice: first
+status: blocked
+---
+
+## Card
+
+A cook pastes a link, and the recipe
+is saved without retyping it.</code></pre>
+					</div>
+				</div>
+
+				<div class="row">
+					<figure class="box">
+						<img
+							src="../product/vision/box.png"
+							width="800"
+							height="1100"
+							alt="A hand-drawn product box for Vision to Product: See the same picture. Build the same product."
+						/>
+					</figure>
+					<div class="text">
+						<h3>Draw the box your product comes in</h3>
+						<p>
+							A group draws the box that would sell the product, on paper or in Miro or Mural. The
+							drawing shows the problem people have, and what they gain. The product box comes from
+							Luke Hohmann's
+							<a href="https://www.innovationgames.com/resources/innovation-games-book/"
+								>Innovation Games</a
+							>.
+						</p>
+						<p>This is the box for Vision to Product, drawn by hand.</p>
+					</div>
+				</div>
+
+				<div class="row reverse">
+					<figure>
+						<pre class="tree"><code>product/
+├── product.yml
+├── vision/
+│   ├── board.md
+│   ├── box.md
+│   └── box.png
+└── backlog/
+    ├── collect-recipes.md
+    ├── import-from-the-web.md
+    └── import-from-a-website.md</code></pre>
+					</figure>
+					<div class="text">
+						<h3>Your GenAI agent reads the same files</h3>
+						<p>
+							An LLM does not know why you build your product. The vision and the backlog tell it,
+							in the same files that people read.
+						</p>
+						<p>
+							Is your team using GenAI to build the product? The story map shows what comes next, so
+							you can check it before the work starts.
+						</p>
+						<p>
+							The skills ask one question at a time, and write the files. They work with Claude
+							Code, Claude Cowork, Codex, Cursor and other agents. You can also use every tool
+							without GenAI.
+						</p>
+					</div>
+				</div>
+			</section>
+
+			<section class="features">
+				<h2>What it does</h2>
+				<ul>
+					<li>
+						<h3>Vision board</h3>
+						<p>Who the product is for, what they need, and the business goals, on one page.</p>
+					</li>
+					<li>
+						<h3>Product box</h3>
+						<p>The box your group drew, next to the vision.</p>
+					</li>
+					<li>
+						<h3>Story map</h3>
+						<p>
+							The whole product on one page. See where a customer request fits before you build
+							anything.
+						</p>
+					</li>
+					<li>
+						<h3>Cards in Git</h3>
+						<p>
+							Each card is a Markdown file in your project. See what changed, who changed it, and
+							when.
+						</p>
+					</li>
+					<li>
+						<h3>Skills for your agent</h3>
+						<p>The vision-board and story-map skills guide a group, one question at a time.</p>
+					</li>
+					<li>
+						<h3>Nothing to install</h3>
+						<p>Open your product folder in Chrome or Edge. Or run the map on your own computer.</p>
+					</li>
+					<li>
+						<h3>Undo</h3>
+						<p>Undo, or ⌘Z or Ctrl+Z, puts a moved or changed card back.</p>
+					</li>
+					<li>
+						<h3>A check for your build</h3>
+						<p>
+							<code>vision-to-product check</code> fails when a card or a vision file breaks the
+							format.
+						</p>
+					</li>
+				</ul>
+				<p class="coming">
+					Coming next: a Lean Canvas and an Opportunity Solution Tree. They will show where to
+					experiment, and where you build too much or too little.
+				</p>
+			</section>
+
+			<section id="why" class="story">
+				<h2>Why I built it</h2>
+				<div class="row">
+					<div class="text">
+						<p>
+							I'm building a personal expense management app. I got lost in the details. My vision
+							was only in my head. My product backlog was a text file with over 100 lines of work.
+						</p>
+						<p>
+							I have coached teams for over 20 years. The first questions I ask a new team are "Can
+							you show me or describe your product vision?" and "What about your strategy?" Yet with
+							the help of Claude, I still fell into the trap.
+						</p>
+						<p>
+							GenAI writes a wall of text in seconds. Understanding it can cost hours. An LLM works
+							on the next item in your backlog, even when you don't understand that item.
+						</p>
+						<p>
+							Vision to Product is how I'm getting out of the trap. It shows the vision, the
+							strategy and the next piece of work as pictures. It works for a solo builder, for a
+							small team, and for a Product Owner whose team builds with GenAI.
+						</p>
+						<p>
+							I build Vision to Product with Vision to Product. See its
+							<a href="vision/">vision board</a> and its <a href="map/">story map</a>. They update
+							each time the plan changes.
+						</p>
+					</div>
+					<figure>
+						<img
+							src="../docs/snapshots/text-to-picture.png"
+							width="608"
+							height="456"
+							alt="A long product backlog of blurred text, with arrows to a vision board and a story map"
+						/>
+						<figcaption>From a long text file to two pictures.</figcaption>
+					</figure>
+				</div>
+			</section>
+
+			<section class="yours">
+				<h2>Your files stay yours</h2>
+				<p>
+					The app owns nothing. Everything you write is a plain text file in your project. If you
+					stop using Vision to Product, you keep all your work.
+				</p>
+				<p>
+					The website opens your folder in the browser. Your files stay on your computer. There is
+					no account, and no server holds your work.
+				</p>
+				<p>
+					<a href="https://github.com/AgilePainRelief/vision-to-product#principles"
+						>Read the principles</a
+					>
+				</p>
+			</section>
+
+			<section id="install" class="install">
+				<h2>Install</h2>
+				<p>
+					The same tools run from the command line, for developers and GenAI agents. Run this in
+					your project's folder. <code>npx</code> downloads the tools the first time.
+				</p>
+				<pre><code>npx vision-to-product map</code></pre>
+				<p>
+					The map opens at <code>http://127.0.0.1:5180</code>, in any browser. To keep the version
+					fixed for everyone on your project, run
+					<code>npm install --save-dev vision-to-product</code>.
+				</p>
+				<p>
+					<a href="get-started/">Get started</a> shows each step. The
+					<a href="https://github.com/AgilePainRelief/vision-to-product#use">README</a> lists every
+					command.
+				</p>
+			</section>
+		</main>
+
+		<footer>
+			<nav aria-label="More">
+				<a href="get-started/">Get started</a>
+				<a href="demo/">Try the demo</a>
+				<a href="app/">Open your product folder</a>
+				<a href="https://github.com/AgilePainRelief/vision-to-product">Source on GitHub</a>
+				<a href="https://github.com/AgilePainRelief/vision-to-product/blob/main/LICENSE"
+					>Apache-2.0 license</a
+				>
+			</nav>
+		</footer>
 	</body>
 </html>

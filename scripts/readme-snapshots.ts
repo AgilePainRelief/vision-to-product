@@ -1,14 +1,25 @@
-// Takes the story map and vision board snapshots that the README shows, from the built map. Run it by hand when you want new ones.
-import { spawn } from 'node:child_process';
+// Takes the snapshots that the README and the home page show, from the built map. Run it by hand when you want new ones.
+import { type ChildProcess, spawn } from 'node:child_process';
 import { setTimeout } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { LOCAL_MAP_HOST } from '../src/links.ts';
 import { MAP_PATH, VISION_PATH } from '../src/page/tools.ts';
 
-const PORT = 5199;
-const ORIGIN = `http://${LOCAL_MAP_HOST}:${PORT}`;
+const PRODUCT_PORT = 5199;
+const EXAMPLE_PORT = 5198;
+const EXAMPLE_CARD = 'import-from-a-website';
 const START_ATTEMPTS = 50;
 const START_WAIT_MS = 100;
+
+function origin(port: number): string {
+	return `http://${LOCAL_MAP_HOST}:${port}`;
+}
+
+function startMap(port: number, ...options: string[]): ChildProcess {
+	return spawn('node', ['dist/cli.js', 'map', '--port', String(port), ...options], {
+		stdio: 'inherit'
+	});
+}
 
 async function waitUntilServing(url: string): Promise<void> {
 	for (let i = 0; i < START_ATTEMPTS; i++) {
@@ -19,22 +30,28 @@ async function waitUntilServing(url: string): Promise<void> {
 	throw new Error(`The story map did not start at ${url}`);
 }
 
-const server = spawn('node', ['dist/cli.js', 'map', '--port', String(PORT)], { stdio: 'inherit' });
+const servers = [startMap(PRODUCT_PORT), startMap(EXAMPLE_PORT, '--dir', 'examples')];
 try {
-	await waitUntilServing(`${ORIGIN}${MAP_PATH}`);
+	await waitUntilServing(`${origin(PRODUCT_PORT)}${MAP_PATH}`);
+	await waitUntilServing(`${origin(EXAMPLE_PORT)}${MAP_PATH}`);
 	const browser = await chromium.launch({ channel: 'chrome' });
 	try {
 		const page = await browser.newPage({
 			viewport: { width: 1400, height: 900 },
 			deviceScaleFactor: 2
 		});
-		await page.goto(`${ORIGIN}${MAP_PATH}`);
+		await page.goto(`${origin(PRODUCT_PORT)}${MAP_PATH}`);
 		await page.screenshot({ path: 'docs/snapshots/story-map.png' });
-		await page.goto(`${ORIGIN}${VISION_PATH}`);
+		await page.goto(`${origin(PRODUCT_PORT)}${VISION_PATH}`);
 		await page.locator('.board').screenshot({ path: 'docs/snapshots/vision-board.png' });
+		await page.goto(`${origin(EXAMPLE_PORT)}${MAP_PATH}#card=${EXAMPLE_CARD}`);
+		const card = page.locator('dialog.card');
+		await card.waitFor();
+		await page.evaluate('document.activeElement.blur()');
+		await card.screenshot({ path: 'docs/snapshots/card.png' });
 	} finally {
 		await browser.close();
 	}
 } finally {
-	server.kill();
+	for (const server of servers) server.kill();
 }

@@ -1,33 +1,25 @@
 # Vision to Product
 
-<img src="docs/snapshots/text-to-picture.png" align="right" width="33%" alt="A long product backlog of blurred text, with arrows to a vision board and a story map">
-
 **Know which feature to build next, and why.**
 
-One picture for you, your team and your GenAI agent.
+See your product's vision and strategy as pictures, drawn from Markdown files in your project. One picture for you, your team and your GenAI agent.
 
-A customer request is a pain point, not a useful feature. See where it fits before you build anything.
+**[Website](https://visiontoproduct.ca/)** · **[Get started](https://visiontoproduct.ca/get-started/)** · **[Try the demo](https://visiontoproduct.ca/demo/)** · **[Open your product folder](https://visiontoproduct.ca/app/)**
 
-**Is your team using GenAI to build the product? Make sure they're building the product you expect.**
+[![A snapshot of the Vision to Product story map: activities and steps across the top, the Next and Later slices down the side](docs/snapshots/story-map.png)](https://visiontoproduct.ca/map/)
 
-Vision to Product is a free, open-source suite of product tools, kept as Markdown files in your project, with no account. Today it has a vision board and a story map. More tools are coming, such as a Lean Canvas and an Opportunity Solution Tree. They will show where to experiment, and where you build too much or too little.
+Free, open-source software under Apache-2.0. No account. I build Vision to Product with Vision to Product, and the picture shows its story map. The picture is a snapshot. See the current [vision](https://visiontoproduct.ca/vision/) and [story map](https://visiontoproduct.ca/map/), and [why I built it](https://visiontoproduct.ca/#why).
 
-I'm building a personal expense management app. I was getting lost in the details. I had a vision and it was only stored in my head. My product backlog was a text file with over 100 lines of work. Vision to Product was born from this problem.
+## What it does
 
-It works for the solo builder, for a small team, and for a Product Owner whose team builds with GenAI. You can use it with GenAI or without. Everybody benefits from having a vision and a strategy. If you're using GenAI, you also need a way to see the work. The LLM works on whatever text it thinks matters most, or on the next item in your product backlog, even when you don't understand that item well. GenAI tools can generate a wall of text in seconds. Understanding it can cost hours.
+- **Vision board**: who the product is for, what they need, and the business goals, on one page.
+- **Product box**: the box your group drew, next to the vision.
+- **Story map**: the whole product on one page. See where a customer request fits before you build anything.
+- **Cards in Git**: each card is a Markdown file in your project. Drag or edit a card, and its file changes.
+- **Skills for your GenAI agent**: the vision-board and story-map skills ask one question at a time, and write the files.
+- **A check for your build**: `vision-to-product check` fails when a card or a vision file breaks the format.
 
-I have over 20 years experience coaching teams, yet with the help of Claude I still fell into the trap. The first questions I ask any new team I work with: "Can you show me or describe your product vision?", "What about your strategy?". I coach this for a living.
-
-Vision to Product is how I'm getting out of the trap. It shows the whole product as one picture: the vision, the strategy and the next piece of work. You see what you are building next, and why, without reading a wall of text. When team members and stakeholders join you, they see the same picture. The picture comes from plain text files, kept next to your product's code.
-
-**Use it for your product:**
-
-- **[Get started](https://visiontoproduct.ca/get-started/)**: make a product folder, get the skills for your GenAI agent, and make your first vision in about 10 minutes. The first version of your product strategy follows within an hour.
-- **[Open your product folder](https://visiontoproduct.ca/app/)**: when you have a vision or a story map, see it and change it in Chrome, Edge or another browser built on Chromium, with nothing to install.
-
-**See it on this product.** We build Vision to Product with Vision to Product. See both the [vision](https://visiontoproduct.ca/vision/) and the [strategy](https://visiontoproduct.ca/map/) for this product: our vision board and product box, and our story map of what we build next and what comes later. The vision and the strategy are drawn from the files in [product/vision](product/vision) and [product/backlog](product/backlog), and they update each time the plan changes.
-
-**Try it first:** the [demo](https://visiontoproduct.ca/demo/) lets you drag the cards of an example backlog, with nothing to install.
+Coming next: a Lean Canvas and an Opportunity Solution Tree.
 
 ## Product vision
 
@@ -39,15 +31,11 @@ Revisit the vision as a team whenever a team member joins. Update it at least ev
 
 ## Strategy: the story map
 
-[![A snapshot of the Vision to Product story map: activities and steps across the top, the Next and Later slices down the side](docs/snapshots/story-map.png)](https://visiontoproduct.ca/map/)
-
 The story map is the strategy: how the product gets from where it is today to the vision. It shows the whole product on one page. Activities run across the top: what people do with the product. Slices run down the side: what we build next, and what can wait. Drag a card to move it, or open it and choose **Edit** to change its text. The card's file changes to match. **Undo**, or ⌘Z or Ctrl+Z, puts it back. [The story map](docs/story-map.md) says what a drag or an edit changes. Story mapping comes from [Jeff Patton](https://www.jpattonassociates.com/the-new-backlog/).
 
 Keep a story map small. A map with 100 or more cards is too large to read. Put less detail further out: the next few Sprints need cards, and later work needs only activities and steps.
 
 Review the story map at least several times a week, for example in Product Backlog refinement and in Sprint Planning.
-
-This picture is a snapshot and can be out of date. The [current story map](https://visiontoproduct.ca/map/) is our roadmap.
 
 <details open>
 <summary><h2>Principles</h2></summary>
