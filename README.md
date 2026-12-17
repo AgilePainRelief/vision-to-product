@@ -1,8 +1,10 @@
 # Vision to Product
 
-**Know which feature to build next, and why.**
+**Building is cheap now. Building the wrong thing is still expensive.**
 
-See your product's vision and strategy as pictures, drawn from Markdown files in your project. One picture for you, your team and your GenAI agent.
+GenAI builds whatever you ask. That's the problem. Products are turning into a pile of features. Decades of product management have taught us that we don't need all the features. We need to solve customer problems.
+
+Vision to Product draws your vision and strategy as pictures, from plain text files in your project. Mental models for the humans. Context for GenAI.
 
 **[Website](https://visiontoproduct.ca/)** · **[Get started](https://visiontoproduct.ca/get-started/)** · **[Try the demo](https://visiontoproduct.ca/demo/)** · **[Open your product folder](https://visiontoproduct.ca/app/)**
 
@@ -10,16 +12,21 @@ See your product's vision and strategy as pictures, drawn from Markdown files in
 
 Free, open-source software under Apache-2.0. No account. I build Vision to Product with Vision to Product, and the picture shows its story map. The picture is a snapshot. See the current [vision](https://visiontoproduct.ca/vision/) and [story map](https://visiontoproduct.ca/map/), and [why I built it](https://visiontoproduct.ca/#why).
 
+## Who it's for
+
+- **I build with GenAI, alone or in a small team.** Lost in your own backlog? I was. Long text files are GenAI's natural language, not ours. A story map shows the whole product on one page.
+- **My team builds with GenAI, and I'm the Product Owner.** More features, faster, isn't winning. GenAI can't tell your team which backlog items are worth building. Put the vision and strategy where the team and its agents work.
+
 ## What it does
 
-- **Vision board**: who the product is for, what they need, and the business goals, on one page.
-- **Product box**: the box your group drew, next to the vision.
-- **Story map**: the whole product on one page. See where a customer request fits before you build anything.
-- **Cards in Git**: each card is a Markdown file in your project. Drag or edit a card, and its file changes.
-- **Skills for your GenAI agent**: the vision-board and story-map skills ask one question at a time, and write the files.
-- **A check for your build**: `vision-to-product check` fails when a card or a vision file breaks the format.
-
-Coming next: a Lean Canvas and an Opportunity Solution Tree.
+- **Vision board**: reminds team members, and the agent, why the product is being built and what problem it solves. It puts the target group, their needs, the product and the business goals on one page, following Roman Pichler's Product Vision Board.
+- **Product box**: the box your group drew to sell the product, shown next to the vision board. A good box shows the customer's problem, and what they gain.
+- **Story map**: see the whole product before you build a part of it. When a stakeholder asks for a feature, you can show where it fits. Or that it doesn't. Drag a card to move it, or open it to edit its text.
+- **Versioned with your code**: the vision, the story map and every card are plain text files in your project. They're versioned in Git, along with the product you're building, so you can see what changed, who changed it and when.
+- **Skills for your GenAI agent**: new to product work? The vision-board and story-map skills help you start asking the right questions, one at a time, and write the answers to the files. They work with Claude Code, Claude Cowork, Codex, Cursor and other agents.
+- **No install required**: open your product folder in Chrome or Edge at [visiontoproduct.ca/app](https://visiontoproduct.ca/app/). Or install the tools, and run the map on your own computer.
+- **Undo**: moved or changed a card by mistake? **Undo**, ⌘Z or Ctrl+Z puts it back.
+- **A check for your build**: `vision-to-product check` fails when a card or a vision file breaks the format. Add it to your build or CI, so a broken file is caught before it's merged.
 
 ## Product vision
 
@@ -40,41 +47,41 @@ Review the story map at least several times a week, for example in Product Backl
 <details open>
 <summary><h2>Principles</h2></summary>
 
-We build Vision to Product:
+I build Vision to Product:
 
-- **For solo builders and small teams**, so you know which feature to build next, and the text an LLM writes does not bury you.
-- **For Product Owners**, so you stay close to a team that builds with GenAI, and your skills stay relevant. Product development is turning into spray and pray: spray features everywhere, and pray that someone uses them.
-- **For everyone**, because we see more and more products released that are complicated, messy and hard to use.
+- **For solo builders and small teams**, so you pick work that solves a real customer problem. GenAI writes a wall of text in seconds. You shouldn't have to read all of it to know what comes next.
+- **For Product Owners**, so you stay close to a team that builds with GenAI. Product development is turning into spray and pray: spray features everywhere, and pray that someone uses them. Someone still has to decide which features are worth building. Your skills still matter.
+- **For everyone**, because I'm seeing more and more products that were clearly built with the help of GenAI. They're full of features that don't fit well together. Some don't solve a real problem.
 
-These principles say how. They apply whether or not you use GenAI. Several build on the [Manifesto for Agile Software Development](https://agilemanifesto.org/).
+The principles below apply whether or not you use GenAI. Several come from the [Manifesto for Agile Software Development](https://agilemanifesto.org/).
 
 ### Working together
 
-- **Promote human collaboration.** The tools get team members to talk to one another. People who talk get better ideas than people who work alone.
-- **Everyone sees the same picture.** Stakeholders, Product Owners and the people who build the product look at one picture, together and often. It shows the vision, the strategy and what we build next.
-- **The team decides how it works.** The tools do not impose a process. The best designs come from teams that organize themselves.
-- **Keep a pace you can sustain.** Teams that rush make mistakes and burn out. Work at a pace you can keep for years.
-- **Inspect and adapt.** At regular times, the team looks back at how it works and improves it.
+- **Promote human collaboration.** The tools get team members talking to one another. Teams that talk come up with better ideas than people working alone.
+- **Everyone sees the same picture.** Stakeholders, Product Owners and the people who build the product look at one picture, together and often. It shows the vision, the strategy and what comes next.
+- **The team decides how it works.** The tools don't impose a process. The best designs come from self-organizing teams.
+- **Keep a pace you can sustain.** Teams that rush make mistakes and burn out. GenAI makes it easier to rush.
+- **Inspect and adapt.** The team regularly looks back at how it works, and improves it. Ask: what did we learn this week that changed our plan? If nothing, it's theatre.
 
 ### Building the product
 
-- **Understand the value before you build.** Spray and pray leaves the people who come after with a pile of work that nobody understands. Before work starts, you know who it helps and why it matters. Knowing what comes next makes it harder to fall down a rabbit hole.
-- **Keep the strategy focused on the near term.** Plans change, so put detail only on what comes next. A new idea goes in a later slice, where it can wait.
-- **Care about quality.** Good design makes the next change easier. Poor quality slows every change after it.
+- **Understand the value before you build.** Every feature is a hypothesis: if we build this, it will solve a problem for a group of users. Before work starts, know who it helps and why it matters. Spray and pray leaves the people who come after with a pile of work nobody understands.
+- **Keep the strategy focused on the near term.** Plans change. Put detail only on what comes next. A new idea goes in a later slice, where it can wait.
+- **Care about quality.** Poor quality slows down every change that comes after it. That's just as true when GenAI writes the code. (I still read every change Claude makes.)
 
 ### The tools
 
-- **A picture is better than text alone.** People struggle to read large volumes of text. A picture uses fewer words and shows how they connect.
-- **The app owns nothing.** Everything you write is a plain text file. If you stop using Vision to Product, you keep all your work. This follows Steph Ango's [File over app](https://stephango.com/file-over-app).
-- **Keep the backlog in Git, with the code.** The vision, the backlog and the personas live in the same repository as the code. You see what changed, who changed it and when.
+- **A picture is better than text alone.** GenAI's native language is text. People need abstractions, visualizations and metaphors. A picture uses fewer words, and shows how the ideas connect.
+- **File over app.** Everything you write is a plain text file. If you stop using Vision to Product, you keep all your work. The idea comes from Steph Ango's [File over app](https://stephango.com/file-over-app).
+- **Keep the backlog in Git, with the code.** The vision and the backlog live in the same repository as the code. Git shows what changed, who changed it and when.
 
 ### GenAI principles
 
-You do not need GenAI to use Vision to Product. These principles apply when you do use it.
+You don't need GenAI to use Vision to Product. These principles apply when you do.
 
-- **GenAI works better with context.** An LLM does not know why you build your product. The vision, the backlog and the personas tell it, in the same version that people read.
-- **Understand the work before GenAI starts it.** An LLM works on the next item, whether or not you understand it. The story map shows what comes next, so you can check it first.
-- **GenAI helps us reframe. Code draws the pictures.** We ask GenAI to help us see a problem in a new way, not to draw pictures. Code draws each picture from the files, the same way every time and at less cost.
+- **GenAI needs context.** An LLM doesn't know why you're building your product. The vision and the backlog tell it, in the same files people read.
+- **Understand the work before GenAI starts it.** An LLM works on the next item, whether or not you understand it. GenAI is very good at producing work-shaped objects: things that look like work but deliver nothing. The story map shows what comes next, so you can check it first.
+- **GenAI is a thinking partner. Code draws the pictures.** Use GenAI to help you see a problem in a new way. Don't use it to draw the pictures. Code draws each picture from the files, the same way every time, and for less.
 
 </details>
 
