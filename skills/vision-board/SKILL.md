@@ -25,14 +25,17 @@ The file format is in `docs/vision-format.md` of the Vision to Product repositor
 1. **Gather what is already known.**
    Ask for the context the user already holds: notes from talks with users, anything already written about them, the backlog. Read `product/vision/board.md` and the backlog if they exist.
 
-2. **Work through the boxes in order, one box at a time.**
+2. **Open the vision page.**
+   Create the `product/vision` folder if it is missing. If the map is not running yet, start `vision-to-product map` in the background, or point the user to the website as in [Running the tools](#running-the-tools). Ask the user to keep its Product vision page open beside the conversation. It redraws each time a box is written.
+
+3. **Work through the boxes in order, one box at a time.**
    For each box, first ask the questions listed under it in [Boxes](#boxes), word for word and one at a time. Where the answers leave a gap, ask follow-up questions from the box's notes. Then offer two or three drafts built from the user's own words. Each draft has a different emphasis; say in one line what each one puts first and what it gives up. The drafts are material to choose from and rewrite, not answers.
 
-3. **Write a box only when the user agrees.**
+4. **Write a box only when the user agrees.**
    Write the agreed wording into `product/vision/board.md` exactly as agreed. What the user cannot settle yet goes in the box as a line starting "Open:", to test later. A box is done when it holds agreed wording or an "Open:" line.
 
-4. **Close on the whole board.**
-   Run `vision-to-product check`. Show the board with `vision-to-product map` and its Product vision page. End with the open questions and a reminder to revisit the board at least every six months. Not a summary of the conversation.
+5. **Close on the whole board.**
+   Run `vision-to-product check`. End with the open questions and a reminder to revisit the board at least every six months. Not a summary of the conversation.
 
 ## Boxes
 

@@ -163,6 +163,10 @@ describe('renderPage', () => {
 		);
 	});
 
+	it('draws no slice band when there are no slices yet', () => {
+		expect(page([pay], { ...settings, slices: [] })).not.toContain('class="slice"');
+	});
+
 	it('draws no column of slice names beside the map', () => {
 		expect(page([pay])).not.toContain('corner');
 	});

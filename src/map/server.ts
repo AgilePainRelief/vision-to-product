@@ -3,7 +3,7 @@
 
 import { type FSWatcher, existsSync, readFileSync, watch } from 'node:fs';
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { idOf, readCards } from '../backlog/cards.ts';
 import { diskFileStore } from '../backlog/diskFileStore.ts';
 import { LOCAL_MAP_HOST, LOCAL_MAP_PORT } from '../links.ts';
@@ -92,18 +92,22 @@ export function startMapServer(options: MapServerOptions): Server {
 		if (watchers.has(dir) || !existsSync(dir)) return;
 		watchers.set(dir, watch(dir, { recursive: true }, announceChange));
 	};
+	const watchedInProductDir = [SETTINGS_FILE, basename(backlogDir), basename(visionDir)];
 	// Watches the folder, not the file: an editor that saves by replacing a file ends a watch on it.
-	const watchSettings = (): void => {
+	const watchProductDir = (): void => {
 		const productDir = dirname(settingsPathOf(backlogDir));
 		if (watchers.has(productDir) || !existsSync(productDir)) return;
 		const onChange = (_event: string, name: string | null): void => {
-			if (name === null || name === SETTINGS_FILE) announceChange();
+			if (name !== null && !watchedInProductDir.includes(name)) return;
+			watchIfPresent(backlogDir);
+			watchIfPresent(visionDir);
+			announceChange();
 		};
 		watchers.set(productDir, watch(productDir, onChange));
 	};
 	watchIfPresent(backlogDir);
 	watchIfPresent(visionDir);
-	watchSettings();
+	watchProductDir();
 
 	// A JSON content type forces a CORS preflight, which this server never answers.
 	function isSameOriginJson(request: IncomingMessage): boolean {
@@ -150,7 +154,7 @@ export function startMapServer(options: MapServerOptions): Server {
 
 	function handlePage(response: ServerResponse): void {
 		watchIfPresent(backlogDir);
-		watchSettings();
+		watchProductDir();
 		const { storyMap, items } = readStoryMap(backlogDir, diskFileStore);
 		const vision = visionStatement(readBoard(visionDir, diskFileStore));
 		const undoLabel = history.undoLabel();

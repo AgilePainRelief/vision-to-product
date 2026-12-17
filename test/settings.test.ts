@@ -45,6 +45,13 @@ describe('toSettings', () => {
 	it('needs the slices of the story map', () => {
 		expect(() => toSettings({ statuses: ['raw'] })).toThrow('needs "slices"');
 	});
+
+	it.each([{ slices: null }, { slices: [] }])(
+		'reads $slices slices as no slices yet',
+		({ slices }) => {
+			expect(toSettings({ 'story map': { slices } }).slices).toEqual([]);
+		}
+	);
 });
 
 describe('settingsPathOf', () => {

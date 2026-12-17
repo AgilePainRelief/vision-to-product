@@ -271,6 +271,15 @@ describe('checkBacklog', () => {
 		]);
 	});
 
+	it('accepts a story map with no slices yet', () => {
+		const problems = problemsAfter(
+			SETTINGS,
+			'  slices:\n    - first\n    - later\n',
+			'  slices:\n'
+		);
+		expect(problems.filter((problem) => problem.startsWith(SETTINGS_FILE))).toEqual([]);
+	});
+
 	it('accepts a goal with Markdown formatting, quoted when it starts with *', () => {
 		expect(
 			problemsAfter(SETTINGS, '    - first\n', '    - first: "**Take** a *card* payment"\n')
@@ -294,10 +303,16 @@ describe('checkBacklog', () => {
 			/each slice is a name, or a name and one goal/
 		],
 		[
-			'no slices',
+			'no slices entry',
 			'  slices:\n    - first\n    - later\n',
 			'',
-			/"slices" under "story map" must be a non-empty list/
+			/"story map" needs a "slices" entry. Leave it empty for no slices yet/
+		],
+		[
+			'slices that are not a list',
+			'  slices:\n    - first\n    - later\n',
+			'  slices: first\n',
+			/"slices" under "story map" must be a list/
 		],
 		[
 			'something other than slices under story map',

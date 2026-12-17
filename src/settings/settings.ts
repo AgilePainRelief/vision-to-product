@@ -131,10 +131,15 @@ export function typeColoursOf(raw: unknown, palette: Colours): Colours {
 	return new Map([...builtIns, ...listed]);
 }
 
+export function isSliceList(value: unknown): value is unknown[] | null {
+	return value === null || Array.isArray(value);
+}
+
 export function toSettings(raw: unknown): Settings {
-	const sliceEntries = entriesOf(sectionOf(sectionOf(raw, STORY_MAP_SECTION), 'slices'));
+	const sliceList = sectionOf(sectionOf(raw, STORY_MAP_SECTION), 'slices');
+	const sliceEntries = entriesOf(sliceList);
 	const slices = sliceEntries.map(({ name }) => name);
-	if (sliceEntries.length === 0 || !isTextList(slices)) {
+	if (!isSliceList(sliceList) || !isTextList(slices)) {
 		throw new Error(`${SETTINGS_FILE} needs "slices" as a list under "${STORY_MAP_SECTION}"`);
 	}
 	const goals = sliceEntries.flatMap(({ name, value }): [string, string][] =>

@@ -9,6 +9,7 @@ import {
 	SETTINGS_SECTIONS,
 	STORY_MAP_SECTION,
 	isColourCode,
+	isSliceList,
 	missingSettingsMessage,
 	paletteOf,
 	parseSettings,
@@ -84,10 +85,15 @@ function checkSlices(raw: unknown, report: Report): string[] {
 			report(`"${STORY_MAP_SECTION}" holds only "slices", not "${key}"`);
 	}
 	const slices = sectionOf(storyMap, SLICE_WORDS.list);
-	if (!Array.isArray(slices) || slices.length === 0) {
-		report(`"slices" under "${STORY_MAP_SECTION}" must be a non-empty list`);
+	if (slices === undefined) {
+		report(`"${STORY_MAP_SECTION}" needs a "slices" entry. Leave it empty for no slices yet`);
 		return [];
 	}
+	if (!isSliceList(slices)) {
+		report(`"slices" under "${STORY_MAP_SECTION}" must be a list`);
+		return [];
+	}
+	if (slices === null) return [];
 	for (const { name, value } of listOf(storyMap, SLICE_WORDS, report) ?? []) {
 		if (value !== undefined && (typeof value !== 'string' || value.trim() === '')) {
 			report(`the goal for "${String(name)}" must be text`);

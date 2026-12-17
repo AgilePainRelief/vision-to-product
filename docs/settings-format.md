@@ -57,7 +57,13 @@ story map:
 
 `slices` lists the slices, the rows of the map, in map order. A slice is any cut across the map that you choose. Give each slice whatever name suits you. I name mine "next", "medium term" and "long term". Others name them after releases or goals.
 
-- `slices` is a list with at least one value.
+- `slices` is a list. It can be empty: write `slices:` with nothing under it. A map with no slices yet shows each story in the "No slice" row.
+
+  ```yaml
+  story map:
+    slices:
+  ```
+
 - A slice can have a goal, written after its name and a colon, as in `- first: Take a payment by card`. The map shows the goal beside the slice name, on one line across the map. A goal too long for the map ends in "…"; point at it to read all of it. A goal is optional.
 
 ## Rules for values
