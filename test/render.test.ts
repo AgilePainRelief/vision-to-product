@@ -139,14 +139,32 @@ describe('renderPage', () => {
 	it('shows the No slice row only when a story has no slice', () => {
 		expect(page([pay, item('one')])).not.toContain('No slice');
 		expect(page([pay, item('one', { slice: null })])).toContain(
-			'<div class="slice">No slice</div>'
+			'<div class="slice"><span class="slice-name">No slice</span></div>'
 		);
 	});
 
-	it('shows the goal of a slice under its name', () => {
+	it('shows the goal of a slice beside its name, in the band above the slice', () => {
 		expect(page([pay], { ...settings, goals: { first: 'Take a payment' } })).toContain(
-			'<div class="slice">first<p class="goal">Take a payment</p></div>'
+			'<div class="slice"><span class="slice-name">first</span><span class="goal">Take a payment</span></div><div class="cell"'
 		);
+	});
+
+	it('shows bold, italics and code in a goal', () => {
+		const goals = { first: '**Take** a *card* payment with `pay()`' };
+		expect(page([pay], { ...settings, goals })).toContain(
+			'<span class="goal"><strong>Take</strong> a <em>card</em> payment with <code>pay()</code></span>'
+		);
+	});
+
+	it('shows a link, an image or HTML in a goal as plain text', () => {
+		const goals = { first: '[Pay](https://example.com) ![logo](logo.png) <b>now</b>' };
+		expect(page([pay], { ...settings, goals })).toContain(
+			'<span class="goal">[Pay](https://example.com) ![logo](logo.png) &lt;b&gt;now&lt;/b&gt;</span>'
+		);
+	});
+
+	it('draws no column of slice names beside the map', () => {
+		expect(page([pay])).not.toContain('corner');
 	});
 
 	it('draws the steps of an activity in the step row', () => {

@@ -124,3 +124,7 @@ The skills hold the questions, in order. You can answer them without GenAI:
 2. Open the [vision-board skill](../skills/vision-board/SKILL.md) and the [story-map skill](../skills/story-map/SKILL.md). Work through their questions with your team.
 3. Copy the [example product folder](../examples) into your project folder, and rename the copy `product`.
 4. Write your answers in place of the examples. [The vision format](vision-format.md) and [the card format](card-format.md) say what goes in each file.
+
+## Get help
+
+To ask a question, report a problem or suggest an idea, [open a GitHub issue](https://github.com/AgilePainRelief/vision-to-product/issues/new/choose). You need a free GitHub account. Issues are public, so leave out anything private from your product folder.

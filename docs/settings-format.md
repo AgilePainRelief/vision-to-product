@@ -58,12 +58,13 @@ story map:
 `slices` lists the slices, the rows of the map, in map order. A slice is any cut across the map that you choose. Give each slice whatever name suits you. I name mine "next", "medium term" and "long term". Others name them after releases or goals.
 
 - `slices` is a list with at least one value.
-- A slice can have a goal, written after its name and a colon, as in `- first: Take a payment by card`. The map shows the goal under the slice name. A goal is optional.
+- A slice can have a goal, written after its name and a colon, as in `- first: Take a payment by card`. The map shows the goal beside the slice name, on one line across the map. A goal too long for the map ends in "…"; point at it to read all of it. A goal is optional.
 
 ## Rules for values
 
 - Each name is plain words, as in the card format's [Rules for values](card-format.md#rules-for-values).
-- A goal is any text. Quote a goal that has a `:` or `#` in it.
+- A goal is any text. It can use Markdown for `**bold**`, `*italics*` and `` `code` ``. The map shows a link, an image or HTML in a goal as plain text.
+- Quote a goal that has a `:` or `#` in it, or that starts with `*` or `` ` ``, as in `- first: "**Take** a payment"`. Without the quotes, the file is not valid YAML.
 - Each list entry is a name, or a name and one value.
 - A list names each value once.
 

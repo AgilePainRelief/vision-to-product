@@ -1,10 +1,11 @@
 // The frame of every tool page: shared style, sidebar, breadcrumb and footer.
 
-import { AGILE_PAIN_RELIEF, VISION_TO_PRODUCT } from '../links.ts';
+import { AGILE_PAIN_RELIEF, VISION_TO_PRODUCT, helpLinkFor } from '../links.ts';
 import { iconSvg } from './icons.ts';
 import { TOOLS, type Tool } from './tools.ts';
 
 export const SIDEBAR_SCRIPT_PATH = '/sidebar.js';
+export const GET_HELP_LABEL = 'Get help: open a GitHub issue';
 
 export const BASE_STYLE = `	:root {
 		--activity: #a9ed92;
@@ -104,7 +105,7 @@ function sidebar(currentPath: string, version: string): string {
 		return `<p class="group" id="${id}">${group}</p><ul aria-labelledby="${id}">${links.join('')}</ul>`;
 	});
 	const toggle = `<button type="button" class="sidebar-toggle" aria-expanded="true">${iconSvg('sidebar')}<span class="toggle-label">Close sidebar</span></button>`;
-	const footer = `<div class="sidebar-footer"><a href="${VISION_TO_PRODUCT}">About Vision to Product</a><span class="version">v${escapeHtml(version)}</span></div>`;
+	const footer = `<div class="sidebar-footer"><a href="${VISION_TO_PRODUCT}">About Vision to Product</a><a href="${escapeHtml(helpLinkFor(version))}">${GET_HELP_LABEL}</a><span class="version">v${escapeHtml(version)}</span></div>`;
 	return `<nav class="sidebar" aria-label="Tools">${toggle}${lists.join('')}${footer}</nav>`;
 }
 

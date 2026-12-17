@@ -1,6 +1,5 @@
 // Lists every way product.yml breaks the settings format in docs/settings-format.md.
 
-import { parse } from 'yaml';
 import { isPlainObject } from '../backlog/cards.ts';
 import { isPlainWords } from '../backlog/plainWords.ts';
 import type { FileStore } from '../backlog/fileStore.ts';
@@ -12,6 +11,7 @@ import {
 	isColourCode,
 	missingSettingsMessage,
 	paletteOf,
+	parseSettings,
 	sectionOf,
 	settingsPathOf,
 	splitEntry,
@@ -124,19 +124,18 @@ export function checkSettingsFile(
 	backlogDir: string,
 	files: FileStore,
 	problems: string[]
-): SettingsLists {
+): SettingsLists | null {
 	const path = settingsPathOf(backlogDir);
-	const stockOnly: SettingsLists = { slices: [], statuses: [], types: typesOf(undefined) };
 	if (!files.exists(path)) {
 		problems.push(missingSettingsMessage(path, files));
-		return stockOnly;
+		return null;
 	}
 	let raw: unknown;
 	try {
-		raw = parse(files.read(path));
+		raw = parseSettings(files.read(path));
 	} catch (error) {
-		problems.push(`${SETTINGS_FILE} is not valid YAML: ${String(error)}`);
-		return stockOnly;
+		problems.push(error instanceof Error ? error.message : String(error));
+		return null;
 	}
 	return checkSettings(raw, problems);
 }

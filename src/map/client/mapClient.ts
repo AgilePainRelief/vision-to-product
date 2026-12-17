@@ -180,8 +180,18 @@ document.addEventListener('dragend', (event) => {
 	if (!dropped) void redraw();
 });
 
+function showCutGoalsOnHover(): void {
+	for (const goal of elements('.goal')) {
+		if (goal.scrollWidth > goal.clientWidth) goal.title = goal.textContent ?? '';
+		else goal.removeAttribute('title');
+	}
+}
+
 async function redraw(): Promise<void> {
-	if (await redrawMapParts()) await cardDialog.refresh();
+	if (!(await redrawMapParts())) return;
+	showCutGoalsOnHover();
+	await cardDialog.refresh();
 }
 
 undoOnRequest(redraw);
+void document.fonts.ready.then(showCutGoalsOnHover);

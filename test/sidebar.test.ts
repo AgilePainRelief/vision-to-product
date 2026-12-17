@@ -29,9 +29,9 @@ function toolHrefs(html: string): Record<string, string> {
 }
 
 describe.each(pages)('the bottom of the sidebar on the $name page', ({ html }) => {
-	it('links to the Vision to Product website and shows the version', () => {
+	it('links to the Vision to Product website and to help with the version, and shows the version', () => {
 		expect(sidebarOf(html)).toMatch(
-			/<div class="sidebar-footer"><a href="https:\/\/visiontoproduct\.ca\/">About Vision to Product<\/a><span class="version">v1\.2\.3<\/span><\/div>$/
+			/<div class="sidebar-footer"><a href="https:\/\/visiontoproduct\.ca\/">About Vision to Product<\/a><a href="https:\/\/github\.com\/AgilePainRelief\/vision-to-product\/issues\/new\/choose\?version=v1\.2\.3">Get help: open a GitHub issue<\/a><span class="version">v1\.2\.3<\/span><\/div>$/
 		);
 	});
 });

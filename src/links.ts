@@ -2,6 +2,10 @@
 
 export const VISION_TO_PRODUCT = 'https://visiontoproduct.ca/';
 export const GET_STARTED = `${VISION_TO_PRODUCT}get-started/`;
+export const GET_HELP = 'https://github.com/AgilePainRelief/vision-to-product/issues/new/choose';
+export function helpLinkFor(version: string): string {
+	return `${GET_HELP}?${new URLSearchParams({ version: `v${version}` }).toString()}`;
+}
 export const AGILE_PAIN_RELIEF = 'https://agilepainrelief.com';
 export const PATTON_STORY_MAP = 'https://www.jpattonassociates.com/the-new-backlog/';
 export const PICHLER_BOARD = 'https://www.romanpichler.com/blog/the-product-vision-board/';

@@ -31,10 +31,37 @@ export function missingSettingsMessage(path: string, files: FileStore): string {
 	return `${SETTINGS_FILE} is missing. Looked for it at ${files.locate(path)}`;
 }
 
+const UNQUOTED_ENTRY = /^\s*-\s+([^:]+):\s+([^"'\s].*?)\s*$/;
+const NEEDS_QUOTES = /^[*`]|: /;
+
+function quoteHints(text: string): string[] {
+	return text.split(/\r?\n/).flatMap((line, index) => {
+		const [, name, value] = UNQUOTED_ENTRY.exec(line) ?? [];
+		if (name === undefined || value === undefined || !NEEDS_QUOTES.test(value)) return [];
+		return [
+			`Line ${index + 1} needs quotes around the text after "${name}:", as in - ${name}: ${JSON.stringify(value)}`
+		];
+	});
+}
+
+export function parseSettings(text: string): unknown {
+	try {
+		return parse(text);
+	} catch (error) {
+		const hints = quoteHints(text);
+		throw new Error(
+			hints.length > 0
+				? `${SETTINGS_FILE} is not valid YAML. ${hints.join('. ')}`
+				: `${SETTINGS_FILE} is not valid YAML: ${String(error)}`,
+			{ cause: error }
+		);
+	}
+}
+
 export function readSettings(backlogDir: string, files: FileStore): unknown {
 	const path = settingsPathOf(backlogDir);
 	if (!files.exists(path)) throw new Error(missingSettingsMessage(path, files));
-	return parse(files.read(path));
+	return parseSettings(files.read(path));
 }
 
 export function sectionOf(raw: unknown, name: string): unknown {

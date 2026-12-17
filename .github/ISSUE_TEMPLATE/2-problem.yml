@@ -1,0 +1,48 @@
+name: Report a problem
+description: Something in Vision to Product does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Leave out anything private from your product folder.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      placeholder: |
+        1. Open the story map.
+        2. Drag a card to another slice.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where do you use Vision to Product?
+      options:
+        - On my computer, with npx vision-to-product map
+        - On the website, with Open your product folder
+        - On the website, in the demo
+        - In my GenAI agent, with the skills
+        - On the command line, with vision-to-product check
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The help link in Vision to Product fills this in. If it is empty, copy the version from the bottom of the sidebar.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      description: For example Chrome, Edge or Safari.

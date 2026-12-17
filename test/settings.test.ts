@@ -7,6 +7,7 @@ import { checkSettings } from '../src/settings/checkSettings.ts';
 import {
 	SETTINGS_FILE,
 	STOCK_SETTINGS,
+	parseSettings,
 	settingsPathOf,
 	toSettings
 } from '../src/settings/settings.ts';
@@ -53,6 +54,37 @@ describe('settingsPathOf', () => {
 		['backlog', SETTINGS_FILE]
 	])('puts the settings for %s next to it', (backlogDir, path) => {
 		expect(settingsPathOf(backlogDir)).toBe(path);
+	});
+});
+
+describe('parseSettings', () => {
+	const withSlice = (entry: string) => `story map:\n  slices:\n    - first\n    ${entry}\n`;
+
+	it.each([
+		{
+			goal: 'starts with bold',
+			entry: '- next: **Simple** Product',
+			quoted: '"**Simple** Product"'
+		},
+		{ goal: 'is all italics', entry: '- next: *Simple*', quoted: '"*Simple*"' },
+		{ goal: 'starts with code', entry: '- next: `pay()` by card', quoted: '"`pay()` by card"' },
+		{ goal: 'has a colon', entry: '- next: Goal: pay by card', quoted: '"Goal: pay by card"' }
+	])('names the line that needs quotes when a goal $goal', ({ entry, quoted }) => {
+		expect(() => parseSettings(withSlice(entry))).toThrow(
+			`${SETTINGS_FILE} is not valid YAML. Line 4 needs quotes around the text after "next:", as in - next: ${quoted}`
+		);
+	});
+
+	it('gives the YAML error when no value needs quotes', () => {
+		expect(() => parseSettings('story map:\n\tslices:\n    - first\n')).toThrow(
+			/is not valid YAML: .*Tabs/
+		);
+	});
+
+	it('reads a quoted goal', () => {
+		expect(parseSettings(withSlice('- next: "**Simple** Product"'))).toEqual({
+			'story map': { slices: ['first', { next: '**Simple** Product' }] }
+		});
 	});
 });
 

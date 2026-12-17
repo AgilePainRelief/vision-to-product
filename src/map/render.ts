@@ -129,7 +129,7 @@ function backbone(storyMap: StoryMap, items: Item[]): string {
 				: `<div ${target} data-card="${escapeHtml(step.id)}">${note(step, items, storyMap.settings)}</div>`;
 		})
 		.join('');
-	return `<div class="backbone"><div class="lane corner"></div>${activities}${steps}</div>`;
+	return `<div class="backbone">${activities}${steps}</div>`;
 }
 
 function cell(storyMap: StoryMap, items: Item[], slice: string | null, column: Column): string {
@@ -141,9 +141,17 @@ function cell(storyMap: StoryMap, items: Item[], slice: string | null, column: C
 	return `<div class="cell" data-parent="${escapeHtml(parent.id)}"${sliceAttribute}>${cards.map((card) => note(card, items, storyMap.settings)).join('')}</div>`;
 }
 
-function sliceGoal(storyMap: StoryMap, slice: string | null): string {
+const goalMarkdown = new MarkdownIt({ html: false, linkify: false }).disable([
+	'link',
+	'image',
+	'autolink'
+]);
+
+function sliceBand(storyMap: StoryMap, slice: string | null): string {
 	const goal = slice === null ? undefined : storyMap.settings.goals[slice];
-	return goal === undefined ? '' : `<p class="goal">${escapeHtml(goal)}</p>`;
+	const goalText =
+		goal === undefined ? '' : `<span class="goal">${goalMarkdown.renderInline(goal)}</span>`;
+	return `<div class="slice"><span class="slice-name">${escapeHtml(slice ?? NO_SLICE)}</span>${goalText}</div>`;
 }
 
 const markdown = new MarkdownIt({ html: false, linkify: false });
@@ -162,7 +170,7 @@ function mapContent(storyMap: StoryMap, items: Item[], undoLabel: string | null)
 	const sliceRows = storyMap.slices
 		.map(
 			(slice) =>
-				`<div class="slice">${escapeHtml(slice ?? NO_SLICE)}${sliceGoal(storyMap, slice)}</div>${columns.map((column) => cell(storyMap, items, slice, column)).join('')}`
+				`${sliceBand(storyMap, slice)}${columns.map((column) => cell(storyMap, items, slice, column)).join('')}`
 		)
 		.join('');
 	return `<p class="legend"><span>${cardCount(storyMap)}<span class="drag-tip"> Drag any item to move it.</span></span>${undoLabel === null ? '' : undoButton(undoLabel)}${typeLegend(storyMap.settings)}${statusLegend(storyMap.settings.statuses)}</p>
@@ -194,10 +202,9 @@ ${BASE_STYLE}
 	.status.colour-3 { background: hsl(265 50% 94%); color: hsl(265 40% 30%); }
 	.legend { margin: 0 0 20px; color: var(--ink-muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 	.swatch { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -3px; border-radius: 3px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.15); }
-	.map { display: grid; grid-template-columns: 108px repeat(var(--columns), var(--column)); align-items: start; width: max-content; }
+	.map { display: grid; grid-template-columns: repeat(var(--columns), var(--column)); align-items: start; width: max-content; }
 	.backbone { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; grid-template-rows: auto auto; position: sticky; top: 0; z-index: 1; background: #fff; }
-	.lane, .cell, .slice { box-sizing: border-box; padding: 12px var(--gutter) 12px 0; border-bottom: 1px solid var(--hairline); }
-	.corner { grid-row: span 2; }
+	.lane, .cell { box-sizing: border-box; padding: 12px var(--gutter) 12px 0; border-bottom: 1px solid var(--hairline); }
 	.activity-lane { border-bottom: 0; }
 	.map + .about { border-top: 0; }
 	.note { display: flex; flex-direction: column; justify-content: center; min-height: 64px; box-sizing: border-box; padding: 10px 12px; border-radius: var(--radius); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.08); overflow-wrap: anywhere; }
@@ -216,9 +223,12 @@ ${BASE_STYLE}
 	.vision-statement a { color: var(--accent); }
 	.no-map { max-width: 48rem; font-size: 15px; }
 	.no-map a { color: var(--accent); }
-	.slice { grid-column: 1; align-self: stretch; font: 600 18px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; }
-	.slice::first-letter { text-transform: uppercase; }
-	.goal { margin: 6px 0 0; font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; color: var(--ink-muted); }
+	.slice { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; min-width: 0; padding: 16px var(--gutter) 0 0; white-space: nowrap; }
+	.slice-name { flex: none; font: 600 18px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; }
+	.slice-name::first-letter { text-transform: uppercase; }
+	.goal { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; color: var(--ink-muted); }
+	.goal strong { color: var(--ink); }
+	.goal code { padding: 1px 4px; border-radius: 4px; background: hsl(210 20% 96%); font-size: 12px; }
 	.cell { display: flex; flex-direction: column; gap: 10px; align-self: stretch; min-height: 64px; }
 	.story { justify-content: space-between; gap: 8px; }
 	dialog.card header { display: flex; flex-direction: column; gap: 6px; margin-right: 88px; padding: 16px 20px; border-radius: var(--radius); }

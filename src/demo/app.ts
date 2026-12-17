@@ -8,7 +8,9 @@ import {
 	readFolder
 } from '../backlog/folderFileStore.ts';
 import { PRODUCT_DIR } from '../backlog/folderNames.ts';
-import { BRAVE_FOLDER_ACCESS_FLAG, LOCAL_MAP_URL } from '../links.ts';
+import { version } from '../../package.json';
+import { BRAVE_FOLDER_ACCESS_FLAG, LOCAL_MAP_URL, helpLinkFor } from '../links.ts';
+import { GET_HELP_LABEL } from '../page/layout.ts';
 import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import { checkVision } from '../vision/board.ts';
 import { isPhotoName } from '../vision/box.ts';
@@ -62,7 +64,13 @@ function paragraph(...parts: (string | Node)[]): HTMLParagraphElement {
 }
 
 function showStart(...content: Node[]): void {
-	document.querySelector('.start')?.replaceChildren(element('h1', 'Vision to Product'), ...content);
+	document
+		.querySelector('.start')
+		?.replaceChildren(
+			element('h1', 'Vision to Product'),
+			...content,
+			paragraph(link(GET_HELP_LABEL, helpLinkFor(version)))
+		);
 }
 
 function showUnsupported(): void {

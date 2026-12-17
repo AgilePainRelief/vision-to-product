@@ -45,11 +45,7 @@ function isDate(value: unknown): boolean {
 	return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
-function checkProperties(
-	{ card, frontMatter, type }: Entry,
-	lists: SettingsLists,
-	report: Report
-): void {
+function checkProperties({ card, frontMatter, type }: Entry, report: Report): void {
 	for (const key of Object.keys(frontMatter)) {
 		if (!PROPERTY_ORDER.includes(key)) report(`property "${key}" is not allowed`);
 		else if (type && NOT_ALLOWED[layerOf(type)].includes(key)) {
@@ -70,9 +66,6 @@ function checkProperties(
 			report(`"${key}" must be plain words with no : # or quote marks`);
 		}
 	}
-	if ('type' in frontMatter && !lists.types.includes(String(frontMatter.type))) {
-		report(`type "${String(frontMatter.type)}" must be one of ${lists.types.join(', ')}`);
-	}
 	if ('parent' in frontMatter && !SLUG.test(linkTarget(frontMatter.parent) ?? '')) {
 		report('"parent" must be a link to a card, written as "[[filename]]" with no .md');
 	}
@@ -82,7 +75,17 @@ function checkProperties(
 	if ('done' in frontMatter && !isDate(frontMatter.done)) {
 		report('"done" must be a date, written as YYYY-MM-DD');
 	}
-	const { slice, status } = frontMatter;
+}
+
+function checkSettingsValues(
+	frontMatter: Record<string, unknown>,
+	lists: SettingsLists,
+	report: Report
+): void {
+	const { type, slice, status } = frontMatter;
+	if ('type' in frontMatter && !lists.types.includes(String(type))) {
+		report(`type "${String(type)}" must be one of ${lists.types.join(', ')}`);
+	}
 	if ('slice' in frontMatter && !lists.slices.includes(String(slice))) {
 		report(`slice "${String(slice)}" is not in ${SETTINGS_FILE}`);
 	}
@@ -196,9 +199,11 @@ export function checkBacklog(backlogDir: string, files: FileStore): CheckResult 
 			continue;
 		}
 		const { frontMatter } = card;
-		const hasKnownType = !('type' in frontMatter) || lists.types.includes(String(frontMatter.type));
+		const hasKnownType =
+			lists === null || !('type' in frontMatter) || lists.types.includes(String(frontMatter.type));
 		const entry = { card, frontMatter, type: hasKnownType ? typeOf(frontMatter) : null };
-		checkProperties(entry, lists, report);
+		checkProperties(entry, report);
+		if (lists) checkSettingsValues(frontMatter, lists, report);
 		checkSections(card, report);
 		entries.push(entry);
 	}

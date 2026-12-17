@@ -42,9 +42,9 @@ describe('checkBacklog', () => {
 		backlog = copyFixtureBacklog();
 		rmSync(join(backlog.dir, SETTINGS));
 		const relativeDir = relative(process.cwd(), backlog.dir);
-		expect(checkBacklog(relativeDir, diskFileStore).problems).toContain(
+		expect(checkBacklog(relativeDir, diskFileStore).problems).toEqual([
 			`${SETTINGS_FILE} is missing. Looked for it at ${resolve(backlog.dir, SETTINGS)}`
-		);
+		]);
 	});
 
 	it('tells a backlog with the old story-map.yml where its contents go', () => {
@@ -263,6 +263,18 @@ describe('checkBacklog', () => {
 
 	it('accepts a goal for a listed slice', () => {
 		expect(problemsAfter(SETTINGS, '    - first\n', '    - first: Take a payment\n')).toEqual([]);
+	});
+
+	it('names the line of a goal that needs quotes, and nothing that follows from it', () => {
+		expect(problemsAfter(SETTINGS, '    - first\n', '    - first: **Take** a payment\n')).toEqual([
+			`${SETTINGS_FILE} is not valid YAML. Line 6 needs quotes around the text after "first:", as in - first: "**Take** a payment"`
+		]);
+	});
+
+	it('accepts a goal with Markdown formatting, quoted when it starts with *', () => {
+		expect(
+			problemsAfter(SETTINGS, '    - first\n', '    - first: "**Take** a *card* payment"\n')
+		).toEqual([]);
 	});
 
 	it.each([
