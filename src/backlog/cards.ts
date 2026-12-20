@@ -1,14 +1,12 @@
 // Reads backlog cards. Format: docs/card-format.md
 
 import { parse } from 'yaml';
+import { PROPERTY_ORDER } from './cardFormat.ts';
+import { isPlainObject, linkTarget, linkTo, textOrNull, typeOf } from './cardValues.ts';
 import { type FileStore, fileName, joinPath } from './fileStore.ts';
-
-export const SECTIONS = ['Card', 'Conversation', 'Confirmation'] as const;
-export const PROPERTY_ORDER = ['title', 'type', 'parent', 'slice', 'rank', 'status', 'done'];
 
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
 const SECTION_HEADING = /^## (.+)$/gm;
-const LINK = /^\[\[([^[\]|#]+)\]\]$/;
 
 export interface Section {
 	name: string;
@@ -79,24 +77,7 @@ export function readCards(backlogDir: string, files: FileStore): Card[] {
 	);
 }
 
-export function typeOf(frontMatter: Record<string, unknown>): string {
-	const { type } = frontMatter;
-	return typeof type === 'string' ? type : 'story';
-}
-
 // An Obsidian link in a property: "[[filename]]", with no .md.
-export function linkTarget(value: unknown): string | null {
-	return typeof value === 'string' ? (LINK.exec(value)?.[1] ?? null) : null;
-}
-
-export function linkTo(id: string): string {
-	return `"[[${id}]]"`;
-}
-
-function textOrNull(value: unknown): string | null {
-	return value === undefined || value === null ? null : String(value);
-}
-
 // Trusts the card format; vision-to-product check reports what breaks it.
 function toItem(card: Card): Item | null {
 	if (card.isDone || !isPlainObject(card.frontMatter)) return null;
@@ -120,7 +101,12 @@ export function activeItemsByRank(cards: Card[]): Item[] {
 		.sort((first, second) => first.rank - second.rank);
 }
 
-function withProperty(frontMatter: string, key: string, value: string | number | null): string {
+function withProperty(
+	frontMatter: string,
+	key: string,
+	value: string | number | null,
+	order: string[] = PROPERTY_ORDER
+): string {
 	const line = new RegExp(`^${key}: .*$`, 'm');
 	if (line.test(frontMatter)) {
 		return value === null
@@ -129,7 +115,7 @@ function withProperty(frontMatter: string, key: string, value: string | number |
 	}
 	if (value === null) return frontMatter;
 	const lines = frontMatter.split('\n');
-	const earlierKeys = PROPERTY_ORDER.slice(0, PROPERTY_ORDER.indexOf(key));
+	const earlierKeys = order.slice(0, order.indexOf(key));
 	const after = lines.findLastIndex((text) =>
 		earlierKeys.some((earlier) => text.startsWith(`${earlier}:`))
 	);
@@ -138,13 +124,18 @@ function withProperty(frontMatter: string, key: string, value: string | number |
 }
 
 // Changes only these lines, so the rest of the file stays byte for byte.
-export function writeProperties(path: string, changes: PropertyChanges, files: FileStore): void {
+export function writeProperties(
+	path: string,
+	changes: PropertyChanges,
+	files: FileStore,
+	order: string[] = PROPERTY_ORDER
+): void {
 	const match = FRONT_MATTER.exec(files.read(path));
 	if (!match) throw new Error(`${path} has no front matter`);
 	let frontMatter = match[1] ?? '';
 	for (const [key, value] of Object.entries(changes)) {
 		const written = key === 'parent' && typeof value === 'string' ? linkTo(value) : value;
-		frontMatter = withProperty(frontMatter, key, written);
+		frontMatter = withProperty(frontMatter, key, written, order);
 	}
 	files.write(path, `---\n${frontMatter}\n---\n${match[2] ?? ''}`);
 }
@@ -179,8 +170,4 @@ export function withTitleAndSections(text: string, title: string, sections: Sect
 	const frontMatter =
 		oldTitle === title ? oldFrontMatter : withProperty(oldFrontMatter, 'title', title);
 	return `---\n${frontMatter}\n---\n${withSectionTexts(match[2] ?? '', sections)}`;
-}
-
-export function isPlainObject(value: unknown): value is Record<string, unknown> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

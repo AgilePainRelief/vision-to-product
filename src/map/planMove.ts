@@ -1,7 +1,8 @@
 // Works out which files a drag writes. Takes the rank between the neighbours; renumbers only when no whole number is left.
 // The move rules: docs/story-map.md.
 
-import { type Item, type PropertyChanges, linkTo } from '../backlog/cards.ts';
+import { linkTo } from '../backlog/cardValues.ts';
+import { type Item, type PropertyChanges } from '../backlog/cards.ts';
 import { countOf, isExtraType, layerOf } from '../backlog/itemTypes.ts';
 import { folderOf, joinPath } from '../backlog/fileStore.ts';
 import type { Settings } from '../settings/settings.ts';
@@ -63,7 +64,7 @@ export function parentWhenDroppedInOwnColumn(items: Item[], step: Item): Item | 
 	return steps[index - 1] ?? steps[index + 1] ?? findActive(items, step.parent, 'activity');
 }
 
-function optionalText(body: Record<string, unknown>, name: string): string | null {
+export function optionalText(body: Record<string, unknown>, name: string): string | null {
 	const value = body[name];
 	if (value === null || value === undefined) return null;
 	if (typeof value !== 'string') throw new MoveRefused(`"${name}" must be text or null`);
@@ -117,11 +118,11 @@ function siblingsAt(items: Item[], moving: Item, move: Move, settings: Settings)
 	return cellCardsOf(others, move.parent ?? '').filter((card) => card.slice === move.slice);
 }
 
-function ranksAfterInsert(
-	siblings: Item[],
-	moving: Item,
+export function ranksAfterInsert<Card extends { id: string; rank: number }>(
+	siblings: Card[],
+	moving: Card,
 	before: string | null
-): Map<Item, number> {
+): Map<Card, number> {
 	const index = before ? siblings.findIndex((item) => item.id === before) : siblings.length;
 	if (index === -1) throw new MoveRefused(`No item "${before}" at that place`);
 	const lower = siblings[index - 1]?.rank ?? 0;

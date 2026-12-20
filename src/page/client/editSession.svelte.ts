@@ -1,6 +1,6 @@
 // One edit in a dialog: the draft, whether its file changed on disk, and saving it.
 
-import { CONFLICT } from '../../map/changeRefused.ts';
+import { CONFLICT } from '../../map/httpStatus.ts';
 import type { TextEdit } from '../textEdit.ts';
 
 interface Options<Edit extends TextEdit> {

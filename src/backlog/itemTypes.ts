@@ -1,11 +1,13 @@
-// The built-in card types, and the layer of the map each type sits in. No imports, so the browser scripts can bundle it. Format: docs/card-format.md
+// What each card type is, and the layer of the map it sits in. The browser scripts bundle it. Format: docs/card-format.md
 
-export const BUILT_IN_TYPES = ['activity', 'step', 'story'] as const;
+import { BUILT_IN_TYPES, ENGINEERING_TYPES, type Layer } from './cardFormat.ts';
 
-export type Layer = (typeof BUILT_IN_TYPES)[number];
+export function isEngineeringType(type: string): boolean {
+	return ENGINEERING_TYPES.some((engineering) => engineering === type);
+}
 
 export function isExtraType(type: string): boolean {
-	return !BUILT_IN_TYPES.some((builtIn) => builtIn === type);
+	return !BUILT_IN_TYPES.some((builtIn) => builtIn === type) && !isEngineeringType(type);
 }
 
 export function layerOf(type: string): Layer {

@@ -58,7 +58,8 @@ export default defineConfig({
 				app: resolve(root, 'app/index.html'),
 				demo: resolve(root, 'demo/index.html'),
 				vision: resolve(root, 'vision/index.html'),
-				map: resolve(root, 'map/index.html')
+				map: resolve(root, 'map/index.html'),
+				engineering: resolve(root, 'engineering/index.html')
 			}
 		}
 	}

@@ -1,8 +1,9 @@
 // Draws the story map: activities, user steps, then one row of cards per slice.
 
 import MarkdownIt from 'markdown-it';
+import { NO_SLICE } from '../backlog/cardFormat.ts';
 import type { Item } from '../backlog/cards.ts';
-import { type Layer, countOf, isExtraType, layerOf } from '../backlog/itemTypes.ts';
+import { countOf, isExtraType, layerOf } from '../backlog/itemTypes.ts';
 import type { Settings } from '../settings/settings.ts';
 import { GET_STARTED, PATTON_STORY_MAP } from '../links.ts';
 import { layerRefusal, parentWhenDroppedInOwnColumn } from './planMove.ts';
@@ -15,10 +16,10 @@ import {
 	pageNav,
 	undoButton
 } from '../page/layout.ts';
+import { iconSvg } from '../page/icons.ts';
 import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
 
 export const CLIENT_SCRIPT_PATH = '/map.js';
-export const NO_SLICE = 'No slice';
 export function cardHref(id: string): string {
 	return `#card=${encodeURIComponent(id)}`;
 }
@@ -34,16 +35,16 @@ export function statusLabel(status: string, statuses: string[]): string {
 	return `<span class="${statusClass(status, statuses)}">${escapeHtml(status)}</span>`;
 }
 
-const BUILT_IN_LABELS: Record<Layer, string> = {
+const BUILT_IN_LABELS: Record<string, string> = {
 	activity: 'Activity',
 	step: 'User step',
-	story: 'Story'
+	story: 'Story',
+	component: 'Component',
+	improvement: 'Improvement'
 };
 
 export function typeLabel(type: string): string {
-	return isExtraType(type)
-		? `${type.charAt(0).toUpperCase()}${type.slice(1)}`
-		: BUILT_IN_LABELS[layerOf(type)];
+	return BUILT_IN_LABELS[type] ?? `${type.charAt(0).toUpperCase()}${type.slice(1)}`;
 }
 
 export function cardColour(type: string, status: string | null, settings: Settings): string {
@@ -75,14 +76,22 @@ function dragAttributes(items: Item[], item: Item): string {
 	return refusalText + (canBecomeStory ? ownColumnAttributes(items, item) : '');
 }
 
-function note(item: Item, items: Item[], settings: Settings): string {
+function improvementMarker(improvements: string[]): string {
+	if (improvements.length === 0) return '';
+	const needs =
+		improvements.length === 1 ? 'an improvement' : countOf(improvements.length, 'improvement');
+	const title = escapeHtml(`Needs ${needs}: ${improvements.join(', ')}`);
+	return `<span class="needs-improvement" title="${title}">${iconSvg('engineeringMap', 12)}</span>`;
+}
+
+function note(item: Item, items: Item[], settings: Settings, improvements: string[] = []): string {
 	const id = escapeHtml(item.id);
 	const label = item.status === null ? '' : statusLabel(item.status, settings.statuses);
 	const background = backgroundStyle(cardColour(item.type, item.status, settings));
-	return `<a class="note ${layerOf(item.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(item.type)}"${dragAttributes(items, item)} href="${escapeHtml(cardHref(item.id))}"><span>${escapeHtml(item.title)}</span>${label}</a>`;
+	return `<a class="note ${layerOf(item.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(item.type)}"${dragAttributes(items, item)} href="${escapeHtml(cardHref(item.id))}"><span>${escapeHtml(item.title)}</span>${label}${improvementMarker(improvements)}</a>`;
 }
 
-function swatch(colour: string, label: string): string {
+export function swatch(colour: string, label: string): string {
 	return `<span><span class="swatch" ${backgroundStyle(colour)}></span>${escapeHtml(label)}</span>`;
 }
 
@@ -99,7 +108,7 @@ function typeLegend({ types, typeColours, statuses, statusColours }: Settings): 
 	].join('');
 }
 
-function statusLegend(statuses: string[]): string {
+export function statusLegend(statuses: string[]): string {
 	if (statuses.length === 0) return '';
 	return `<span>Status: ${statuses.map((status) => statusLabel(status, statuses)).join(' ')}</span>`;
 }
@@ -138,7 +147,10 @@ function cell(storyMap: StoryMap, items: Item[], slice: string | null, column: C
 	const cards = storyMap.cellCards.filter(
 		(card) => card.parent === parent.id && card.slice === slice
 	);
-	return `<div class="cell" data-parent="${escapeHtml(parent.id)}"${sliceAttribute}>${cards.map((card) => note(card, items, storyMap.settings)).join('')}</div>`;
+	const notes = cards.map((card) =>
+		note(card, items, storyMap.settings, storyMap.improvementsByStory[card.id])
+	);
+	return `<div class="cell" data-parent="${escapeHtml(parent.id)}"${sliceAttribute}>${notes.join('')}</div>`;
 }
 
 const goalMarkdown = new MarkdownIt({ html: false, linkify: false }).disable([
@@ -147,11 +159,13 @@ const goalMarkdown = new MarkdownIt({ html: false, linkify: false }).disable([
 	'autolink'
 ]);
 
+export function goalHtml(goal: string | undefined): string {
+	return goal === undefined ? '' : `<span class="goal">${goalMarkdown.renderInline(goal)}</span>`;
+}
+
 function sliceBand(storyMap: StoryMap, slice: string | null): string {
 	const goal = slice === null ? undefined : storyMap.settings.goals[slice];
-	const goalText =
-		goal === undefined ? '' : `<span class="goal">${goalMarkdown.renderInline(goal)}</span>`;
-	return `<div class="slice"><span class="slice-name">${escapeHtml(slice ?? NO_SLICE)}</span>${goalText}</div>`;
+	return `<div class="slice"><span class="slice-name">${escapeHtml(slice ?? NO_SLICE)}</span>${goalHtml(goal)}</div>`;
 }
 
 const markdown = new MarkdownIt({ html: false, linkify: false });
@@ -177,24 +191,7 @@ function mapContent(storyMap: StoryMap, items: Item[], undoLabel: string | null)
 <div class="map" style="--columns: ${columns.length}">${backbone(storyMap, items)}${sliceRows}</div>`;
 }
 
-export interface PageState {
-	vision?: string;
-	undoLabel?: string | null;
-}
-
-export function renderPage(
-	storyMap: StoryMap | null,
-	items: Item[],
-	version: string,
-	{ vision = '', undoLabel = null }: PageState = {}
-): string {
-	return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Story map</title>
-<style>
-${BASE_STYLE}
+export const MAP_STYLE = `${BASE_STYLE}
 	.status { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgb(255 255 255 / 0.7); color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--hairline); }
 	.status.colour-0 { background: hsl(36 84% 93%); color: hsl(28 78% 24%); }
 	.status.colour-1 { background: hsl(120 17% 90%); color: hsl(120 17% 15%); }
@@ -211,7 +208,11 @@ ${BASE_STYLE}
 	a.note { text-decoration: none; cursor: grab; }
 	a.note:hover, a.note:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 	.note.dragging { opacity: 0.4; }
-	.activity { width: calc(var(--column) - var(--gutter)); font-weight: 600; text-align: center; }
+	.activity, .component { width: calc(var(--column) - var(--gutter)); font-weight: 600; text-align: center; }
+	.improvement-count { font-size: 11px; font-weight: 400; color: var(--ink-muted); }
+	.improvement { justify-content: space-between; gap: 8px; }
+	.story-link { font-size: 11px; color: var(--ink-muted); }
+	.needs-improvement { align-self: flex-end; display: inline-flex; align-items: center; gap: 2px; font-size: 11px; color: var(--ink-muted); }
 	.step { text-align: center; }
 	.drop-target { background: hsl(210 60% 96%); }
 	.drop-hint { position: fixed; z-index: 2; margin: 0; padding: 4px 8px; border-radius: var(--radius); background: var(--ink); color: #fff; pointer-events: none; }
@@ -223,9 +224,9 @@ ${BASE_STYLE}
 	.vision-statement a { color: var(--accent); }
 	.no-map { max-width: 48rem; font-size: 15px; }
 	.no-map a { color: var(--accent); }
-	.slice { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; min-width: 0; padding: 16px var(--gutter) 0 0; white-space: nowrap; }
-	.slice-name { flex: none; font: 600 18px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; }
-	.slice-name::first-letter { text-transform: uppercase; }
+	.slice, .horizon { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; min-width: 0; padding: 16px var(--gutter) 0 0; white-space: nowrap; }
+	.slice-name, .horizon-name { flex: none; font: 600 18px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; }
+	:is(.slice-name, .horizon-name)::first-letter { text-transform: uppercase; }
 	.goal { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; color: var(--ink-muted); }
 	.goal strong { color: var(--ink); }
 	.goal code { padding: 1px 4px; border-radius: 4px; background: hsl(210 20% 96%); font-size: 12px; }
@@ -243,7 +244,26 @@ ${BASE_STYLE}
 	dialog.card pre { padding: 8px 12px; overflow-x: auto; }
 	dialog.card pre code { padding: 0; }
 	dialog.card .empty { color: var(--ink-muted); font-style: italic; }
-</style>
+`;
+
+export interface PageState {
+	vision?: string;
+	undoLabel?: string | null;
+}
+
+export function renderPage(
+	storyMap: StoryMap | null,
+	items: Item[],
+	version: string,
+	{ vision = '', undoLabel = null }: PageState = {}
+): string {
+	return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Story map</title>
+<style>
+${MAP_STYLE}</style>
 </head>
 <body>
 ${pageNav(MAP_PATH, 'Story map', version)}

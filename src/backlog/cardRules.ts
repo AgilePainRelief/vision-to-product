@@ -1,0 +1,136 @@
+// The rules that every card folder shares: the backlog folder and the engineering folder. Format: docs/card-format.md
+
+import { REQUIRED_OF_ANY_CARD, SECTIONS } from './cardFormat.ts';
+import { isDate, isPlainObject, isPlainWords, isSlug, linkTarget, typeOf } from './cardValues.ts';
+import { type Card, idOf } from './cards.ts';
+import { fileName } from './fileStore.ts';
+
+export type Report = (message: string) => void;
+
+export interface Entry {
+	card: Card;
+	frontMatter: Record<string, unknown>;
+	type: string | null;
+}
+
+export interface FolderRules {
+	properties: string[];
+	textProperties: string[];
+	linkProperties: string[];
+	/** The types this folder allows, or null when the settings cannot say. */
+	types: string[] | null;
+	notAllowed(type: string): string[];
+	requiredWhenActive(type: string): string[];
+	checkValues(frontMatter: Record<string, unknown>, report: Report): void;
+}
+
+function checkProperties({ card, frontMatter, type }: Entry, rules: FolderRules, report: Report) {
+	for (const key of Object.keys(frontMatter)) {
+		if (!rules.properties.includes(key)) report(`property "${key}" is not allowed`);
+		else if (type && rules.notAllowed(type).includes(key)) {
+			report(`property "${key}" is not allowed when the type is ${type}`);
+		}
+	}
+	const required = card.isDone || !type ? REQUIRED_OF_ANY_CARD : rules.requiredWhenActive(type);
+	for (const key of required) {
+		if (!(key in frontMatter)) report(`property "${key}" is missing`);
+	}
+	for (const key of rules.textProperties) {
+		if (key in frontMatter && !isPlainWords(frontMatter[key])) {
+			report(`"${key}" must be plain words with no : # or quote marks`);
+		}
+	}
+	for (const key of rules.linkProperties) {
+		if (key in frontMatter && !isSlug(linkTarget(frontMatter[key]))) {
+			report(`"${key}" must be a link to a card, written as "[[filename]]" with no .md`);
+		}
+	}
+	if ('rank' in frontMatter && !Number.isInteger(frontMatter.rank)) {
+		report('"rank" must be a whole number, written without quotes');
+	}
+	if ('done' in frontMatter && !isDate(frontMatter.done)) {
+		report('"done" must be a date, written as YYYY-MM-DD');
+	}
+}
+
+function checkSections(card: Card, report: Report): void {
+	const names = card.sections.map((section) => section.name);
+	if (names.join('|') !== SECTIONS.join('|')) {
+		report(`sections must be exactly ## ${SECTIONS.join(', ## ')} in that order`);
+		return;
+	}
+	if (!card.sections[0]?.text) report('## Card is empty');
+}
+
+export function checkedEntries(cards: Card[], rules: FolderRules, problems: string[]): Entry[] {
+	const entries: Entry[] = [];
+	for (const card of cards) {
+		const report: Report = (message) => problems.push(`${card.path}: ${message}`);
+		if (!isSlug(idOf(card.path))) report('filename must be a lowercase slug');
+		if (card.parseError) report(`front matter is not valid YAML: ${card.parseError}`);
+		if (!isPlainObject(card.frontMatter)) {
+			if (!card.parseError) report('front matter is missing or is not a set of properties');
+			continue;
+		}
+		const { frontMatter } = card;
+		const hasKnownType =
+			rules.types === null ||
+			!('type' in frontMatter) ||
+			rules.types.includes(String(frontMatter.type));
+		const entry = { card, frontMatter, type: hasKnownType ? typeOf(frontMatter) : null };
+		checkProperties(entry, rules, report);
+		rules.checkValues(frontMatter, report);
+		checkSections(card, report);
+		entries.push(entry);
+	}
+	return entries;
+}
+
+export function byId(entries: Entry[]): Map<string, Entry> {
+	return new Map(entries.map((entry) => [idOf(entry.card.path), entry]));
+}
+
+export function activeChildren(entries: Entry[], parent: string, type?: string): Entry[] {
+	return entries.filter(
+		(entry) =>
+			!entry.card.isDone &&
+			linkTarget(entry.frontMatter.parent) === parent &&
+			(!type || entry.type === type)
+	);
+}
+
+export function checkDoneParent(entry: Entry, entries: Entry[], report: Report): void {
+	if (!entry.card.isDone) return;
+	const children = activeChildren(entries, idOf(entry.card.path));
+	if (children.length > 0) {
+		report(
+			`is done but has active children: ${children.map((child) => idOf(child.card.path)).join(', ')}`
+		);
+	}
+}
+
+export function checkRanks(
+	entries: Entry[],
+	rankGroup: (entry: Entry) => string,
+	problems: string[]
+): void {
+	const seen = new Map<string, string>();
+	for (const entry of entries) {
+		if (entry.card.isDone) continue;
+		const rank = String(entry.frontMatter.rank);
+		const group = `${rankGroup(entry)} / ${rank}`;
+		const other = seen.get(group);
+		if (other)
+			problems.push(`${entry.card.path}: rank ${rank} is also used by ${other} (${group})`);
+		else seen.set(group, entry.card.path);
+	}
+}
+
+export function checkUniqueFilenames(cards: Card[], problems: string[]): void {
+	const seen = new Map<string, string>();
+	for (const card of cards) {
+		const other = seen.get(fileName(card.path));
+		if (other) problems.push(`${card.path}: filename is also used by ${other}`);
+		else seen.set(fileName(card.path), card.path);
+	}
+}

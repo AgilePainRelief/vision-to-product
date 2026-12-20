@@ -31,8 +31,8 @@ A drag onto another row of the map changes a card's `type`, `parent` and `slice`
 
 ## Undo
 
-- The story map and the vision page each have an Undo button. It says what it undoes, for example "Undo move of Pay by card", "Undo edit of Pay by card" or "Undo edit of the vision board". ⌘Z or Ctrl+Z does the same while no dialog is open.
+- The story map, the engineering map and the vision page each have an Undo button. It says what it undoes, for example "Undo move of Pay by card", "Undo edit of Pay by card" or "Undo edit of the vision board". ⌘Z or Ctrl+Z does the same while no dialog is open.
 - Undo puts back every file the last change wrote. It removes a "New step" a move created.
-- With `vision-to-product map`, both pages share one list of changes. In the web app and the demo, each page keeps its own list, from when the page opened.
+- With `vision-to-product map`, the pages share one list of changes. In the web app and the demo, each page keeps its own list, from when the page opened.
 - Undo takes the changes back one at a time, the latest first.
 - Undo refuses a change when one of its files changed after it.

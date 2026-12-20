@@ -1,11 +1,13 @@
 // This repository's own vision and story map, read-only, as published from main.
 
-import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import { FORBIDDEN } from '../map/httpStatus.ts';
+import { ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import {
 	type Site,
 	filesFrom,
 	photosFrom,
 	serveFromMemory,
+	showEngineeringMap,
 	showSource,
 	showStoryMap,
 	showVisionPage,
@@ -13,7 +15,7 @@ import {
 } from './browserPages.ts';
 
 const ownFiles: Record<string, string> = import.meta.glob(
-	['../../product/{backlog,vision}/**/*.md', '../../product/*.yml'],
+	['../../product/{backlog,engineering,vision}/**/*.md', '../../product/*.yml'],
 	{ query: '?raw', import: 'default', eager: true }
 );
 const ownPhotos: Record<string, string> = import.meta.glob(
@@ -24,7 +26,11 @@ const ownPhotos: Record<string, string> = import.meta.glob(
 const photoUrls = photosFrom(ownPhotos);
 const site: Site = {
 	files: siteFiles(filesFrom(ownFiles, '../../product/'), photoUrls),
-	pageHrefs: { [MAP_PATH]: '../map/', [VISION_PATH]: '../vision/' },
+	pageHrefs: {
+		[MAP_PATH]: '../map/',
+		[VISION_PATH]: '../vision/',
+		[ENGINEERING_PATH]: '../engineering/'
+	},
 	photoUrls
 };
 
@@ -36,20 +42,20 @@ function showPublishedSource(): void {
 }
 
 function readOnly(): Response {
-	return new Response('This copy is read-only.', { status: 403 });
+	return new Response('This copy is read-only.', { status: FORBIDDEN });
 }
 
-if (document.body.dataset.page === 'vision') {
-	showVisionPage(site);
-	document.querySelectorAll('.no-board button, .board-buttons').forEach((shown) => shown.remove());
-} else {
-	showStoryMap(site);
+function stopDragging(): void {
 	document.querySelector('.drag-tip')?.remove();
 	document
 		.querySelectorAll('[draggable="true"]')
 		.forEach((note) => note.setAttribute('draggable', 'false'));
+}
+
+function serveReadOnly(): void {
 	serveFromMemory(site, {
 		move: readOnly,
+		moveEngineering: readOnly,
 		editCard: readOnly,
 		editBoard: readOnly,
 		undo: readOnly,
@@ -57,6 +63,20 @@ if (document.body.dataset.page === 'vision') {
 		createBoard: readOnly
 	});
 	document.body.dataset.readOnly = '';
+}
+
+if (document.body.dataset.page === 'vision') {
+	showVisionPage(site);
+	document.querySelectorAll('.no-board button, .board-buttons').forEach((shown) => shown.remove());
+} else if (document.body.dataset.page === 'engineering') {
+	showEngineeringMap(site);
+	stopDragging();
+	serveReadOnly();
+	void import('../engineering/client/engineeringClient.ts');
+} else {
+	showStoryMap(site);
+	stopDragging();
+	serveReadOnly();
 	void import('../map/client/mapClient.ts');
 }
 showPublishedSource();

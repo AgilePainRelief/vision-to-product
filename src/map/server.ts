@@ -1,10 +1,18 @@
-// Serves the story map and the vision page on localhost, and tells them when a file changes.
+// Serves the story map, the engineering map and the vision page on localhost, and tells them when a file changes.
 // A drag writes an item's type, parent, slice and rank; an edit writes a card's title and sections.
 
+import {
+	FORBIDDEN,
+	METHOD_NOT_ALLOWED,
+	NOT_FOUND,
+	OK,
+	SERVER_ERROR,
+	TOO_LARGE
+} from './httpStatus.ts';
 import { type FSWatcher, existsSync, readFileSync, watch } from 'node:fs';
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
 import { basename, dirname, join } from 'node:path';
-import { idOf, readCards } from '../backlog/cards.ts';
+import { idOf } from '../backlog/cards.ts';
 import { diskFileStore } from '../backlog/diskFileStore.ts';
 import { LOCAL_MAP_HOST, LOCAL_MAP_PORT } from '../links.ts';
 import { changeHistory } from './changeHistory.ts';
@@ -14,6 +22,8 @@ import {
 	CARD_PATH,
 	EDIT_BOARD_PATH,
 	EDIT_CARD_PATH,
+	EVENTS_PATH,
+	ENGINEERING_MOVE_PATH,
 	MOVE_PATH,
 	UNDO_PATH
 } from './routes.ts';
@@ -29,18 +39,30 @@ import { isPhotoName, readBoxes } from '../vision/box.ts';
 import { VISION_SCRIPT_PATH, renderVisionPage } from '../vision/renderVisionPage.ts';
 import { CLIENT_SCRIPT_PATH, renderPage } from './render.ts';
 import { SIDEBAR_SCRIPT_PATH } from '../page/layout.ts';
-import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import { ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import { engineeringDirOf, readEveryCard } from '../engineering/engineeringCards.ts';
+import { readEngineeringMap } from '../engineering/engineeringMap.ts';
+import {
+	ENGINEERING_SCRIPT_PATH,
+	renderEngineeringPage
+} from '../engineering/renderEngineeringPage.ts';
 import { cardView } from './cardView.ts';
 import { readStoryMap } from './storyMap.ts';
 import { VERSION } from '../version.ts';
 import { SETTINGS_FILE, readSettings, settingsPathOf, toSettings } from '../settings/settings.ts';
 
 const MAX_BODY_BYTES = 1_000_000;
-const TOO_LARGE = 413;
 const CHANGE_DELAY_MS = 150;
 const CLIENT_SCRIPT = join(import.meta.dirname, 'client', 'mapClient.js');
 const SIDEBAR_SCRIPT = join(import.meta.dirname, '..', 'page', 'client', 'sidebar.js');
 const VISION_SCRIPT = join(import.meta.dirname, '..', 'vision', 'client', 'visionClient.js');
+const ENGINEERING_SCRIPT = join(
+	import.meta.dirname,
+	'..',
+	'engineering',
+	'client',
+	'engineeringClient.js'
+);
 const PHOTO_CONTENT_TYPES: Record<string, string> = {
 	png: 'image/png',
 	jpg: 'image/jpeg',
@@ -77,6 +99,7 @@ export function startMapServer(options: MapServerOptions): Server {
 	const { backlogDir, host = LOCAL_MAP_HOST, port = LOCAL_MAP_PORT } = options;
 	const allowedOrigins = [`http://${host}:${port}`, `http://localhost:${port}`];
 	const visionDir = visionDirOf(backlogDir);
+	const engineeringDir = engineeringDirOf(backlogDir);
 	const listeners = new Set<ServerResponse>();
 	const history = changeHistory(backlogDir, diskFileStore);
 
@@ -92,7 +115,12 @@ export function startMapServer(options: MapServerOptions): Server {
 		if (watchers.has(dir) || !existsSync(dir)) return;
 		watchers.set(dir, watch(dir, { recursive: true }, announceChange));
 	};
-	const watchedInProductDir = [SETTINGS_FILE, basename(backlogDir), basename(visionDir)];
+	const watchedInProductDir = [
+		SETTINGS_FILE,
+		basename(backlogDir),
+		basename(visionDir),
+		basename(engineeringDir)
+	];
 	// Watches the folder, not the file: an editor that saves by replacing a file ends a watch on it.
 	const watchProductDir = (): void => {
 		const productDir = dirname(settingsPathOf(backlogDir));
@@ -101,12 +129,14 @@ export function startMapServer(options: MapServerOptions): Server {
 			if (name !== null && !watchedInProductDir.includes(name)) return;
 			watchIfPresent(backlogDir);
 			watchIfPresent(visionDir);
+			watchIfPresent(engineeringDir);
 			announceChange();
 		};
 		watchers.set(productDir, watch(productDir, onChange));
 	};
 	watchIfPresent(backlogDir);
 	watchIfPresent(visionDir);
+	watchIfPresent(engineeringDir);
 	watchProductDir();
 
 	// A JSON content type forces a CORS preflight, which this server never answers.
@@ -121,11 +151,11 @@ export function startMapServer(options: MapServerOptions): Server {
 		change: (body: unknown) => string[],
 		label: string
 	): Promise<void> {
-		if (!isSameOriginJson(request)) return send(response, 403, 'text/plain', 'Forbidden');
+		if (!isSameOriginJson(request)) return send(response, FORBIDDEN, 'text/plain', 'Forbidden');
 		try {
 			const written = change(JSON.parse(await readBody(request)));
 			console.log(`${label}: ${written.join(', ') || 'nothing changed'}`);
-			send(response, 200, 'application/json', JSON.stringify({ written: written.length }));
+			send(response, OK, 'application/json', JSON.stringify({ written: written.length }));
 		} catch (error) {
 			send(
 				response,
@@ -137,19 +167,19 @@ export function startMapServer(options: MapServerOptions): Server {
 	}
 
 	function handleEvents(request: IncomingMessage, response: ServerResponse): void {
-		response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
+		response.writeHead(OK, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
 		response.flushHeaders();
 		listeners.add(response);
 		request.on('close', () => listeners.delete(response));
 	}
 
 	function handleCard(response: ServerResponse, id: string): void {
-		const cards = readCards(backlogDir, diskFileStore);
+		const cards = readEveryCard(backlogDir, diskFileStore);
 		const card = cards.find((candidate) => idOf(candidate.path) === id);
-		if (!card) return send(response, 404, 'text/plain', `No card "${id}"`);
+		if (!card) return send(response, NOT_FOUND, 'text/plain', `No card "${id}"`);
 		const settings = toSettings(readSettings(backlogDir, diskFileStore));
 		const view = cardView(card, cards, settings, diskFileStore.read(card.path));
-		send(response, 200, 'application/json', JSON.stringify(view));
+		send(response, OK, 'application/json', JSON.stringify(view));
 	}
 
 	function handlePage(response: ServerResponse): void {
@@ -158,15 +188,23 @@ export function startMapServer(options: MapServerOptions): Server {
 		const { storyMap, items } = readStoryMap(backlogDir, diskFileStore);
 		const vision = visionStatement(readBoard(visionDir, diskFileStore));
 		const undoLabel = history.undoLabel();
-		send(response, 200, 'text/html', renderPage(storyMap, items, VERSION, { vision, undoLabel }));
+		send(response, OK, 'text/html', renderPage(storyMap, items, VERSION, { vision, undoLabel }));
+	}
+
+	function handleEngineering(response: ServerResponse): void {
+		watchIfPresent(engineeringDir);
+		watchProductDir();
+		const map = readEngineeringMap(backlogDir, diskFileStore);
+		const undoLabel = history.undoLabel();
+		send(response, OK, 'text/html', renderEngineeringPage(map, VERSION, { undoLabel }));
 	}
 
 	function handleCreateBoard(request: IncomingMessage, response: ServerResponse): void {
-		if (!isSameOriginJson(request)) return send(response, 403, 'text/plain', 'Forbidden');
+		if (!isSameOriginJson(request)) return send(response, FORBIDDEN, 'text/plain', 'Forbidden');
 		createBoard(visionDir, diskFileStore);
 		watchIfPresent(visionDir);
 		console.log(`Created: ${join(visionDir, BOARD_FILE)}`);
-		send(response, 200, 'application/json', '{}');
+		send(response, OK, 'application/json', '{}');
 	}
 
 	function handleVision(response: ServerResponse): void {
@@ -183,17 +221,17 @@ export function startMapServer(options: MapServerOptions): Server {
 
 	function handleBoard(response: ServerResponse): void {
 		const board = readBoard(visionDir, diskFileStore);
-		if (!board) return send(response, 404, 'text/plain', 'There is no vision board');
+		if (!board) return send(response, NOT_FOUND, 'text/plain', 'There is no vision board');
 		const view = boardForEditing(board, diskFileStore.read(board.path));
-		send(response, 200, 'application/json', JSON.stringify(view));
+		send(response, OK, 'application/json', JSON.stringify(view));
 	}
 
 	function handlePhoto(response: ServerResponse, name: string): void {
 		const path = join(visionDir, name);
 		if (!isPhotoName(name) || !existsSync(path))
-			return send(response, 404, 'text/plain', 'Not found');
+			return send(response, NOT_FOUND, 'text/plain', 'Not found');
 		const extension = name.slice(name.lastIndexOf('.') + 1).toLowerCase();
-		response.writeHead(200, {
+		response.writeHead(OK, {
 			'content-type': PHOTO_CONTENT_TYPES[extension] ?? 'application/octet-stream',
 			'x-content-type-options': 'nosniff'
 		});
@@ -205,6 +243,10 @@ export function startMapServer(options: MapServerOptions): Server {
 		try {
 			if (request.method === 'POST' && pathname === MOVE_PATH) {
 				void handleChange(request, response, (body) => history.move(body), 'Moved');
+				return;
+			}
+			if (request.method === 'POST' && pathname === ENGINEERING_MOVE_PATH) {
+				void handleChange(request, response, (body) => history.moveEngineering(body), 'Moved');
 				return;
 			}
 			if (request.method === 'POST' && pathname === EDIT_CARD_PATH) {
@@ -222,31 +264,36 @@ export function startMapServer(options: MapServerOptions): Server {
 			if (request.method === 'POST' && pathname === VISION_PATH) {
 				return handleCreateBoard(request, response);
 			}
-			if (request.method !== 'GET') return send(response, 405, 'text/plain', 'Method not allowed');
+			if (request.method !== 'GET')
+				return send(response, METHOD_NOT_ALLOWED, 'text/plain', 'Method not allowed');
 			if (pathname === MAP_PATH) return handlePage(response);
 			if (pathname === VISION_PATH) return handleVision(response);
+			if (pathname === ENGINEERING_PATH) return handleEngineering(response);
 			if (pathname.startsWith(`${VISION_PATH}/`)) {
 				return handlePhoto(response, decodeURIComponent(pathname.slice(VISION_PATH.length + 1)));
 			}
 			if (pathname === CLIENT_SCRIPT_PATH) {
-				return send(response, 200, 'text/javascript', readFileSync(CLIENT_SCRIPT, 'utf8'));
+				return send(response, OK, 'text/javascript', readFileSync(CLIENT_SCRIPT, 'utf8'));
 			}
 			if (pathname === SIDEBAR_SCRIPT_PATH) {
-				return send(response, 200, 'text/javascript', readFileSync(SIDEBAR_SCRIPT, 'utf8'));
+				return send(response, OK, 'text/javascript', readFileSync(SIDEBAR_SCRIPT, 'utf8'));
 			}
 			if (pathname === VISION_SCRIPT_PATH) {
-				return send(response, 200, 'text/javascript', readFileSync(VISION_SCRIPT, 'utf8'));
+				return send(response, OK, 'text/javascript', readFileSync(VISION_SCRIPT, 'utf8'));
 			}
-			if (pathname === '/events') return handleEvents(request, response);
+			if (pathname === ENGINEERING_SCRIPT_PATH) {
+				return send(response, OK, 'text/javascript', readFileSync(ENGINEERING_SCRIPT, 'utf8'));
+			}
+			if (pathname === EVENTS_PATH) return handleEvents(request, response);
 			if (pathname === BOARD_PATH) return handleBoard(response);
 			if (pathname.startsWith(CARD_PATH)) {
 				return handleCard(response, decodeURIComponent(pathname.slice(CARD_PATH.length)));
 			}
-			send(response, 404, 'text/plain', 'Not found');
+			send(response, NOT_FOUND, 'text/plain', 'Not found');
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
 			console.error(`Story map: ${message}`);
-			send(response, 500, 'text/plain', `${message}\n${options.fixHint ?? ''}`);
+			send(response, SERVER_ERROR, 'text/plain', `${message}\n${options.fixHint ?? ''}`);
 		}
 	});
 

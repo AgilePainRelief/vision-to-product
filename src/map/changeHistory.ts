@@ -3,11 +3,13 @@
 import { type FileChange, type FileStore, fileName } from '../backlog/fileStore.ts';
 import { type Edited, applyBoardEdit, applyCardEdit } from './applyEdit.ts';
 import { applyMove } from './applyMove.ts';
+import { applyEngineeringMove } from '../engineering/applyEngineeringMove.ts';
 import { ChangeRefused } from './changeRefused.ts';
 import { visionDirOf } from '../vision/board.ts';
 
 export interface ChangeHistory {
 	move(body: unknown): string[];
+	moveEngineering(body: unknown): string[];
 	editCard(body: unknown): string[];
 	editBoard(body: unknown): string[];
 	undo(): string[];
@@ -45,6 +47,7 @@ export function changeHistory(backlogDir: string, files: FileStore): ChangeHisto
 	};
 	return {
 		move: (body) => record('move', applyMove(backlogDir, files, body)),
+		moveEngineering: (body) => record('move', applyEngineeringMove(backlogDir, files, body)),
 		editCard: (body) => record('edit', applyCardEdit(backlogDir, files, body)),
 		editBoard: (body) => record('edit', applyBoardEdit(visionDirOf(backlogDir), files, body)),
 		undo() {

@@ -1,8 +1,6 @@
 // A change the map refuses, with the HTTP status the page receives.
 
-export const CONFLICT = 409;
-const BAD_REQUEST = 400;
-const SERVER_ERROR = 500;
+import { BAD_REQUEST, SERVER_ERROR } from './httpStatus.ts';
 
 export class ChangeRefused extends Error {
 	readonly status: number;

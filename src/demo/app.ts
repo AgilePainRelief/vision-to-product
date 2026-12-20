@@ -11,23 +11,26 @@ import { PRODUCT_DIR } from '../backlog/folderNames.ts';
 import { version } from '../../package.json';
 import { BRAVE_FOLDER_ACCESS_FLAG, LOCAL_MAP_URL, helpLinkFor } from '../links.ts';
 import { GET_HELP_LABEL } from '../page/layout.ts';
-import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import { ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import { checkVision } from '../vision/board.ts';
 import { isPhotoName } from '../vision/box.ts';
 import { SETTINGS_FILE } from '../settings/settings.ts';
 import {
 	BACKLOG_DIR,
+	ENGINEERING_DIR,
 	type Site,
 	VISION_DIR,
 	editableHost,
 	serveFromMemory,
+	showEngineeringMap,
 	showSource,
 	showStoryMap,
-	showVisionPage
+	showVisionPage,
+	ENGINEERING_QUERY,
+	VISION_QUERY
 } from './browserPages.ts';
 import { loadSavedFolder, saveFolder } from './savedFolder.ts';
 
-const VISION_QUERY = 'vision';
 const CHANGE_CHECK_MS = 3000;
 const READ_WRITE = { mode: 'readwrite' } as const;
 const LOCAL_MAP_COMMAND = 'npx vision-to-product map';
@@ -159,7 +162,7 @@ async function reopen(saved: FileSystemDirectoryHandle): Promise<void> {
 	else showOpenButtons(saved, `The browser did not allow access to ${saved.name}.`);
 }
 
-const PRODUCT_PARTS = [BACKLOG_DIR, VISION_DIR, SETTINGS_FILE];
+const PRODUCT_PARTS = [BACKLOG_DIR, ENGINEERING_DIR, VISION_DIR, SETTINGS_FILE];
 
 const readProduct = (product: FileSystemDirectoryHandle) =>
 	readFolder(product, PRODUCT_PARTS, isPhotoName);
@@ -196,13 +199,20 @@ async function openFolder(selected: FileSystemDirectoryHandle): Promise<void> {
 	const store = folderFileStore(folder, files, name);
 	const site: Site = {
 		files: store,
-		pageHrefs: { [MAP_PATH]: '?', [VISION_PATH]: `?${VISION_QUERY}` },
+		pageHrefs: {
+			[MAP_PATH]: '?',
+			[VISION_PATH]: `?${VISION_QUERY}`,
+			[ENGINEERING_PATH]: `?${ENGINEERING_QUERY}`
+		},
 		photoUrls: await photoUrls(folder, store)
 	};
 	let showChange: () => void | Promise<void> = () => location.reload();
 	try {
-		if (new URLSearchParams(location.search).has(VISION_QUERY)) {
+		const query = new URLSearchParams(location.search);
+		if (query.has(VISION_QUERY)) {
 			showChange = showAppVisionPage(site, folder, store);
+		} else if (query.has(ENGINEERING_QUERY)) {
+			showChange = showAppEngineeringMap(site, store);
 		} else {
 			showChange = showAppStoryMap(site, store);
 		}
@@ -275,6 +285,16 @@ function showAppStoryMap(site: Site, store: FolderFileStore): () => void {
 	return redrawMap;
 }
 
+function showAppEngineeringMap(site: Site, store: FolderFileStore): () => void {
+	showEngineeringMap(site);
+	const redrawMap = serveFromMemory(
+		site,
+		editableHost(store, () => store.saved())
+	);
+	void import('../engineering/client/engineeringClient.ts');
+	return redrawMap;
+}
+
 function showAppVisionPage(
 	site: Site,
 	folder: FileSystemDirectoryHandle,
@@ -316,7 +336,13 @@ function showCheck(name: string, store: FolderFileStore): void {
 	}
 	document
 		.querySelector('.sidebar-footer')
-		?.prepend(element('span', allFollowText(store, backlog.cardCount), 'check'));
+		?.prepend(
+			element(
+				'span',
+				allFollowText(store, backlog.cardCount + backlog.engineeringCardCount),
+				'check'
+			)
+		);
 }
 
 function allFollowText(store: FolderFileStore, cardCount: number): string {

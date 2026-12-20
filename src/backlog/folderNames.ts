@@ -3,4 +3,5 @@
 export const PRODUCT_DIR = 'product';
 export const BACKLOG_DIR_NAME = 'backlog';
 export const VISION_DIR_NAME = 'vision';
+export const ENGINEERING_DIR_NAME = 'engineering';
 export const DEFAULT_BACKLOG_DIR = `${PRODUCT_DIR}/${BACKLOG_DIR_NAME}`;

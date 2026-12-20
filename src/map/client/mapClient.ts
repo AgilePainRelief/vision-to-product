@@ -1,12 +1,15 @@
 // Browser half of the story map server: drag to move an item, open and edit a card, undo a change, redraw on change.
 
 import { mount } from 'svelte';
+import { NO_SLICE } from '../../backlog/cardFormat.ts';
 import { isExtraType, layerOf } from '../../backlog/itemTypes.ts';
-import { postChange, undoOnRequest } from '../../page/client/changes.ts';
+import { undoOnRequest } from '../../page/client/changes.ts';
 import { pageRedrawer } from '../../page/client/redraw.ts';
 import { MAP_PATH } from '../../page/tools.ts';
-import { MOVE_PATH } from '../routes.ts';
+import { EVENTS_PATH, MOVE_PATH } from '../routes.ts';
 import CardDialog from './CardDialog.svelte';
+import { showCutGoalsOnHover } from './cutGoals.ts';
+import { type DropTarget, dragToMove, elements, firstPast } from './dragToMove.ts';
 
 interface Move {
 	card: string;
@@ -16,42 +19,20 @@ interface Move {
 	before: string | null;
 }
 
-interface Target {
-	element: HTMLElement;
-	move: Move;
-	hint: string | null;
-	refusal: string | null;
-}
-
-let dragged: HTMLElement | null = null;
-let dropped = false;
-let highlighted: HTMLElement | null = null;
-const hintBox = document.querySelector<HTMLElement>('.drop-hint');
-
-const isDragging = (): boolean => dragged !== null && !dropped;
+const isDragging = dragToMove({ movePath: MOVE_PATH, targetAt, redraw });
 const redrawMapParts = pageRedrawer(MAP_PATH, ['.vision-statement', '.legend', '.map'], isDragging);
 const cardDialog = mount(CardDialog, { target: document.body, props: { onsaved: redraw } });
 
 // Every drag ends with a redraw, so a change that arrives during one is not lost.
-new EventSource('/events').addEventListener('message', () => {
+new EventSource(EVENTS_PATH).addEventListener('message', () => {
 	if (!isDragging()) void redraw();
 });
-
-function elements(selector: string): HTMLElement[] {
-	return [...document.querySelectorAll<HTMLElement>(selector)];
-}
-
-function firstPast(candidates: HTMLElement[], isPast: (box: DOMRect) => boolean): string | null {
-	return (
-		candidates.find((candidate) => isPast(candidate.getBoundingClientRect()))?.dataset.card ?? null
-	);
-}
 
 function becomes(type: string, result: string): string {
 	return isExtraType(type) ? `Becomes ${result}, no longer a ${type}` : `Becomes ${result}`;
 }
 
-function targetAt(element: Element, event: DragEvent, item: HTMLElement): Target | null {
+function targetAt(element: Element, event: DragEvent, item: HTMLElement): DropTarget<Move> | null {
 	const id = item.dataset.card ?? '';
 	const type = item.dataset.type ?? 'story';
 	const rightOfPointer = (box: DOMRect) => event.clientX < box.left + box.width / 2;
@@ -69,7 +50,8 @@ function targetAt(element: Element, event: DragEvent, item: HTMLElement): Target
 				before: firstPast(lanes, rightOfPointer)
 			},
 			hint: type === 'activity' ? null : becomes(type, 'an activity'),
-			refusal: item.dataset.refuseActivity ?? null
+			refusal: item.dataset.refuseActivity ?? null,
+			previewInPlace: false
 		};
 	}
 
@@ -93,7 +75,8 @@ function targetAt(element: Element, event: DragEvent, item: HTMLElement): Target
 					? null
 					: becomes(type, `a step of ${stepLane.dataset.activityTitle ?? activity}`),
 			refusal:
-				activity === id ? 'An activity cannot be its own step' : (item.dataset.refuseStep ?? null)
+				activity === id ? 'An activity cannot be its own step' : (item.dataset.refuseStep ?? null),
+			previewInPlace: false
 		};
 	}
 
@@ -103,7 +86,7 @@ function targetAt(element: Element, event: DragEvent, item: HTMLElement): Target
 	const parent = isOwnColumn ? item.dataset.ownColumnParent : cell.dataset.parent;
 	const cards = [...cell.querySelectorAll<HTMLElement>('.note')].filter((card) => card !== item);
 	const cellType = layerOf(type) === 'story' ? type : 'story';
-	const sliceName = cell.dataset.slice ?? 'No slice';
+	const sliceName = cell.dataset.slice ?? NO_SLICE;
 	const story = isOwnColumn
 		? `a story of ${item.dataset.ownColumnTitle ?? ''} in ${sliceName}`
 		: `a story in ${sliceName}`;
@@ -117,74 +100,9 @@ function targetAt(element: Element, event: DragEvent, item: HTMLElement): Target
 			before: firstPast(cards, (box) => event.clientY < box.top + box.height / 2)
 		},
 		hint: type === cellType ? null : becomes(type, story),
-		refusal: item.dataset.refuseCell ?? (parent ? null : 'Drop it in another column')
+		refusal: item.dataset.refuseCell ?? (parent ? null : 'Drop it in another column'),
+		previewInPlace: type === cellType
 	};
-}
-
-function showHint(target: Target | null, event: DragEvent): void {
-	highlighted?.classList.remove('drop-target');
-	highlighted = target?.element ?? null;
-	highlighted?.classList.add('drop-target');
-	if (!hintBox) return;
-	const text = target?.refusal ?? target?.hint;
-	hintBox.hidden = !text;
-	hintBox.textContent = text ?? '';
-	hintBox.classList.toggle('refused', Boolean(target?.refusal));
-	hintBox.style.left = `${event.clientX + 14}px`;
-	hintBox.style.top = `${event.clientY + 14}px`;
-}
-
-function previewInCell(target: Target, item: HTMLElement): void {
-	if (layerOf(target.move.type) !== 'story' || item.dataset.type !== target.move.type) return;
-	const before = [...target.element.children].find(
-		(child) => child instanceof HTMLElement && child.dataset.card === target.move.before
-	);
-	if (item.parentElement !== target.element || item.nextElementSibling !== (before ?? null)) {
-		target.element.insertBefore(item, before ?? null);
-	}
-}
-
-document.addEventListener('dragstart', (event) => {
-	if (!(event.target instanceof Element)) return;
-	dragged = event.target.closest<HTMLElement>('a.note[draggable="true"]');
-	if (!dragged || !event.dataTransfer) return;
-	dropped = false;
-	event.dataTransfer.effectAllowed = 'move';
-	event.dataTransfer.setData('text/plain', dragged.dataset.card ?? '');
-	dragged.classList.add('dragging');
-});
-
-document.addEventListener('dragover', (event) => {
-	if (!dragged || !(event.target instanceof Element)) return;
-	const target = targetAt(event.target, event, dragged);
-	showHint(target, event);
-	if (!target || target.refusal) return;
-	event.preventDefault();
-	previewInCell(target, dragged);
-});
-
-document.addEventListener('drop', (event) => {
-	if (!dragged || !(event.target instanceof Element)) return;
-	const target = targetAt(event.target, event, dragged);
-	if (!target || target.refusal) return;
-	event.preventDefault();
-	dropped = true;
-	void postChange(MOVE_PATH, target.move, 'The item did not move').then(redraw);
-});
-
-document.addEventListener('dragend', (event) => {
-	if (!dragged) return;
-	dragged.classList.remove('dragging');
-	dragged = null;
-	showHint(null, event);
-	if (!dropped) void redraw();
-});
-
-function showCutGoalsOnHover(): void {
-	for (const goal of elements('.goal')) {
-		if (goal.scrollWidth > goal.clientWidth) goal.title = goal.textContent ?? '';
-		else goal.removeAttribute('title');
-	}
 }
 
 async function redraw(): Promise<void> {

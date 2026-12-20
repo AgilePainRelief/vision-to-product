@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Card } from '../src/backlog/cards.ts';
 import type { ReadableCardView } from '../src/map/cardView.ts';
-import { card, email, signUp, viewOf } from './support/cardViews.ts';
+import { cardView } from '../src/map/cardView.ts';
+import { card, email, settings, signUp, viewOf } from './support/cardViews.ts';
 
 function readable(shown: Card): ReadableCardView {
 	const view = viewOf(shown);
@@ -44,6 +45,27 @@ describe('cardView', () => {
 			text: 'Sign up',
 			href: '#card=sign-up'
 		});
+	});
+
+	it('gives an improvement its horizon, and links its story by title', () => {
+		const improvement = card('split-the-gateway', {
+			title: 'Split the gateway',
+			type: 'improvement',
+			parent: '[[payments]]',
+			horizon: 'now',
+			rank: 10,
+			story: '[[sign-up-with-email]]'
+		});
+		const view = cardView(improvement, [email, improvement], settings, '');
+		if (!view.readable) throw new Error('The improvement is not readable');
+		expect(view.typeLabel).toBe('Improvement');
+		expect(view.colour).toBe('#fde68a');
+		expect(view.properties).toEqual([
+			{ name: 'Parent', text: 'payments', href: '#card=payments' },
+			{ name: 'Horizon', text: 'now', href: null },
+			{ name: 'Rank', text: '10', href: null },
+			{ name: 'Story', text: 'Sign up with email', href: '#card=sign-up-with-email' }
+		]);
 	});
 
 	it('leaves out the properties a card does not have', () => {

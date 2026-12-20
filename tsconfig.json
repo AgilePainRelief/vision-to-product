@@ -17,5 +17,11 @@
 		"skipLibCheck": true
 	},
 	"include": ["src", "test", "scripts", "vite.demo.config.ts"],
-	"exclude": ["src/map/client", "src/page/client", "src/vision/client", "src/demo"]
+	"exclude": [
+		"src/map/client",
+		"src/page/client",
+		"src/vision/client",
+		"src/engineering/client",
+		"src/demo"
+	]
 }

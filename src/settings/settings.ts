@@ -1,14 +1,21 @@
 // Reads product.yml, the settings for every map, over the stock settings. Format: docs/settings-format.md
 
+import { isPlainObject } from '../backlog/cardValues.ts';
 import { parse } from 'yaml';
-import { isPlainObject } from '../backlog/cards.ts';
 import type { FileStore } from '../backlog/fileStore.ts';
-import { isExtraType } from '../backlog/itemTypes.ts';
+import { isEngineeringType, isExtraType } from '../backlog/itemTypes.ts';
 import stockSettings from './stockSettings.json' with { type: 'json' };
 
 export const SETTINGS_FILE = 'product.yml';
 export const STORY_MAP_SECTION = 'story map';
-export const SETTINGS_SECTIONS = ['colours', 'types', 'statuses', STORY_MAP_SECTION];
+export const ENGINEERING_MAP_SECTION = 'engineering map';
+export const SETTINGS_SECTIONS = [
+	'colours',
+	'types',
+	'statuses',
+	STORY_MAP_SECTION,
+	ENGINEERING_MAP_SECTION
+];
 export const STOCK_SETTINGS: unknown = stockSettings;
 const COLOUR_CODE = /^#(?:[0-9a-f]{3}){1,2}$/i;
 
@@ -19,6 +26,8 @@ export interface Settings {
 	statusColours: Record<string, string>;
 	slices: string[];
 	goals: Record<string, string>;
+	horizons: string[];
+	horizonGoals: Record<string, string>;
 }
 
 type Colours = Map<string, string>;
@@ -131,20 +140,36 @@ export function typeColoursOf(raw: unknown, palette: Colours): Colours {
 	return new Map([...builtIns, ...listed]);
 }
 
-export function isSliceList(value: unknown): value is unknown[] | null {
+export function isRowList(value: unknown): value is unknown[] | null {
 	return value === null || Array.isArray(value);
 }
 
-export function toSettings(raw: unknown): Settings {
-	const sliceList = sectionOf(sectionOf(raw, STORY_MAP_SECTION), 'slices');
-	const sliceEntries = entriesOf(sliceList);
-	const slices = sliceEntries.map(({ name }) => name);
-	if (!isSliceList(sliceList) || !isTextList(slices)) {
-		throw new Error(`${SETTINGS_FILE} needs "slices" as a list under "${STORY_MAP_SECTION}"`);
+interface Rows {
+	names: string[];
+	goals: Record<string, string>;
+}
+
+function rowsOf(raw: unknown, section: string, list: string): Rows {
+	const rowList = sectionOf(sectionOf(raw, section), list);
+	const rowEntries = entriesOf(rowList);
+	const names = rowEntries.map(({ name }) => name);
+	if (!isRowList(rowList) || !isTextList(names)) {
+		throw new Error(`${SETTINGS_FILE} needs "${list}" as a list under "${section}"`);
 	}
-	const goals = sliceEntries.flatMap(({ name, value }): [string, string][] =>
+	const goals = rowEntries.flatMap(({ name, value }): [string, string][] =>
 		typeof value === 'string' ? [[String(name), value]] : []
 	);
+	return { names, goals: Object.fromEntries(goals) };
+}
+
+function horizonsOf(raw: unknown): Rows {
+	const hasHorizons = sectionOf(sectionOf(raw, ENGINEERING_MAP_SECTION), 'horizons') !== undefined;
+	return hasHorizons ? rowsOf(raw, ENGINEERING_MAP_SECTION, 'horizons') : { names: [], goals: {} };
+}
+
+export function toSettings(raw: unknown): Settings {
+	const slices = rowsOf(raw, STORY_MAP_SECTION, 'slices');
+	const horizons = horizonsOf(raw);
 	const palette = paletteOf(raw);
 	const typeColours = typeColoursOf(raw, palette);
 	const statusEntries = entriesOf(sectionOf(raw, 'statuses'));
@@ -154,11 +179,13 @@ export function toSettings(raw: unknown): Settings {
 		return colour === undefined ? [] : [[String(name), colour]];
 	});
 	return {
-		types: [...typeColours.keys()],
+		types: [...typeColours.keys()].filter((type) => !isEngineeringType(type)),
 		typeColours: Object.fromEntries(typeColours),
 		statuses: isTextList(statuses) ? statuses : [],
 		statusColours: Object.fromEntries(statusColours),
-		slices,
-		goals: Object.fromEntries(goals)
+		slices: slices.names,
+		goals: slices.goals,
+		horizons: horizons.names,
+		horizonGoals: horizons.goals
 	};
 }

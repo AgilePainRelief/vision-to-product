@@ -1,11 +1,12 @@
-import { type Section, idOf, readCards, withTitleAndSections } from '../backlog/cards.ts';
+import { type Section, idOf, withTitleAndSections } from '../backlog/cards.ts';
+import { readEveryCard } from '../engineering/engineeringCards.ts';
 import type { FileChange, FileStore } from '../backlog/fileStore.ts';
 import { type TextEdit, sectionProblems } from '../page/textEdit.ts';
 import { readBoard, withBoardText } from '../vision/board.ts';
 import { type CardEdit, editProblems } from './cardEdit.ts';
-import { CONFLICT, ChangeRefused } from './changeRefused.ts';
+import { ChangeRefused } from './changeRefused.ts';
+import { CONFLICT, NOT_FOUND } from './httpStatus.ts';
 
-const NOT_FOUND = 404;
 export const BOARD_TITLE = 'the vision board';
 
 export interface Edited {
@@ -63,7 +64,9 @@ function writeEdit(
 
 export function applyCardEdit(backlogDir: string, files: FileStore, body: unknown): Edited {
 	const edit = parseCardEdit(body);
-	const card = readCards(backlogDir, files).find((candidate) => idOf(candidate.path) === edit.card);
+	const card = readEveryCard(backlogDir, files).find(
+		(candidate) => idOf(candidate.path) === edit.card
+	);
 	if (!card) throw new ChangeRefused(`No card "${edit.card}"`, NOT_FOUND);
 	const changes = writeEdit(files, card.path, edit, editProblems(edit), card.sections, (text) =>
 		withTitleAndSections(text, edit.title, edit.sections)

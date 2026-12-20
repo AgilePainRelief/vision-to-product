@@ -7,10 +7,10 @@ import {
 	parseMove,
 	planMove
 } from '../src/map/planMove.ts';
-import { toSettings } from '../src/settings/settings.ts';
+import { toSettings, STORY_MAP_SECTION } from '../src/settings/settings.ts';
 import { inBacklog } from './support/paths.ts';
 
-const STORY_MAP = { 'story map': { slices: ['first', 'later'] } };
+const STORY_MAP = { [STORY_MAP_SECTION]: { slices: ['first', 'later'] } };
 const settings = toSettings(STORY_MAP);
 
 function item(

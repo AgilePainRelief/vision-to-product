@@ -1,6 +1,7 @@
 // Browser half of the vision page: create and edit the board, undo a change, redraw on change.
 
 import { mount } from 'svelte';
+import { EVENTS_PATH } from '../../map/routes.ts';
 import { postChange, undoOnRequest } from '../../page/client/changes.ts';
 import { pageRedrawer } from '../../page/client/redraw.ts';
 import { VISION_PATH } from '../../page/tools.ts';
@@ -13,7 +14,7 @@ async function redraw(): Promise<void> {
 	if (await redrawPageParts()) await boardDialog.refresh();
 }
 
-new EventSource('/events').addEventListener('message', () => void redraw());
+new EventSource(EVENTS_PATH).addEventListener('message', () => void redraw());
 undoOnRequest(redraw);
 
 document.addEventListener('click', (event) => {

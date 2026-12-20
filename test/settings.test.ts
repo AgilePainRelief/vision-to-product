@@ -9,10 +9,12 @@ import {
 	STOCK_SETTINGS,
 	parseSettings,
 	settingsPathOf,
-	toSettings
+	toSettings,
+	STORY_MAP_SECTION,
+	ENGINEERING_MAP_SECTION
 } from '../src/settings/settings.ts';
 
-const STORY_MAP = { 'story map': { slices: ['first'] } };
+const STORY_MAP = { [STORY_MAP_SECTION]: { slices: ['first'] } };
 const SPEC = readFileSync(resolve(import.meta.dirname, '../docs/settings-format.md'), 'utf8');
 const YAML_BLOCK = /```yaml\n([\s\S]*?)```/;
 
@@ -49,9 +51,28 @@ describe('toSettings', () => {
 	it.each([{ slices: null }, { slices: [] }])(
 		'reads $slices slices as no slices yet',
 		({ slices }) => {
-			expect(toSettings({ 'story map': { slices } }).slices).toEqual([]);
+			expect(toSettings({ [STORY_MAP_SECTION]: { slices } }).slices).toEqual([]);
 		}
 	);
+
+	it('reads the horizons of the engineering map, and their goals', () => {
+		const settings = toSettings({
+			...STORY_MAP,
+			[ENGINEERING_MAP_SECTION]: { horizons: [{ now: 'Payments safe to change' }, 'later'] }
+		});
+		expect(settings.horizons).toEqual(['now', 'later']);
+		expect(settings.horizonGoals).toEqual({ now: 'Payments safe to change' });
+	});
+
+	it('reads no horizons when there is no engineering map section', () => {
+		expect(toSettings(STORY_MAP).horizons).toEqual([]);
+	});
+
+	it('keeps component and improvement out of the story map types, with their colours', () => {
+		const settings = toSettings(STORY_MAP);
+		expect(settings.types).not.toContain('component');
+		expect(settings.typeColours).toMatchObject({ component: '#fdba74', improvement: '#fde68a' });
+	});
 });
 
 describe('settingsPathOf', () => {
@@ -90,7 +111,7 @@ describe('parseSettings', () => {
 
 	it('reads a quoted goal', () => {
 		expect(parseSettings(withSlice('- next: "**Simple** Product"'))).toEqual({
-			'story map': { slices: ['first', { next: '**Simple** Product' }] }
+			[STORY_MAP_SECTION]: { slices: ['first', { next: '**Simple** Product' }] }
 		});
 	});
 });

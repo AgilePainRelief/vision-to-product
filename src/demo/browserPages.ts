@@ -1,6 +1,7 @@
-// Shows the story map and Product vision pages in the browser alone, from files held in memory.
+// Shows the story map, engineering map and Product vision pages in the browser alone, from files held in memory.
 
-import { idOf, readCards } from '../backlog/cards.ts';
+import { NOT_FOUND, SERVER_ERROR } from '../map/httpStatus.ts';
+import { idOf } from '../backlog/cards.ts';
 import { type FileStore, fileName, memoryFileStore } from '../backlog/fileStore.ts';
 import { BACKLOG_DIR_NAME } from '../backlog/folderNames.ts';
 import { changeHistory } from '../map/changeHistory.ts';
@@ -11,11 +12,15 @@ import {
 	CARD_PATH,
 	EDIT_BOARD_PATH,
 	EDIT_CARD_PATH,
+	ENGINEERING_MOVE_PATH,
 	MOVE_PATH,
 	UNDO_PATH
 } from '../map/routes.ts';
 import { startSidebar } from '../page/client/sidebar.ts';
-import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import { ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import { engineeringDirOf, readEveryCard } from '../engineering/engineeringCards.ts';
+import { readEngineeringMap } from '../engineering/engineeringMap.ts';
+import { renderEngineeringPage } from '../engineering/renderEngineeringPage.ts';
 import { cardView } from '../map/cardView.ts';
 import { readStoryMap } from '../map/storyMap.ts';
 import {
@@ -33,6 +38,10 @@ import { version } from '../../package.json';
 
 export const BACKLOG_DIR = BACKLOG_DIR_NAME;
 export const VISION_DIR = visionDirOf(BACKLOG_DIR);
+export const ENGINEERING_DIR = engineeringDirOf(BACKLOG_DIR);
+
+export const VISION_QUERY = 'vision';
+export const ENGINEERING_QUERY = 'engineering';
 
 export interface Site {
 	files: FileStore;
@@ -42,6 +51,7 @@ export interface Site {
 
 export interface PageHost {
 	move(body: string): Response | Promise<Response>;
+	moveEngineering(body: string): Response | Promise<Response>;
 	editCard(body: string): Response | Promise<Response>;
 	editBoard(body: string): Response | Promise<Response>;
 	undo(): Response | Promise<Response>;
@@ -118,16 +128,16 @@ function showPage(html: string, site: Site): void {
 }
 
 function cardResponse(id: string, files: FileStore): Response {
-	const cards = readCards(BACKLOG_DIR, files);
+	const cards = readEveryCard(BACKLOG_DIR, files);
 	const card = cards.find((candidate) => idOf(candidate.path) === id);
-	if (!card) return new Response(`No card "${id}"`, { status: 404 });
+	if (!card) return new Response(`No card "${id}"`, { status: NOT_FOUND });
 	const settings = toSettings(readSettings(BACKLOG_DIR, files));
 	return Response.json(cardView(card, cards, settings, files.read(card.path)));
 }
 
 function boardResponse(files: FileStore): Response {
 	const board = readBoard(VISION_DIR, files);
-	if (!board) return new Response('There is no vision board', { status: 404 });
+	if (!board) return new Response('There is no vision board', { status: NOT_FOUND });
 	return Response.json(boardForEditing(board, files.read(board.path)));
 }
 
@@ -145,6 +155,7 @@ export function editableHost(files: FileStore, saved: () => void | Promise<void>
 	};
 	return {
 		move: (body) => respond(() => history.move(JSON.parse(body))),
+		moveEngineering: (body) => respond(() => history.moveEngineering(JSON.parse(body))),
 		editCard: (body) => respond(() => history.editCard(JSON.parse(body))),
 		editBoard: (body) => respond(() => history.editBoard(JSON.parse(body))),
 		undo: () => respond(() => history.undo()),
@@ -163,6 +174,10 @@ function storyMapPage({ files }: Site, undoLabel: string | null = null): string 
 	return renderPage(storyMap, items, version, { vision, undoLabel });
 }
 
+function engineeringPage({ files }: Site, undoLabel: string | null = null): string {
+	return renderEngineeringPage(readEngineeringMap(BACKLOG_DIR, files), version, { undoLabel });
+}
+
 function visionPage({ files }: Site, undoLabel: string | null = null): string {
 	const board = readBoard(VISION_DIR, files);
 	const boxes = readBoxes(VISION_DIR, files);
@@ -176,7 +191,9 @@ function pageResponse(site: Site, drawPage: () => string): Response {
 			headers: { 'content-type': 'text/html' }
 		});
 	} catch (error) {
-		return new Response(error instanceof Error ? error.message : String(error), { status: 500 });
+		return new Response(error instanceof Error ? error.message : String(error), {
+			status: SERVER_ERROR
+		});
 	}
 }
 
@@ -185,6 +202,9 @@ export function serveFromMemory(site: Site, host: PageHost): () => void {
 	const networkFetch = window.fetch.bind(window);
 	window.fetch = async (input, init) => {
 		if (input === MOVE_PATH && init?.method === 'POST') return host.move(String(init.body));
+		if (input === ENGINEERING_MOVE_PATH && init?.method === 'POST') {
+			return host.moveEngineering(String(init.body));
+		}
 		if (input === EDIT_CARD_PATH && init?.method === 'POST')
 			return host.editCard(String(init.body));
 		if (input === EDIT_BOARD_PATH && init?.method === 'POST') {
@@ -194,6 +214,9 @@ export function serveFromMemory(site: Site, host: PageHost): () => void {
 		if (input === VISION_PATH && init?.method === 'POST') return host.createBoard();
 		if (input === MAP_PATH) return pageResponse(site, () => storyMapPage(site, host.undoLabel()));
 		if (input === VISION_PATH) return pageResponse(site, () => visionPage(site, host.undoLabel()));
+		if (input === ENGINEERING_PATH) {
+			return pageResponse(site, () => engineeringPage(site, host.undoLabel()));
+		}
 		if (input === BOARD_PATH) return boardResponse(site.files);
 		if (typeof input === 'string' && input.startsWith(CARD_PATH)) {
 			return cardResponse(decodeURIComponent(input.slice(CARD_PATH.length)), site.files);
@@ -211,6 +234,10 @@ export function serveFromMemory(site: Site, host: PageHost): () => void {
 
 export function showStoryMap(site: Site): void {
 	showPage(storyMapPage(site), site);
+}
+
+export function showEngineeringMap(site: Site): void {
+	showPage(engineeringPage(site), site);
 }
 
 export function showVisionPage(site: Site): void {

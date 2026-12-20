@@ -10,5 +10,12 @@
 		{ "grey": "#d9d9d9" },
 		{ "red": "#f28b82" }
 	],
-	"types": [{ "activity": "green" }, { "step": "teal" }, { "story": "blue" }, { "defect": "red" }]
+	"types": [
+		{ "activity": "green" },
+		{ "step": "teal" },
+		{ "story": "blue" },
+		{ "component": "orange" },
+		{ "improvement": "yellow" },
+		{ "defect": "red" }
+	]
 }

@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { VISION_DIR_NAME } from '../src/backlog/folderNames.ts';
+import { renderEngineeringPage } from '../src/engineering/renderEngineeringPage.ts';
 import { renderPage } from '../src/map/render.ts';
 import { renderVisionPage } from '../src/vision/renderVisionPage.ts';
 
 const storyMapPage = renderPage(null, [], '1.2.3');
 const visionPage = renderVisionPage(null, [], VISION_DIR_NAME, '1.2.3');
+const engineeringPage = renderEngineeringPage(null, '1.2.3');
 const pages = [
 	{ name: 'story map', html: storyMapPage },
-	{ name: 'product vision', html: visionPage }
+	{ name: 'product vision', html: visionPage },
+	{ name: 'engineering map', html: engineeringPage }
 ];
 
 function sidebarOf(html: string): string {
@@ -41,7 +44,8 @@ describe('the sidebar links', () => {
 		expect(toolHrefs(storyMapPage)).toEqual({
 			'Vision board': '/vision#vision-board',
 			'Product box': '/vision#product-box',
-			'Story map': '/'
+			'Story map': '/',
+			'Engineering map': '/engineering'
 		});
 	});
 
@@ -69,6 +73,10 @@ describe('the breadcrumb', () => {
 	it('runs from the group to the product vision', () => {
 		expect(breadcrumbOf(visionPage)).toEqual(['Why', 'Product vision (current)']);
 	});
+
+	it('runs from the group to the engineering map', () => {
+		expect(breadcrumbOf(engineeringPage)).toEqual(['What next', 'Engineering map (current)']);
+	});
 });
 
 describe('the sidebar marks the current tool', () => {
@@ -78,6 +86,10 @@ describe('the sidebar marks the current tool', () => {
 
 	it('marks the vision board and the product box on the product vision page', () => {
 		expect(currentTools(visionPage)).toEqual(['Vision board', 'Product box']);
+	});
+
+	it('marks the engineering map on the engineering map page', () => {
+		expect(currentTools(engineeringPage)).toEqual(['Engineering map']);
 	});
 });
 
@@ -113,7 +125,12 @@ describe.each(pages)('the sidebar on the $name page', ({ html }) => {
 
 	it('explains each tool in a tooltip that its link points to', () => {
 		const explained = explanations(html);
-		expect(Object.keys(explained)).toEqual(['Vision board', 'Product box', 'Story map']);
+		expect(Object.keys(explained)).toEqual([
+			'Vision board',
+			'Product box',
+			'Story map',
+			'Engineering map'
+		]);
 		for (const [tool, explanation] of Object.entries(explained)) {
 			expect(explanation, tool).not.toBe('');
 		}
@@ -125,6 +142,13 @@ describe.each(pages)('the sidebar on the $name page', ({ html }) => {
 				/<p class="group"[^>]*>(.*?)<\/p>|<span class="label">(.*?)<\/span>/g
 			)
 		].map(([, group, label]) => (group ? `${group}:` : label));
-		expect(shown).toEqual(['Why:', 'Vision board', 'Product box', 'What next:', 'Story map']);
+		expect(shown).toEqual([
+			'Why:',
+			'Vision board',
+			'Product box',
+			'What next:',
+			'Story map',
+			'Engineering map'
+		]);
 	});
 });

@@ -1,22 +1,24 @@
 // The editable demo: the example files live in this tab's sessionStorage.
 
-import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import { ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import {
 	type Site,
 	filesFrom,
 	editableHost,
 	serveFromMemory,
+	showEngineeringMap,
 	showSource,
 	showStoryMap,
 	showVisionPage,
-	siteFiles
+	siteFiles,
+	ENGINEERING_QUERY,
+	VISION_QUERY
 } from './browserPages.ts';
 
 const SAVED_KEY = 'vision-to-product-demo-backlog';
-const VISION_QUERY = 'vision';
 
 const exampleFiles: Record<string, string> = import.meta.glob(
-	['../../examples/{backlog,vision}/**/*.md', '../../examples/*.yml'],
+	['../../examples/{backlog,engineering,vision}/**/*.md', '../../examples/*.yml'],
 	{ query: '?raw', import: 'default', eager: true }
 );
 
@@ -29,7 +31,11 @@ function loadFiles(): Map<string, string> {
 const fileMap = loadFiles();
 const site: Site = {
 	files: siteFiles(fileMap, {}),
-	pageHrefs: { [MAP_PATH]: '?', [VISION_PATH]: `?${VISION_QUERY}` },
+	pageHrefs: {
+		[MAP_PATH]: '?',
+		[VISION_PATH]: `?${VISION_QUERY}`,
+		[ENGINEERING_PATH]: `?${ENGINEERING_QUERY}`
+	},
 	photoUrls: {}
 };
 
@@ -66,5 +72,14 @@ function showDemoVisionPage(): void {
 	void import('../vision/client/visionClient.ts');
 }
 
-if (new URLSearchParams(location.search).has(VISION_QUERY)) showDemoVisionPage();
+function showDemoEngineeringMap(): void {
+	showEngineeringMap(site);
+	showDemoSource();
+	serveFromMemory(site, editableHost(site.files, save));
+	void import('../engineering/client/engineeringClient.ts');
+}
+
+const query = new URLSearchParams(location.search);
+if (query.has(VISION_QUERY)) showDemoVisionPage();
+else if (query.has(ENGINEERING_QUERY)) showDemoEngineeringMap();
 else showDemoStoryMap();

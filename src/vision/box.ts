@@ -4,7 +4,7 @@ import { type FileStore, joinPath } from '../backlog/fileStore.ts';
 
 export const CHOSEN_BOX_FILE = 'box.md';
 const BOX_FILE = /^box(-[\w-]+)?\.md$/;
-const TITLE = /^# (.+)$/m;
+export const TITLE_HEADING = /^# (.+)$/m;
 const IMAGE = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
 export const PHOTO_TYPES = ['.png', '.jpg', '.jpeg', '.gif', '.webp'];
 
@@ -30,7 +30,7 @@ function readBox(visionDir: string, name: string, files: FileStore): ProductBox 
 	const [, alt = '', image = null] = images[0] ?? [];
 	return {
 		path,
-		title: TITLE.exec(text)?.[1]?.trim() ?? null,
+		title: TITLE_HEADING.exec(text)?.[1]?.trim() ?? null,
 		image,
 		alt,
 		hasImage: image !== null && isPhotoName(image) && files.exists(joinPath(visionDir, image)),

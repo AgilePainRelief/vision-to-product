@@ -3,13 +3,19 @@ import { join, relative, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkBacklog } from '../src/backlog/check.ts';
 import { diskFileStore } from '../src/backlog/diskFileStore.ts';
+import { BACKLOG_DIR_NAME, ENGINEERING_DIR_NAME } from '../src/backlog/folderNames.ts';
 import { SETTINGS_FILE } from '../src/settings/settings.ts';
-import { copyFixtureBacklog } from './support/backlogCopy.ts';
+import {
+	EXAMPLES,
+	type ProductCopy,
+	copyExampleProduct,
+	copyFixtureBacklog
+} from './support/backlogCopy.ts';
 
-const EXAMPLE_BACKLOG = resolve(import.meta.dirname, '../examples/backlog');
+const EXAMPLE_BACKLOG = join(EXAMPLES, BACKLOG_DIR_NAME);
 const SETTINGS = join('..', SETTINGS_FILE);
 
-let backlog: ReturnType<typeof copyFixtureBacklog>;
+let backlog: ProductCopy;
 afterEach(() => backlog?.remove());
 
 function editCard(file: string, from: string, to: string): void {
@@ -17,8 +23,13 @@ function editCard(file: string, from: string, to: string): void {
 	writeFileSync(path, readFileSync(path, 'utf8').replace(from, to));
 }
 
-function problemsAfter(file: string, from: string, to: string): string[] {
-	backlog = copyFixtureBacklog();
+function problemsAfter(
+	file: string,
+	from: string,
+	to: string,
+	copy: () => ProductCopy = copyFixtureBacklog
+): string[] {
+	backlog = copy();
 	editCard(file, from, to);
 	return checkBacklog(backlog.dir, diskFileStore).problems;
 }
@@ -26,16 +37,28 @@ function problemsAfter(file: string, from: string, to: string): string[] {
 describe('checkBacklog', () => {
 	it('passes the fixture backlog', () => {
 		backlog = copyFixtureBacklog();
-		expect(checkBacklog(backlog.dir, diskFileStore)).toEqual({ cardCount: 9, problems: [] });
+		expect(checkBacklog(backlog.dir, diskFileStore)).toEqual({
+			cardCount: 9,
+			engineeringCardCount: 0,
+			problems: []
+		});
 	});
 
 	it('passes the example backlog', () => {
-		expect(checkBacklog(EXAMPLE_BACKLOG, diskFileStore).problems).toEqual([]);
+		expect(checkBacklog(EXAMPLE_BACKLOG, diskFileStore)).toEqual({
+			cardCount: 21,
+			engineeringCardCount: 9,
+			problems: []
+		});
 	});
 
 	it('finds no problems when there is no backlog folder yet', () => {
 		const noBacklog = resolve(import.meta.dirname, 'no-backlog-here');
-		expect(checkBacklog(noBacklog, diskFileStore)).toEqual({ cardCount: 0, problems: [] });
+		expect(checkBacklog(noBacklog, diskFileStore)).toEqual({
+			cardCount: 0,
+			engineeringCardCount: 0,
+			problems: []
+		});
 	});
 
 	it(`gives the full path where it looked for a missing ${SETTINGS_FILE}`, () => {
@@ -364,5 +387,175 @@ describe('checkBacklog', () => {
 		]
 	])(`reports %s in ${SETTINGS_FILE}`, (_name, from, to, expected) => {
 		expect(problemsAfter(SETTINGS, from, to)).toContainEqual(expect.stringMatching(expected));
+	});
+});
+
+describe('checkBacklog in the engineering folder', () => {
+	const ENGINEERING = join('..', ENGINEERING_DIR_NAME);
+
+	function engineeringProblemsAfter(file: string, from: string, to: string): string[] {
+		return problemsAfter(file, from, to, copyExampleProduct);
+	}
+
+	it.each([
+		[
+			'an improvement whose parent names no card',
+			'read-recipe-data.md',
+			'parent: "[[recipe-import]]"',
+			'parent: "[[recipe-export]]"',
+			/parent "recipe-export" names no card in the engineering folder/
+		],
+		[
+			'an improvement whose parent is a backlog card',
+			'read-recipe-data.md',
+			'parent: "[[recipe-import]]"',
+			'parent: "[[cook]]"',
+			/parent "cook" names no card in the engineering folder/
+		],
+		[
+			'an improvement whose parent is an improvement',
+			'test-ingredient-parsing.md',
+			'parent: "[[recipe-import]]"',
+			'parent: "[[read-recipe-data]]"',
+			/an improvement's parent must be a component, and "read-recipe-data" is an improvement/
+		],
+		[
+			'an improvement with no parent',
+			'remove-old-timer-code.md',
+			'parent: "[[mobile-app]]"\n',
+			'',
+			/"parent" is missing/
+		],
+		[
+			'a story link that names no card',
+			'read-recipe-data.md',
+			'story: "[[import-from-a-website]]"',
+			'story: "[[print-a-recipe]]"',
+			/story "print-a-recipe" names no card in the backlog folder/
+		],
+		[
+			'a story link to a step',
+			'read-recipe-data.md',
+			'story: "[[import-from-a-website]]"',
+			'story: "[[search]]"',
+			/"story" must link to a story, and "search" is a step/
+		],
+		[
+			'a story link that is not a link',
+			'read-recipe-data.md',
+			'story: "[[import-from-a-website]]"',
+			'story: import-from-a-website',
+			/"story" must be a link to a card/
+		],
+		[
+			`a horizon not in ${SETTINGS_FILE}`,
+			'read-recipe-data.md',
+			'horizon: now',
+			'horizon: soon',
+			`horizon "soon" is not in ${SETTINGS_FILE}`
+		],
+		[
+			'a slice on an improvement',
+			'read-recipe-data.md',
+			'horizon: now',
+			'slice: first',
+			/property "slice" is not allowed/
+		],
+		[
+			'a horizon on a component',
+			'recipe-import.md',
+			'rank: 10',
+			'rank: 10\nhorizon: now',
+			/"horizon" is not allowed when the type is component/
+		],
+		[
+			'a story map type',
+			'recipe-import.md',
+			'type: component',
+			'type: story',
+			/type "story" must be one of component, improvement/
+		],
+		[
+			'a rank another improvement in the cell uses',
+			'test-ingredient-parsing.md',
+			'horizon: next',
+			'horizon: now',
+			/also used by .*\(improvements of recipe-import in now \/ 10\)/
+		]
+	])('reports %s', (_name, file, from, to, expected) => {
+		expect(engineeringProblemsAfter(join(ENGINEERING, file), from, to)).toEqual([
+			expect.stringMatching(expected)
+		]);
+	});
+
+	it('reports a done component that still has active improvements', () => {
+		expect(
+			engineeringProblemsAfter(
+				join(ENGINEERING, 'recipe-import.md'),
+				'rank: 10',
+				'rank: 10\ndone: 2026-12-01'
+			)
+		).toContainEqual(
+			expect.stringMatching(
+				/recipe-import\.md: is done but has active children: read-recipe-data, test-ingredient-parsing/
+			)
+		);
+	});
+
+	it('accepts an improvement that links to a defect', () => {
+		expect(
+			engineeringProblemsAfter('import-from-a-website.md', 'type: story', 'type: defect')
+		).toEqual([]);
+	});
+
+	it('reports a component in the backlog folder', () => {
+		expect(problemsAfter('pay.md', 'type: activity', 'type: component')).toEqual([
+			expect.stringMatching(/type "component" must be one of activity, step, story, defect/)
+		]);
+	});
+
+	it('reports a horizon on a story', () => {
+		expect(problemsAfter('pay-by-card.md', 'slice: first', 'horizon: now')).toEqual([
+			expect.stringMatching(/pay-by-card\.md: property "horizon" is not allowed/)
+		]);
+	});
+
+	it('reports a filename that both folders use', () => {
+		backlog = copyExampleProduct();
+		cpSync(join(backlog.dir, 'cook.md'), join(backlog.dir, ENGINEERING, 'cook.md'));
+		expect(checkBacklog(backlog.dir, diskFileStore).problems).toContainEqual(
+			expect.stringMatching(/cook\.md: filename is also used by .*cook\.md/)
+		);
+	});
+
+	it.each([
+		[
+			'a horizon listed twice',
+			'    - now: Imports safe to change\n    - next\n',
+			'    - now: Imports safe to change\n    - later\n',
+			/"horizons" lists a value twice/
+		],
+		[
+			'horizons that are not a list',
+			'  horizons:\n    - now: Imports safe to change\n    - next\n    - later\n',
+			'  horizons: now\n',
+			/"horizons" under "engineering map" must be a list/
+		],
+		[
+			'something other than horizons under engineering map',
+			'  horizons:',
+			'  slices: []\n  horizons:',
+			/"engineering map" holds only "horizons", not "slices"/
+		],
+		[
+			'an engineering map with no horizons entry',
+			'  horizons:\n    - now: Imports safe to change\n    - next\n    - later\n',
+			'',
+			/"engineering map" needs a "horizons" entry. Leave it empty for no horizons yet/
+		]
+	])(`reports %s in ${SETTINGS_FILE}`, (_name, from, to, expected) => {
+		expect(engineeringProblemsAfter(SETTINGS, from, to)).toContainEqual(
+			expect.stringMatching(expected)
+		);
 	});
 });

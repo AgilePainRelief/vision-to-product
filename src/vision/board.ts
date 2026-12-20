@@ -3,10 +3,9 @@
 import { type Section, splitSections, withSectionTexts } from '../backlog/cards.ts';
 import { type FileStore, joinPath } from '../backlog/fileStore.ts';
 import { VISION_DIR_NAME } from '../backlog/folderNames.ts';
-import { boxProblems, readBoxes } from './box.ts';
+import { TITLE_HEADING, boxProblems, readBoxes } from './box.ts';
 
 export const BOARD_FILE = 'board.md';
-const TITLE = /^# (.+)$/m;
 const TITLE_LINE = /^# .+\n*/m;
 const FIRST_SECTION = /^## /m;
 
@@ -65,15 +64,15 @@ function beforeSections(text: string): string {
 }
 
 function titleOf(textBeforeSections: string): string | null {
-	return TITLE.exec(textBeforeSections)?.[1]?.trim() ?? null;
+	return TITLE_HEADING.exec(textBeforeSections)?.[1]?.trim() ?? null;
 }
 
 function withTitle(textBeforeSections: string, title: string): string {
 	const trimmed = title.trim();
 	if (trimmed === (titleOf(textBeforeSections) ?? '')) return textBeforeSections;
 	if (!trimmed) return textBeforeSections.replace(TITLE_LINE, '');
-	if (TITLE.test(textBeforeSections))
-		return textBeforeSections.replace(TITLE, () => `# ${trimmed}`);
+	if (TITLE_HEADING.test(textBeforeSections))
+		return textBeforeSections.replace(TITLE_HEADING, () => `# ${trimmed}`);
 	return `# ${trimmed}\n\n${textBeforeSections}`;
 }
 

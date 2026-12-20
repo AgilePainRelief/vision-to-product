@@ -1,7 +1,8 @@
 // What the card dialog shows: one card's properties, and its sections as text and as formatted Markdown.
 
+import { isPlainObject, linkTarget, typeOf } from '../backlog/cardValues.ts';
 import MarkdownIt from 'markdown-it';
-import { type Card, idOf, isPlainObject, linkTarget, typeOf } from '../backlog/cards.ts';
+import { type Card, idOf } from '../backlog/cards.ts';
 import type { Settings } from '../settings/settings.ts';
 import { cardColour, cardHref, statusClass, typeLabel } from './render.ts';
 
@@ -33,12 +34,12 @@ export type CardView = ReadableCardView | { readable: false; id: string };
 
 const markdown = new MarkdownIt({ html: false, linkify: false });
 
-function parentProperty(value: unknown, cards: Card[]): CardProperty | null {
+function linkProperty(name: string, value: unknown, cards: Card[]): CardProperty | null {
 	const id = linkTarget(value);
 	if (id === null) return null;
-	const parent = cards.find((candidate) => idOf(candidate.path) === id);
-	const title = isPlainObject(parent?.frontMatter) ? parent.frontMatter.title : undefined;
-	return { name: 'Parent', text: String(title ?? id), href: cardHref(id) };
+	const linked = cards.find((candidate) => idOf(candidate.path) === id);
+	const title = isPlainObject(linked?.frontMatter) ? linked.frontMatter.title : undefined;
+	return { name, text: String(title ?? id), href: cardHref(id) };
 }
 
 function plainProperty(name: string, value: unknown): CardProperty | null {
@@ -57,9 +58,11 @@ export function cardView(
 	const type = typeOf(frontMatter);
 	const status = frontMatter.status == null ? null : String(frontMatter.status);
 	const properties = [
-		parentProperty(frontMatter.parent, cards),
+		linkProperty('Parent', frontMatter.parent, cards),
 		plainProperty('Slice', frontMatter.slice),
+		plainProperty('Horizon', frontMatter.horizon),
 		plainProperty('Rank', frontMatter.rank),
+		linkProperty('Story', frontMatter.story, cards),
 		plainProperty('Done', frontMatter.done)
 	];
 	return {

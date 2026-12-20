@@ -22,6 +22,7 @@ Free, open-source software under Apache-2.0. No account. I build Vision to Produ
 - **Vision board**: reminds team members, and the agent, why the product is being built and what problem it solves. It puts the target group, their needs, the product and the business goals on one page, following Roman Pichler's Product Vision Board.
 - **Product box**: the box your group drew to sell the product, shown next to the vision board. A good box shows the customer's problem, and what they gain.
 - **Story map**: see the whole product before you build a part of it. When a stakeholder asks for a feature, you can show where it fits. Or that it doesn't. Drag a card to move it, or open it to edit its text.
+- **Engineering map**: keep technical debt out of the product backlog, and still see it. The parts of the product run across the top, and when to improve each one runs down the side. A story that an improvement helps shows a wrench on the story map.
 - **Versioned with your code**: the vision, the story map and every card are plain text files in your project. They're versioned in Git, along with the product you're building, so you can see what changed, who changed it and when.
 - **Skills for your GenAI agent**: new to product work? The vision-board and story-map skills help you start asking the right questions, one at a time, and write the answers to the files. They work with Claude Code, Claude Cowork, Codex, Cursor and other agents.
 - **No install required**: open your product folder in Chrome or Edge at [visiontoproduct.ca/app](https://visiontoproduct.ca/app/). Or install the tools, and run the map on your own computer.
@@ -43,6 +44,12 @@ The story map is the strategy: how the product gets from where it is today to th
 Keep a story map small. A map with 100 or more cards is too large to read. Put less detail further out: the next few Sprints need cards, and later work needs only activities and steps.
 
 Review the story map at least several times a week, for example in Product Backlog refinement and in Sprint Planning.
+
+## Engineering: the engineering map
+
+> **The current engineering map does not feel right yet.** Its look and its card format may change.
+
+The engineering map shows the engineering improvements the product needs: refactorings, tests, tools and other technical work. Components run across the top: the parts of the product. Horizons run down the side: when the team plans to make each improvement. Each component shows how many improvements it has. Drag a card to move it: [the engineering map](docs/engineering-map.md) says what a drag changes. The cards live in their own folder, `engineering/`, so technical debt stays out of the product backlog. An improvement can name the story it helps. The story map then shows a wrench on that story. [The card format](docs/card-format.md#the-engineering-folder) says what goes in the folder. The engineering map follows Steve Freeman's [Product Hurricane Map](https://www.qwan.eu/2022/03/29/product-hurricane-map.html).
 
 <details open>
 <summary><h2>Principles</h2></summary>

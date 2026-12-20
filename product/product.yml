@@ -5,3 +5,8 @@ story map:
   slices:
     - next: Simple Product
     - later: Whole Suite
+engineering map:
+  horizons:
+    - now
+    - next
+    - later

@@ -3,6 +3,7 @@
 import { type Item, activeItemsByRank, readCards } from '../backlog/cards.ts';
 import type { FileStore } from '../backlog/fileStore.ts';
 import { layerOf } from '../backlog/itemTypes.ts';
+import { improvementsByStory } from '../engineering/engineeringMap.ts';
 import { type Settings, readSettings, toSettings } from '../settings/settings.ts';
 
 export interface ActivityColumns {
@@ -19,6 +20,7 @@ export interface StoryMap {
 	activities: ActivityColumns[];
 	slices: (string | null)[];
 	cellCards: Item[];
+	improvementsByStory: Record<string, string[]>;
 	settings: Settings;
 }
 
@@ -40,7 +42,11 @@ export function columnsOf({ activities }: Pick<StoryMap, 'activities'>): Column[
 	);
 }
 
-export function buildStoryMap(settings: Settings, items: Item[]): StoryMap {
+export function buildStoryMap(
+	settings: Settings,
+	items: Item[],
+	storyImprovements: Record<string, string[]> = {}
+): StoryMap {
 	const activities = items
 		.filter((item) => item.type === 'activity')
 		.map((activity) => ({ activity, steps: childrenOf(items, activity.id, 'step') }));
@@ -56,6 +62,7 @@ export function buildStoryMap(settings: Settings, items: Item[]): StoryMap {
 		activities,
 		slices: hasCardWithNoSlice ? [...settings.slices, null] : settings.slices,
 		cellCards,
+		improvementsByStory: storyImprovements,
 		settings
 	};
 }
@@ -67,5 +74,6 @@ export function readStoryMap(
 	if (!files.exists(backlogDir)) return { storyMap: null, items: [] };
 	const items = activeItemsByRank(readCards(backlogDir, files));
 	const settings = toSettings(readSettings(backlogDir, files));
-	return { storyMap: buildStoryMap(settings, items), items };
+	const storyMap = buildStoryMap(settings, items, improvementsByStory(backlogDir, files));
+	return { storyMap, items };
 }

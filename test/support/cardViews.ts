@@ -1,8 +1,11 @@
 import type { Card } from '../../src/backlog/cards.ts';
 import { type CardView, cardView } from '../../src/map/cardView.ts';
-import { toSettings } from '../../src/settings/settings.ts';
+import { toSettings, STORY_MAP_SECTION } from '../../src/settings/settings.ts';
 
-const settings = toSettings({ statuses: ['blocked'], 'story map': { slices: ['first'] } });
+export const settings = toSettings({
+	statuses: ['blocked'],
+	[STORY_MAP_SECTION]: { slices: ['first'] }
+});
 
 export function card(id: string, frontMatter: unknown, sections: Card['sections'] = []): Card {
 	return { path: `backlog/${id}.md`, isDone: false, frontMatter, sections };

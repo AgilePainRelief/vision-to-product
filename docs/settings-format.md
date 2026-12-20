@@ -1,13 +1,13 @@
 # The settings format
 
-`product.yml` holds the settings for every map: the colours, the card types, the statuses, and the slices of the story map. `vision-to-product check` holds it to the rules below.
+`product.yml` holds the settings for every map: the colours, the card types, the statuses, the slices of the story map and the horizons of the engineering map. `vision-to-product check` holds it to the rules below.
 
 This is version 0.1 of the format.
 
 ## The file
 
 - The file sits at the top of the [product folder](card-format.md#the-product-folder), next to the backlog folder: `product/product.yml`.
-- It has up to four sections: `colours`, `types`, `statuses` and `story map`. No other section is allowed.
+- It has up to five sections: `colours`, `types`, `statuses`, `story map` and `engineering map`. No other section is allowed.
 - Only `story map` is required. For a section you leave out, the tools use the [stock settings](#stock-settings).
 
 ```yaml
@@ -25,6 +25,10 @@ story map:
   slices:
     - first: Take a payment by card
     - later
+engineering map:
+  horizons:
+    - now: Payments safe to change
+    - later
 ```
 
 ## colours
@@ -40,7 +44,7 @@ story map:
 `types` gives each card type its colour, and adds types to the map.
 
 - Each entry is a type, a colon, and the name of a colour, as in `- spike: pink`.
-- `activity`, `step` and `story` are built in. List one only to change its colour. A built-in type you leave out keeps its stock colour.
+- `activity`, `step`, `story`, `component` and `improvement` are built in. List one only to change its colour. A built-in type you leave out keeps its stock colour. `component` and `improvement` belong to the [engineering folder](card-format.md#the-engineering-folder).
 - Any other type is an extra type. An extra type acts like a story: it sits in a cell of the map. [The card format](card-format.md#types) says more.
 - Your types replace the stock types. To keep `defect`, list it.
 
@@ -65,6 +69,15 @@ story map:
   ```
 
 - A slice can have a goal, written after its name and a colon, as in `- first: Take a payment by card`. The map shows the goal beside the slice name, on one line across the map. A goal too long for the map ends in "…"; point at it to read all of it. A goal is optional.
+
+## engineering map
+
+`engineering map` holds the settings of the engineering map. It has one entry, `horizons`. The section is optional.
+
+`horizons` lists the horizons, the rows of the engineering map, in map order. A horizon is when the team plans to make an improvement, such as "now", "next" and "later". Horizons are not slices: a slice has a goal for the user, and an improvement does not serve it.
+
+- `horizons` is a list. It can be empty. A map with no horizons yet shows each improvement in the "No horizon" row.
+- A horizon can have a goal, as a slice can, as in `- now: Payments safe to change`. The map shows it the same way.
 
 ## Rules for values
 
@@ -93,5 +106,7 @@ types:
   - activity: green
   - step: teal
   - story: blue
+  - component: orange
+  - improvement: yellow
   - defect: red
 ```

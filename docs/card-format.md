@@ -9,9 +9,10 @@ This is version 1.1 of the format. It builds on the card format of Mario Melo's 
 The product folder holds every file that Vision to Product reads. The default is `product/`, at the top of your project. To use another folder, name it with `--dir`, or select it in the web app. The web app also finds a product folder of any name inside the folder you select. The product folder holds:
 
 - `backlog/`: the cards.
+- `engineering/`: the cards of the engineering map, as in [the engineering folder](#the-engineering-folder). It is optional.
 - `vision/`: the vision files, as in [the vision format](vision-format.md).
 - `rejected/`: the rejected cards.
-- `product.yml`: the settings, as in [the settings format](settings-format.md). It lists the slices, the statuses and any extra types.
+- `product.yml`: the settings, as in [the settings format](settings-format.md). It lists the slices, the horizons, the statuses and any extra types.
 
 ## The backlog folder
 
@@ -20,7 +21,7 @@ The product folder holds every file that Vision to Product reads. The default is
 - The tools skip folders whose name starts with a dot, such as `.obsidian` and `.trash`.
 - The `done` property says a card is finished. The folder does not. A finished card can move into a folder named `done`, such as `done/` or `payments/done/`, to keep it out of the way.
 - The filename is a lowercase slug, for example `self-service-export.md`. The filename has no number, so a change of order never renames a file.
-- Each filename is used once in the whole backlog, subfolders included. Other cards name a card by its filename without `.md`.
+- Each filename is used once in the whole backlog, subfolders included, and in the engineering folder. Other cards name a card by its filename without `.md`.
 - A rejected card moves out of the backlog folder, to `rejected/` in the product folder. Its Conversation says why it was rejected, and its `rejected` property gives the date. The tools do not read that folder.
 
 ## Types
@@ -70,6 +71,34 @@ Each card has these sections, in this order:
 - `rank` orders a card among its siblings. Activities are ordered among all activities. Steps are ordered among the steps of their activity. Stories and cards of extra types are ordered together inside one cell of the map: one parent and one slice.
 - Two active siblings cannot have the same `rank`. A finished card's `rank` does not count.
 - To move a card by hand, type a new `rank` between its neighbours, for example `15` between `10` and `20`.
+
+## The engineering folder
+
+The engineering folder holds the cards of the engineering map: the parts of the product, and the engineering improvements each part needs. It is `engineering/`, in the product folder. It keeps technical debt out of the product backlog. The story map does not read it.
+
+- The rules of the backlog folder hold here too: subfolders, folders whose name starts with a dot, `done`, filenames, body sections, rank and rules for values.
+- Two types are built in, and no other type is allowed here:
+  - **`component`**: a part of the product, such as the command line or the web app. Each component is a column of the engineering map.
+  - **`improvement`**: an engineering improvement to one component, such as a refactoring, a test or a tool. It sits in a cell of the engineering map.
+- `component` and `improvement` are not allowed in the backlog folder.
+
+| Property  | Type   | Values                                                              |
+| --------- | ------ | ------------------------------------------------------------------- |
+| `title`   | text   | Free text.                                                          |
+| `type`    | text   | `component` or `improvement`.                                       |
+| `parent`  | link   | An improvement's component, as `"[[filename]]"`.                    |
+| `horizon` | text   | One of the horizons in `product.yml`. Optional.                     |
+| `rank`    | number | Order among the card's siblings. Gaps of 10.                        |
+| `status`  | text   | One of the statuses in `product.yml`. Optional.                     |
+| `story`   | link   | A story in the backlog folder that the improvement helps. Optional. |
+| `done`    | date   | The day the card was finished, as `YYYY-MM-DD`.                     |
+
+- A component has no `parent`, no `horizon` and no `story`.
+- An improvement's `parent` is a component. An improvement with no `horizon` is in the "No horizon" row at the bottom of the map.
+- `story` links to a story, or to a card of an extra type, in the backlog folder. The link shows on both maps. It does not choose the row.
+- Components are ordered among all components. Improvements are ordered inside one cell of the map: one component and one horizon.
+- An active component needs `rank`. An active improvement needs `parent` and `rank`.
+- `slice` is not allowed here. `horizon` and `story` are not allowed in the backlog folder.
 
 ## Rules for values
 

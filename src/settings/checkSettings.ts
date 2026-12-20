@@ -1,15 +1,16 @@
 // Lists every way product.yml breaks the settings format in docs/settings-format.md.
 
-import { isPlainObject } from '../backlog/cards.ts';
-import { isPlainWords } from '../backlog/plainWords.ts';
+import { isPlainObject, isPlainWords } from '../backlog/cardValues.ts';
+import { isEngineeringType } from '../backlog/itemTypes.ts';
 import type { FileStore } from '../backlog/fileStore.ts';
 import {
 	type NamedEntry,
+	ENGINEERING_MAP_SECTION,
 	SETTINGS_FILE,
 	SETTINGS_SECTIONS,
 	STORY_MAP_SECTION,
 	isColourCode,
-	isSliceList,
+	isRowList,
 	missingSettingsMessage,
 	paletteOf,
 	parseSettings,
@@ -21,6 +22,7 @@ import {
 
 export interface SettingsLists {
 	slices: string[];
+	horizons: string[];
 	statuses: string[];
 	types: string[];
 }
@@ -37,9 +39,10 @@ const COLOUR_WORDS: ListWords = { list: 'colours', entry: 'colour', value: 'colo
 const TYPE_WORDS: ListWords = { list: 'types', entry: 'type', value: 'colour' };
 const STATUS_WORDS: ListWords = { list: 'statuses', entry: 'status', value: 'colour' };
 const SLICE_WORDS: ListWords = { list: 'slices', entry: 'slice', value: 'goal' };
+const HORIZON_WORDS: ListWords = { list: 'horizons', entry: 'horizon', value: 'goal' };
 
 function typesOf(raw: unknown): string[] {
-	return [...typeColoursOf(raw, paletteOf(raw)).keys()];
+	return [...typeColoursOf(raw, paletteOf(raw)).keys()].filter((type) => !isEngineeringType(type));
 }
 
 function listOf(raw: unknown, words: ListWords, report: Report): NamedEntry[] | undefined {
@@ -78,28 +81,32 @@ function checkColourNames(entries: NamedEntry[], palette: string[], report: Repo
 	}
 }
 
-function checkSlices(raw: unknown, report: Report): string[] {
-	const storyMap = sectionOf(raw, STORY_MAP_SECTION);
-	for (const key of isPlainObject(storyMap) ? Object.keys(storyMap) : []) {
-		if (key !== SLICE_WORDS.list)
-			report(`"${STORY_MAP_SECTION}" holds only "slices", not "${key}"`);
+function checkRows(raw: unknown, section: string, words: ListWords, report: Report): string[] {
+	const map = sectionOf(raw, section);
+	for (const key of isPlainObject(map) ? Object.keys(map) : []) {
+		if (key !== words.list) report(`"${section}" holds only "${words.list}", not "${key}"`);
 	}
-	const slices = sectionOf(storyMap, SLICE_WORDS.list);
-	if (slices === undefined) {
-		report(`"${STORY_MAP_SECTION}" needs a "slices" entry. Leave it empty for no slices yet`);
+	const rows = sectionOf(map, words.list);
+	if (rows === undefined) {
+		report(`"${section}" needs a "${words.list}" entry. Leave it empty for no ${words.list} yet`);
 		return [];
 	}
-	if (!isSliceList(slices)) {
-		report(`"slices" under "${STORY_MAP_SECTION}" must be a list`);
+	if (!isRowList(rows)) {
+		report(`"${words.list}" under "${section}" must be a list`);
 		return [];
 	}
-	if (slices === null) return [];
-	for (const { name, value } of listOf(storyMap, SLICE_WORDS, report) ?? []) {
+	if (rows === null) return [];
+	for (const { name, value } of listOf(map, words, report) ?? []) {
 		if (value !== undefined && (typeof value !== 'string' || value.trim() === '')) {
 			report(`the goal for "${String(name)}" must be text`);
 		}
 	}
-	return slices.map((slice) => String(splitEntry(slice).name));
+	return rows.map((row) => String(splitEntry(row).name));
+}
+
+function checkHorizons(raw: unknown, report: Report): string[] {
+	if (sectionOf(raw, ENGINEERING_MAP_SECTION) === undefined) return [];
+	return checkRows(raw, ENGINEERING_MAP_SECTION, HORIZON_WORDS, report);
 }
 
 export function checkSettings(raw: unknown, problems: string[]): SettingsLists {
@@ -120,7 +127,8 @@ export function checkSettings(raw: unknown, problems: string[]): SettingsLists {
 		report
 	);
 	return {
-		slices: checkSlices(raw, report),
+		slices: checkRows(raw, STORY_MAP_SECTION, SLICE_WORDS, report),
+		horizons: checkHorizons(raw, report),
 		statuses: statuses.map(({ name }) => String(name)),
 		types: typesOf(raw)
 	};

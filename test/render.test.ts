@@ -1,11 +1,17 @@
+import { NO_SLICE } from '../src/backlog/cardFormat.ts';
 import { describe, expect, it } from 'vitest';
 import type { Item } from '../src/backlog/cards.ts';
 import { renderPage } from '../src/map/render.ts';
 import { buildStoryMap } from '../src/map/storyMap.ts';
-import { SETTINGS_FILE, type Settings, toSettings } from '../src/settings/settings.ts';
+import {
+	SETTINGS_FILE,
+	type Settings,
+	toSettings,
+	STORY_MAP_SECTION
+} from '../src/settings/settings.ts';
 import { inBacklog } from './support/paths.ts';
 
-const STORY_MAP = { 'story map': { slices: ['first'] } };
+const STORY_MAP = { [STORY_MAP_SECTION]: { slices: ['first'] } };
 const settings = toSettings({ statuses: ['blocked', 'committed'], ...STORY_MAP });
 const committedInDarkBlue = toSettings({
 	statuses: ['blocked', { committed: 'dark blue' }],
@@ -60,6 +66,32 @@ describe('renderPage', () => {
 		expect(page([pay, item('one', { status: 'someday' })])).toContain(
 			'<span class="status">someday</span>'
 		);
+	});
+
+	it('marks a story that an improvement links to, and names the improvement', () => {
+		const items = [pay, item('one'), item('two', { rank: 20 })];
+		const html = renderPage(
+			buildStoryMap(settings, items, { one: ['Split the card gateway'] }),
+			items,
+			'1.2.3'
+		);
+		expect(html).toMatch(
+			/data-card="one".*<span class="needs-improvement" title="Needs an improvement: Split the card gateway"><svg /
+		);
+		expect(noteTag(html, 'two')).not.toBe('');
+		expect(html).not.toMatch(
+			/data-card="two"[^<]*<span>two<\/span><span class="needs-improvement"/
+		);
+	});
+
+	it('names every improvement that links to a story', () => {
+		const items = [pay, item('one')];
+		const html = renderPage(
+			buildStoryMap(settings, items, { one: ['Split the gateway', 'Test refunds'] }),
+			items,
+			'1.2.3'
+		);
+		expect(html).toContain('title="Needs 2 improvements: Split the gateway, Test refunds"');
 	});
 
 	it(`leaves the status legend out when ${SETTINGS_FILE} lists no statuses`, () => {
@@ -137,7 +169,7 @@ describe('renderPage', () => {
 	});
 
 	it('shows the No slice row only when a story has no slice', () => {
-		expect(page([pay, item('one')])).not.toContain('No slice');
+		expect(page([pay, item('one')])).not.toContain(NO_SLICE);
 		expect(page([pay, item('one', { slice: null })])).toContain(
 			'<div class="slice"><span class="slice-name">No slice</span></div>'
 		);
