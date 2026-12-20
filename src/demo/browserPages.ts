@@ -180,8 +180,9 @@ function pageResponse(site: Site, drawPage: () => string): Response {
 	}
 }
 
-/** Returns a function that tells the page its files changed, so it redraws. */
-export function serveFromMemory(site: Site, host: PageHost): () => void {
+export type Redraw = () => void;
+
+export function serveFromMemory(site: Site, host: PageHost): Redraw {
 	const networkFetch = window.fetch.bind(window);
 	window.fetch = async (input, init) => {
 		if (init?.method === 'POST' && typeof input === 'string') {

@@ -1,7 +1,22 @@
 import { activeItemsByRank, idOf, readCards, writeProperties } from '../backlog/cards.ts';
 import type { FileChange, FileStore } from '../backlog/fileStore.ts';
 import { readSettings, toSettings } from '../settings/settings.ts';
-import { parseMove, planMove } from './planMove.ts';
+import { type NewFile, type Write, parseMove, planMove } from './planMove.ts';
+
+export function saveAndRecord(
+	files: FileStore,
+	writes: Write[],
+	newFiles: NewFile[] = []
+): FileChange[] {
+	const before = new Map(writes.map(({ path }) => [path, files.read(path)]));
+	for (const { path, text } of newFiles) files.write(path, text);
+	for (const { path, changes } of writes) writeProperties(path, changes, files);
+	return [...newFiles, ...writes].map(({ path }) => ({
+		path,
+		before: before.get(path) ?? null,
+		after: files.read(path)
+	}));
+}
 
 export function applyMove(
 	backlogDir: string,
@@ -15,13 +30,5 @@ export function applyMove(
 	const takenIds = new Set(cards.map((card) => idOf(card.path)));
 	const { writes, newFiles } = planMove(settings, items, move, takenIds);
 	const title = items.find(({ id }) => id === move.card)?.title ?? move.card;
-	const before = new Map(writes.map(({ path }) => [path, files.read(path)]));
-	for (const { path, text } of newFiles) files.write(path, text);
-	for (const { path, changes } of writes) writeProperties(path, changes, files);
-	const changes = [...newFiles, ...writes].map(({ path }) => ({
-		path,
-		before: before.get(path) ?? null,
-		after: files.read(path)
-	}));
-	return { title, changes };
+	return { title, changes: saveAndRecord(files, writes, newFiles) };
 }

@@ -3,6 +3,7 @@
 import { ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import {
 	type PageHost,
+	type Redraw,
 	type Site,
 	serveFromMemory,
 	showEngineeringMap,
@@ -45,8 +46,6 @@ const QUERY_PAGES: QueryPage[] = [
 export const QUERY_HREFS: Record<string, string> = Object.fromEntries(
 	QUERY_PAGES.map(({ path, query }) => [path, `?${query}`])
 );
-
-type Redraw = () => void;
 
 export function showPageInQuery(site: Site, host: PageHost): Redraw {
 	const asked = new URLSearchParams(location.search);

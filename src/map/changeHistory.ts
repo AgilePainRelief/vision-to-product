@@ -16,7 +16,6 @@ interface ChangeRoute {
 	apply(backlogDir: string, files: FileStore, body: unknown): Edited;
 }
 
-// The map server and the browser hosts answer each of these routes with its change.
 const CHANGE_ROUTES: Record<string, ChangeRoute> = {
 	[MOVE_PATH]: { kind: 'move', apply: applyMove },
 	[ENGINEERING_MOVE_PATH]: { kind: 'move', apply: applyEngineeringMove },

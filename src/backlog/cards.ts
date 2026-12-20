@@ -1,4 +1,4 @@
-// Reads backlog cards. Format: docs/card-format.md
+// Reads and writes cards. Format: docs/card-format.md
 
 import { parse } from 'yaml';
 import { PROPERTY_ORDER } from './cardFormat.ts';
@@ -21,15 +21,18 @@ export interface Card {
 	sections: Section[];
 }
 
-export interface Item {
+export interface MapItem {
 	id: string;
 	path: string;
 	type: string;
 	title: string;
 	parent: string | null;
-	slice: string | null;
 	rank: number;
 	status: string | null;
+}
+
+export interface Item extends MapItem {
+	slice: string | null;
 }
 
 export type PropertyChanges = Record<string, string | number | null>;
@@ -77,36 +80,35 @@ export function readCards(backlogDir: string, files: FileStore): Card[] {
 	);
 }
 
-// An Obsidian link in a property: "[[filename]]", with no .md.
 // Trusts the card format; vision-to-product check reports what breaks it.
-function toItem(card: Card): Item | null {
-	if (card.isDone || !isPlainObject(card.frontMatter)) return null;
-	const { frontMatter } = card;
-	return {
-		id: idOf(card.path),
-		path: card.path,
-		type: typeOf(frontMatter),
-		title: String(frontMatter.title ?? idOf(card.path)),
-		parent: linkTarget(frontMatter.parent),
-		slice: textOrNull(frontMatter.slice),
-		rank: Number(frontMatter.rank ?? 0),
-		status: textOrNull(frontMatter.status)
-	};
-}
-
-export function activeItemsByRank(cards: Card[]): Item[] {
+export function activeMapItemsByRank<Extra>(
+	cards: Card[],
+	extraOf: (frontMatter: Record<string, unknown>) => Extra
+): (MapItem & Extra)[] {
 	return cards
-		.map(toItem)
-		.filter((item) => item !== null)
+		.flatMap((card) => {
+			if (card.isDone || !isPlainObject(card.frontMatter)) return [];
+			const { frontMatter } = card;
+			const id = idOf(card.path);
+			const item: MapItem = {
+				id,
+				path: card.path,
+				type: typeOf(frontMatter),
+				title: String(frontMatter.title ?? id),
+				parent: linkTarget(frontMatter.parent),
+				rank: Number(frontMatter.rank ?? 0),
+				status: textOrNull(frontMatter.status)
+			};
+			return [{ ...item, ...extraOf(frontMatter) }];
+		})
 		.sort((first, second) => first.rank - second.rank);
 }
 
-function withProperty(
-	frontMatter: string,
-	key: string,
-	value: string | number | null,
-	order: string[] = PROPERTY_ORDER
-): string {
+export function activeItemsByRank(cards: Card[]): Item[] {
+	return activeMapItemsByRank(cards, (frontMatter) => ({ slice: textOrNull(frontMatter.slice) }));
+}
+
+function withProperty(frontMatter: string, key: string, value: string | number | null): string {
 	const line = new RegExp(`^${key}: .*$`, 'm');
 	if (line.test(frontMatter)) {
 		return value === null
@@ -115,7 +117,7 @@ function withProperty(
 	}
 	if (value === null) return frontMatter;
 	const lines = frontMatter.split('\n');
-	const earlierKeys = order.slice(0, order.indexOf(key));
+	const earlierKeys = PROPERTY_ORDER.slice(0, PROPERTY_ORDER.indexOf(key));
 	const after = lines.findLastIndex((text) =>
 		earlierKeys.some((earlier) => text.startsWith(`${earlier}:`))
 	);
@@ -123,19 +125,13 @@ function withProperty(
 	return lines.join('\n');
 }
 
-// Changes only these lines, so the rest of the file stays byte for byte.
-export function writeProperties(
-	path: string,
-	changes: PropertyChanges,
-	files: FileStore,
-	order: string[] = PROPERTY_ORDER
-): void {
+export function writeProperties(path: string, changes: PropertyChanges, files: FileStore): void {
 	const match = FRONT_MATTER.exec(files.read(path));
 	if (!match) throw new Error(`${path} has no front matter`);
 	let frontMatter = match[1] ?? '';
 	for (const [key, value] of Object.entries(changes)) {
 		const written = key === 'parent' && typeof value === 'string' ? linkTo(value) : value;
-		frontMatter = withProperty(frontMatter, key, written, order);
+		frontMatter = withProperty(frontMatter, key, written);
 	}
 	files.write(path, `---\n${frontMatter}\n---\n${match[2] ?? ''}`);
 }

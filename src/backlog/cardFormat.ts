@@ -18,7 +18,20 @@ export const REQUIRED_OF_ANY_CARD = ['title', 'type'];
 export const REQUIRED_WITHOUT_PARENT = [...REQUIRED_OF_ANY_CARD, 'rank'];
 export const REQUIRED_WITH_PARENT = [...REQUIRED_OF_ANY_CARD, 'parent', 'rank'];
 
-export const PROPERTY_ORDER = ['title', 'type', 'parent', 'slice', 'rank', 'status', 'done'];
+export const PROPERTY_ORDER = [
+	'title',
+	'type',
+	'parent',
+	'slice',
+	'horizon',
+	'rank',
+	'status',
+	'story',
+	'done'
+];
+export const BACKLOG_PROPERTIES = PROPERTY_ORDER.filter(
+	(key) => key !== 'horizon' && key !== 'story'
+);
 export const TEXT_PROPERTIES = ['title', 'type', 'slice', 'status'];
 export const LINK_PROPERTIES = ['parent'];
 export const NOT_ALLOWED_BY_LAYER: Record<Layer, string[]> = {
@@ -27,16 +40,7 @@ export const NOT_ALLOWED_BY_LAYER: Record<Layer, string[]> = {
 	story: []
 };
 
-export const ENGINEERING_PROPERTY_ORDER = [
-	'title',
-	'type',
-	'parent',
-	'horizon',
-	'rank',
-	'status',
-	'story',
-	'done'
-];
+export const ENGINEERING_PROPERTIES = PROPERTY_ORDER.filter((key) => key !== 'slice');
 export const ENGINEERING_TEXT_PROPERTIES = ['title', 'type', 'horizon', 'status'];
 export const ENGINEERING_LINK_PROPERTIES = ['parent', 'story'];
 export const NOT_ALLOWED_ON_A_COMPONENT = ['parent', 'horizon', 'story'];

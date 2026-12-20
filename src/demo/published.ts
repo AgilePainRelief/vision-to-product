@@ -1,4 +1,4 @@
-// This repository's own vision and story map, read-only, as published from main.
+// This repository's own vision, story map and engineering map, read-only, as published from main.
 
 import { FORBIDDEN } from '../map/httpStatus.ts';
 import { ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';

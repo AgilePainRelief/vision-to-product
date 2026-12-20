@@ -2,7 +2,7 @@
 
 import {
 	ENGINEERING_LINK_PROPERTIES,
-	ENGINEERING_PROPERTY_ORDER,
+	ENGINEERING_PROPERTIES,
 	ENGINEERING_TEXT_PROPERTIES,
 	ENGINEERING_TYPES,
 	NOT_ALLOWED_ON_A_COMPONENT,
@@ -22,32 +22,19 @@ import {
 } from '../backlog/cardRules.ts';
 import { layerOf } from '../backlog/itemTypes.ts';
 import type { SettingsLists } from '../settings/checkSettings.ts';
-import { SETTINGS_FILE } from '../settings/settings.ts';
 
 const TYPES: string[] = [...ENGINEERING_TYPES];
 
 function engineeringRules(lists: SettingsLists | null): FolderRules {
 	return {
-		properties: ENGINEERING_PROPERTY_ORDER,
+		properties: ENGINEERING_PROPERTIES,
 		textProperties: ENGINEERING_TEXT_PROPERTIES,
 		linkProperties: ENGINEERING_LINK_PROPERTIES,
 		types: TYPES,
+		allowedBySettings: lists ? { horizon: lists.horizons, status: lists.statuses } : {},
 		notAllowed: (type) => (type === 'component' ? NOT_ALLOWED_ON_A_COMPONENT : []),
 		requiredWhenActive: (type) =>
-			type === 'component' ? REQUIRED_WITHOUT_PARENT : REQUIRED_WITH_PARENT,
-		checkValues(frontMatter, report) {
-			const { type, horizon, status } = frontMatter;
-			if ('type' in frontMatter && !TYPES.includes(String(type))) {
-				report(`type "${String(type)}" must be one of ${TYPES.join(', ')}`);
-			}
-			if (!lists) return;
-			if ('horizon' in frontMatter && !lists.horizons.includes(String(horizon))) {
-				report(`horizon "${String(horizon)}" is not in ${SETTINGS_FILE}`);
-			}
-			if ('status' in frontMatter && !lists.statuses.includes(String(status))) {
-				report(`status "${String(status)}" is not in ${SETTINGS_FILE}`);
-			}
-		}
+			type === 'component' ? REQUIRED_WITHOUT_PARENT : REQUIRED_WITH_PARENT
 	};
 }
 

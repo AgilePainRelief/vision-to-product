@@ -1,5 +1,4 @@
 // Serves the story map, the engineering map and the vision page on localhost, and tells them when a file changes.
-// A drag writes an item's type, parent, slice and rank; an edit writes a card's title and sections.
 
 import {
 	FORBIDDEN,

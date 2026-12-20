@@ -2,8 +2,8 @@
 
 import {
 	LINK_PROPERTIES,
+	BACKLOG_PROPERTIES,
 	NOT_ALLOWED_BY_LAYER,
-	PROPERTY_ORDER,
 	REQUIRED_WITHOUT_PARENT,
 	REQUIRED_WITH_PARENT,
 	TEXT_PROPERTIES
@@ -36,35 +36,16 @@ export interface CheckResult {
 	problems: string[];
 }
 
-function checkSettingsValues(
-	frontMatter: Record<string, unknown>,
-	lists: SettingsLists,
-	report: Report
-): void {
-	const { type, slice, status } = frontMatter;
-	if ('type' in frontMatter && !lists.types.includes(String(type))) {
-		report(`type "${String(type)}" must be one of ${lists.types.join(', ')}`);
-	}
-	if ('slice' in frontMatter && !lists.slices.includes(String(slice))) {
-		report(`slice "${String(slice)}" is not in ${SETTINGS_FILE}`);
-	}
-	if ('status' in frontMatter && !lists.statuses.includes(String(status))) {
-		report(`status "${String(status)}" is not in ${SETTINGS_FILE}`);
-	}
-}
-
 function backlogRules(lists: SettingsLists | null): FolderRules {
 	return {
-		properties: PROPERTY_ORDER,
+		properties: BACKLOG_PROPERTIES,
 		textProperties: TEXT_PROPERTIES,
 		linkProperties: LINK_PROPERTIES,
 		types: lists?.types ?? null,
+		allowedBySettings: lists ? { slice: lists.slices, status: lists.statuses } : {},
 		notAllowed: (type) => NOT_ALLOWED_BY_LAYER[layerOf(type)],
 		requiredWhenActive: (type) =>
-			type === 'activity' ? REQUIRED_WITHOUT_PARENT : REQUIRED_WITH_PARENT,
-		checkValues(frontMatter, report) {
-			if (lists) checkSettingsValues(frontMatter, lists, report);
-		}
+			type === 'activity' ? REQUIRED_WITHOUT_PARENT : REQUIRED_WITH_PARENT
 	};
 }
 

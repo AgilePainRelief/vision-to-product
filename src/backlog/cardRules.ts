@@ -4,6 +4,7 @@ import { REQUIRED_OF_ANY_CARD, SECTIONS } from './cardFormat.ts';
 import { isDate, isPlainObject, isPlainWords, isSlug, linkTarget, typeOf } from './cardValues.ts';
 import { type Card, idOf } from './cards.ts';
 import { fileName } from './fileStore.ts';
+import { SETTINGS_FILE } from '../settings/settings.ts';
 
 export type Report = (message: string) => void;
 
@@ -17,11 +18,10 @@ export interface FolderRules {
 	properties: string[];
 	textProperties: string[];
 	linkProperties: string[];
-	/** The types this folder allows, or null when the settings cannot say. */
 	types: string[] | null;
+	allowedBySettings: Record<string, string[]>;
 	notAllowed(type: string): string[];
 	requiredWhenActive(type: string): string[];
-	checkValues(frontMatter: Record<string, unknown>, report: Report): void;
 }
 
 function checkProperties({ card, frontMatter, type }: Entry, rules: FolderRules, report: Report) {
@@ -53,6 +53,22 @@ function checkProperties({ card, frontMatter, type }: Entry, rules: FolderRules,
 	}
 }
 
+function checkAllowedPropertyValues(
+	frontMatter: Record<string, unknown>,
+	rules: FolderRules,
+	report: Report
+): void {
+	const { type } = frontMatter;
+	if (rules.types && 'type' in frontMatter && !rules.types.includes(String(type))) {
+		report(`type "${String(type)}" must be one of ${rules.types.join(', ')}`);
+	}
+	for (const [key, allowed] of Object.entries(rules.allowedBySettings)) {
+		if (key in frontMatter && !allowed.includes(String(frontMatter[key]))) {
+			report(`${key} "${String(frontMatter[key])}" is not in ${SETTINGS_FILE}`);
+		}
+	}
+}
+
 function checkSections(card: Card, report: Report): void {
 	const names = card.sections.map((section) => section.name);
 	if (names.join('|') !== SECTIONS.join('|')) {
@@ -79,7 +95,7 @@ export function checkedEntries(cards: Card[], rules: FolderRules, problems: stri
 			rules.types.includes(String(frontMatter.type));
 		const entry = { card, frontMatter, type: hasKnownType ? typeOf(frontMatter) : null };
 		checkProperties(entry, rules, report);
-		rules.checkValues(frontMatter, report);
+		checkAllowedPropertyValues(frontMatter, rules, report);
 		checkSections(card, report);
 		entries.push(entry);
 	}
