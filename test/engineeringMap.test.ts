@@ -12,6 +12,7 @@ import {
 } from '../src/engineering/engineeringMap.ts';
 import { renderEngineeringPage } from '../src/engineering/renderEngineeringPage.ts';
 import { changeHistory } from '../src/map/changeHistory.ts';
+import { EDIT_CARD_PATH, ENGINEERING_MOVE_PATH } from '../src/map/routes.ts';
 import {
 	ENGINEERING_MAP_SECTION,
 	SETTINGS_FILE,
@@ -187,7 +188,7 @@ describe('an edit to an improvement', () => {
 		const files = productInMemory();
 		const original = files.get(OLD_TIMER_CODE) ?? '';
 		const history = changeHistory(BACKLOG_DIR_NAME, memoryFileStore(files));
-		history.editCard({
+		history.change(EDIT_CARD_PATH, {
 			card: 'remove-old-timer-code',
 			before: original,
 			title: 'Remove the timer code',
@@ -212,7 +213,12 @@ describe('a drag on the engineering map', () => {
 		const files = productInMemory();
 		const original = new Map(files);
 		const history = changeHistory(BACKLOG_DIR_NAME, memoryFileStore(files));
-		const written = history.moveEngineering({ parent: null, horizon: null, before: null, ...move });
+		const written = history.change(ENGINEERING_MOVE_PATH, {
+			parent: null,
+			horizon: null,
+			before: null,
+			...move
+		});
 		return { files, original, history, written };
 	}
 

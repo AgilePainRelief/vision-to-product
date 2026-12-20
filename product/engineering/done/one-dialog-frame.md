@@ -3,6 +3,7 @@ title: One dialog frame for every dialog
 type: improvement
 parent: "[[pages]]"
 rank: 50
+done: 2026-12-20
 ---
 
 ## Card
@@ -14,6 +15,11 @@ rank: 50
 ### 2026-12-20
 
 - The frame decides how every dialog closes and when it asks about unsaved changes. Two copies can drift apart.
+
+Finished the same day:
+
+- `ModalDialog.svelte` holds the frame: the close button, closing on a click outside the dialog, and the question about unsaved changes. The card dialog adds its Edit button in the `buttons` snippet.
+- `dialogs.ts` is gone. Its click check is part of the frame.
 
 ## Confirmation
 

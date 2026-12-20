@@ -3,6 +3,7 @@ title: One HTML frame for every tool page
 type: improvement
 parent: "[[pages]]"
 rank: 30
+done: 2026-12-20
 ---
 
 ## Card
@@ -14,6 +15,10 @@ rank: 30
 ### 2026-12-20
 
 - The three frames differ only in the title, the style and the script.
+
+Finished the same day:
+
+- `toolPageHtml` in `layout.ts` writes the frame. Each page passes its path, title, style, content, credit and script.
 
 ## Confirmation
 

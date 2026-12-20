@@ -4,18 +4,10 @@ import { NOT_FOUND, SERVER_ERROR } from '../map/httpStatus.ts';
 import { idOf } from '../backlog/cards.ts';
 import { type FileStore, fileName, memoryFileStore } from '../backlog/fileStore.ts';
 import { BACKLOG_DIR_NAME } from '../backlog/folderNames.ts';
-import { changeHistory } from '../map/changeHistory.ts';
+import { changeHistory, isChangeRoute } from '../map/changeHistory.ts';
 import { statusOf } from '../map/changeRefused.ts';
 import { renderPage } from '../map/render.ts';
-import {
-	BOARD_PATH,
-	CARD_PATH,
-	EDIT_BOARD_PATH,
-	EDIT_CARD_PATH,
-	ENGINEERING_MOVE_PATH,
-	MOVE_PATH,
-	UNDO_PATH
-} from '../map/routes.ts';
+import { BOARD_PATH, CARD_PATH, UNDO_PATH } from '../map/routes.ts';
 import { startSidebar } from '../page/client/sidebar.ts';
 import { ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import { engineeringDirOf, readEveryCard } from '../engineering/engineeringCards.ts';
@@ -40,9 +32,6 @@ export const BACKLOG_DIR = BACKLOG_DIR_NAME;
 export const VISION_DIR = visionDirOf(BACKLOG_DIR);
 export const ENGINEERING_DIR = engineeringDirOf(BACKLOG_DIR);
 
-export const VISION_QUERY = 'vision';
-export const ENGINEERING_QUERY = 'engineering';
-
 export interface Site {
 	files: FileStore;
 	pageHrefs: Record<string, string>;
@@ -50,10 +39,7 @@ export interface Site {
 }
 
 export interface PageHost {
-	move(body: string): Response | Promise<Response>;
-	moveEngineering(body: string): Response | Promise<Response>;
-	editCard(body: string): Response | Promise<Response>;
-	editBoard(body: string): Response | Promise<Response>;
+	change(route: string, body: string): Response | Promise<Response>;
 	undo(): Response | Promise<Response>;
 	undoLabel(): string | null;
 	createBoard(): Response | Promise<Response>;
@@ -154,10 +140,7 @@ export function editableHost(files: FileStore, saved: () => void | Promise<void>
 		}
 	};
 	return {
-		move: (body) => respond(() => history.move(JSON.parse(body))),
-		moveEngineering: (body) => respond(() => history.moveEngineering(JSON.parse(body))),
-		editCard: (body) => respond(() => history.editCard(JSON.parse(body))),
-		editBoard: (body) => respond(() => history.editBoard(JSON.parse(body))),
+		change: (route, body) => respond(() => history.change(route, JSON.parse(body))),
 		undo: () => respond(() => history.undo()),
 		undoLabel: () => history.undoLabel(),
 		createBoard: () =>
@@ -201,17 +184,11 @@ function pageResponse(site: Site, drawPage: () => string): Response {
 export function serveFromMemory(site: Site, host: PageHost): () => void {
 	const networkFetch = window.fetch.bind(window);
 	window.fetch = async (input, init) => {
-		if (input === MOVE_PATH && init?.method === 'POST') return host.move(String(init.body));
-		if (input === ENGINEERING_MOVE_PATH && init?.method === 'POST') {
-			return host.moveEngineering(String(init.body));
+		if (init?.method === 'POST' && typeof input === 'string') {
+			if (isChangeRoute(input)) return host.change(input, String(init.body));
+			if (input === UNDO_PATH) return host.undo();
+			if (input === VISION_PATH) return host.createBoard();
 		}
-		if (input === EDIT_CARD_PATH && init?.method === 'POST')
-			return host.editCard(String(init.body));
-		if (input === EDIT_BOARD_PATH && init?.method === 'POST') {
-			return host.editBoard(String(init.body));
-		}
-		if (input === UNDO_PATH && init?.method === 'POST') return host.undo();
-		if (input === VISION_PATH && init?.method === 'POST') return host.createBoard();
 		if (input === MAP_PATH) return pageResponse(site, () => storyMapPage(site, host.undoLabel()));
 		if (input === VISION_PATH) return pageResponse(site, () => visionPage(site, host.undoLabel()));
 		if (input === ENGINEERING_PATH) {

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { clickedOutside } from '../../page/client/dialogs.ts';
 	import Icon from '../../page/client/Icon.svelte';
 	import EditPanel from '../../page/client/EditPanel.svelte';
+	import ModalDialog from '../../page/client/ModalDialog.svelte';
 	import { EditSession } from '../../page/client/editSession.svelte.ts';
 	import { type CardEdit, editProblems } from '../cardEdit.ts';
 	import type { CardView, ReadableCardView } from '../cardView.ts';
@@ -14,7 +14,7 @@
 	const CARD_HASH = /^#card=(.+)$/;
 	const canEdit = document.body.dataset.readOnly === undefined;
 
-	let dialog: HTMLDialogElement | undefined = $state();
+	let frame: ReturnType<typeof ModalDialog> | undefined = $state();
 	let view: CardView | null = $state(null);
 	let problem = $state('');
 
@@ -52,16 +52,16 @@
 
 	async function showCardInHash(): Promise<void> {
 		const id = hashId();
-		if (!dialog) return;
-		if (!id) return dialog.close();
+		if (!frame) return;
+		if (!id) return frame.close();
 		const fetched = await fetchView(id);
 		view = 'view' in fetched ? fetched.view : null;
 		problem = 'problem' in fetched ? fetched.problem : '';
-		if (!dialog.open) dialog.showModal();
+		frame.show();
 	}
 
 	export async function refresh(): Promise<void> {
-		if (!dialog?.open) return;
+		if (!frame?.isOpen()) return;
 		if (session.draft) return session.checkFile();
 		await showCardInHash();
 	}
@@ -78,10 +78,6 @@
 		void showCardInHash();
 	}
 
-	function close(): void {
-		if (session.confirmDiscard()) dialog?.close();
-	}
-
 	function forgetCard(): void {
 		session.stop();
 		history.replaceState(null, '', location.pathname + location.search);
@@ -92,19 +88,14 @@
 
 <svelte:window onhashchange={followHash} />
 
-<dialog
-	class="modal card"
-	aria-label="Card"
-	bind:this={dialog}
-	oncancel={(event) => {
-		if (!session.confirmDiscard()) event.preventDefault();
-	}}
+<ModalDialog
+	bind:this={frame}
+	kind="card"
+	label="Card"
+	confirmDiscard={() => session.confirmDiscard()}
 	onclose={forgetCard}
-	onclick={(event) => {
-		if (dialog && clickedOutside(dialog, event)) close();
-	}}
 >
-	<div class="dialog-buttons">
+	{#snippet buttons()}
 		{#if canEdit && view?.readable && !session.draft}
 			<button
 				type="button"
@@ -115,10 +106,7 @@
 				Edit
 			</button>
 		{/if}
-		<button type="button" class="close" aria-label="Close" onclick={close}>
-			<Icon name="close" size={20} />
-		</button>
-	</div>
+	{/snippet}
 	<div class="card-content">
 		{#if session.draft}
 			<EditPanel
@@ -134,4 +122,4 @@
 			{problem}
 		{/if}
 	</div>
-</dialog>
+</ModalDialog>

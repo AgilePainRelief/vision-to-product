@@ -6,6 +6,7 @@ import { memoryFileStore } from '../src/backlog/fileStore.ts';
 import { changeHistory } from '../src/map/changeHistory.ts';
 import { ChangeRefused } from '../src/map/changeRefused.ts';
 import { CONFLICT } from '../src/map/httpStatus.ts';
+import { EDIT_BOARD_PATH, EDIT_CARD_PATH, MOVE_PATH } from '../src/map/routes.ts';
 import { MoveRefused } from '../src/map/planMove.ts';
 import { BACKLOG_DIR_NAME } from '../src/backlog/folderNames.ts';
 import { SETTINGS_FILE } from '../src/settings/settings.ts';
@@ -42,7 +43,7 @@ describe('moves on files in memory', () => {
 
 	it('writes the new placement into the moved card', () => {
 		const files = fixtureInMemory();
-		const moved = historyOver(files).move({
+		const moved = historyOver(files).change(MOVE_PATH, {
 			card: 'pay-by-card',
 			type: 'story',
 			parent: 'pay',
@@ -57,13 +58,13 @@ describe('moves on files in memory', () => {
 		const files = fixtureInMemory();
 		const before = new Map(files);
 		const move = { card: 'pay-by-card', type: 'story', parent: 'pay', slice: 'never' };
-		expect(() => historyOver(files).move(move)).toThrow(MoveRefused);
+		expect(() => historyOver(files).change(MOVE_PATH, move)).toThrow(MoveRefused);
 		expect(files).toEqual(before);
 	});
 
 	it('creates the New step file and moves the other stories into it', () => {
 		const files = fixtureInMemory();
-		const moved = historyOver(files).move(TO_FIRST_STEP);
+		const moved = historyOver(files).change(MOVE_PATH, TO_FIRST_STEP);
 		expect(moved).toEqual(['pay-step.md', 'pay-by-card.md', 'pay-by-invoice.md']);
 		expect(files.get(inBacklog('pay-step.md'))).toMatch(/^title: New step$/m);
 		expect(files.get(inBacklog('pay-by-invoice.md'))).toMatch(/^parent: "\[\[pay-step\]\]"$/m);
@@ -75,7 +76,7 @@ describe('undo', () => {
 		const files = fixtureInMemory();
 		const original = new Map(files);
 		const history = historyOver(files);
-		history.move(TO_FIRST_STEP);
+		history.change(MOVE_PATH, TO_FIRST_STEP);
 		expect(history.undo()).toEqual(['pay-step.md', 'pay-by-card.md', 'pay-by-invoice.md']);
 		expect(files).toEqual(original);
 		expect(history.undoLabel()).toBeNull();
@@ -85,8 +86,8 @@ describe('undo', () => {
 		const files = fixtureInMemory();
 		const original = new Map(files);
 		const history = historyOver(files);
-		history.move(TO_LATER);
-		history.move(TO_FIRST_STEP);
+		history.change(MOVE_PATH, TO_LATER);
+		history.change(MOVE_PATH, TO_FIRST_STEP);
 		history.undo();
 		history.undo();
 		expect(files).toEqual(original);
@@ -95,7 +96,7 @@ describe('undo', () => {
 	it('refuses when a file changed after the move, and leaves the file as it is', () => {
 		const files = fixtureInMemory();
 		const history = historyOver(files);
-		history.move(TO_LATER);
+		history.change(MOVE_PATH, TO_LATER);
 		files.set(inBacklog('pay-by-card.md'), 'edited');
 		expect(() => history.undo()).toThrow('pay-by-card.md changed after the move');
 		expect(files.get(inBacklog('pay-by-card.md'))).toBe('edited');
@@ -128,7 +129,10 @@ describe('edits', () => {
 		const files = fixtureInMemory();
 		const original = files.get(PAY_BY_CARD);
 		const history = historyOver(files);
-		history.editCard(editOf(files, { title: 'Pay with a card', card: 'Pay with any card.' }));
+		history.change(
+			EDIT_CARD_PATH,
+			editOf(files, { title: 'Pay with a card', card: 'Pay with any card.' })
+		);
 		expect(files.get(PAY_BY_CARD)).toBe(
 			original
 				?.replace('title: Pay by card', 'title: Pay with a card')
@@ -141,14 +145,14 @@ describe('edits', () => {
 
 	it('names the moved card in the Undo label', () => {
 		const history = historyOver(fixtureInMemory());
-		history.move(TO_LATER);
+		history.change(MOVE_PATH, TO_LATER);
 		expect(history.undoLabel()).toBe('Undo move of Pay by card');
 	});
 
 	it('adds nothing to undo when the edit changes nothing', () => {
 		const files = fixtureInMemory();
 		const history = historyOver(files);
-		expect(history.editCard(editOf(files, {}))).toEqual([]);
+		expect(history.change(EDIT_CARD_PATH, editOf(files, {}))).toEqual([]);
 		expect(history.undoLabel()).toBeNull();
 	});
 
@@ -156,7 +160,7 @@ describe('edits', () => {
 		const files = fixtureInMemory();
 		const edit = editOf(files, { title: 'Pay with a card' });
 		files.set(PAY_BY_CARD, `${files.get(PAY_BY_CARD)}\nEdited outside.\n`);
-		expect(() => historyOver(files).editCard(edit)).toThrow(
+		expect(() => historyOver(files).change(EDIT_CARD_PATH, edit)).toThrow(
 			expect.objectContaining({ status: CONFLICT })
 		);
 	});
@@ -168,7 +172,9 @@ describe('edits', () => {
 	])('refuses %s and leaves the file as it is', (_name, changes) => {
 		const files = fixtureInMemory();
 		const original = files.get(PAY_BY_CARD);
-		expect(() => historyOver(files).editCard(editOf(files, changes))).toThrow(ChangeRefused);
+		expect(() => historyOver(files).change(EDIT_CARD_PATH, editOf(files, changes))).toThrow(
+			ChangeRefused
+		);
 		expect(files.get(PAY_BY_CARD)).toBe(original);
 	});
 
@@ -176,7 +182,7 @@ describe('edits', () => {
 		const files = fixtureInMemory();
 		const edit = editOf(files, {});
 		edit.sections[2] = { name: 'Notes', text: 'A test card is charged.' };
-		expect(() => historyOver(files).editCard(edit)).toThrow(
+		expect(() => historyOver(files).change(EDIT_CARD_PATH, edit)).toThrow(
 			'An edit keeps the sections the file has'
 		);
 	});
@@ -184,7 +190,7 @@ describe('edits', () => {
 	it('refuses undo when the card changed after the edit', () => {
 		const files = fixtureInMemory();
 		const history = historyOver(files);
-		history.editCard(editOf(files, { title: 'Pay with a card' }));
+		history.change(EDIT_CARD_PATH, editOf(files, { title: 'Pay with a card' }));
 		files.set(PAY_BY_CARD, 'edited');
 		expect(() => history.undo()).toThrow('pay-by-card.md changed after the edit');
 	});
@@ -211,7 +217,7 @@ describe('board edits', () => {
 	it('writes the changed box, and undo puts the board back', () => {
 		const files = filesWithBoard();
 		const history = historyOver(files);
-		history.editBoard(boardEdit(files, 'Cook at home, fast.'));
+		history.change(EDIT_BOARD_PATH, boardEdit(files, 'Cook at home, fast.'));
 		expect(files.get(BOARD_PATH)).toBe(BOARD.replace('Cook at home.', 'Cook at home, fast.'));
 		expect(history.undoLabel()).toBe('Undo edit of the vision board');
 		history.undo();
@@ -222,22 +228,24 @@ describe('board edits', () => {
 		const files = filesWithBoard();
 		const edit = boardEdit(files, 'Cook at home, fast.');
 		files.set(BOARD_PATH, `${BOARD}\nMore needs.\n`);
-		expect(() => historyOver(files).editBoard(edit)).toThrow(
+		expect(() => historyOver(files).change(EDIT_BOARD_PATH, edit)).toThrow(
 			expect.objectContaining({ status: CONFLICT })
 		);
 	});
 
 	it('refuses a box with a line that would start a new section', () => {
 		const files = filesWithBoard();
-		expect(() => historyOver(files).editBoard(boardEdit(files, 'Cook.\n## Extra'))).toThrow(
-			'Vision has a line that starts with "## ", which would start a new section.'
-		);
+		expect(() =>
+			historyOver(files).change(EDIT_BOARD_PATH, boardEdit(files, 'Cook.\n## Extra'))
+		).toThrow('Vision has a line that starts with "## ", which would start a new section.');
 		expect(files.get(BOARD_PATH)).toBe(BOARD);
 	});
 
 	it('refuses when there is no board', () => {
 		const files = fixtureInMemory();
 		const edit = { ...boardEdit(files, 'Cook.'), before: '' };
-		expect(() => historyOver(files).editBoard(edit)).toThrow('There is no vision board');
+		expect(() => historyOver(files).change(EDIT_BOARD_PATH, edit)).toThrow(
+			'There is no vision board'
+		);
 	});
 });

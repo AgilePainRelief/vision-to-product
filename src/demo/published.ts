@@ -54,10 +54,7 @@ function stopDragging(): void {
 
 function serveReadOnly(): void {
 	serveFromMemory(site, {
-		move: readOnly,
-		moveEngineering: readOnly,
-		editCard: readOnly,
-		editBoard: readOnly,
+		change: readOnly,
 		undo: readOnly,
 		undoLabel: () => null,
 		createBoard: readOnly

@@ -1,32 +1,12 @@
-// Browser half of the story map server: drag to move an item, open and edit a card, undo a change, redraw on change.
+// Browser half of the story map: where a dragged item lands, and what it becomes.
 
-import { mount } from 'svelte';
 import { NO_SLICE } from '../../backlog/cardFormat.ts';
 import { isExtraType, layerOf } from '../../backlog/itemTypes.ts';
-import { undoOnRequest } from '../../page/client/changes.ts';
-import { pageRedrawer } from '../../page/client/redraw.ts';
 import { MAP_PATH } from '../../page/tools.ts';
-import { EVENTS_PATH, MOVE_PATH } from '../routes.ts';
-import CardDialog from './CardDialog.svelte';
-import { showCutGoalsOnHover } from './cutGoals.ts';
-import { type DropTarget, dragToMove, elements, firstPast } from './dragToMove.ts';
-
-interface Move {
-	card: string;
-	type: string;
-	parent: string | null;
-	slice: string | null;
-	before: string | null;
-}
-
-const isDragging = dragToMove({ movePath: MOVE_PATH, targetAt, redraw });
-const redrawMapParts = pageRedrawer(MAP_PATH, ['.vision-statement', '.legend', '.map'], isDragging);
-const cardDialog = mount(CardDialog, { target: document.body, props: { onsaved: redraw } });
-
-// Every drag ends with a redraw, so a change that arrives during one is not lost.
-new EventSource(EVENTS_PATH).addEventListener('message', () => {
-	if (!isDragging()) void redraw();
-});
+import type { Move } from '../planMove.ts';
+import { MOVE_PATH } from '../routes.ts';
+import { type DropTarget, elements, firstPast } from './dragToMove.ts';
+import { startMapPage } from './mapPage.ts';
 
 function becomes(type: string, result: string): string {
 	return isExtraType(type) ? `Becomes ${result}, no longer a ${type}` : `Becomes ${result}`;
@@ -105,11 +85,9 @@ function targetAt(element: Element, event: DragEvent, item: HTMLElement): DropTa
 	};
 }
 
-async function redraw(): Promise<void> {
-	if (!(await redrawMapParts())) return;
-	showCutGoalsOnHover();
-	await cardDialog.refresh();
-}
-
-undoOnRequest(redraw);
-void document.fonts.ready.then(showCutGoalsOnHover);
+startMapPage({
+	path: MAP_PATH,
+	parts: ['.vision-statement', '.legend', '.map'],
+	movePath: MOVE_PATH,
+	targetAt
+});

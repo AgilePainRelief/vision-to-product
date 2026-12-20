@@ -1,0 +1,58 @@
+// The tool pages of the demo and the web app. The query in the address picks the page.
+
+import { ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import {
+	type PageHost,
+	type Site,
+	serveFromMemory,
+	showEngineeringMap,
+	showStoryMap,
+	showVisionPage
+} from './browserPages.ts';
+
+export const VISION_QUERY = 'vision';
+
+interface QueryPage {
+	path: string;
+	query: string;
+	show(site: Site): void;
+	startScript(): Promise<unknown>;
+}
+
+const STORY_MAP: QueryPage = {
+	path: MAP_PATH,
+	query: '',
+	show: showStoryMap,
+	startScript: () => import('../map/client/mapClient.ts')
+};
+
+const QUERY_PAGES: QueryPage[] = [
+	STORY_MAP,
+	{
+		path: VISION_PATH,
+		query: VISION_QUERY,
+		show: showVisionPage,
+		startScript: () => import('../vision/client/visionClient.ts')
+	},
+	{
+		path: ENGINEERING_PATH,
+		query: 'engineering',
+		show: showEngineeringMap,
+		startScript: () => import('../engineering/client/engineeringClient.ts')
+	}
+];
+
+export const QUERY_HREFS: Record<string, string> = Object.fromEntries(
+	QUERY_PAGES.map(({ path, query }) => [path, `?${query}`])
+);
+
+type Redraw = () => void;
+
+export function showPageInQuery(site: Site, host: PageHost): Redraw {
+	const asked = new URLSearchParams(location.search);
+	const page = QUERY_PAGES.find(({ query }) => query && asked.has(query)) ?? STORY_MAP;
+	page.show(site);
+	const redraw = serveFromMemory(site, host);
+	void page.startScript();
+	return redraw;
+}

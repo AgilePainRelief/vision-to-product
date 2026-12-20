@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { type Plugin, defineConfig } from 'vite';
 import { markdownPageHtml } from './src/site/markdownPage.ts';
+import { SHARED_STYLE_VALUES, rootRule } from './src/page/styleValues.ts';
 import { VERSION } from './src/version.ts';
 
 const root = resolve(import.meta.dirname, 'demo');
@@ -36,6 +37,16 @@ function markdownPages(): Plugin {
 	};
 }
 
+function sharedStyleValues(): Plugin {
+	return {
+		name: 'shared-style-values',
+		transformIndexHtml: (html, { filename }) =>
+			resolve(filename) === homePage
+				? [{ tag: 'style', children: rootRule(SHARED_STYLE_VALUES), injectTo: 'head-prepend' }]
+				: html
+	};
+}
+
 function versionLabel(): Plugin {
 	return {
 		name: 'version-label',
@@ -47,7 +58,7 @@ function versionLabel(): Plugin {
 export default defineConfig({
 	root,
 	base: './',
-	plugins: [svelte(), markdownPages(), versionLabel()],
+	plugins: [svelte(), markdownPages(), sharedStyleValues(), versionLabel()],
 	build: {
 		outDir: resolve(import.meta.dirname, 'site'),
 		emptyOutDir: true,

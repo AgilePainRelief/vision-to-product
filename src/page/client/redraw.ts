@@ -1,5 +1,7 @@
 // Swaps parts of the page for the same parts of a fresh copy, so focus and scrolling stay.
 
+import { EVENTS_PATH } from '../../map/routes.ts';
+
 export function pageRedrawer(
 	path: string,
 	parts: string[],
@@ -27,4 +29,13 @@ export function pageRedrawer(
 		}
 		return true;
 	};
+}
+
+export function redrawOnChange(
+	redraw: () => Promise<void>,
+	isBusy: () => boolean = () => false
+): void {
+	new EventSource(EVENTS_PATH).addEventListener('message', () => {
+		if (!isBusy()) void redraw();
+	});
 }

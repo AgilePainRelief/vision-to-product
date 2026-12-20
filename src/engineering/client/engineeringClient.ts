@@ -1,31 +1,16 @@
-// Browser half of the engineering map: drag to move an item, open and edit a card, undo a change, redraw on change.
+// Browser half of the engineering map: where a dragged component or improvement lands.
 
-import { mount } from 'svelte';
-import CardDialog from '../../map/client/CardDialog.svelte';
-import { showCutGoalsOnHover } from '../../map/client/cutGoals.ts';
-import { type DropTarget, dragToMove, elements, firstPast } from '../../map/client/dragToMove.ts';
-import { ENGINEERING_MOVE_PATH, EVENTS_PATH } from '../../map/routes.ts';
-import { undoOnRequest } from '../../page/client/changes.ts';
-import { pageRedrawer } from '../../page/client/redraw.ts';
+import { type DropTarget, elements, firstPast } from '../../map/client/dragToMove.ts';
+import { startMapPage } from '../../map/client/mapPage.ts';
+import { ENGINEERING_MOVE_PATH } from '../../map/routes.ts';
+import type { EngineeringMove } from '../planEngineeringMove.ts';
 import { ENGINEERING_PATH } from '../../page/tools.ts';
 
-interface Move {
-	card: string;
-	parent: string | null;
-	horizon: string | null;
-	before: string | null;
-}
-
-const isDragging = dragToMove({ movePath: ENGINEERING_MOVE_PATH, targetAt, redraw });
-const redrawMapParts = pageRedrawer(ENGINEERING_PATH, ['.legend', '.map'], isDragging);
-const cardDialog = mount(CardDialog, { target: document.body, props: { onsaved: redraw } });
-
-// Every drag ends with a redraw, so a change that arrives during one is not lost.
-new EventSource(EVENTS_PATH).addEventListener('message', () => {
-	if (!isDragging()) void redraw();
-});
-
-function targetAt(element: Element, event: DragEvent, note: HTMLElement): DropTarget<Move> | null {
+function targetAt(
+	element: Element,
+	event: DragEvent,
+	note: HTMLElement
+): DropTarget<EngineeringMove> | null {
 	const id = note.dataset.card ?? '';
 	const isComponent = note.dataset.type === 'component';
 
@@ -63,11 +48,9 @@ function targetAt(element: Element, event: DragEvent, note: HTMLElement): DropTa
 	};
 }
 
-async function redraw(): Promise<void> {
-	if (!(await redrawMapParts())) return;
-	showCutGoalsOnHover();
-	await cardDialog.refresh();
-}
-
-undoOnRequest(redraw);
-void document.fonts.ready.then(showCutGoalsOnHover);
+startMapPage({
+	path: ENGINEERING_PATH,
+	parts: ['.legend', '.map'],
+	movePath: ENGINEERING_MOVE_PATH,
+	targetAt
+});

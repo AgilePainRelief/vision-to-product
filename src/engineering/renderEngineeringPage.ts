@@ -4,6 +4,7 @@ import { NO_HORIZON } from '../backlog/cardFormat.ts';
 import { countOf } from '../backlog/itemTypes.ts';
 import { ENGINEERING_FOLDER_FORMAT, HURRICANE_MAP } from '../links.ts';
 import {
+	DROP_HINT,
 	MAP_STYLE,
 	backgroundStyle,
 	cardColour,
@@ -14,7 +15,7 @@ import {
 	swatch,
 	typeLabel
 } from '../map/render.ts';
-import { aboutFooter, escapeHtml, learnMore, pageNav, undoButton } from '../page/layout.ts';
+import { escapeHtml, learnMore, toolPageHtml, undoButton } from '../page/layout.ts';
 import { ENGINEERING_PATH } from '../page/tools.ts';
 import type { EngineeringItem } from './engineeringCards.ts';
 import type { EngineeringMap } from './engineeringMap.ts';
@@ -97,22 +98,18 @@ export function renderEngineeringPage(
 	version: string,
 	{ undoLabel = null }: { undoLabel?: string | null } = {}
 ): string {
-	return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Engineering map</title>
-<style>
-${MAP_STYLE}</style>
-</head>
-<body>
-${pageNav(ENGINEERING_PATH, 'Engineering map', version)}
-<h1>Engineering map</h1>
+	const content = `<h1>Engineering map</h1>
 ${map ? mapContent(map, undoLabel) : BLANK_MAP}
-${aboutFooter(`The engineering map follows the <a href="${HURRICANE_MAP}">Product Hurricane Map</a> by Steve Freeman. ${learnMore('technical debt', 'technical-debt')}`)}
-<p class="drop-hint" hidden></p>
-<script type="module" src="${ENGINEERING_SCRIPT_PATH}"></script>
-</body>
-</html>
-`;
+${DROP_HINT}`;
+	return toolPageHtml(
+		{
+			path: ENGINEERING_PATH,
+			title: 'Engineering map',
+			style: MAP_STYLE,
+			content,
+			credit: `The engineering map follows the <a href="${HURRICANE_MAP}">Product Hurricane Map</a> by Steve Freeman. ${learnMore('technical debt', 'technical-debt')}`,
+			scriptPath: ENGINEERING_SCRIPT_PATH
+		},
+		version
+	);
 }

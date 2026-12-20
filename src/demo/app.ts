@@ -11,7 +11,6 @@ import { PRODUCT_DIR } from '../backlog/folderNames.ts';
 import { version } from '../../package.json';
 import { BRAVE_FOLDER_ACCESS_FLAG, LOCAL_MAP_URL, helpLinkFor } from '../links.ts';
 import { GET_HELP_LABEL } from '../page/layout.ts';
-import { ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import { checkVision } from '../vision/board.ts';
 import { isPhotoName } from '../vision/box.ts';
 import { SETTINGS_FILE } from '../settings/settings.ts';
@@ -21,14 +20,9 @@ import {
 	type Site,
 	VISION_DIR,
 	editableHost,
-	serveFromMemory,
-	showEngineeringMap,
-	showSource,
-	showStoryMap,
-	showVisionPage,
-	ENGINEERING_QUERY,
-	VISION_QUERY
+	showSource
 } from './browserPages.ts';
+import { QUERY_HREFS, VISION_QUERY, showPageInQuery } from './queryPages.ts';
 import { loadSavedFolder, saveFolder } from './savedFolder.ts';
 
 const CHANGE_CHECK_MS = 3000;
@@ -199,23 +193,19 @@ async function openFolder(selected: FileSystemDirectoryHandle): Promise<void> {
 	const store = folderFileStore(folder, files, name);
 	const site: Site = {
 		files: store,
-		pageHrefs: {
-			[MAP_PATH]: '?',
-			[VISION_PATH]: `?${VISION_QUERY}`,
-			[ENGINEERING_PATH]: `?${ENGINEERING_QUERY}`
-		},
+		pageHrefs: QUERY_HREFS,
 		photoUrls: await photoUrls(folder, store)
 	};
 	let showChange: () => void | Promise<void> = () => location.reload();
 	try {
-		const query = new URLSearchParams(location.search);
-		if (query.has(VISION_QUERY)) {
-			showChange = showAppVisionPage(site, folder, store);
-		} else if (query.has(ENGINEERING_QUERY)) {
-			showChange = showAppEngineeringMap(site, store);
-		} else {
-			showChange = showAppStoryMap(site, store);
-		}
+		const redraw = showPageInQuery(
+			site,
+			editableHost(store, () => store.saved())
+		);
+		showChange = async () => {
+			site.photoUrls = await photoUrls(folder, store, site.photoUrls);
+			redraw();
+		};
 	} catch (error) {
 		showOpenButtons(selected, `The story map cannot be drawn: ${errorText(error)}`);
 	}
@@ -273,43 +263,6 @@ function watchForProduct(selected: FileSystemDirectoryHandle): void {
 		setTimeout(() => void check(), CHANGE_CHECK_MS);
 	};
 	setTimeout(() => void check(), CHANGE_CHECK_MS);
-}
-
-function showAppStoryMap(site: Site, store: FolderFileStore): () => void {
-	showStoryMap(site);
-	const redrawMap = serveFromMemory(
-		site,
-		editableHost(store, () => store.saved())
-	);
-	void import('../map/client/mapClient.ts');
-	return redrawMap;
-}
-
-function showAppEngineeringMap(site: Site, store: FolderFileStore): () => void {
-	showEngineeringMap(site);
-	const redrawMap = serveFromMemory(
-		site,
-		editableHost(store, () => store.saved())
-	);
-	void import('../engineering/client/engineeringClient.ts');
-	return redrawMap;
-}
-
-function showAppVisionPage(
-	site: Site,
-	folder: FileSystemDirectoryHandle,
-	store: FolderFileStore
-): () => Promise<void> {
-	showVisionPage(site);
-	const redrawVision = serveFromMemory(
-		site,
-		editableHost(store, () => store.saved())
-	);
-	void import('../vision/client/visionClient.ts');
-	return async () => {
-		site.photoUrls = await photoUrls(folder, store, site.photoUrls);
-		redrawVision();
-	};
 }
 
 const NOTICE_STYLE = `

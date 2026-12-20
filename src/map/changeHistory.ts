@@ -5,19 +5,52 @@ import { type Edited, applyBoardEdit, applyCardEdit } from './applyEdit.ts';
 import { applyMove } from './applyMove.ts';
 import { applyEngineeringMove } from '../engineering/applyEngineeringMove.ts';
 import { ChangeRefused } from './changeRefused.ts';
+import { NOT_FOUND } from './httpStatus.ts';
+import { EDIT_BOARD_PATH, EDIT_CARD_PATH, ENGINEERING_MOVE_PATH, MOVE_PATH } from './routes.ts';
 import { visionDirOf } from '../vision/board.ts';
 
+type Kind = 'move' | 'edit';
+
+interface ChangeRoute {
+	kind: Kind;
+	apply(backlogDir: string, files: FileStore, body: unknown): Edited;
+}
+
+// The map server and the browser hosts answer each of these routes with its change.
+const CHANGE_ROUTES: Record<string, ChangeRoute> = {
+	[MOVE_PATH]: { kind: 'move', apply: applyMove },
+	[ENGINEERING_MOVE_PATH]: { kind: 'move', apply: applyEngineeringMove },
+	[EDIT_CARD_PATH]: { kind: 'edit', apply: applyCardEdit },
+	[EDIT_BOARD_PATH]: {
+		kind: 'edit',
+		apply: (backlogDir, files, body) => applyBoardEdit(visionDirOf(backlogDir), files, body)
+	}
+};
+
+const DONE_LABELS: Record<Kind, string> = { move: 'Moved', edit: 'Edited' };
+
+export function isChangeRoute(path: string): boolean {
+	return Object.hasOwn(CHANGE_ROUTES, path);
+}
+
+function changeAt(route: string): ChangeRoute {
+	const change = CHANGE_ROUTES[route];
+	if (!change) throw new ChangeRefused(`No change at ${route}`, NOT_FOUND);
+	return change;
+}
+
+export function doneLabel(route: string): string {
+	return DONE_LABELS[changeAt(route).kind];
+}
+
 export interface ChangeHistory {
-	move(body: unknown): string[];
-	moveEngineering(body: unknown): string[];
-	editCard(body: unknown): string[];
-	editBoard(body: unknown): string[];
+	change(route: string, body: unknown): string[];
 	undo(): string[];
 	undoLabel(): string | null;
 }
 
 interface Change {
-	kind: 'move' | 'edit';
+	kind: Kind;
 	title: string;
 	files: FileChange[];
 }
@@ -41,15 +74,13 @@ function undoFiles(files: FileStore, { kind, files: changed }: Change): void {
 
 export function changeHistory(backlogDir: string, files: FileStore): ChangeHistory {
 	const changes: Change[] = [];
-	const record = (kind: Change['kind'], { title, changes: changed }: Edited) => {
-		if (changed.length > 0) changes.push({ kind, title, files: changed });
-		return fileNames(changed);
-	};
 	return {
-		move: (body) => record('move', applyMove(backlogDir, files, body)),
-		moveEngineering: (body) => record('move', applyEngineeringMove(backlogDir, files, body)),
-		editCard: (body) => record('edit', applyCardEdit(backlogDir, files, body)),
-		editBoard: (body) => record('edit', applyBoardEdit(visionDirOf(backlogDir), files, body)),
+		change(route, body) {
+			const { kind, apply } = changeAt(route);
+			const { title, changes: changed } = apply(backlogDir, files, body);
+			if (changed.length > 0) changes.push({ kind, title, files: changed });
+			return fileNames(changed);
+		},
 		undo() {
 			const change = changes.at(-1);
 			if (!change) throw new ChangeRefused('There is nothing to undo');

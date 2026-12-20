@@ -15,18 +15,9 @@ import { basename, dirname, join } from 'node:path';
 import { idOf } from '../backlog/cards.ts';
 import { diskFileStore } from '../backlog/diskFileStore.ts';
 import { LOCAL_MAP_HOST, LOCAL_MAP_PORT } from '../links.ts';
-import { changeHistory } from './changeHistory.ts';
+import { changeHistory, doneLabel, isChangeRoute } from './changeHistory.ts';
 import { ChangeRefused, statusOf } from './changeRefused.ts';
-import {
-	BOARD_PATH,
-	CARD_PATH,
-	EDIT_BOARD_PATH,
-	EDIT_CARD_PATH,
-	EVENTS_PATH,
-	ENGINEERING_MOVE_PATH,
-	MOVE_PATH,
-	UNDO_PATH
-} from './routes.ts';
+import { BOARD_PATH, CARD_PATH, EVENTS_PATH, UNDO_PATH } from './routes.ts';
 import {
 	BOARD_FILE,
 	createBoard,
@@ -241,20 +232,9 @@ export function startMapServer(options: MapServerOptions): Server {
 	const server = createServer((request, response) => {
 		const { pathname } = new URL(request.url ?? '/', `http://${host}`);
 		try {
-			if (request.method === 'POST' && pathname === MOVE_PATH) {
-				void handleChange(request, response, (body) => history.move(body), 'Moved');
-				return;
-			}
-			if (request.method === 'POST' && pathname === ENGINEERING_MOVE_PATH) {
-				void handleChange(request, response, (body) => history.moveEngineering(body), 'Moved');
-				return;
-			}
-			if (request.method === 'POST' && pathname === EDIT_CARD_PATH) {
-				void handleChange(request, response, (body) => history.editCard(body), 'Edited');
-				return;
-			}
-			if (request.method === 'POST' && pathname === EDIT_BOARD_PATH) {
-				void handleChange(request, response, (body) => history.editBoard(body), 'Edited');
+			if (request.method === 'POST' && isChangeRoute(pathname)) {
+				const change = (body: unknown) => history.change(pathname, body);
+				void handleChange(request, response, change, doneLabel(pathname));
 				return;
 			}
 			if (request.method === 'POST' && pathname === UNDO_PATH) {

@@ -1,11 +1,5 @@
 :root {
-	--ink: hsl(210 68% 15%);
-	--ink-muted: hsl(210 14% 40%);
-	--hairline: #d4d4d4;
-	--panel: hsl(210 20% 97%);
-	--activity: #a9ed92;
 	--link: #0a58ca;
-	--radius: 0.75rem;
 	--page: 72rem;
 	--serif: 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif;
 }
@@ -44,14 +38,14 @@ pre {
 code {
 	padding: 0.1em 0.3em;
 	border-radius: 4px;
-	background: var(--panel);
+	background: var(--code-background);
 }
 pre {
 	overflow-x: auto;
 	padding: 1rem 1.25rem;
 	border: 1px solid var(--hairline);
 	border-radius: var(--radius);
-	background: var(--panel);
+	background: var(--code-background);
 	line-height: 1.5;
 }
 pre code {

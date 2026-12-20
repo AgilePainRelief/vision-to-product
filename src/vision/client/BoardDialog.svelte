@@ -1,15 +1,14 @@
 <script lang="ts">
 	import { BOARD_PATH, EDIT_BOARD_PATH } from '../../map/routes.ts';
-	import { clickedOutside } from '../../page/client/dialogs.ts';
 	import EditPanel from '../../page/client/EditPanel.svelte';
-	import Icon from '../../page/client/Icon.svelte';
+	import ModalDialog from '../../page/client/ModalDialog.svelte';
 	import { EditSession } from '../../page/client/editSession.svelte.ts';
 	import { type TextEdit, sectionProblems } from '../../page/textEdit.ts';
 	import type { BoardForEditing } from '../board.ts';
 
 	let { onsaved }: { onsaved: () => Promise<void> } = $props();
 
-	let dialog: HTMLDialogElement | undefined = $state();
+	let frame: ReturnType<typeof ModalDialog> | undefined = $state();
 	let prompts: Record<string, string> = $state({});
 
 	async function freshEdit(): Promise<TextEdit | null> {
@@ -25,7 +24,7 @@
 		savePath: EDIT_BOARD_PATH,
 		freshEdit,
 		onsaved: async () => {
-			dialog?.close();
+			frame?.close();
 			await onsaved();
 		}
 	});
@@ -34,40 +33,26 @@
 		const edit = await freshEdit();
 		if (!edit) return alert('There is no vision board.');
 		session.start(edit);
-		dialog?.showModal();
+		frame?.show();
 	}
 
 	export async function refresh(): Promise<void> {
-		if (dialog?.open) await session.checkFile();
-	}
-
-	function close(): void {
-		if (session.confirmDiscard()) dialog?.close();
+		if (frame?.isOpen()) await session.checkFile();
 	}
 </script>
 
-<dialog
-	class="modal board-dialog"
-	aria-label="Vision board"
-	bind:this={dialog}
-	oncancel={(event) => {
-		if (!session.confirmDiscard()) event.preventDefault();
-	}}
+<ModalDialog
+	bind:this={frame}
+	kind="board-dialog"
+	label="Vision board"
+	confirmDiscard={() => session.confirmDiscard()}
 	onclose={() => session.stop()}
-	onclick={(event) => {
-		if (dialog && clickedOutside(dialog, event)) close();
-	}}
 >
-	<div class="dialog-buttons">
-		<button type="button" class="close" aria-label="Close" onclick={close}>
-			<Icon name="close" size={20} />
-		</button>
-	</div>
 	<EditPanel
 		{session}
 		problemsOf={({ sections }) => sectionProblems(sections)}
 		titleLabel="Product name"
 		placeholders={prompts}
-		oncancel={close}
+		oncancel={() => frame?.requestClose()}
 	/>
-</dialog>
+</ModalDialog>

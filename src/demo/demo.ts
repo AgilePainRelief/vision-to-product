@@ -1,19 +1,7 @@
 // The editable demo: the example files live in this tab's sessionStorage.
 
-import { ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
-import {
-	type Site,
-	filesFrom,
-	editableHost,
-	serveFromMemory,
-	showEngineeringMap,
-	showSource,
-	showStoryMap,
-	showVisionPage,
-	siteFiles,
-	ENGINEERING_QUERY,
-	VISION_QUERY
-} from './browserPages.ts';
+import { type Site, filesFrom, editableHost, showSource, siteFiles } from './browserPages.ts';
+import { QUERY_HREFS, showPageInQuery } from './queryPages.ts';
 
 const SAVED_KEY = 'vision-to-product-demo-backlog';
 
@@ -31,11 +19,7 @@ function loadFiles(): Map<string, string> {
 const fileMap = loadFiles();
 const site: Site = {
 	files: siteFiles(fileMap, {}),
-	pageHrefs: {
-		[MAP_PATH]: '?',
-		[VISION_PATH]: `?${VISION_QUERY}`,
-		[ENGINEERING_PATH]: `?${ENGINEERING_QUERY}`
-	},
+	pageHrefs: QUERY_HREFS,
 	photoUrls: {}
 };
 
@@ -58,28 +42,5 @@ function showDemoSource(): void {
 	});
 }
 
-function showDemoStoryMap(): void {
-	showStoryMap(site);
-	showDemoSource();
-	serveFromMemory(site, editableHost(site.files, save));
-	void import('../map/client/mapClient.ts');
-}
-
-function showDemoVisionPage(): void {
-	showVisionPage(site);
-	showDemoSource();
-	serveFromMemory(site, editableHost(site.files, save));
-	void import('../vision/client/visionClient.ts');
-}
-
-function showDemoEngineeringMap(): void {
-	showEngineeringMap(site);
-	showDemoSource();
-	serveFromMemory(site, editableHost(site.files, save));
-	void import('../engineering/client/engineeringClient.ts');
-}
-
-const query = new URLSearchParams(location.search);
-if (query.has(VISION_QUERY)) showDemoVisionPage();
-else if (query.has(ENGINEERING_QUERY)) showDemoEngineeringMap();
-else showDemoStoryMap();
+showPageInQuery(site, editableHost(site.files, save));
+showDemoSource();

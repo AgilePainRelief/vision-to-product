@@ -2,31 +2,31 @@
 
 import { AGILE_PAIN_RELIEF, VISION_TO_PRODUCT, helpLinkFor } from '../links.ts';
 import { iconSvg } from './icons.ts';
+import { SHARED_STYLE_VALUES, type StyleValues, rootRule } from './styleValues.ts';
 import { TOOLS, type Tool } from './tools.ts';
 
 export const SIDEBAR_SCRIPT_PATH = '/sidebar.js';
 export const GET_HELP_LABEL = 'Get help: open a GitHub issue';
 
-export const BASE_STYLE = `	:root {
-		--activity: #a9ed92;
-		--ink: hsl(210 68% 15%);
-		--ink-muted: hsl(210 14% 45%);
-		--hairline: #d4d4d4;
-		--accent: hsl(5 86% 45%);
-		--radius: 0.5rem;
-		--column: 180px;
-		--gutter: 12px;
-		--sidebar: 13.5rem;
-	}
+const TOOL_PAGE_VALUES: StyleValues = {
+	...SHARED_STYLE_VALUES,
+	'--accent': 'hsl(5 86% 45%)',
+	'--panel-hover': 'hsl(210 20% 92%)',
+	'--column': '180px',
+	'--gutter': '12px',
+	'--sidebar': '13.5rem'
+};
+
+export const BASE_STYLE = `	${rootRule(TOOL_PAGE_VALUES)}
 	html.sidebar-closed { --sidebar: 3rem; }
 	body { margin: 0; padding: 24px 32px 24px calc(var(--sidebar) + 32px); font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; background: #fff; color: var(--ink); }
 	h1 { font: 600 28px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; margin: 0 0 4px; }
 	ul, ol { padding-left: 1.5em; }
-	.sidebar { position: fixed; inset: 0 auto 0 0; z-index: 3; display: flex; flex-direction: column; width: var(--sidebar); box-sizing: border-box; padding: 12px 8px; background: hsl(210 20% 97%); border-right: 1px solid var(--hairline); }
+	.sidebar { position: fixed; inset: 0 auto 0 0; z-index: 3; display: flex; flex-direction: column; width: var(--sidebar); box-sizing: border-box; padding: 12px 8px; background: var(--panel); border-right: 1px solid var(--hairline); }
 	.sidebar ul { margin: 0; padding: 0; list-style: none; }
 	.sidebar li { position: relative; }
 	.sidebar a, .sidebar-toggle { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 6px 8px; border: 0; border-radius: 6px; background: none; color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
-	.sidebar a:hover, .sidebar-toggle:hover { background: hsl(210 20% 92%); }
+	.sidebar a:hover, .sidebar-toggle:hover { background: var(--panel-hover); }
 	.sidebar a[aria-current] { background: hsl(210 30% 88%); font-weight: 600; }
 	.sidebar-toggle { color: var(--ink-muted); }
 	.sidebar .group { margin: 16px 8px 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
@@ -41,7 +41,7 @@ export const BASE_STYLE = `	:root {
 	.source-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
 	.source-note { color: var(--ink-muted); font-size: 12px; }
 	.sidebar .source-action { display: inline-block; width: auto; margin-top: 2px; padding: 3px 8px; border: 1px solid var(--hairline); border-radius: 6px; background: #fff; color: var(--ink); font: inherit; font-size: 12px; text-decoration: none; cursor: pointer; }
-	.sidebar .source-action:hover { background: hsl(210 20% 92%); }
+	.sidebar .source-action:hover { background: var(--panel-hover); }
 	.sidebar-footer { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--hairline); color: var(--ink-muted); font-size: 12px; }
 	.sidebar-footer a { color: var(--ink-muted); }
 	.sidebar-footer :is(.version, .check) { display: block; padding: 2px 8px; }
@@ -114,7 +114,7 @@ function breadcrumb(currentPath: string, pageTitle: string): string {
 	return `<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li>${group}</li><li aria-current="page">${escapeHtml(pageTitle)}</li></ol></nav>`;
 }
 
-export function pageNav(currentPath: string, pageTitle: string, version: string): string {
+function pageNav(currentPath: string, pageTitle: string, version: string): string {
 	const startSidebar = `<script type="module">import { startSidebar } from '${SIDEBAR_SCRIPT_PATH}'; startSidebar();</script>`;
 	return `${sidebar(currentPath, version)}${startSidebar}<header class="topbar">${breadcrumb(currentPath, pageTitle)}</header>`;
 }
@@ -123,6 +123,37 @@ export function learnMore(topic: string, glossaryId: string): string {
 	return `Learn more about ${topic} at <a href="${AGILE_PAIN_RELIEF}/glossary/${glossaryId}/">Agile Pain Relief</a>.`;
 }
 
-export function aboutFooter(text: string): string {
+function aboutFooter(text: string): string {
 	return `<footer class="about"><p>${text}</p></footer>`;
+}
+
+export interface ToolPage {
+	path: string;
+	title: string;
+	style: string;
+	content: string;
+	credit: string;
+	scriptPath: string;
+}
+
+export function toolPageHtml(
+	{ path, title, style, content, credit, scriptPath }: ToolPage,
+	version: string
+): string {
+	return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${escapeHtml(title)}</title>
+<style>
+${BASE_STYLE}${style}</style>
+</head>
+<body>
+${pageNav(path, title, version)}
+${content}
+${aboutFooter(credit)}
+<script type="module" src="${scriptPath}"></script>
+</body>
+</html>
+`;
 }

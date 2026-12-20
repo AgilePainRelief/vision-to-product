@@ -8,14 +8,7 @@ import type { Settings } from '../settings/settings.ts';
 import { GET_STARTED, PATTON_STORY_MAP } from '../links.ts';
 import { layerRefusal, parentWhenDroppedInOwnColumn } from './planMove.ts';
 import { type Column, type StoryMap, columnsOf, parentOfColumn } from './storyMap.ts';
-import {
-	BASE_STYLE,
-	aboutFooter,
-	escapeHtml,
-	learnMore,
-	pageNav,
-	undoButton
-} from '../page/layout.ts';
+import { escapeHtml, learnMore, toolPageHtml, undoButton } from '../page/layout.ts';
 import { iconSvg } from '../page/icons.ts';
 import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
 
@@ -191,7 +184,9 @@ function mapContent(storyMap: StoryMap, items: Item[], undoLabel: string | null)
 <div class="map" style="--columns: ${columns.length}">${backbone(storyMap, items)}${sliceRows}</div>`;
 }
 
-export const MAP_STYLE = `${BASE_STYLE}
+export const DROP_HINT = '<p class="drop-hint" hidden></p>';
+
+export const MAP_STYLE = `
 	.status { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgb(255 255 255 / 0.7); color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--hairline); }
 	.status.colour-0 { background: hsl(36 84% 93%); color: hsl(28 78% 24%); }
 	.status.colour-1 { background: hsl(120 17% 90%); color: hsl(120 17% 15%); }
@@ -229,7 +224,7 @@ export const MAP_STYLE = `${BASE_STYLE}
 	:is(.slice-name, .horizon-name)::first-letter { text-transform: uppercase; }
 	.goal { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; color: var(--ink-muted); }
 	.goal strong { color: var(--ink); }
-	.goal code { padding: 1px 4px; border-radius: 4px; background: hsl(210 20% 96%); font-size: 12px; }
+	.goal code { padding: 1px 4px; border-radius: 4px; background: var(--code-background); font-size: 12px; }
 	.cell { display: flex; flex-direction: column; gap: 10px; align-self: stretch; min-height: 64px; }
 	.story { justify-content: space-between; gap: 8px; }
 	dialog.card header { display: flex; flex-direction: column; gap: 6px; margin-right: 88px; padding: 16px 20px; border-radius: var(--radius); }
@@ -239,7 +234,7 @@ export const MAP_STYLE = `${BASE_STYLE}
 	dialog.card dd { margin: 0; }
 	dialog.card h2 { font: 600 18px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; margin: 24px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--hairline); }
 	dialog.card section { font-size: 14px; line-height: 1.5; }
-	dialog.card pre, dialog.card code { font-size: 12px; background: hsl(210 20% 96%); border-radius: 4px; }
+	dialog.card pre, dialog.card code { font-size: 12px; background: var(--code-background); border-radius: 4px; }
 	dialog.card code { padding: 1px 4px; }
 	dialog.card pre { padding: 8px 12px; overflow-x: auto; }
 	dialog.card pre code { padding: 0; }
@@ -257,23 +252,19 @@ export function renderPage(
 	version: string,
 	{ vision = '', undoLabel = null }: PageState = {}
 ): string {
-	return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Story map</title>
-<style>
-${MAP_STYLE}</style>
-</head>
-<body>
-${pageNav(MAP_PATH, 'Story map', version)}
-<h1>Story map</h1>
+	const content = `<h1>Story map</h1>
 ${visionStatement(vision)}
 ${storyMap ? mapContent(storyMap, items, undoLabel) : BLANK_MAP}
-${aboutFooter(`Story mapping comes from <a href="${PATTON_STORY_MAP}">Jeff Patton</a>. ${learnMore('story mapping', 'story-mapping')}`)}
-<p class="drop-hint" hidden></p>
-<script type="module" src="${CLIENT_SCRIPT_PATH}"></script>
-</body>
-</html>
-`;
+${DROP_HINT}`;
+	return toolPageHtml(
+		{
+			path: MAP_PATH,
+			title: 'Story map',
+			style: MAP_STYLE,
+			content,
+			credit: `Story mapping comes from <a href="${PATTON_STORY_MAP}">Jeff Patton</a>. ${learnMore('story mapping', 'story-mapping')}`,
+			scriptPath: CLIENT_SCRIPT_PATH
+		},
+		version
+	);
 }
