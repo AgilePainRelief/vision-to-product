@@ -8,3 +8,6 @@ export const BOARD_PATH = '/board';
 export const UNDO_PATH = '/undo';
 export const EVENTS_PATH = '/events';
 export const CARD_PATH = '/card/';
+export const RECENT_PRODUCTS_PATH = '/recent-products';
+export const OPEN_PRODUCT_PATH = '/open-product';
+export const CHOOSE_PRODUCT_PATH = '/choose-product';

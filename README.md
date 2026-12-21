@@ -4,7 +4,7 @@
 
 GenAI builds whatever you ask. That's the problem. Products are turning into a pile of features. Decades of product management have taught us that we don't need all the features. We need to solve customer problems.
 
-Vision to Product draws your vision and strategy as pictures, from plain text files in your project. Mental models for the humans. Context for GenAI.
+Vision to Product puts your vision on a board and your strategy on a map, from plain text files in your project. Mental models for the humans. Context for GenAI.
 
 **[Website](https://visiontoproduct.ca/)** · **[Get started](https://visiontoproduct.ca/get-started/)** · **[Try the demo](https://visiontoproduct.ca/demo/)** · **[Open your product folder](https://visiontoproduct.ca/app/)**
 
@@ -140,6 +140,8 @@ Once the tools are installed in your project, `v2p` is a short name for the same
 
 The map opens at `http://127.0.0.1:5180`. Select **Vision board** or **Product box** in the sidebar to see them. Each page updates when a file changes. Stop it with Ctrl-C.
 
+The map remembers the last 10 products you opened with it, in `~/.config/vision-to-product/recent-products.json`. Select **Open another product** at the top of the sidebar to switch to one of them.
+
 Options:
 
 - `--dir <folder>` reads that product folder: the folder that holds `backlog`, `vision` and `product.yml`.
@@ -175,9 +177,9 @@ npm run verify
 
 In a copy of this repository, `npm run map -- --dir examples` serves the example backlog. To undo your changes, run `git checkout examples`.
 
-`verify` runs the type check, ESLint, Prettier, the tests, the build, the demo build and `vision-to-product check` on this repository's own backlog. Each fails on a warning.
+`verify` runs the type check, ESLint, Prettier, the tests, the build, the web build and `vision-to-product check` on this repository's own backlog. Each fails on a warning.
 
-`npm run demo` serves the online demo locally. `npm run preview` builds the whole site and serves it as GitHub Pages does, at `http://localhost:4173`. A push to `main` publishes the demo, the product vision and the story map to GitHub Pages.
+`npm run web` serves the online site locally. `npm run preview` builds the whole site and serves it as GitHub Pages does, at `http://localhost:4173`. A push to `main` publishes the demo, the product vision and the story map to GitHub Pages.
 
 ## License
 

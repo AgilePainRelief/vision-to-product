@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { VISION_DIR_NAME } from '../src/backlog/folderNames.ts';
 import { renderEngineeringPage } from '../src/engineering/renderEngineeringPage.ts';
 import { renderPage } from '../src/map/render.ts';
+import { MAP_SERVER_OPEN_PRODUCT_CLASS } from '../src/page/layout.ts';
 import { renderVisionPage } from '../src/vision/renderVisionPage.ts';
 
 const storyMapPage = renderPage(null, [], '1.2.3');
@@ -150,5 +151,37 @@ describe.each(pages)('the sidebar on the $name page', ({ html }) => {
 			'Story map',
 			'Engineering map'
 		]);
+	});
+});
+
+const shop = { name: 'shop/product', canOpenAnother: true };
+const pagesWithProduct = [
+	{ name: 'story map', html: renderPage(null, [], '1.2.3', { source: shop }) },
+	{
+		name: 'product vision',
+		html: renderVisionPage(null, [], VISION_DIR_NAME, '1.2.3', { source: shop })
+	},
+	{ name: 'engineering map', html: renderEngineeringPage(null, '1.2.3', { source: shop }) }
+];
+
+describe.each(pagesWithProduct)('the top of the sidebar on the $name page', ({ html }) => {
+	it('names the open product and offers to open another', () => {
+		expect(sidebarOf(html)).toMatch(
+			new RegExp(
+				`^<div class="sidebar-source"><span class="source-badge" aria-hidden="true">S</span><div class="source-text"><strong>shop/product</strong><span class="source-note">Changes are saved to its files\\.</span><button type="button" class="source-action ${MAP_SERVER_OPEN_PRODUCT_CLASS}">Open another product</button></div></div><button type="button" class="sidebar-toggle"`
+			)
+		);
+	});
+});
+
+describe('the top of the sidebar', () => {
+	it('names the product with no button when there is no list of recent products', () => {
+		const html = renderPage(null, [], '1.2.3', { source: { ...shop, canOpenAnother: false } });
+		expect(sidebarOf(html)).toContain('<strong>shop/product</strong>');
+		expect(sidebarOf(html)).not.toContain('Open another product');
+	});
+
+	it('is empty on a page with no product', () => {
+		expect(sidebarOf(storyMapPage)).not.toContain('sidebar-source');
 	});
 });

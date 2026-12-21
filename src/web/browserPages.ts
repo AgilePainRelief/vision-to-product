@@ -9,6 +9,7 @@ import { statusOf } from '../map/changeRefused.ts';
 import { renderPage } from '../map/render.ts';
 import { BOARD_PATH, CARD_PATH, UNDO_PATH } from '../map/routes.ts';
 import { startSidebar } from '../page/client/sidebar.ts';
+import { sourceHtml } from '../page/layout.ts';
 import { ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import { engineeringDirOf, readEveryCard } from '../engineering/engineeringCards.ts';
 import { readEngineeringMap } from '../engineering/engineeringMap.ts';
@@ -52,23 +53,10 @@ export interface Source {
 }
 
 export function showSource({ name, note, action }: Source): void {
-	const badge = document.createElement('span');
-	badge.className = 'source-badge';
-	badge.setAttribute('aria-hidden', 'true');
-	badge.textContent = name.charAt(0).toUpperCase();
-	const title = document.createElement('strong');
-	title.textContent = name;
-	const noteText = document.createElement('span');
-	noteText.className = 'source-note';
-	noteText.textContent = note;
+	const sidebar = document.querySelector('.sidebar');
+	sidebar?.insertAdjacentHTML('afterbegin', sourceHtml(name, note));
 	action.classList.add('source-action');
-	const text = document.createElement('div');
-	text.className = 'source-text';
-	text.append(title, noteText, action);
-	const block = document.createElement('div');
-	block.className = 'sidebar-source';
-	block.append(badge, text);
-	document.querySelector('.sidebar')?.prepend(block);
+	sidebar?.querySelector('.source-text')?.append(action);
 }
 
 export function filesFrom(globbed: Record<string, string>, prefix: string): Map<string, string> {

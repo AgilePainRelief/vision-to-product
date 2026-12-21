@@ -2,7 +2,7 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { setTimeout } from 'node:timers/promises';
 import { chromium } from 'playwright';
-import { LOCAL_MAP_HOST } from '../src/links.ts';
+import { MAP_SERVER_HOST } from '../src/links.ts';
 import { MAP_PATH, VISION_PATH } from '../src/page/tools.ts';
 
 const PRODUCT_PORT = 5199;
@@ -12,7 +12,7 @@ const START_ATTEMPTS = 50;
 const START_WAIT_MS = 100;
 
 function origin(port: number): string {
-	return `http://${LOCAL_MAP_HOST}:${port}`;
+	return `http://${MAP_SERVER_HOST}:${port}`;
 }
 
 function startMap(port: number, ...options: string[]): ChildProcess {

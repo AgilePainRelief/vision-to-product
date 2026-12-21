@@ -1,4 +1,4 @@
-// The colours and sizes that the home page and the tool pages share. The demo build adds them to the home page.
+// The colours and sizes that the site pages and the tool pages share.
 
 import { STOCK_SETTINGS, paletteOf, typeColoursOf } from '../settings/settings.ts';
 
@@ -15,6 +15,21 @@ export const SHARED_STYLE_VALUES: StyleValues = {
 	'--code-background': 'hsl(210 20% 96%)',
 	'--activity': stockActivity,
 	'--radius': '0.5rem'
+};
+
+// Agile Pain Relief brand colours, from agile-pain-relief-astro's src/styles/global.css.
+export const SITE_STYLE_VALUES: StyleValues = {
+	...SHARED_STYLE_VALUES,
+	'--page-background': 'hsl(210 100% 97%)',
+	'--panel': '#fff',
+	'--hairline': 'hsl(210 68% 85%)',
+	'--code-background': '#fff',
+	'--accent': 'hsl(5 86% 45%)',
+	'--accent-hover': 'hsl(5 86% 38%)',
+	'--accent-tint': 'hsl(5 86% 95.5%)',
+	'--accent-tint-hover': 'hsl(5 86% 90%)',
+	'--note-tint': 'hsl(210 68% 93%)',
+	'--note-edge': 'hsl(210 68% 82%)'
 };
 
 export function rootRule(values: StyleValues): string {

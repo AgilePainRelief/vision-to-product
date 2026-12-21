@@ -15,7 +15,13 @@ import {
 	swatch,
 	typeLabel
 } from '../map/render.ts';
-import { escapeHtml, learnMore, toolPageHtml, undoButton } from '../page/layout.ts';
+import {
+	type PageSource,
+	escapeHtml,
+	learnMore,
+	toolPageHtml,
+	undoButton
+} from '../page/layout.ts';
 import { ENGINEERING_PATH } from '../page/tools.ts';
 import type { EngineeringItem } from './engineeringCards.ts';
 import type { EngineeringMap } from './engineeringMap.ts';
@@ -96,7 +102,7 @@ function mapContent(map: EngineeringMap, undoLabel: string | null): string {
 export function renderEngineeringPage(
 	map: EngineeringMap | null,
 	version: string,
-	{ undoLabel = null }: { undoLabel?: string | null } = {}
+	{ undoLabel = null, source }: { undoLabel?: string | null; source?: PageSource | undefined } = {}
 ): string {
 	const content = `<h1>Engineering map</h1>
 ${map ? mapContent(map, undoLabel) : BLANK_MAP}
@@ -108,7 +114,8 @@ ${DROP_HINT}`;
 			style: MAP_STYLE,
 			content,
 			credit: `The engineering map follows the <a href="${HURRICANE_MAP}">Product Hurricane Map</a> by Steve Freeman. ${learnMore('technical debt', 'technical-debt')}`,
-			scriptPath: ENGINEERING_SCRIPT_PATH
+			scriptPath: ENGINEERING_SCRIPT_PATH,
+			source
 		},
 		version
 	);

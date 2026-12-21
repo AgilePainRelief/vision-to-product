@@ -7,7 +7,7 @@
 		"src/page/client",
 		"src/vision/client",
 		"src/engineering/client",
-		"src/demo",
+		"src/web",
 		"src/site"
 	]
 }

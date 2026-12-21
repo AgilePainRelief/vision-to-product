@@ -6,7 +6,7 @@
 		<title>Vision to Product: building the wrong thing is still expensive</title>
 		<meta
 			name="description"
-			content="Building is cheap now. Building the wrong thing is still expensive. Free, open-source tools that draw your vision and strategy as pictures, from plain text files in your project."
+			content="Building is cheap now. Building the wrong thing is still expensive. Free, open-source tools that put your vision on a board and your strategy on a map, from plain text files in your project."
 		/>
 		<link rel="stylesheet" href="./home.css" />
 	</head>
@@ -14,10 +14,10 @@
 		<header class="topbar">
 			<a class="brand" href="./">Vision to Product</a>
 			<nav aria-label="Main">
-				<a href="get-started/">Get started</a>
 				<a href="demo/">Demo</a>
 				<a href="app/">Open your product folder</a>
-				<a href="https://github.com/AgilePainRelief/vision-to-product">GitHub</a>
+				<a href="https://github.com/AgilePainRelief/vision-to-product">Star on GitHub</a>
+				<a class="button primary" href="get-started/">Get started</a>
 			</nav>
 		</header>
 
@@ -26,18 +26,26 @@
 				<h1>Building is cheap now. Building the wrong thing is still expensive.</h1>
 				<p class="lede">
 					GenAI builds whatever you ask. That's the problem. Products are turning into a pile of
-					features. Decades of product management have taught us that we don't need all the
-					features. We need to solve customer problems.
+					features.
+				</p>
+				<p class="lede">
+					Vision to Product puts your vision on a board and your strategy on a map, from plain text
+					files in your project. Mental models for the humans. Context for GenAI.
+				</p>
+				<p class="actions">
+					<a class="button primary" href="get-started/">Get started</a>
+					<a class="button" href="demo/">Try the demo</a>
 				</p>
 				<p class="fine">
 					<!-- version -->
-					· Free, open-source software under Apache-2.0 · No account
+					· Free, open-source software under Apache-2.0 · No account · By
+					<a href="#why">Mark Levison</a>
 				</p>
 			</section>
 
 			<section class="paths" aria-label="Choose your path">
 				<div class="path builder">
-					<p class="who">I build with GenAI, alone or in a small team</p>
+					<p class="who">You build with GenAI, alone or in a small team</p>
 					<h2>Lost in your own backlog?</h2>
 					<p>
 						I was. My vision lived only in my head, and my backlog was a text file with over 100
@@ -55,14 +63,15 @@
 					</a>
 				</div>
 				<div class="path owner">
-					<p class="who">My team builds with GenAI, and I'm the Product Owner</p>
+					<p class="who">Your team builds with GenAI, and you're the Product Owner</p>
 					<h2>More features, faster, isn't winning.</h2>
 					<p>
 						GenAI lets your team build every backlog item faster. It can't tell them which items are
-						worth building. Nor does it really know their value. Put the vision and strategy where
-						the team and its agents work.
+						worth building. Your team can build a different product from the one you expect, and
+						nobody notices until late. Put the vision and strategy where the team and its agents
+						work.
 					</p>
-					<a class="button primary" href="#product-owners">How Product Owners start&nbsp;↓</a>
+					<a class="button" href="#product-owners">How Product Owners start&nbsp;↓</a>
 					<a class="picture" href="vision/">
 						<img
 							src="../docs/snapshots/vision-board.png"
@@ -75,10 +84,8 @@
 			</section>
 			<div class="after-paths">
 				<p>
-					Vision to Product draws your vision and strategy as pictures, from plain text files in
-					your project. Mental models for the humans. Context for GenAI.
-					<a href="demo/">Try the demo</a> to see how the tools work, using example files. Nothing
-					on your computer changes.
+					Decades of product management have taught us that we don't need all the features. We need
+					to solve customer problems.
 				</p>
 			</div>
 
@@ -142,6 +149,10 @@
 							When the team can't see how a story connects to the vision and strategy, they don't
 							even know what the real problem is.
 						</p>
+						<p>
+							It can feel as if GenAI made your Product Owner skills less relevant. It made them
+							more important. Someone still has to decide what's worth building.
+						</p>
 					</div>
 					<ol class="steps">
 						<li>
@@ -176,20 +187,42 @@
 				</p>
 			</section>
 
+			<section class="features">
+				<h2>What it does</h2>
+				<ul>
+					<li>
+						<h3>Vision board</h3>
+						<p>
+							Reminds team members, and the agent, why the product is being built and what problem
+							it solves.
+						</p>
+					</li>
+					<li>
+						<h3>Story map</h3>
+						<p>See the whole product before you build a part of it.</p>
+					</li>
+					<li>
+						<h3>Versioned with your code</h3>
+						<p>
+							All the work is stored in plain text files. They're versioned in Git, along with the
+							product you're building.
+						</p>
+					</li>
+					<li>
+						<h3>Skills for your agent</h3>
+						<p>
+							New to product work? The vision-board and story-map skills help you start asking the
+							right questions, one at a time.
+						</p>
+					</li>
+				</ul>
+				<p class="coming">Coming next: Lean Canvas, Opportunity Solution Tree, Personas.</p>
+			</section>
+
 			<section class="closer">
 				<h2>A closer look</h2>
 
-				<div class="row">
-					<figure class="crop">
-						<a href="vision/">
-							<img
-								src="../docs/snapshots/vision-board.png"
-								width="1120"
-								height="1178"
-								alt="The vision board for Vision to Product: the vision, then the target group, needs, product and business goals"
-							/>
-						</a>
-					</figure>
+				<div class="row pair">
 					<div class="text">
 						<h3>The vision board</h3>
 						<p>
@@ -205,19 +238,6 @@
 						</p>
 						<p><a href="vision/">See the vision board for Vision to Product</a></p>
 					</div>
-				</div>
-
-				<div class="row reverse">
-					<figure>
-						<a href="map/">
-							<img
-								src="../docs/snapshots/story-map.png"
-								width="1400"
-								height="900"
-								alt="The story map for Vision to Product: activities and steps across the top, the Next and Later slices down the side"
-							/>
-						</a>
-					</figure>
 					<div class="text">
 						<h3>The story map</h3>
 						<p>
@@ -306,73 +326,23 @@ is saved without retyping it.</code></pre>
 				</div>
 			</section>
 
-			<section class="features">
-				<h2>What it does</h2>
-				<ul>
-					<li>
-						<h3>Vision board</h3>
-						<p>
-							Reminds team members, and the agent, why the product is being built and what problem
-							it solves.
-						</p>
-					</li>
-					<li>
-						<h3>Story map</h3>
-						<p>See the whole product before you build a part of it.</p>
-					</li>
-					<li>
-						<h3>Versioned with your code</h3>
-						<p>
-							All the work is stored in plain text files. They're versioned in Git, along with the
-							product you're building.
-						</p>
-					</li>
-					<li>
-						<h3>Skills for your agent</h3>
-						<p>
-							New to product work? The vision-board and story-map skills help you start asking the
-							right questions, one at a time.
-						</p>
-					</li>
-					<li>
-						<h3>No install required</h3>
-						<p>
-							Open your product folder in Chrome or Edge. Or install it, and run the map on your own
-							computer.
-						</p>
-					</li>
-					<li class="later">
-						<h3>Coming next</h3>
-						<p>Lean Canvas, Opportunity Solution Tree, Personas.</p>
-					</li>
-				</ul>
-			</section>
-
 			<section id="why" class="story">
+				<p class="eyebrow">Mark Levison, Certified Scrum Trainer</p>
 				<h2>Why I built it</h2>
 				<div class="row">
 					<div class="text">
 						<p>
-							I'm building a personal expense tracker. Claude and I added each new feature as a
-							single line in a <code>product-backlog.md</code> file. That suited Claude quite well
-							and me not at all. I was getting lost in the details. My vision was only stored in my
-							head, and the backlog grew to over 100 lines.
-						</p>
-						<p>
-							The irony is striking. I've coached teams for over 20 years. The first questions I ask
-							a new team are "Can you show me or describe your product vision?" and "What about your
-							strategy?" I know about Product Vision, Personas and Story Maps. I still fell into the
-							trap.
+							I've coached teams for over 20 years. The first questions I ask a new team are "Can
+							you show me or describe your product vision?" and "What about your strategy?" Then
+							Claude and I built a personal expense tracker, and I still fell into the trap. My
+							vision lived only in my head, and the backlog grew to over 100 lines.
 						</p>
 						<p>
 							GenAI's native language is text. Humans aren't good at reading large amounts of text
-							and making sense of the mess. We need abstractions, visualizations and metaphors.
-							Neither Claude nor I write great metaphors. I do know how to build visualizations that
-							make product development easier to understand.
-						</p>
-						<p>
-							Vision to Product is how I'm getting out of the trap. I built it to help make sure the
-							products people are building are actually focused on solving customer problems.
+							and making sense of the mess. We need abstractions, visualizations and metaphors. I
+							know how to build visualizations that make product development easier to understand.
+							Vision to Product builds them from your files, so your product stays focused on
+							solving customer problems.
 						</p>
 					</div>
 					<figure>
@@ -429,6 +399,9 @@ is saved without retyping it.</code></pre>
 				<p class="actions">
 					<a class="button primary" href="get-started/">Get started</a>
 					<a class="button" href="app/">Open your product folder</a>
+					<a class="button" href="https://github.com/AgilePainRelief/vision-to-product"
+						>Star on GitHub</a
+					>
 				</p>
 			</section>
 		</main>

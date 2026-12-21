@@ -11,24 +11,25 @@ import {
 } from './backlog/folderNames.ts';
 import { SETTINGS_FILE } from './settings/settings.ts';
 import { checkVision } from './vision/board.ts';
-import { LOCAL_MAP_HOST, LOCAL_MAP_PORT } from './links.ts';
+import { MAP_SERVER_HOST, MAP_SERVER_PORT } from './links.ts';
+import { defaultRecentProductsFile } from './map/recentProducts.ts';
 import { startMapServer } from './map/server.ts';
 
 const USAGE = `Usage: vision-to-product <command> [--dir <product folder>] [--port <number>]
 
 Commands:
   check   Check the cards, the settings and the vision files against their formats
-  map     Serve the product vision, story map and engineering map at http://${LOCAL_MAP_HOST}:${LOCAL_MAP_PORT}; drag a card to move it
+  map     Serve the product vision, story map and engineering map at http://${MAP_SERVER_HOST}:${MAP_SERVER_PORT}; drag a card to move it
 
 Options:
   --dir   The product folder, which holds ${BACKLOG_DIR_NAME}, ${ENGINEERING_DIR_NAME}, ${VISION_DIR_NAME} and ${SETTINGS_FILE} (default: ${PRODUCT_DIR})
-  --port  The story map port (default: ${LOCAL_MAP_PORT})`;
+  --port  The story map port (default: ${MAP_SERVER_PORT})`;
 
 const { positionals, values } = parseArgs({
 	allowPositionals: true,
 	options: {
 		dir: { type: 'string', default: PRODUCT_DIR },
-		port: { type: 'string', default: String(LOCAL_MAP_PORT) },
+		port: { type: 'string', default: String(MAP_SERVER_PORT) },
 		help: { type: 'boolean', short: 'h' }
 	}
 });
@@ -76,9 +77,14 @@ if (values.help || !command) {
 	if (backlog.problems.length > 0 || vision.problems.length > 0) process.exit(1);
 } else if (command === 'map') {
 	const port = Number(values.port);
-	const server = startMapServer({ backlogDir, port, fixHint: 'Run vision-to-product check.' });
+	const server = startMapServer({
+		backlogDir,
+		port,
+		fixHint: 'Run vision-to-product check.',
+		recentProductsFile: defaultRecentProductsFile()
+	});
 	server.on('listening', () =>
-		console.log(`Story map: http://${LOCAL_MAP_HOST}:${port} (Ctrl-C to stop)`)
+		console.log(`Story map: http://${MAP_SERVER_HOST}:${port} (Ctrl-C to stop)`)
 	);
 	server.on('error', (error) => {
 		console.error(`Story map: ${error.message}`);

@@ -5,11 +5,27 @@ import { dirname, join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { describe, expect, it } from 'vitest';
 import { ENGINEERING_DIR_NAME } from '../src/backlog/folderNames.ts';
+import { readRecentProducts, rememberProduct } from '../src/map/recentProducts.ts';
+import {
+	CHOOSE_PRODUCT_PATH,
+	OPEN_PRODUCT_PATH,
+	RECENT_PRODUCTS_PATH,
+	UNDO_PATH
+} from '../src/map/routes.ts';
 import { startMapServer } from '../src/map/server.ts';
 import { SETTINGS_FILE } from '../src/settings/settings.ts';
-import { copyExampleProduct, copyFixtureBacklog } from './support/backlogCopy.ts';
+import { copyExampleProduct, copyFixtureBacklog, scratchFolder } from './support/backlogCopy.ts';
 
 const COPY_EVENTS_PASS_MS = 500;
+const APPEND_AGAIN_MS = 300;
+
+function postJson(port: number, path: string, body: unknown): Promise<Response> {
+	return fetch(`http://127.0.0.1:${port}${path}`, {
+		method: 'POST',
+		headers: { origin: `http://127.0.0.1:${port}`, 'content-type': 'application/json' },
+		body: JSON.stringify(body)
+	});
+}
 
 async function nextEvent(port: number, change: () => void): Promise<string> {
 	const events = await fetch(`http://127.0.0.1:${port}/events`);
@@ -20,6 +36,17 @@ async function nextEvent(port: number, change: () => void): Promise<string> {
 	return new TextDecoder().decode(first?.value);
 }
 
+// A watcher can miss a change made just after it starts, so the change repeats until the page hears one.
+async function nextEventAfterAppend(port: number, file: string): Promise<string> {
+	const append = (): void => appendFileSync(file, '\n');
+	const again = setInterval(append, APPEND_AGAIN_MS);
+	try {
+		return await nextEvent(port, append);
+	} finally {
+		clearInterval(again);
+	}
+}
+
 describe('startMapServer', () => {
 	it(`tells the page when ${SETTINGS_FILE} changes`, async () => {
 		const backlog = copyFixtureBacklog();
@@ -28,12 +55,27 @@ describe('startMapServer', () => {
 		try {
 			await once(server, 'listening');
 			const { port } = server.address() as AddressInfo;
-			const events = await fetch(`http://127.0.0.1:${port}/events`);
-			const reader = events.body?.getReader();
-			appendFileSync(join(backlog.dir, '..', SETTINGS_FILE), '\n');
-			const first = await reader?.read();
-			expect(new TextDecoder().decode(first?.value)).toBe('data: changed\n\n');
-			await reader?.cancel();
+			const settings = join(backlog.dir, '..', SETTINGS_FILE);
+			expect(await nextEventAfterAppend(port, settings)).toBe('data: changed\n\n');
+		} finally {
+			server.closeAllConnections();
+			server.close();
+			backlog.remove();
+		}
+	});
+
+	it('accepts a change from its own page when it picks its own port', async () => {
+		const backlog = copyFixtureBacklog();
+		const server = startMapServer({ backlogDir: backlog.dir, port: 0 });
+		try {
+			await once(server, 'listening');
+			const { port } = server.address() as AddressInfo;
+			const undo = await fetch(`http://127.0.0.1:${port}${UNDO_PATH}`, {
+				method: 'POST',
+				headers: { origin: `http://127.0.0.1:${port}`, 'content-type': 'application/json' },
+				body: '{}'
+			});
+			expect(await undo.text()).toBe('There is nothing to undo');
 		} finally {
 			server.closeAllConnections();
 			server.close();
@@ -66,7 +108,7 @@ describe('startMapServer', () => {
 			await once(server, 'listening');
 			const { port } = server.address() as AddressInfo;
 			const card = join(backlog.dir, '..', ENGINEERING_DIR_NAME, 'recipe-import.md');
-			expect(await nextEvent(port, () => appendFileSync(card, '\n'))).toBe('data: changed\n\n');
+			expect(await nextEventAfterAppend(port, card)).toBe('data: changed\n\n');
 		} finally {
 			server.closeAllConnections();
 			server.close();
@@ -88,11 +130,95 @@ describe('startMapServer', () => {
 			);
 			await wait(COPY_EVENTS_PASS_MS);
 			const card = join(backlog.dir, 'confirm-email.md');
-			expect(await nextEvent(port, () => appendFileSync(card, '\n'))).toBe('data: changed\n\n');
+			expect(await nextEventAfterAppend(port, card)).toBe('data: changed\n\n');
 		} finally {
 			server.closeAllConnections();
 			server.close();
 			backlog.remove();
 		}
+	});
+});
+
+describe('startMapServer with a list of recent products', () => {
+	const RECIPE_CARD_TEXT = 'Read recipe data, not the page layout';
+
+	async function withTwoProducts(
+		check: (port: number, recipes: string, recentFile: string) => Promise<void>,
+		chooseFolder?: () => Promise<string | undefined>
+	): Promise<void> {
+		const shop = copyFixtureBacklog();
+		const recipes = copyExampleProduct();
+		const scratch = scratchFolder();
+		const recentFile = join(scratch.dir, 'recent-products.json');
+		rememberProduct(recentFile, dirname(recipes.dir));
+		const server = startMapServer({
+			backlogDir: shop.dir,
+			port: 0,
+			recentProductsFile: recentFile,
+			...(chooseFolder ? { chooseFolder } : {})
+		});
+		try {
+			await once(server, 'listening');
+			const { port } = server.address() as AddressInfo;
+			await check(port, dirname(recipes.dir), recentFile);
+		} finally {
+			server.closeAllConnections();
+			server.close();
+			shop.remove();
+			recipes.remove();
+			scratch.remove();
+		}
+	}
+
+	it('puts the product it starts on at the top of the list, and names it in the sidebar', async () => {
+		await withTwoProducts(async (port, _recipes, recentFile) => {
+			const [top] = readRecentProducts(recentFile);
+			const page = await fetch(`http://127.0.0.1:${port}/`);
+			expect(await page.text()).toContain(`<strong>${top?.name}</strong>`);
+		});
+	});
+
+	it('lists the other recent products', async () => {
+		await withTwoProducts(async (port, recipes) => {
+			const recent = await fetch(`http://127.0.0.1:${port}${RECENT_PRODUCTS_PATH}`);
+			expect(await recent.json()).toMatchObject({
+				products: [{ folder: recipes, found: true }],
+				canChoose: false
+			});
+		});
+	});
+
+	it('opens a recent product on request', async () => {
+		await withTwoProducts(async (port, recipes, recentFile) => {
+			const opened = await postJson(port, OPEN_PRODUCT_PATH, { folder: recipes });
+			expect(opened.status).toBe(200);
+			const page = await fetch(`http://127.0.0.1:${port}/engineering`);
+			expect(await page.text()).toContain(RECIPE_CARD_TEXT);
+			expect(readRecentProducts(recentFile)[0]?.folder).toBe(recipes);
+		});
+	});
+
+	it('refuses to open a folder that is not in the list', async () => {
+		await withTwoProducts(async (port, recipes) => {
+			const refused = await postJson(port, OPEN_PRODUCT_PATH, { folder: join(recipes, '..') });
+			expect(refused.status).toBe(400);
+			const page = await fetch(`http://127.0.0.1:${port}/engineering`);
+			expect(await page.text()).not.toContain(RECIPE_CARD_TEXT);
+		});
+	});
+
+	it('opens the folder that the host chooses', async () => {
+		let chosen = '';
+		await withTwoProducts(
+			async (port, recipes) => {
+				chosen = recipes;
+				const recent = await fetch(`http://127.0.0.1:${port}${RECENT_PRODUCTS_PATH}`);
+				expect(await recent.json()).toMatchObject({ canChoose: true });
+				expect((await postJson(port, CHOOSE_PRODUCT_PATH, {})).status).toBe(200);
+				const page = await fetch(`http://127.0.0.1:${port}/engineering`);
+				expect(await page.text()).toContain(RECIPE_CARD_TEXT);
+			},
+			async () => chosen
+		);
 	});
 });

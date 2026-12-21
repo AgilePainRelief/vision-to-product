@@ -7,6 +7,9 @@ import { TOOLS, type Tool } from './tools.ts';
 
 export const SIDEBAR_SCRIPT_PATH = '/sidebar.js';
 export const GET_HELP_LABEL = 'Get help: open a GitHub issue';
+export const OPEN_ANOTHER_PRODUCT = 'Open another product';
+export const SAVED_TO_FILES = 'Changes are saved to its files.';
+export const MAP_SERVER_OPEN_PRODUCT_CLASS = 'map-server-open-product';
 
 const TOOL_PAGE_VALUES: StyleValues = {
 	...SHARED_STYLE_VALUES,
@@ -52,7 +55,15 @@ export const BASE_STYLE = `	${rootRule(TOOL_PAGE_VALUES)}
 	.breadcrumb [aria-current] { color: var(--ink); font-weight: 600; }
 	.about { max-width: 72rem; margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--hairline); color: var(--ink-muted); }
 	.about a { color: var(--accent); }
-	.undo, .edit, .edit-notice button, .text-editor button { padding: 3px 10px; border: 1px solid var(--hairline); border-radius: 6px; background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
+	dialog.products h2 { margin: 0 0 12px; font-size: 18px; }
+	dialog.products ul { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+	dialog.products li button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 8px 10px; border: 1px solid var(--hairline); border-radius: 6px; background: #fff; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+	dialog.products li button:hover:not(:disabled) { background: var(--panel-hover); }
+	dialog.products li button:disabled { color: var(--ink-muted); cursor: not-allowed; }
+	dialog.products :is(.folder, .hint) { color: var(--ink-muted); font-size: 12px; overflow-wrap: anywhere; }
+	dialog.products .missing { color: var(--accent); font-size: 12px; }
+	dialog.products .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+	.undo, .edit, .edit-notice button, .text-editor button, dialog.products .actions button { padding: 3px 10px; border: 1px solid var(--hairline); border-radius: 6px; background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
 	.edit { display: inline-flex; align-items: center; gap: 6px; }
 	.undo:hover, .undo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 	dialog.modal { width: min(42rem, calc(100vw - 64px)); max-height: calc(100vh - 64px); box-sizing: border-box; padding: 20px 24px; border: 0; border-radius: var(--radius); color: var(--ink); box-shadow: 0 8px 32px rgb(0 0 0 / 0.25); }
@@ -95,7 +106,24 @@ function toolLink({ label, path, section, explanation, icon }: Tool, currentPath
 	return `<li><a href="${href}"${current} aria-describedby="${tooltipId}">${icon}<span class="label">${label}</span></a>${tooltip}</li>`;
 }
 
-function sidebar(currentPath: string, version: string): string {
+export interface PageSource {
+	name: string;
+	canOpenAnother: boolean;
+}
+
+export function sourceHtml(name: string, note: string, actionHtml = ''): string {
+	const badge = `<span class="source-badge" aria-hidden="true">${escapeHtml(name.charAt(0).toUpperCase())}</span>`;
+	const text = `<strong>${escapeHtml(name)}</strong><span class="source-note">${escapeHtml(note)}</span>${actionHtml}`;
+	return `<div class="sidebar-source">${badge}<div class="source-text">${text}</div></div>`;
+}
+
+function pageSourceHtml(source: PageSource | undefined): string {
+	if (!source) return '';
+	const openAnother = `<button type="button" class="source-action ${MAP_SERVER_OPEN_PRODUCT_CLASS}">${OPEN_ANOTHER_PRODUCT}</button>`;
+	return sourceHtml(source.name, SAVED_TO_FILES, source.canOpenAnother ? openAnother : '');
+}
+
+function sidebar(currentPath: string, version: string, source?: PageSource): string {
 	const groups = [...new Set(TOOLS.map((tool) => tool.group))];
 	const lists = groups.map((group) => {
 		const id = `group-${slug(group)}`;
@@ -106,7 +134,7 @@ function sidebar(currentPath: string, version: string): string {
 	});
 	const toggle = `<button type="button" class="sidebar-toggle" aria-expanded="true">${iconSvg('sidebar')}<span class="toggle-label">Close sidebar</span></button>`;
 	const footer = `<div class="sidebar-footer"><a href="${VISION_TO_PRODUCT}">About Vision to Product</a><a href="${escapeHtml(helpLinkFor(version))}">${GET_HELP_LABEL}</a><span class="version">v${escapeHtml(version)}</span></div>`;
-	return `<nav class="sidebar" aria-label="Tools">${toggle}${lists.join('')}${footer}</nav>`;
+	return `<nav class="sidebar" aria-label="Tools">${pageSourceHtml(source)}${toggle}${lists.join('')}${footer}</nav>`;
 }
 
 function breadcrumb(currentPath: string, pageTitle: string): string {
@@ -114,9 +142,14 @@ function breadcrumb(currentPath: string, pageTitle: string): string {
 	return `<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li>${group}</li><li aria-current="page">${escapeHtml(pageTitle)}</li></ol></nav>`;
 }
 
-function pageNav(currentPath: string, pageTitle: string, version: string): string {
+function pageNav(
+	currentPath: string,
+	pageTitle: string,
+	version: string,
+	source?: PageSource
+): string {
 	const startSidebar = `<script type="module">import { startSidebar } from '${SIDEBAR_SCRIPT_PATH}'; startSidebar();</script>`;
-	return `${sidebar(currentPath, version)}${startSidebar}<header class="topbar">${breadcrumb(currentPath, pageTitle)}</header>`;
+	return `${sidebar(currentPath, version, source)}${startSidebar}<header class="topbar">${breadcrumb(currentPath, pageTitle)}</header>`;
 }
 
 export function learnMore(topic: string, glossaryId: string): string {
@@ -134,10 +167,11 @@ export interface ToolPage {
 	content: string;
 	credit: string;
 	scriptPath: string;
+	source?: PageSource | undefined;
 }
 
 export function toolPageHtml(
-	{ path, title, style, content, credit, scriptPath }: ToolPage,
+	{ path, title, style, content, credit, scriptPath, source }: ToolPage,
 	version: string
 ): string {
 	return `<!doctype html>
@@ -149,7 +183,7 @@ export function toolPageHtml(
 ${BASE_STYLE}${style}</style>
 </head>
 <body>
-${pageNav(path, title, version)}
+${pageNav(path, title, version, source)}
 ${content}
 ${aboutFooter(credit)}
 <script type="module" src="${scriptPath}"></script>

@@ -9,8 +9,10 @@ import {
 } from '../backlog/folderFileStore.ts';
 import { PRODUCT_DIR } from '../backlog/folderNames.ts';
 import { version } from '../../package.json';
-import { BRAVE_FOLDER_ACCESS_FLAG, LOCAL_MAP_URL, helpLinkFor } from '../links.ts';
-import { GET_HELP_LABEL } from '../page/layout.ts';
+import { BRAVE_FOLDER_ACCESS_FLAG, MAP_SERVER_URL, helpLinkFor } from '../links.ts';
+import { mount } from 'svelte';
+import ProductDialog from '../page/client/ProductDialog.svelte';
+import { GET_HELP_LABEL, OPEN_ANOTHER_PRODUCT, SAVED_TO_FILES } from '../page/layout.ts';
 import { checkVision } from '../vision/board.ts';
 import { isPhotoName } from '../vision/box.ts';
 import { SETTINGS_FILE } from '../settings/settings.ts';
@@ -23,11 +25,11 @@ import {
 	showSource
 } from './browserPages.ts';
 import { QUERY_HREFS, VISION_QUERY, showPageInQuery } from './queryPages.ts';
-import { loadSavedFolder, saveFolder } from './savedFolder.ts';
+import { loadRecentFolders, rememberFolder } from './savedFolder.ts';
 
 const CHANGE_CHECK_MS = 3000;
 const READ_WRITE = { mode: 'readwrite' } as const;
-const LOCAL_MAP_COMMAND = 'npx vision-to-product map';
+const MAP_SERVER_COMMAND = 'npx vision-to-product map';
 const AGENT_REQUEST = 'Make a product vision board for <one sentence about your product>.';
 
 function element<Tag extends keyof HTMLElementTagNameMap>(
@@ -75,9 +77,9 @@ function showUnsupported(): void {
 		paragraph('This browser does not let a web page open a folder on your computer.'),
 		paragraph(
 			'To use this browser, run ',
-			element('code', LOCAL_MAP_COMMAND),
+			element('code', MAP_SERVER_COMMAND),
 			' in your project folder, then open ',
-			link(LOCAL_MAP_URL, LOCAL_MAP_URL),
+			link(MAP_SERVER_URL, MAP_SERVER_URL),
 			'. This works in any browser, Safari included, and saves each card you drag to its file.'
 		),
 		paragraph(
@@ -147,7 +149,7 @@ function showProblemNotice(text: string): void {
 }
 
 async function switchToFolder(folder: FileSystemDirectoryHandle): Promise<void> {
-	await saveFolder(folder);
+	await rememberFolder(folder);
 	location.reload();
 }
 
@@ -180,7 +182,7 @@ async function photoUrls(
 }
 
 async function openFolder(selected: FileSystemDirectoryHandle): Promise<void> {
-	await saveFolder(selected);
+	await rememberFolder(selected);
 	const where = await productLocation(selected, PRODUCT_PARTS);
 	if (where.found === 'none') return showNoProduct(selected);
 	if (where.found === 'inside' && where.folders.length > 1) {
@@ -209,7 +211,7 @@ async function openFolder(selected: FileSystemDirectoryHandle): Promise<void> {
 	} catch (error) {
 		showOpenButtons(selected, `The story map cannot be drawn: ${errorText(error)}`);
 	}
-	showProduct(name, store);
+	showProduct(selected, name, store);
 	showFileChanges(folder, name, store, showChange);
 }
 
@@ -304,11 +306,42 @@ function allFollowText(store: FolderFileStore, cardCount: number): string {
 	return 'No backlog or vision yet.';
 }
 
-function showProduct(name: string, store: FolderFileStore): void {
+let recentFolders: FileSystemDirectoryHandle[] = [];
+let productDialog: ReturnType<typeof mount> | undefined;
+
+async function reopenRecent(folder: FileSystemDirectoryHandle | undefined): Promise<void> {
+	if (!folder) return;
+	if ((await folder.requestPermission(READ_WRITE)) === 'granted') await switchToFolder(folder);
+	else showProblemNotice(`The browser did not allow access to ${folder.name}.`);
+}
+
+async function showRecentFolders(current: FileSystemDirectoryHandle): Promise<void> {
+	recentFolders = [];
+	for (const folder of await loadRecentFolders()) {
+		if (!(await folder.isSameEntry(current))) recentFolders.push(folder);
+	}
+	const dialog = (productDialog ??= mount(ProductDialog, {
+		target: document.body,
+		props: {
+			onopen: (index: number) => void reopenRecent(recentFolders[index]),
+			onchoose: () => void pickFolder(switchToFolder, showProblemNotice)
+		}
+	}));
+	dialog.open({
+		products: recentFolders.map((folder) => ({ name: folder.name, detail: '', found: true })),
+		canChoose: true
+	});
+}
+
+function showProduct(
+	selected: FileSystemDirectoryHandle,
+	name: string,
+	store: FolderFileStore
+): void {
 	showSource({
 		name,
-		note: 'Changes are saved to its files.',
-		action: button('Open another product', () => void pickFolder(switchToFolder, showProblemNotice))
+		note: SAVED_TO_FILES,
+		action: button(OPEN_ANOTHER_PRODUCT, () => void showRecentFolders(selected))
 	});
 	showCheck(name, store);
 }
@@ -339,7 +372,7 @@ function showFileChanges(
 async function start(): Promise<void> {
 	document.head.append(element('style', NOTICE_STYLE));
 	if (!window.showDirectoryPicker) return showUnsupported();
-	const saved = await loadSavedFolder();
+	const [saved] = await loadRecentFolders();
 	if (saved && (await saved.queryPermission(READ_WRITE)) === 'granted') {
 		return openFolder(saved);
 	}

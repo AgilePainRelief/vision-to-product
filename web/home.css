@@ -1,5 +1,4 @@
 :root {
-	--link: #0a58ca;
 	--page: 72rem;
 	--serif: 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif;
 }
@@ -11,10 +10,13 @@ body {
 		system-ui,
 		sans-serif;
 	color: var(--ink);
-	background: #fff;
+	background: var(--page-background);
 }
 a {
-	color: var(--link);
+	color: var(--accent);
+}
+a:hover {
+	color: var(--accent-hover);
 }
 h1,
 h2,
@@ -91,6 +93,7 @@ footer {
 nav {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: center;
 	gap: 0.5rem 1.5rem;
 }
 nav a {
@@ -100,6 +103,12 @@ nav a {
 }
 nav a:hover {
 	text-decoration: underline;
+}
+.topbar .button {
+	padding: 0.4rem 1rem;
+}
+.topbar .button:hover {
+	text-decoration: none;
 }
 
 .hero {
@@ -134,19 +143,11 @@ nav a:hover {
 	border-radius: var(--radius);
 	background: var(--panel);
 }
-.path.builder {
-	border-color: var(--ink);
-	background: var(--ink);
-	color: #fff;
-}
 .who {
 	margin: 0 0 0.75rem;
-	color: var(--ink-muted);
+	color: var(--accent);
 	font-size: 0.9rem;
 	font-weight: 600;
-}
-.builder .who {
-	color: var(--activity);
 }
 .path h2 {
 	margin: 0 0 0.75rem;
@@ -156,10 +157,6 @@ nav a:hover {
 	align-self: start;
 	justify-self: start;
 	margin: 0.5rem 0 2rem;
-}
-.builder .button {
-	border-color: var(--activity);
-	background: var(--activity);
 }
 .path .picture {
 	display: block;
@@ -209,7 +206,7 @@ nav a:hover {
 	position: absolute;
 	top: 0;
 	left: 0;
-	color: var(--ink-muted);
+	color: var(--accent);
 	font: 600 1.5rem/1.15 var(--serif);
 	content: counter(step, decimal-leading-zero);
 }
@@ -223,7 +220,7 @@ nav a:hover {
 .success {
 	margin: 2.5rem 0 1.5rem;
 	padding: 1rem 1.25rem;
-	border-left: 4px solid var(--activity);
+	border-left: 4px solid var(--accent);
 	border-radius: 0 var(--radius) var(--radius) 0;
 	background: var(--panel);
 	font-size: 1.1rem;
@@ -232,6 +229,7 @@ nav a:hover {
 .next {
 	text-align: center;
 }
+.hero .actions,
 .next .actions {
 	justify-content: center;
 }
@@ -243,19 +241,25 @@ nav a:hover {
 }
 .button {
 	padding: 0.65rem 1.25rem;
-	border: 1px solid var(--hairline);
+	border: 1px solid var(--accent);
 	border-radius: 0.5rem;
-	color: var(--ink);
+	background: var(--accent-tint);
+	color: var(--accent);
 	font-weight: 600;
 	text-decoration: none;
 }
 .button:hover {
-	border-color: var(--ink);
+	border-color: var(--accent-hover);
+	background: var(--accent-tint-hover);
+	color: var(--accent-hover);
 }
 .button.primary {
-	border-color: var(--ink);
-	background: var(--ink);
+	background: var(--accent);
 	color: #fff;
+}
+.button.primary:hover {
+	border-color: var(--accent-hover);
+	background: var(--accent-hover);
 }
 .fine {
 	margin: 0;
@@ -297,10 +301,17 @@ section {
 	margin: 0;
 	font-size: 1.05rem;
 }
+.row.pair {
+	align-items: start;
+}
+.coming {
+	margin: 1.5rem 0 0;
+	color: var(--ink-muted);
+}
 
 .features ul {
 	display: grid;
-	grid-template-columns: repeat(3, 1fr);
+	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
 	gap: 1rem;
 	margin: 0;
 	padding: 0;
@@ -308,14 +319,10 @@ section {
 }
 .features li {
 	padding: 1.25rem 1.5rem;
-	border-top: 4px solid var(--activity);
+	border: 1px solid var(--hairline);
+	border-top: 4px solid var(--accent);
 	border-radius: var(--radius);
 	background: var(--panel);
-}
-.features li.later {
-	border: 1px dashed var(--ink-muted);
-	border-top: 4px solid var(--hairline);
-	background: #fff;
 }
 .features h3 {
 	font-size: 1.3rem;
@@ -348,8 +355,7 @@ footer a {
 
 @media (max-width: 48rem) {
 	.paths,
-	.row,
-	.features ul {
+	.row {
 		grid-template-columns: 1fr;
 		gap: 1.5rem;
 	}

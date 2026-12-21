@@ -10,13 +10,29 @@ import {
 } from './httpStatus.ts';
 import { type FSWatcher, existsSync, readFileSync, watch } from 'node:fs';
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
-import { basename, dirname, join } from 'node:path';
+import type { AddressInfo } from 'node:net';
+import { basename, dirname, join, resolve } from 'node:path';
 import { idOf } from '../backlog/cards.ts';
+import { BACKLOG_DIR_NAME } from '../backlog/folderNames.ts';
 import { diskFileStore } from '../backlog/diskFileStore.ts';
-import { LOCAL_MAP_HOST, LOCAL_MAP_PORT } from '../links.ts';
-import { changeHistory, doneLabel, isChangeRoute } from './changeHistory.ts';
+import { MAP_SERVER_HOST, MAP_SERVER_PORT } from '../links.ts';
+import { type ChangeHistory, changeHistory, doneLabel, isChangeRoute } from './changeHistory.ts';
 import { ChangeRefused, statusOf } from './changeRefused.ts';
-import { BOARD_PATH, CARD_PATH, EVENTS_PATH, UNDO_PATH } from './routes.ts';
+import {
+	BOARD_PATH,
+	CARD_PATH,
+	CHOOSE_PRODUCT_PATH,
+	EVENTS_PATH,
+	OPEN_PRODUCT_PATH,
+	RECENT_PRODUCTS_PATH,
+	UNDO_PATH
+} from './routes.ts';
+import {
+	productDirOf,
+	productNameOf,
+	readRecentProducts,
+	rememberProduct
+} from './recentProducts.ts';
 import {
 	BOARD_FILE,
 	createBoard,
@@ -28,7 +44,7 @@ import {
 import { isPhotoName, readBoxes } from '../vision/box.ts';
 import { VISION_SCRIPT_PATH, renderVisionPage } from '../vision/renderVisionPage.ts';
 import { CLIENT_SCRIPT_PATH, renderPage } from './render.ts';
-import { SIDEBAR_SCRIPT_PATH } from '../page/layout.ts';
+import { type PageSource, SIDEBAR_SCRIPT_PATH } from '../page/layout.ts';
 import { ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import { engineeringDirOf, readEveryCard } from '../engineering/engineeringCards.ts';
 import { readEngineeringMap } from '../engineering/engineeringMap.ts';
@@ -66,11 +82,32 @@ export interface MapServerOptions {
 	host?: string;
 	port?: number;
 	fixHint?: string;
+	recentProductsFile?: string;
+	chooseFolder?: () => Promise<string | undefined>;
+}
+
+export interface MapServer extends Server {
+	openProduct(folder: string): void;
+}
+
+interface OpenProduct {
+	productDir: string;
+	backlogDir: string;
+	visionDir: string;
+	engineeringDir: string;
+	history: ChangeHistory;
+	watchFolders(): void;
+	close(): void;
 }
 
 function send(response: ServerResponse, status: number, contentType: string, body: string): void {
 	response.writeHead(status, { 'content-type': `${contentType}; charset=utf-8` });
 	response.end(body);
+}
+
+function sendError(response: ServerResponse, error: unknown): void {
+	const message = error instanceof Error ? error.message : String(error);
+	send(response, statusOf(error), 'text/plain', message);
 }
 
 function readBody(request: IncomingMessage): Promise<string> {
@@ -85,13 +122,54 @@ function readBody(request: IncomingMessage): Promise<string> {
 	});
 }
 
-export function startMapServer(options: MapServerOptions): Server {
-	const { backlogDir, host = LOCAL_MAP_HOST, port = LOCAL_MAP_PORT } = options;
-	const allowedOrigins = [`http://${host}:${port}`, `http://localhost:${port}`];
+function openProductFolders(backlogDir: string, announceChange: () => void): OpenProduct {
+	const productDir = resolve(dirname(settingsPathOf(backlogDir)));
 	const visionDir = visionDirOf(backlogDir);
 	const engineeringDir = engineeringDirOf(backlogDir);
+	const watchedInProductDir = [
+		SETTINGS_FILE,
+		basename(backlogDir),
+		basename(visionDir),
+		basename(engineeringDir)
+	];
+	const watchers = new Map<string, FSWatcher>();
+	const watchIfPresent = (dir: string): void => {
+		if (watchers.has(dir) || !existsSync(dir)) return;
+		watchers.set(dir, watch(dir, { recursive: true }, announceChange));
+	};
+	// Watches the folder, not the file: an editor that saves by replacing a file ends a watch on it.
+	const watchFolders = (): void => {
+		watchIfPresent(backlogDir);
+		watchIfPresent(visionDir);
+		watchIfPresent(engineeringDir);
+		if (watchers.has(productDir) || !existsSync(productDir)) return;
+		const onChange = (_event: string, name: string | null): void => {
+			if (name !== null && !watchedInProductDir.includes(name)) return;
+			watchFolders();
+			announceChange();
+		};
+		watchers.set(productDir, watch(productDir, onChange));
+	};
+	watchFolders();
+	return {
+		productDir,
+		backlogDir,
+		visionDir,
+		engineeringDir,
+		history: changeHistory(backlogDir, diskFileStore),
+		watchFolders,
+		close: () => watchers.forEach((watcher) => watcher.close())
+	};
+}
+
+export function startMapServer(options: MapServerOptions): MapServer {
+	const {
+		host = MAP_SERVER_HOST,
+		port = MAP_SERVER_PORT,
+		recentProductsFile,
+		chooseFolder
+	} = options;
 	const listeners = new Set<ServerResponse>();
-	const history = changeHistory(backlogDir, diskFileStore);
 
 	let changeTimer: NodeJS.Timeout | undefined;
 	const announceChange = (): void => {
@@ -100,37 +178,31 @@ export function startMapServer(options: MapServerOptions): Server {
 			for (const listener of listeners) listener.write('data: changed\n\n');
 		}, CHANGE_DELAY_MS);
 	};
-	const watchers = new Map<string, FSWatcher>();
-	const watchIfPresent = (dir: string): void => {
-		if (watchers.has(dir) || !existsSync(dir)) return;
-		watchers.set(dir, watch(dir, { recursive: true }, announceChange));
-	};
-	const watchedInProductDir = [
-		SETTINGS_FILE,
-		basename(backlogDir),
-		basename(visionDir),
-		basename(engineeringDir)
-	];
-	// Watches the folder, not the file: an editor that saves by replacing a file ends a watch on it.
-	const watchProductDir = (): void => {
-		const productDir = dirname(settingsPathOf(backlogDir));
-		if (watchers.has(productDir) || !existsSync(productDir)) return;
-		const onChange = (_event: string, name: string | null): void => {
-			if (name !== null && !watchedInProductDir.includes(name)) return;
-			watchIfPresent(backlogDir);
-			watchIfPresent(visionDir);
-			watchIfPresent(engineeringDir);
-			announceChange();
+	let product = openProductFolders(options.backlogDir, announceChange);
+	if (recentProductsFile && existsSync(product.productDir)) {
+		rememberProduct(recentProductsFile, product.productDir);
+	}
+
+	function openProduct(folder: string): void {
+		const productDir = productDirOf(folder);
+		product.close();
+		product = openProductFolders(join(productDir, BACKLOG_DIR_NAME), announceChange);
+		if (recentProductsFile) rememberProduct(recentProductsFile, productDir);
+		console.log(`Opened: ${productDir}`);
+		announceChange();
+	}
+
+	function pageSource(): PageSource {
+		return {
+			name: productNameOf(product.productDir),
+			canOpenAnother: recentProductsFile !== undefined
 		};
-		watchers.set(productDir, watch(productDir, onChange));
-	};
-	watchIfPresent(backlogDir);
-	watchIfPresent(visionDir);
-	watchIfPresent(engineeringDir);
-	watchProductDir();
+	}
 
 	// A JSON content type forces a CORS preflight, which this server never answers.
 	function isSameOriginJson(request: IncomingMessage): boolean {
+		const { port: listeningPort } = server.address() as AddressInfo;
+		const allowedOrigins = [`http://${host}:${listeningPort}`, `http://localhost:${listeningPort}`];
 		const isSameOrigin = allowedOrigins.includes(request.headers.origin ?? '');
 		return isSameOrigin && request.headers['content-type'] === 'application/json';
 	}
@@ -147,13 +219,53 @@ export function startMapServer(options: MapServerOptions): Server {
 			console.log(`${label}: ${written.join(', ') || 'nothing changed'}`);
 			send(response, OK, 'application/json', JSON.stringify({ written: written.length }));
 		} catch (error) {
-			send(
-				response,
-				statusOf(error),
-				'text/plain',
-				error instanceof Error ? error.message : String(error)
-			);
+			sendError(response, error);
 		}
+	}
+
+	async function handleProductChange(
+		request: IncomingMessage,
+		response: ServerResponse,
+		change: (body: unknown) => Promise<boolean>
+	): Promise<void> {
+		if (!isSameOriginJson(request)) return send(response, FORBIDDEN, 'text/plain', 'Forbidden');
+		try {
+			const opened = await change(JSON.parse(await readBody(request)));
+			send(response, OK, 'application/json', JSON.stringify({ opened }));
+		} catch (error) {
+			sendError(response, error);
+		}
+	}
+
+	function recentProducts() {
+		if (!recentProductsFile) return [];
+		return readRecentProducts(recentProductsFile).filter(
+			(recent) => recent.folder !== product.productDir
+		);
+	}
+
+	async function openRecentProduct(body: unknown): Promise<boolean> {
+		const { folder } = body as { folder?: unknown };
+		const known = recentProducts().find((recent) => recent.folder === folder && recent.found);
+		if (!known) throw new ChangeRefused(`${String(folder)} is not a recent product`);
+		openProduct(known.folder);
+		return true;
+	}
+
+	async function openChosenFolder(): Promise<boolean> {
+		const folder = await chooseFolder?.();
+		if (folder) openProduct(folder);
+		return folder !== undefined;
+	}
+
+	function handleRecentProducts(response: ServerResponse): void {
+		const canChoose = chooseFolder !== undefined;
+		send(
+			response,
+			OK,
+			'application/json',
+			JSON.stringify({ products: recentProducts(), canChoose })
+		);
 	}
 
 	function handleEvents(request: IncomingMessage, response: ServerResponse): void {
@@ -164,60 +276,60 @@ export function startMapServer(options: MapServerOptions): Server {
 	}
 
 	function handleCard(response: ServerResponse, id: string): void {
-		const cards = readEveryCard(backlogDir, diskFileStore);
+		const cards = readEveryCard(product.backlogDir, diskFileStore);
 		const card = cards.find((candidate) => idOf(candidate.path) === id);
 		if (!card) return send(response, NOT_FOUND, 'text/plain', `No card "${id}"`);
-		const settings = toSettings(readSettings(backlogDir, diskFileStore));
+		const settings = toSettings(readSettings(product.backlogDir, diskFileStore));
 		const view = cardView(card, cards, settings, diskFileStore.read(card.path));
 		send(response, OK, 'application/json', JSON.stringify(view));
 	}
 
 	function handlePage(response: ServerResponse): void {
-		watchIfPresent(backlogDir);
-		watchProductDir();
-		const { storyMap, items } = readStoryMap(backlogDir, diskFileStore);
-		const vision = visionStatement(readBoard(visionDir, diskFileStore));
-		const undoLabel = history.undoLabel();
-		send(response, OK, 'text/html', renderPage(storyMap, items, VERSION, { vision, undoLabel }));
+		product.watchFolders();
+		const { storyMap, items } = readStoryMap(product.backlogDir, diskFileStore);
+		const vision = visionStatement(readBoard(product.visionDir, diskFileStore));
+		const undoLabel = product.history.undoLabel();
+		const page = renderPage(storyMap, items, VERSION, { vision, undoLabel, source: pageSource() });
+		send(response, OK, 'text/html', page);
 	}
 
 	function handleEngineering(response: ServerResponse): void {
-		watchIfPresent(engineeringDir);
-		watchProductDir();
-		const map = readEngineeringMap(backlogDir, diskFileStore);
-		const undoLabel = history.undoLabel();
-		send(response, OK, 'text/html', renderEngineeringPage(map, VERSION, { undoLabel }));
+		product.watchFolders();
+		const map = readEngineeringMap(product.backlogDir, diskFileStore);
+		const undoLabel = product.history.undoLabel();
+		const page = renderEngineeringPage(map, VERSION, { undoLabel, source: pageSource() });
+		send(response, OK, 'text/html', page);
 	}
 
 	function handleCreateBoard(request: IncomingMessage, response: ServerResponse): void {
 		if (!isSameOriginJson(request)) return send(response, FORBIDDEN, 'text/plain', 'Forbidden');
-		createBoard(visionDir, diskFileStore);
-		watchIfPresent(visionDir);
-		console.log(`Created: ${join(visionDir, BOARD_FILE)}`);
+		createBoard(product.visionDir, diskFileStore);
+		product.watchFolders();
+		console.log(`Created: ${join(product.visionDir, BOARD_FILE)}`);
 		send(response, OK, 'application/json', '{}');
 	}
 
 	function handleVision(response: ServerResponse): void {
+		const { visionDir } = product;
 		const board = readBoard(visionDir, diskFileStore);
 		const boxes = readBoxes(visionDir, diskFileStore);
-		const undoLabel = history.undoLabel();
-		send(
-			response,
-			200,
-			'text/html',
-			renderVisionPage(board, boxes, visionDir, VERSION, { undoLabel })
-		);
+		const undoLabel = product.history.undoLabel();
+		const page = renderVisionPage(board, boxes, visionDir, VERSION, {
+			undoLabel,
+			source: pageSource()
+		});
+		send(response, OK, 'text/html', page);
 	}
 
 	function handleBoard(response: ServerResponse): void {
-		const board = readBoard(visionDir, diskFileStore);
+		const board = readBoard(product.visionDir, diskFileStore);
 		if (!board) return send(response, NOT_FOUND, 'text/plain', 'There is no vision board');
 		const view = boardForEditing(board, diskFileStore.read(board.path));
 		send(response, OK, 'application/json', JSON.stringify(view));
 	}
 
 	function handlePhoto(response: ServerResponse, name: string): void {
-		const path = join(visionDir, name);
+		const path = join(product.visionDir, name);
 		if (!isPhotoName(name) || !existsSync(path))
 			return send(response, NOT_FOUND, 'text/plain', 'Not found');
 		const extension = name.slice(name.lastIndexOf('.') + 1).toLowerCase();
@@ -228,20 +340,28 @@ export function startMapServer(options: MapServerOptions): Server {
 		response.end(readFileSync(path));
 	}
 
-	const server = createServer((request, response) => {
+	const handleRequest = (request: IncomingMessage, response: ServerResponse): void => {
 		const { pathname } = new URL(request.url ?? '/', `http://${host}`);
 		try {
 			if (request.method === 'POST' && isChangeRoute(pathname)) {
-				const change = (body: unknown) => history.change(pathname, body);
+				const change = (body: unknown) => product.history.change(pathname, body);
 				void handleChange(request, response, change, doneLabel(pathname));
 				return;
 			}
 			if (request.method === 'POST' && pathname === UNDO_PATH) {
-				void handleChange(request, response, () => history.undo(), 'Undone');
+				void handleChange(request, response, () => product.history.undo(), 'Undone');
 				return;
 			}
 			if (request.method === 'POST' && pathname === VISION_PATH) {
 				return handleCreateBoard(request, response);
+			}
+			if (request.method === 'POST' && pathname === OPEN_PRODUCT_PATH) {
+				void handleProductChange(request, response, openRecentProduct);
+				return;
+			}
+			if (request.method === 'POST' && pathname === CHOOSE_PRODUCT_PATH) {
+				void handleProductChange(request, response, openChosenFolder);
+				return;
 			}
 			if (request.method !== 'GET')
 				return send(response, METHOD_NOT_ALLOWED, 'text/plain', 'Method not allowed');
@@ -265,6 +385,7 @@ export function startMapServer(options: MapServerOptions): Server {
 			}
 			if (pathname === EVENTS_PATH) return handleEvents(request, response);
 			if (pathname === BOARD_PATH) return handleBoard(response);
+			if (pathname === RECENT_PRODUCTS_PATH) return handleRecentProducts(response);
 			if (pathname.startsWith(CARD_PATH)) {
 				return handleCard(response, decodeURIComponent(pathname.slice(CARD_PATH.length)));
 			}
@@ -274,9 +395,10 @@ export function startMapServer(options: MapServerOptions): Server {
 			console.error(`Story map: ${message}`);
 			send(response, SERVER_ERROR, 'text/plain', `${message}\n${options.fixHint ?? ''}`);
 		}
-	});
+	};
 
-	server.on('close', () => watchers.forEach((watcher) => watcher.close()));
+	const server = Object.assign(createServer(handleRequest), { openProduct });
+	server.on('close', () => product.close());
 	server.listen(port, host);
 	return server;
 }

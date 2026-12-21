@@ -16,6 +16,6 @@ export const CC_BY_SA_4 = 'https://creativecommons.org/licenses/by-sa/4.0/';
 export const INNOVATION_GAMES = 'https://www.innovationgames.com/resources/innovation-games-book/';
 export const BRAVE_FOLDER_ACCESS_FLAG = 'brave://flags/#file-system-access-api';
 
-export const LOCAL_MAP_HOST = '127.0.0.1';
-export const LOCAL_MAP_PORT = 5180;
-export const LOCAL_MAP_URL = `http://${LOCAL_MAP_HOST}:${LOCAL_MAP_PORT}`;
+export const MAP_SERVER_HOST = '127.0.0.1';
+export const MAP_SERVER_PORT = 5180;
+export const MAP_SERVER_URL = `http://${MAP_SERVER_HOST}:${MAP_SERVER_PORT}`;

@@ -21,6 +21,12 @@ function copyProduct(source: string): ProductCopy {
 	};
 }
 
+export function scratchFolder(): ProductCopy {
+	mkdirSync(SCRATCH_ROOT, { recursive: true });
+	const dir = mkdtempSync(join(SCRATCH_ROOT, 'scratch-'));
+	return { dir, remove: () => rmSync(dir, { recursive: true, force: true }) };
+}
+
 export function copyFixtureBacklog(): ProductCopy {
 	return copyProduct(FIXTURES);
 }

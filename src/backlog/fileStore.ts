@@ -1,4 +1,4 @@
-// Where cards are read from and written to: the disk for the CLI, memory for the browser demo.
+// Where cards are read from and written to: the disk for the CLI, memory or a chosen folder in the browser.
 
 export interface FileStore {
 	exists(path: string): boolean;

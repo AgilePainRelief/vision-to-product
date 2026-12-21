@@ -1,6 +1,6 @@
 {
 	"name": "vision-to-product",
-	"version": "0.2.8",
+	"version": "0.2.9",
 	"description": "Tools for a product backlog kept as Markdown cards: a story map you can drag, and a card checker.",
 	"license": "Apache-2.0",
 	"homepage": "https://visiontoproduct.ca",
@@ -13,6 +13,13 @@
 	"bin": {
 		"vision-to-product": "dist/cli.js",
 		"v2p": "dist/cli.js"
+	},
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./package.json": "./package.json"
 	},
 	"files": [
 		"dist",
@@ -28,17 +35,17 @@
 	},
 	"scripts": {
 		"build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/build-browser-scripts.ts",
-		"typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.client.json && tsc -p tsconfig.demo.json && svelte-check --tsconfig ./tsconfig.client.json --fail-on-warnings",
+		"typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.client.json && tsc -p tsconfig.web.json && svelte-check --tsconfig ./tsconfig.client.json --fail-on-warnings",
 		"lint": "eslint . --max-warnings 0 && prettier --check .",
 		"format": "prettier --write .",
 		"test": "vitest run",
 		"map": "npm run build && node dist/cli.js map",
 		"check": "npm run build && node dist/cli.js check",
-		"demo": "vite --config vite.demo.config.ts",
-		"build:demo": "vite build --config vite.demo.config.ts",
-		"preview": "npm run build:demo && vite preview --config vite.demo.config.ts",
+		"web": "vite --config vite.web.config.ts",
+		"build:web": "vite build --config vite.web.config.ts",
+		"preview": "npm run build:web && vite preview --config vite.web.config.ts",
 		"snapshots": "npm run build && node scripts/readme-snapshots.ts",
-		"verify": "npm run typecheck && npm run lint && npm test && npm run build && npm run build:demo && node dist/cli.js check",
+		"verify": "npm run typecheck && npm run lint && npm test && npm run build && npm run build:web && node dist/cli.js check",
 		"prepublishOnly": "npm run verify"
 	},
 	"dependencies": {

@@ -8,7 +8,13 @@ import type { Settings } from '../settings/settings.ts';
 import { GET_STARTED, PATTON_STORY_MAP } from '../links.ts';
 import { layerRefusal, parentWhenDroppedInOwnColumn } from './planMove.ts';
 import { type Column, type StoryMap, columnsOf, parentOfColumn } from './storyMap.ts';
-import { escapeHtml, learnMore, toolPageHtml, undoButton } from '../page/layout.ts';
+import {
+	type PageSource,
+	escapeHtml,
+	learnMore,
+	toolPageHtml,
+	undoButton
+} from '../page/layout.ts';
 import { iconSvg } from '../page/icons.ts';
 import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
 
@@ -244,13 +250,14 @@ export const MAP_STYLE = `
 export interface PageState {
 	vision?: string;
 	undoLabel?: string | null;
+	source?: PageSource | undefined;
 }
 
 export function renderPage(
 	storyMap: StoryMap | null,
 	items: Item[],
 	version: string,
-	{ vision = '', undoLabel = null }: PageState = {}
+	{ vision = '', undoLabel = null, source }: PageState = {}
 ): string {
 	const content = `<h1>Story map</h1>
 ${visionStatement(vision)}
@@ -263,7 +270,8 @@ ${DROP_HINT}`;
 			style: MAP_STYLE,
 			content,
 			credit: `Story mapping comes from <a href="${PATTON_STORY_MAP}">Jeff Patton</a>. ${learnMore('story mapping', 'story-mapping')}`,
-			scriptPath: CLIENT_SCRIPT_PATH
+			scriptPath: CLIENT_SCRIPT_PATH,
+			source
 		},
 		version
 	);
