@@ -1,0 +1,102 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { type Page, expect, test } from 'playwright/test';
+import { ENGINEERING_DIR_NAME, VISION_DIR_NAME } from '../../src/backlog/folderNames.ts';
+import { ENGINEERING_PATH, LIST_PATH, MAP_PATH, VISION_PATH } from '../../src/page/tools.ts';
+import { drag } from '../support/drag.ts';
+import { type RunningProduct, startBuiltMapServer } from '../support/builtMapServer.ts';
+
+let product: RunningProduct;
+
+test.beforeEach(async () => {
+	product = await startBuiltMapServer();
+});
+
+test.afterEach(() => product.stop());
+
+function cardFile(name: string): string {
+	return readFileSync(join(product.backlogDir, `${name}.md`), 'utf8');
+}
+
+function fileBesideBacklog(...path: string[]): string {
+	return readFileSync(join(product.backlogDir, '..', ...path), 'utf8');
+}
+
+async function open(page: Page, path: string): Promise<void> {
+	await page.goto(product.addressOf(path));
+}
+
+test('a drag on the story map moves the card to another cell', async ({ page }) => {
+	await open(page, MAP_PATH);
+	const cell = page.locator('.cell[data-parent="keep-favourites"][data-slice="next"]');
+	await drag(page.locator('.note[data-card="browse-by-category"]'), cell);
+	await expect(cell.locator('.note[data-card="browse-by-category"]')).toBeVisible();
+	await expect
+		.poll(() => cardFile('browse-by-category'))
+		.toContain('parent: "[[keep-favourites]]"');
+	expect(cardFile('browse-by-category')).toContain('slice: next');
+});
+
+test('Undo puts a moved card back', async ({ page }) => {
+	const before = cardFile('browse-by-category');
+	await open(page, MAP_PATH);
+	const cell = page.locator('.cell[data-parent="keep-favourites"][data-slice="next"]');
+	await drag(page.locator('.note[data-card="browse-by-category"]'), cell);
+	await page.getByRole('button', { name: 'Undo move of Browse by category' }).click();
+	await expect(cell.locator('.note[data-card="browse-by-category"]')).toHaveCount(0);
+	expect(cardFile('browse-by-category')).toBe(before);
+});
+
+test('the story map refuses an activity with steps dropped in a cell', async ({ page }) => {
+	const before = cardFile('collect-recipes');
+	await open(page, MAP_PATH);
+	await page.locator('.note[data-card="collect-recipes"]').hover();
+	await page.mouse.down();
+	await page.locator('.cell[data-parent="search"][data-slice="first"]').hover();
+	await page.locator('.cell[data-parent="search"][data-slice="first"]').hover();
+	await expect(page.locator('.drop-hint.refused')).toContainText(
+		"Move this activity's 2 steps first"
+	);
+	await page.mouse.up();
+	await expect(page.locator('.activity-lane[data-card="collect-recipes"]')).toBeVisible();
+	expect(cardFile('collect-recipes')).toBe(before);
+});
+
+test('a drag in the product backlog moves the story to another slice', async ({ page }) => {
+	await open(page, LIST_PATH);
+	const later = page.locator('.slice-list[data-slice="later"]');
+	await drag(page.locator('.row[data-card="cooking-timers"]'), later.locator('ol'));
+	await expect(later.locator('.row[data-card="cooking-timers"]')).toBeVisible();
+	await expect.poll(() => cardFile('cooking-timers')).toContain('slice: later');
+});
+
+test('a drag on the engineering map moves the improvement to another cell', async ({ page }) => {
+	const improvement = () => fileBesideBacklog(ENGINEERING_DIR_NAME, 'faster-start.md');
+	await open(page, ENGINEERING_PATH);
+	const cell = page.locator('.cell[data-parent="recipe-search"][data-horizon="now"]');
+	await drag(page.locator('.note[data-card="faster-start"]'), cell);
+	await expect(cell.locator('.note[data-card="faster-start"]')).toBeVisible();
+	await expect.poll(improvement).toContain('parent: "[[recipe-search]]"');
+	expect(improvement()).toContain('horizon: now');
+});
+
+test('Save in the card dialog writes the new title to the card file', async ({ page }) => {
+	await open(page, `${MAP_PATH}#card=cooking-timers`);
+	const dialog = page.locator('dialog.card');
+	await dialog.getByRole('button', { name: 'Edit' }).click();
+	await dialog.getByLabel('Title').fill('Kitchen timers');
+	await dialog.getByRole('button', { name: 'Save' }).click();
+	await expect(page.locator('.note[data-card="cooking-timers"]')).toContainText('Kitchen timers');
+	expect(cardFile('cooking-timers')).toContain('title: Kitchen timers');
+});
+
+test('Save in the vision board dialog writes the box to the board file', async ({ page }) => {
+	await open(page, VISION_PATH);
+	await page.locator('.edit-board').click();
+	const dialog = page.locator('dialog.board-dialog');
+	await dialog.getByLabel('Business Goals').fill('Sell a meal kit each week.');
+	await dialog.getByRole('button', { name: 'Save' }).click();
+	await expect(dialog).toBeHidden();
+	await expect(page.locator('.board')).toContainText('Sell a meal kit each week.');
+	expect(fileBesideBacklog(VISION_DIR_NAME, 'board.md')).toContain('Sell a meal kit each week.');
+});

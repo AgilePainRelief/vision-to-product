@@ -18,6 +18,7 @@
 	},
 	"include": ["src", "test", "scripts", "vite.web.config.ts", "playwright.config.ts"],
 	"exclude": [
+		"test/browser",
 		"src/map/client",
 		"src/list/client",
 		"src/page/client",

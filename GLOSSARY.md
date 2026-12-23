@@ -141,7 +141,7 @@ A **change** to the title, the **sections** or the **properties** of a **card**,
 _Avoid_: Update
 
 **Refuse**:
-What a page does with a **change** that would break a rule. It writes nothing and says why.
+What a page or the **map server** does with a request it will not carry out, such as a **change** that would break a rule. It writes nothing and says why.
 
 **Undo**:
 Putting back every file the last **change** wrote.

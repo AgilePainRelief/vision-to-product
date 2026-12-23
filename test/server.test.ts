@@ -1,4 +1,4 @@
-import { appendFileSync, renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { dirname, join } from 'node:path';
@@ -7,7 +7,10 @@ import { describe, expect, it } from 'vitest';
 import { DIAGRAMS_DIR_NAME, ENGINEERING_DIR_NAME } from '../src/backlog/folderNames.ts';
 import { readRecentProducts, rememberProduct } from '../src/map/recentProducts.ts';
 import {
+	CARD_PATH,
 	CHOOSE_PRODUCT_PATH,
+	EDIT_CARD_PATH,
+	MOVE_PATH,
 	OPEN_PRODUCT_PATH,
 	RECENT_PRODUCTS_PATH,
 	UNDO_PATH
@@ -193,8 +196,8 @@ describe('startMapServer with diagrams', () => {
 	it('serves no file outside the diagrams folder, and no file that is not an image', async () => {
 		await withDiagrams(async (origin) => {
 			for (const name of ['../product.yml', '../vision/box.png', EXAMPLE_DIAGRAM]) {
-				const refused = await fetch(`${origin}${DIAGRAMS_PATH}/${encodeURIComponent(name)}`);
-				expect(refused.status, name).toBe(404);
+				const missing = await fetch(`${origin}${DIAGRAMS_PATH}/${encodeURIComponent(name)}`);
+				expect(missing.status, name).toBe(404);
 			}
 		});
 	});
@@ -289,4 +292,102 @@ describe('startMapServer with a list of recent products', () => {
 			async () => chosen
 		);
 	});
+});
+
+describe('startMapServer reads a change', () => {
+	async function withServer(run: (port: number, backlogDir: string) => Promise<void>) {
+		const backlog = copyExampleProduct();
+		const server = startMapServer({ backlogDir: backlog.dir, port: 0 });
+		try {
+			await once(server, 'listening');
+			await run((server.address() as AddressInfo).port, backlog.dir);
+		} finally {
+			server.closeAllConnections();
+			server.close();
+			backlog.remove();
+		}
+	}
+
+	const TIMERS_TO_LATER = {
+		card: 'cooking-timers',
+		type: 'story',
+		parent: 'follow-the-recipe',
+		slice: 'later'
+	};
+
+	it('writes a posted move to the card file', () =>
+		withServer(async (port, backlogDir) => {
+			const moved = await postJson(port, MOVE_PATH, TIMERS_TO_LATER);
+			expect(moved.status).toBe(200);
+			expect(await moved.json()).toEqual({ written: 1 });
+			expect(readFileSync(join(backlogDir, 'cooking-timers.md'), 'utf8')).toContain('slice: later');
+		}));
+
+	it('writes a posted edit to the card file', () =>
+		withServer(async (port, backlogDir) => {
+			const file = join(backlogDir, 'cooking-timers.md');
+			const card = (await (
+				await fetch(`http://127.0.0.1:${port}${CARD_PATH}cooking-timers`)
+			).json()) as { fileText: string; sections: unknown };
+			const edit = {
+				card: 'cooking-timers',
+				before: card.fileText,
+				title: 'Kitchen timers',
+				sections: card.sections
+			};
+			const edited = await postJson(port, EDIT_CARD_PATH, edit);
+			expect(edited.status).toBe(200);
+			expect(readFileSync(file, 'utf8')).toContain('title: Kitchen timers');
+		}));
+
+	it('answers a refused move with the reason, and writes nothing', () =>
+		withServer(async (port, backlogDir) => {
+			const file = join(backlogDir, 'cooking-timers.md');
+			const before = readFileSync(file, 'utf8');
+			const refused = await postJson(port, MOVE_PATH, { ...TIMERS_TO_LATER, slice: 'never' });
+			expect(refused.status).toBe(400);
+			expect(await refused.text()).toBe('Unknown slice "never"');
+			expect(readFileSync(file, 'utf8')).toBe(before);
+		}));
+
+	it.each([
+		['another origin', { origin: 'http://example.com', 'content-type': 'application/json' }],
+		['no JSON content type', { 'content-type': 'text/plain' }]
+	])('forbids a change from %s', (_name, headers) =>
+		withServer(async (port, backlogDir) => {
+			const file = join(backlogDir, 'cooking-timers.md');
+			const before = readFileSync(file, 'utf8');
+			const origin = `http://127.0.0.1:${port}`;
+			const forbidden = await fetch(`${origin}${MOVE_PATH}`, {
+				method: 'POST',
+				headers: { origin, ...headers },
+				body: JSON.stringify(TIMERS_TO_LATER)
+			});
+			expect(forbidden.status).toBe(403);
+			expect(readFileSync(file, 'utf8')).toBe(before);
+		})
+	);
+
+	it('refuses a body that is too large', () =>
+		withServer(async (port) => {
+			const tooLarge = await postJson(port, MOVE_PATH, { card: 'x'.repeat(1_000_001) });
+			expect(tooLarge.status).toBe(413);
+			expect(await tooLarge.text()).toBe('Request too large');
+		}));
+
+	it('refuses a body that is not JSON', () =>
+		withServer(async (port) => {
+			const origin = `http://127.0.0.1:${port}`;
+			const notJson = await fetch(`${origin}${MOVE_PATH}`, {
+				method: 'POST',
+				headers: { origin, 'content-type': 'application/json' },
+				body: '{ card:'
+			});
+			expect(notJson.status).toBe(400);
+		}));
+
+	it('allows no POST to an address that takes no change', () =>
+		withServer(async (port) => {
+			expect((await postJson(port, '/no-such-change', {})).status).toBe(405);
+		}));
 });
