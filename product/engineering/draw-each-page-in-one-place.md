@@ -2,6 +2,7 @@
 title: Draw each page in one place
 type: improvement
 parent: "[[hosts]]"
+horizon: later
 rank: 10
 ---
 

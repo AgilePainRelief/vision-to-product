@@ -2,7 +2,8 @@
 title: Share the steps of a move
 type: improvement
 parent: "[[cards]]"
-rank: 30
+horizon: later
+rank: 10
 ---
 
 ## Card

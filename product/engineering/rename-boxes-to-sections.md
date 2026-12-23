@@ -2,7 +2,8 @@
 title: Rename boxes to sections
 type: improvement
 parent: "[[pages]]"
-rank: 30
+horizon: later
+rank: 10
 ---
 
 ## Card

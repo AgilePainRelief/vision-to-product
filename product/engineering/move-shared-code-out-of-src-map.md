@@ -2,7 +2,8 @@
 title: Move the shared code out of the story map folder
 type: improvement
 parent: "[[map]]"
-rank: 20
+horizon: later
+rank: 10
 ---
 
 ## Card

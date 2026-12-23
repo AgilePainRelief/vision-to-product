@@ -2,6 +2,7 @@
 title: Pass the product folder to the code
 type: improvement
 parent: "[[cards]]"
+horizon: now
 rank: 10
 ---
 

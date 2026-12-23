@@ -2,7 +2,8 @@
 title: Lint with type information
 type: improvement
 parent: "[[tests]]"
-rank: 50
+horizon: now
+rank: 10
 ---
 
 ## Card

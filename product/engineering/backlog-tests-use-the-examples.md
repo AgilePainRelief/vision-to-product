@@ -2,7 +2,8 @@
 title: Backlog tests use the example cards
 type: improvement
 parent: "[[tests]]"
-rank: 30
+horizon: later
+rank: 10
 ---
 
 ## Card

@@ -2,7 +2,8 @@
 title: Rename Item to ActiveCard
 type: improvement
 parent: "[[cards]]"
-rank: 80
+horizon: next
+rank: 10
 ---
 
 ## Card

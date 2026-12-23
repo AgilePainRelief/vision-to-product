@@ -2,7 +2,8 @@
 title: Name the shared data attributes once
 type: improvement
 parent: "[[pages]]"
-rank: 50
+horizon: later
+rank: 5
 ---
 
 ## Card
