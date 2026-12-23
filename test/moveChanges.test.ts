@@ -348,6 +348,10 @@ describe('changesForMove refuses', () => {
 });
 
 describe('parseMove', () => {
+	it.each(['text', null, 7])('refuses the body %o', (body) => {
+		expect(() => parseMove(body)).toThrow('A move must be an object');
+	});
+
 	it('refuses a move with no type', () => {
 		expect(() => parseMove({ card: 'one', parent: 'pay' })).toThrow(MoveRefused);
 	});

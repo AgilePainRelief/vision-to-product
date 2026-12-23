@@ -146,6 +146,10 @@ describe('changesForListMove', () => {
 		expect(() => plan(move)).toThrow(message);
 	});
 
+	it.each(['text', null, 7])('refuses the body %o', (body) => {
+		expect(() => parseListMove(body)).toThrow('A move must be an object');
+	});
+
 	it('refuses a move with no card', () => {
 		expect(() => parseListMove({ slice: 'first' })).toThrow('A move needs a card');
 	});

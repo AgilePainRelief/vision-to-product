@@ -1,7 +1,13 @@
 // The card properties the card dialog edits: the ones that dragging does not set. Format: docs/card-format.md
 
 import { isDate, isPlainObject, linkTarget, textOrNull, typeOf } from '../backlog/cardValues.ts';
-import { type Card, type PropertyChanges, idOf } from '../backlog/cards.ts';
+import {
+	type Card,
+	type PropertyChanges,
+	activeChildCards,
+	idOf,
+	titleOf
+} from '../backlog/cards.ts';
 import { isEngineeringType, layerOf } from '../backlog/itemTypes.ts';
 import type { Settings } from '../settings/settings.ts';
 
@@ -18,11 +24,6 @@ export interface EditableProperty {
 }
 
 export type PropertyValues = Record<string, string>;
-
-function titleOf(card: Card): string {
-	const title = isPlainObject(card.frontMatter) ? card.frontMatter.title : undefined;
-	return String(title ?? idOf(card.path));
-}
 
 function isActiveStory(card: Card): boolean {
 	if (card.isDone || !isPlainObject(card.frontMatter)) return false;
@@ -82,12 +83,7 @@ function valueProblem({ label, choices }: EditableProperty, value: string): stri
 }
 
 function activeChildrenProblem(card: Card, cards: Card[]): string | null {
-	const children = cards.filter(
-		(candidate) =>
-			!candidate.isDone &&
-			isPlainObject(candidate.frontMatter) &&
-			linkTarget(candidate.frontMatter.parent) === idOf(card.path)
-	);
+	const children = activeChildCards(cards, idOf(card.path));
 	if (children.length === 0) return null;
 	return `This card has active children. Finish or move them first: ${children.map(titleOf).join(', ')}.`;
 }

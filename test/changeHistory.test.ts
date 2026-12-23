@@ -195,6 +195,23 @@ describe('edits', () => {
 		);
 	});
 
+	it.each([
+		['text', 'An edit must be an object'],
+		[null, 'An edit must be an object'],
+		[{ card: 'pay' }, 'An edit needs the text before, a title and sections'],
+		[{ before: '', title: 'Pay', sections: [] }, 'An edit to a card needs the card'],
+		[
+			{ card: 'pay', before: '', title: 'Pay', sections: [], properties: { rank: 10 } },
+			'Each property in an edit must be text'
+		],
+		[
+			{ card: 'pay', before: '', title: 'Pay', sections: ['Card'] },
+			'An edit needs the text before, a title and sections'
+		]
+	])('refuses the edit %o', (edit, message) => {
+		expect(() => historyOver(fixtureInMemory()).change(EDIT_CARD_PATH, edit)).toThrow(message);
+	});
+
 	it('refuses to finish a card that has active children', () => {
 		const files = fixtureInMemory();
 		const edit = {

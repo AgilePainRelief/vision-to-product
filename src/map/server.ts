@@ -12,7 +12,7 @@ import { type FSWatcher, existsSync, readFileSync, readdirSync, statSync, watch 
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { basename, dirname, join, resolve } from 'node:path';
-import { idOf } from '../backlog/cards.ts';
+import { findCard } from '../backlog/cards.ts';
 import { BACKLOG_DIR_NAME } from '../backlog/folderNames.ts';
 import { diskFileStore } from '../backlog/diskFileStore.ts';
 import { MAP_SERVER_HOST, MAP_SERVER_PORT } from '../links.ts';
@@ -68,17 +68,16 @@ import { SETTINGS_FILE, readSettings, settingsPathOf, toSettings } from '../sett
 
 const MAX_BODY_BYTES = 1_000_000;
 const CHANGE_DELAY_MS = 150;
-const CLIENT_SCRIPT = join(import.meta.dirname, 'client', 'mapClient.js');
-const LIST_SCRIPT = join(import.meta.dirname, '..', 'list', 'client', 'listClient.js');
-const SIDEBAR_SCRIPT = join(import.meta.dirname, '..', 'page', 'client', 'sidebar.js');
-const VISION_SCRIPT = join(import.meta.dirname, '..', 'vision', 'client', 'visionClient.js');
-const ENGINEERING_SCRIPT = join(
-	import.meta.dirname,
-	'..',
-	'engineering',
-	'client',
-	'engineeringClient.js'
-);
+const SCRIPT_FILES = new Map([
+	[CLIENT_SCRIPT_PATH, join(import.meta.dirname, 'client', 'mapClient.js')],
+	[LIST_SCRIPT_PATH, join(import.meta.dirname, '..', 'list', 'client', 'listClient.js')],
+	[SIDEBAR_SCRIPT_PATH, join(import.meta.dirname, '..', 'page', 'client', 'sidebar.js')],
+	[VISION_SCRIPT_PATH, join(import.meta.dirname, '..', 'vision', 'client', 'visionClient.js')],
+	[
+		ENGINEERING_SCRIPT_PATH,
+		join(import.meta.dirname, '..', 'engineering', 'client', 'engineeringClient.js')
+	]
+]);
 // Mermaid is in this folder too, in files of its own that the script loads when it needs them.
 const DIAGRAMS_SCRIPTS = join(import.meta.dirname, '..', 'diagrams', 'client');
 const IMAGE_CONTENT_TYPES: Record<string, string> = {
@@ -306,7 +305,7 @@ export function startMapServer(options: MapServerOptions): MapServer {
 
 	function handleCard(response: ServerResponse, id: string): void {
 		const cards = readEveryCard(product.backlogDir, diskFileStore);
-		const card = cards.find((candidate) => idOf(candidate.path) === id);
+		const card = findCard(cards, id);
 		if (!card) return send(response, NOT_FOUND, 'text/plain', `No card "${id}"`);
 		const settings = toSettings(readSettings(product.backlogDir, diskFileStore));
 		const view = cardView(card, cards, settings, diskFileStore.read(card.path));
@@ -438,21 +437,8 @@ export function startMapServer(options: MapServerOptions): MapServer {
 			if (pathname.startsWith(DIAGRAMS_SCRIPT_FOLDER)) {
 				return handleDiagramsScript(response, pathname.slice(DIAGRAMS_SCRIPT_FOLDER.length));
 			}
-			if (pathname === CLIENT_SCRIPT_PATH) {
-				return send(response, OK, 'text/javascript', readFileSync(CLIENT_SCRIPT, 'utf8'));
-			}
-			if (pathname === LIST_SCRIPT_PATH) {
-				return send(response, OK, 'text/javascript', readFileSync(LIST_SCRIPT, 'utf8'));
-			}
-			if (pathname === SIDEBAR_SCRIPT_PATH) {
-				return send(response, OK, 'text/javascript', readFileSync(SIDEBAR_SCRIPT, 'utf8'));
-			}
-			if (pathname === VISION_SCRIPT_PATH) {
-				return send(response, OK, 'text/javascript', readFileSync(VISION_SCRIPT, 'utf8'));
-			}
-			if (pathname === ENGINEERING_SCRIPT_PATH) {
-				return send(response, OK, 'text/javascript', readFileSync(ENGINEERING_SCRIPT, 'utf8'));
-			}
+			const script = SCRIPT_FILES.get(pathname);
+			if (script) return send(response, OK, 'text/javascript', readFileSync(script, 'utf8'));
 			if (pathname === EVENTS_PATH) return handleEvents(request, response);
 			if (pathname === BOARD_PATH) return handleBoard(response);
 			if (pathname === RECENT_PRODUCTS_PATH) return handleRecentProducts(response);

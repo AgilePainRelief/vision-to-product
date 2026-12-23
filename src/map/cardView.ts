@@ -2,7 +2,7 @@
 
 import { isPlainObject, linkTarget, typeOf } from '../backlog/cardValues.ts';
 import MarkdownIt from 'markdown-it';
-import { type Card, idOf } from '../backlog/cards.ts';
+import { type Card, findCard, idOf, titleOf } from '../backlog/cards.ts';
 import type { Settings } from '../settings/settings.ts';
 import { type EditableProperty, editableProperties } from './editableProperties.ts';
 import { cardColour, cardHref, statusClass, typeLabel } from './render.ts';
@@ -39,9 +39,8 @@ const markdown = new MarkdownIt({ html: false, linkify: false });
 function linkProperty(name: string, value: unknown, cards: Card[]): CardProperty | null {
 	const id = linkTarget(value);
 	if (id === null) return null;
-	const linked = cards.find((candidate) => idOf(candidate.path) === id);
-	const title = isPlainObject(linked?.frontMatter) ? linked.frontMatter.title : undefined;
-	return { name, text: String(title ?? id), href: cardHref(id) };
+	const linked = findCard(cards, id);
+	return { name, text: linked ? titleOf(linked) : id, href: cardHref(id) };
 }
 
 function plainProperty(name: string, value: unknown): CardProperty | null {
@@ -71,7 +70,7 @@ export function cardView(
 	return {
 		readable: true,
 		id,
-		title: String(frontMatter.title ?? id),
+		title: titleOf(card),
 		typeLabel: typeLabel(type),
 		colour: cardColour(type, status, settings),
 		status:

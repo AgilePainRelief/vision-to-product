@@ -1,6 +1,6 @@
 // Works out which files a drag writes. The move rules: docs/story-map.md.
 
-import { linkTo } from '../backlog/cardValues.ts';
+import { isPlainObject, linkTo } from '../backlog/cardValues.ts';
 import { type Item, type PropertyChanges } from '../backlog/cards.ts';
 import { countOf, isExtraType, layerOf } from '../backlog/itemTypes.ts';
 import { folderOf, joinPath } from '../backlog/fileStore.ts';
@@ -71,17 +71,16 @@ export function optionalText(body: Record<string, unknown>, name: string): strin
 }
 
 export function parseMove(body: unknown): Move {
-	if (typeof body !== 'object' || body === null) throw new MoveRefused('A move must be an object');
-	const fields = body as Record<string, unknown>;
-	if (typeof fields.card !== 'string' || typeof fields.type !== 'string') {
+	if (!isPlainObject(body)) throw new MoveRefused('A move must be an object');
+	if (typeof body.card !== 'string' || typeof body.type !== 'string') {
 		throw new MoveRefused('A move needs a card and a type');
 	}
 	return {
-		card: fields.card,
-		type: fields.type,
-		parent: optionalText(fields, 'parent'),
-		slice: optionalText(fields, 'slice'),
-		before: optionalText(fields, 'before')
+		card: body.card,
+		type: body.type,
+		parent: optionalText(body, 'parent'),
+		slice: optionalText(body, 'slice'),
+		before: optionalText(body, 'before')
 	};
 }
 

@@ -10,6 +10,7 @@ import {
 	improvementsByStory,
 	readEngineeringMap
 } from '../src/engineering/engineeringMap.ts';
+import { parseEngineeringMove } from '../src/engineering/engineeringMoveChanges.ts';
 import { renderEngineeringPage } from '../src/engineering/renderEngineeringPage.ts';
 import { changeHistory } from '../src/map/changeHistory.ts';
 import { EDIT_CARD_PATH, ENGINEERING_MOVE_PATH } from '../src/map/routes.ts';
@@ -287,6 +288,14 @@ describe('a drag on the engineering map', () => {
 		expect(() => drag({ card: 'retry-a-failed-import', parent: 'recipe-import' })).toThrow(
 			'No active item "retry-a-failed-import"'
 		);
+	});
+
+	it.each(['text', null, 7])('refuses the body %o', (body) => {
+		expect(() => parseEngineeringMove(body)).toThrow('A move must be an object');
+	});
+
+	it('refuses a move with no card', () => {
+		expect(() => parseEngineeringMove({ parent: 'recipe-import' })).toThrow('A move needs a card');
 	});
 
 	it('can be undone', () => {

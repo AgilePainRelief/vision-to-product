@@ -42,6 +42,24 @@ export function idOf(path: string): string {
 	return fileName(path).replace(/\.md$/, '');
 }
 
+export function titleOf(card: Card): string {
+	const title = isPlainObject(card.frontMatter) ? card.frontMatter.title : undefined;
+	return String(title ?? idOf(card.path));
+}
+
+export function findCard(cards: Card[], id: string): Card | undefined {
+	return cards.find((card) => idOf(card.path) === id);
+}
+
+export function activeChildCards(cards: Card[], parent: string): Card[] {
+	return cards.filter(
+		(card) =>
+			!card.isDone &&
+			isPlainObject(card.frontMatter) &&
+			linkTarget(card.frontMatter.parent) === parent
+	);
+}
+
 function cardFilesUnder(dir: string, files: FileStore): string[] {
 	return visibleFilesUnder(dir, files).filter((path) => path.endsWith('.md'));
 }
@@ -95,7 +113,7 @@ export function activeMapItemsByRank<Extra>(
 				id,
 				path: card.path,
 				type: typeOf(frontMatter),
-				title: String(frontMatter.title ?? id),
+				title: titleOf(card),
 				parent: linkTarget(frontMatter.parent),
 				rank: Number(frontMatter.rank ?? 0),
 				status: textOrNull(frontMatter.status),

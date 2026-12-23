@@ -4,9 +4,12 @@ import { join, resolve } from 'node:path';
 import { type Locator, type Page, expect, test } from 'playwright/test';
 import { BACKLOG_DIR_NAME } from '../../src/backlog/folderNames.ts';
 import { MAP_SERVER_HOST } from '../../src/links.ts';
+import { ENGINEERING_SCRIPT_PATH } from '../../src/engineering/renderEngineeringPage.ts';
+import { LIST_SCRIPT_PATH } from '../../src/list/renderListPage.ts';
+import { CLIENT_SCRIPT_PATH } from '../../src/map/render.ts';
 import { RECENT_PRODUCTS_PATH } from '../../src/map/routes.ts';
 import type { MapServer } from '../../src/map/server.ts';
-import { OPEN_ANOTHER_PRODUCT } from '../../src/page/layout.ts';
+import { OPEN_ANOTHER_PRODUCT, SIDEBAR_SCRIPT_PATH } from '../../src/page/layout.ts';
 import {
 	DIAGRAMS_PATH,
 	ENGINEERING_PATH,
@@ -14,6 +17,7 @@ import {
 	MAP_PATH,
 	VISION_PATH
 } from '../../src/page/tools.ts';
+import { VISION_SCRIPT_PATH } from '../../src/vision/renderVisionPage.ts';
 import type { ProductCopy } from '../support/backlogCopy.ts';
 import { screenshotProduct } from '../support/screenshotProduct.ts';
 
@@ -45,9 +49,27 @@ test.afterAll(() => {
 	product.remove();
 });
 
-async function open(page: Page, path: string): Promise<void> {
+function addressOf(path: string): string {
 	const { port } = server.address() as AddressInfo;
-	await page.goto(`http://${MAP_SERVER_HOST}:${port}${path}`);
+	return `http://${MAP_SERVER_HOST}:${port}${path}`;
+}
+
+async function open(page: Page, path: string): Promise<void> {
+	await page.goto(addressOf(path));
+}
+
+for (const path of [
+	CLIENT_SCRIPT_PATH,
+	LIST_SCRIPT_PATH,
+	SIDEBAR_SCRIPT_PATH,
+	VISION_SCRIPT_PATH,
+	ENGINEERING_SCRIPT_PATH
+]) {
+	test(`the server sends ${path}`, async ({ request }) => {
+		const script = await request.get(addressOf(path));
+		expect(script.headers()['content-type']).toContain('text/javascript');
+		expect(await script.text()).not.toBe('');
+	});
 }
 
 // Chrome redraws only the changed part of a dialog, and its text can then sit a fraction of a pixel off.

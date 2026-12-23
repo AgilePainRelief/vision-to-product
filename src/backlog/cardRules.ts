@@ -2,7 +2,7 @@
 
 import { DATE_PROPERTIES, REQUIRED_OF_ANY_CARD, SECTIONS } from './cardFormat.ts';
 import { isDate, isPlainObject, isPlainWords, isSlug, linkTarget, typeOf } from './cardValues.ts';
-import { type Card, idOf } from './cards.ts';
+import { type Card, activeChildCards, idOf } from './cards.ts';
 import { fileName } from './fileStore.ts';
 import { SETTINGS_FILE } from '../settings/settings.ts';
 
@@ -109,12 +109,13 @@ export function byId(entries: Entry[]): Map<string, Entry> {
 }
 
 export function activeChildren(entries: Entry[], parent: string, type?: string): Entry[] {
-	return entries.filter(
-		(entry) =>
-			!entry.card.isDone &&
-			linkTarget(entry.frontMatter.parent) === parent &&
-			(!type || entry.type === type)
+	const children = new Set(
+		activeChildCards(
+			entries.map(({ card }) => card),
+			parent
+		)
 	);
+	return entries.filter((entry) => children.has(entry.card) && (!type || entry.type === type));
 }
 
 export function checkDoneParent(entry: Entry, entries: Entry[], report: Report): void {

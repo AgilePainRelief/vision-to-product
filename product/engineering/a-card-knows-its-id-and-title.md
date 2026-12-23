@@ -18,6 +18,11 @@ A `Card` holds only its path, so many files work out its id and its title again.
 - `grep -rn 'idOf(candidate.path) ===' src` lists where a card is found by its id: `server.ts`, `applyEdit.ts`, `cardView.ts` and `browserPages.ts`.
 - `Card` is a plain record of what the file holds. Two functions beside it keep it plain.
 
+Partly done the same day:
+
+- `titleOf` and `findCard` are in `cards.ts`. `cards.ts`, `cardView.ts`, `engineeringMap.ts`, `editableProperties.ts`, `server.ts` and `applyEdit.ts` use them.
+- `browserPages.ts` still finds a card by its id with its own code. No test runs that file, so it waits for one.
+
 ## Confirmation
 
 - The rule for a card with no title is written once.

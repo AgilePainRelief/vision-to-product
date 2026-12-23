@@ -1,7 +1,7 @@
 // The engineering map built from the engineering folder: components, horizons, and the improvements in each cell.
 
 import { isPlainObject } from '../backlog/cardValues.ts';
-import { type Card, idOf, readCards } from '../backlog/cards.ts';
+import { type Card, idOf, readCards, titleOf } from '../backlog/cards.ts';
 import type { FileStore } from '../backlog/fileStore.ts';
 import { type Settings, readSettings, toSettings } from '../settings/settings.ts';
 import {
@@ -23,7 +23,7 @@ function titlesOf(cards: Card[], ids: Set<string>): Record<string, string> {
 		cards.flatMap((card): [string, string][] => {
 			const id = idOf(card.path);
 			if (!ids.has(id) || !isPlainObject(card.frontMatter)) return [];
-			return [[id, String(card.frontMatter.title ?? id)]];
+			return [[id, titleOf(card)]];
 		})
 	);
 }
