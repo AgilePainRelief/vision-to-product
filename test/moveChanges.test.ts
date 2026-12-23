@@ -331,6 +331,9 @@ describe('changesForMove refuses', () => {
 			"Move this activity's 3 stories first"
 		],
 		[{ card: 'plan', type: 'step', parent: 'plan' }, /its own parent/],
+		[{ card: 'plan', type: 'activity', parent: 'pay' }, /An activity has no parent and no slice/],
+		[{ card: 'plan', type: 'activity', slice: 'first' }, /An activity has no parent and no slice/],
+		[{ card: 'one', type: 'step', parent: 'sign-up', slice: 'first' }, /A step has no slice/],
 		[
 			{ card: 'one', type: 'story', parent: 'sign-up', slice: 'first' },
 			/a step, or an activity with no steps/
