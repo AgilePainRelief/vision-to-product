@@ -22,6 +22,7 @@ import { isPhotoName } from '../vision/box.ts';
 import { SETTINGS_FILE } from '../settings/settings.ts';
 import {
 	BACKLOG_DIR,
+	PRODUCT,
 	DIAGRAMS_DIR,
 	ENGINEERING_DIR,
 	type Site,
@@ -349,7 +350,7 @@ function showCheck(name: string, store: FolderFileStore): void {
 	document.querySelectorAll('.notice, .sidebar-footer .check').forEach((shown) => {
 		shown.remove();
 	});
-	const backlog = checkBacklog(BACKLOG_DIR, store);
+	const backlog = checkBacklog(PRODUCT, store);
 	const problems = [...backlog.problems, ...checkVision(VISION_DIR, store).problems];
 	if (problems.length > 0) {
 		const list = document.createElement('ul');

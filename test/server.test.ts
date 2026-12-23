@@ -1,8 +1,7 @@
 import { appendFileSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { describe, expect, it } from 'vitest';
-import { DIAGRAMS_DIR_NAME, ENGINEERING_DIR_NAME } from '../src/files/folderNames.ts';
 import { readRecentProducts, rememberProduct } from '../src/map/recentProducts.ts';
 import {
 	CARD_PATH,
@@ -56,7 +55,7 @@ describe('startMapServer', () => {
 		const backlog = copyFixtureBacklog();
 		await wait(COPY_EVENTS_PASS_MS);
 		await withMapServer(backlog, async (port) => {
-			const settings = join(backlog.dir, '..', SETTINGS_FILE);
+			const settings = join(backlog.folders.productDir, SETTINGS_FILE);
 			expect(await nextEventAfterAppend(port, settings)).toBe('data: changed\n\n');
 		});
 	});
@@ -85,14 +84,14 @@ describe('startMapServer', () => {
 		const backlog = copyExampleProduct();
 		await wait(COPY_EVENTS_PASS_MS);
 		await withMapServer(backlog, async (port) => {
-			const card = join(backlog.dir, '..', ENGINEERING_DIR_NAME, 'recipe-import.md');
+			const card = join(backlog.folders.engineeringDir, 'recipe-import.md');
 			expect(await nextEventAfterAppend(port, card)).toBe('data: changed\n\n');
 		});
 	});
 
 	it('tells the page when the backlog folder appears, then when its cards change', async () => {
 		const backlog = copyFixtureBacklog();
-		const parked = join(dirname(backlog.dir), 'parked');
+		const parked = join(backlog.folders.productDir, 'parked');
 		renameSync(backlog.dir, parked);
 		await wait(COPY_EVENTS_PASS_MS);
 		await withMapServer(backlog, async (port) => {
@@ -117,7 +116,7 @@ describe('startMapServer with diagrams', () => {
 		check: (origin: string, port: number, diagramsDir: string) => Promise<void>
 	): Promise<void> {
 		const product = copyExampleProduct();
-		const diagramsDir = join(dirname(product.dir), DIAGRAMS_DIR_NAME);
+		const { diagramsDir } = product.folders;
 		writeFileSync(join(diagramsDir, IMAGE), SVG);
 		await wait(COPY_EVENTS_PASS_MS);
 		await withMapServer(product, (port) => check(`http://127.0.0.1:${port}`, port, diagramsDir));
@@ -162,10 +161,14 @@ describe('startMapServer with a list of recent products', () => {
 		const recipes = copyExampleProduct();
 		const scratch = scratchFolder();
 		const recentFile = join(scratch.dir, 'recent-products.json');
-		rememberProduct(recentFile, dirname(recipes.dir));
+		rememberProduct(recentFile, recipes.folders.productDir);
 		const options = { recentProductsFile: recentFile, ...(chooseFolder ? { chooseFolder } : {}) };
 		try {
-			await withMapServer(shop, (port) => check(port, dirname(recipes.dir), recentFile), options);
+			await withMapServer(
+				shop,
+				(port) => check(port, recipes.folders.productDir, recentFile),
+				options
+			);
 		} finally {
 			recipes.remove();
 			scratch.remove();

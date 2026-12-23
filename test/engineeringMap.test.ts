@@ -21,6 +21,7 @@ import {
 } from '../src/settings/settings.ts';
 import { activeEngineeringCard } from './support/activeCards.ts';
 import { EXAMPLES } from './support/backlogCopy.ts';
+import { PRODUCT } from './support/paths.ts';
 
 const READ_RECIPE_DATA = `${ENGINEERING_DIR_NAME}/read-recipe-data.md`;
 const TEST_PARSING = `${ENGINEERING_DIR_NAME}/test-ingredient-parsing.md`;
@@ -43,7 +44,7 @@ function productInMemory(): Map<string, string> {
 }
 
 function exampleMap() {
-	const map = readEngineeringMap(BACKLOG_DIR_NAME, memoryFileStore(productInMemory()));
+	const map = readEngineeringMap(PRODUCT, memoryFileStore(productInMemory()));
 	if (!map) throw new Error('The examples have no engineering folder');
 	return map;
 }
@@ -93,16 +94,18 @@ describe('readEngineeringMap', () => {
 		for (const path of files.keys()) {
 			if (path.startsWith(`${ENGINEERING_DIR_NAME}/`)) files.delete(path);
 		}
-		expect(readEngineeringMap(BACKLOG_DIR_NAME, memoryFileStore(files))).toBeNull();
+		expect(readEngineeringMap(PRODUCT, memoryFileStore(files))).toBeNull();
 	});
 });
 
 describe('improvementsByStory', () => {
 	it('names the improvements that link to each story', () => {
-		expect(improvementsByStory(BACKLOG_DIR_NAME, memoryFileStore(productInMemory()))).toEqual({
-			'import-from-a-website': ['Read recipe data, not the page layout'],
-			'search-by-ingredient': ['Index ingredients']
-		});
+		expect(improvementsByStory(PRODUCT.engineeringDir, memoryFileStore(productInMemory()))).toEqual(
+			{
+				'import-from-a-website': ['Read recipe data, not the page layout'],
+				'search-by-ingredient': ['Index ingredients']
+			}
+		);
 	});
 });
 
@@ -176,7 +179,7 @@ describe('an edit to an improvement', () => {
 	it('writes the card in the engineering folder, and undo puts it back', () => {
 		const files = productInMemory();
 		const original = files.get(OLD_TIMER_CODE) ?? '';
-		const history = changeHistory(BACKLOG_DIR_NAME, memoryFileStore(files));
+		const history = changeHistory(PRODUCT, memoryFileStore(files));
 		history.change(EDIT_CARD_PATH, {
 			card: 'remove-old-timer-code',
 			before: original,
@@ -201,7 +204,7 @@ describe('a drag on the engineering map', () => {
 	function drag(move: Record<string, unknown>) {
 		const files = productInMemory();
 		const original = new Map(files);
-		const history = changeHistory(BACKLOG_DIR_NAME, memoryFileStore(files));
+		const history = changeHistory(PRODUCT, memoryFileStore(files));
 		const written = history.change(ENGINEERING_MOVE_PATH, {
 			parent: null,
 			horizon: null,

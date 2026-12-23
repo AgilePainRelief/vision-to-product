@@ -3,6 +3,7 @@
 import { isRecord } from '../cards/cardValues.ts';
 import { parse } from 'yaml';
 import type { FileStore } from '../files/fileStore.ts';
+import { type ProductFolders, inProduct } from '../files/productFolders.ts';
 import { isEngineeringType, isExtraType } from '../cards/cardTypes.ts';
 import stockSettings from './stockSettings.json' with { type: 'json' };
 
@@ -32,8 +33,8 @@ export interface Settings {
 
 type Colours = Map<string, string>;
 
-export function settingsPathOf(backlogDir: string): string {
-	return backlogDir.replace(/[\\/]+$/, '').replace(/[^\\/]*$/, SETTINGS_FILE);
+export function settingsPathOf({ productDir }: ProductFolders): string {
+	return inProduct(productDir, SETTINGS_FILE);
 }
 
 export function missingSettingsMessage(path: string, files: FileStore): string {
@@ -67,8 +68,8 @@ export function parseSettings(text: string): unknown {
 	}
 }
 
-export function readSettings(backlogDir: string, files: FileStore): unknown {
-	const path = settingsPathOf(backlogDir);
+export function readSettings(product: ProductFolders, files: FileStore): unknown {
+	const path = settingsPathOf(product);
 	if (!files.exists(path)) throw new Error(missingSettingsMessage(path, files));
 	return parseSettings(files.read(path));
 }

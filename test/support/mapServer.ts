@@ -6,9 +6,9 @@ import type { ProductCopy } from './backlogCopy.ts';
 export async function withMapServer(
 	product: ProductCopy,
 	run: (port: number) => Promise<void>,
-	options: Omit<MapServerOptions, 'backlogDir' | 'port'> = {}
+	options: Omit<MapServerOptions, 'productDir' | 'port'> = {}
 ): Promise<void> {
-	const server = startMapServer({ ...options, backlogDir: product.dir, port: 0 });
+	const server = startMapServer({ ...options, productDir: product.folders.productDir, port: 0 });
 	try {
 		await once(server, 'listening');
 		await run((server.address() as AddressInfo).port);

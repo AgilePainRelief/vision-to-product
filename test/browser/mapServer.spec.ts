@@ -17,11 +17,11 @@ test.afterEach(() => {
 });
 
 function cardFile(name: string): string {
-	return readFileSync(join(product.backlogDir, `${name}.md`), 'utf8');
+	return readFileSync(join(product.folders.backlogDir, `${name}.md`), 'utf8');
 }
 
-function fileBesideBacklog(...path: string[]): string {
-	return readFileSync(join(product.backlogDir, '..', ...path), 'utf8');
+function productFile(...path: string[]): string {
+	return readFileSync(join(product.folders.productDir, ...path), 'utf8');
 }
 
 async function open(page: Page, path: string): Promise<void> {
@@ -96,7 +96,7 @@ test('a drag in the product backlog moves the story to another slice', async ({ 
 });
 
 test('a drag on the engineering map moves the improvement to another cell', async ({ page }) => {
-	const improvement = () => fileBesideBacklog(ENGINEERING_DIR_NAME, 'faster-start.md');
+	const improvement = () => productFile(ENGINEERING_DIR_NAME, 'faster-start.md');
 	await open(page, ENGINEERING_PATH);
 	const cell = page.locator('.cell[data-parent="recipe-search"][data-horizon="now"]');
 	await drag(page.locator('.note[data-card="faster-start"]'), cell);
@@ -108,7 +108,7 @@ test('a drag on the engineering map moves the improvement to another cell', asyn
 test('a component dropped in the top row of the engineering map moves along it', async ({
 	page
 }) => {
-	const component = () => fileBesideBacklog(ENGINEERING_DIR_NAME, 'mobile-app.md');
+	const component = () => productFile(ENGINEERING_DIR_NAME, 'mobile-app.md');
 	await open(page, ENGINEERING_PATH);
 	const lanes = page.locator('.component-lane');
 	await expect(lanes.last()).toHaveAttribute('data-card', 'mobile-app');
@@ -139,5 +139,5 @@ test('Save in the vision board dialog writes the box to the board file', async (
 	await dialog.getByRole('button', { name: 'Save' }).click();
 	await expect(dialog).toBeHidden();
 	await expect(page.locator('.board')).toContainText('Sell a meal kit each week.');
-	expect(fileBesideBacklog(VISION_DIR_NAME, 'board.md')).toContain('Sell a meal kit each week.');
+	expect(productFile(VISION_DIR_NAME, 'board.md')).toContain('Sell a meal kit each week.');
 });

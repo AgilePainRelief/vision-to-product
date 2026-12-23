@@ -22,9 +22,9 @@ import {
 	checkedEntries
 } from './cardRules.ts';
 import { type FileStore, joinPath } from '../files/fileStore.ts';
+import type { ProductFolders } from '../files/productFolders.ts';
 import { layerOf } from './cardTypes.ts';
 import { checkEngineeringCards } from '../engineering/checkEngineering.ts';
-import { engineeringDirOf } from '../engineering/engineeringCards.ts';
 import { type SettingsLists, checkSettingsFile } from '../settings/checkSettings.ts';
 import { SETTINGS_FILE } from '../settings/settings.ts';
 
@@ -86,13 +86,13 @@ function rankGroup({ frontMatter, type }: Entry): string {
 	return `cards of ${parent} in ${slice}`;
 }
 
-export function checkBacklog(backlogDir: string, files: FileStore): CheckResult {
-	const engineeringDir = engineeringDirOf(backlogDir);
+export function checkBacklog(product: ProductFolders, files: FileStore): CheckResult {
+	const { backlogDir, engineeringDir } = product;
 	if (!files.exists(backlogDir) && !files.exists(engineeringDir)) {
 		return { cardCount: 0, engineeringCardCount: 0, problems: [] };
 	}
 	const problems: string[] = [];
-	const lists = checkSettingsFile(backlogDir, files, problems);
+	const lists = checkSettingsFile(product, files, problems);
 	if (files.exists(joinPath(backlogDir, OLD_STORY_MAP_FILE))) {
 		problems.push(
 			`${OLD_STORY_MAP_FILE} is no longer read. Move its statuses, and its slices under "story map", to ${SETTINGS_FILE}`

@@ -2,7 +2,6 @@ import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { join, resolve } from 'node:path';
 import { type Locator, type Page, expect, test } from 'playwright/test';
-import { BACKLOG_DIR_NAME } from '../../src/files/folderNames.ts';
 import { MAP_SERVER_HOST } from '../../src/links.ts';
 import { ENGINEERING_SCRIPT_PATH } from '../../src/engineering/renderEngineeringPage.ts';
 import { LIST_SCRIPT_PATH } from '../../src/list/renderListPage.ts';
@@ -18,7 +17,7 @@ import {
 	VISION_PATH
 } from '../../src/page/tools.ts';
 import { VISION_SCRIPT_PATH } from '../../src/vision/renderVisionPage.ts';
-import type { ProductCopy } from '../support/backlogCopy.ts';
+import type { ScratchFolder } from '../support/backlogCopy.ts';
 import { screenshotProduct } from '../support/screenshotProduct.ts';
 
 const BUILT_LIBRARY = '../../dist/index.js';
@@ -28,14 +27,14 @@ const CONTENT_ONLY = {
 };
 const CARD = `${MAP_PATH}#card=import-from-a-website`;
 
-let product: ProductCopy;
+let product: ScratchFolder;
 let server: MapServer;
 
 test.beforeAll(async () => {
 	const { startMapServer } = (await import(BUILT_LIBRARY)) as typeof import('../../src/index.ts');
 	product = screenshotProduct();
 	server = startMapServer({
-		backlogDir: join(product.dir, BACKLOG_DIR_NAME),
+		productDir: product.dir,
 		port: 0,
 		fixHint: '',
 		recentProductsFile: join(product.dir, 'recent-products.json')

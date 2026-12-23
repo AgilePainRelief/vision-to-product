@@ -9,12 +9,13 @@ import { MoveRefused } from '../src/map/moveChanges.ts';
 import { BACKLOG_DIR_NAME } from '../src/files/folderNames.ts';
 import { fixtureInMemory } from './support/productInMemory.ts';
 import { BOARD_PATH, inBacklog } from './support/paths.ts';
+import { PRODUCT } from './support/paths.ts';
 
 const TO_FIRST_STEP = { card: 'pay-by-card', type: 'step', parent: 'pay' };
 const TO_LATER = { card: 'pay-by-card', type: 'story', parent: 'pay', slice: 'later' };
 
 function historyOver(files: Map<string, string>) {
-	return changeHistory(BACKLOG_DIR_NAME, memoryFileStore(files));
+	return changeHistory(PRODUCT, memoryFileStore(files));
 }
 
 describe('moves on files in memory', () => {

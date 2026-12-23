@@ -3,12 +3,9 @@
 import { isRecord } from '../cards/cardValues.ts';
 import { type Card, idOf, readCards, titleOf } from '../cards/cards.ts';
 import type { FileStore } from '../files/fileStore.ts';
+import type { ProductFolders } from '../files/productFolders.ts';
 import { type Settings, readSettings, toSettings } from '../settings/settings.ts';
-import {
-	type ActiveEngineeringCard,
-	activeEngineeringCardsByRank,
-	engineeringDirOf
-} from './engineeringCards.ts';
+import { type ActiveEngineeringCard, activeEngineeringCardsByRank } from './engineeringCards.ts';
 
 export interface EngineeringMap {
 	components: ActiveEngineeringCard[];
@@ -48,27 +45,30 @@ export function buildEngineeringMap(
 	};
 }
 
-function activeImprovements(backlogDir: string, files: FileStore): ActiveEngineeringCard[] {
-	const activeCards = activeEngineeringCardsByRank(readCards(engineeringDirOf(backlogDir), files));
+function activeImprovements(engineeringDir: string, files: FileStore): ActiveEngineeringCard[] {
+	const activeCards = activeEngineeringCardsByRank(readCards(engineeringDir, files));
 	return activeCards.filter((card) => card.type === 'improvement');
 }
 
-export function readEngineeringMap(backlogDir: string, files: FileStore): EngineeringMap | null {
-	const engineeringDir = engineeringDirOf(backlogDir);
+export function readEngineeringMap(
+	product: ProductFolders,
+	files: FileStore
+): EngineeringMap | null {
+	const { backlogDir, engineeringDir } = product;
 	if (!files.exists(engineeringDir)) return null;
 	const activeCards = activeEngineeringCardsByRank(readCards(engineeringDir, files));
-	const settings = toSettings(readSettings(backlogDir, files));
+	const settings = toSettings(readSettings(product, files));
 	const linkedStories = new Set(activeCards.flatMap((card) => (card.story ? [card.story] : [])));
 	const storyTitles = titlesOf(readCards(backlogDir, files), linkedStories);
 	return buildEngineeringMap(settings, activeCards, storyTitles);
 }
 
 export function improvementsByStory(
-	backlogDir: string,
+	engineeringDir: string,
 	files: FileStore
 ): Record<string, string[]> {
 	const byStory: Record<string, string[]> = {};
-	for (const improvement of activeImprovements(backlogDir, files)) {
+	for (const improvement of activeImprovements(engineeringDir, files)) {
 		if (improvement.story === null) continue;
 		byStory[improvement.story] = [...(byStory[improvement.story] ?? []), improvement.title];
 	}

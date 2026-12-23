@@ -1,11 +1,11 @@
 // Records what a page shows, and what its files hold, after each change and undo.
 
 import { type FileStore, memoryFileStore } from '../../src/files/fileStore.ts';
-import { BACKLOG_DIR_NAME } from '../../src/files/folderNames.ts';
 import { changeHistory } from '../../src/map/changeHistory.ts';
 import { frames } from './approve.ts';
 import { changedLines } from './changedLines.ts';
 import { boardText } from './pageText.ts';
+import { PRODUCT } from './paths.ts';
 
 type PageText = (html: string, htmlBefore: string) => string;
 type DrawPage = (files: FileStore, undoLabel: string | null) => string;
@@ -28,7 +28,7 @@ export function storyboard(
 	pageText: PageText = boardText
 ) {
 	const store = memoryFileStore(files);
-	const history = changeHistory(BACKLOG_DIR_NAME, store);
+	const history = changeHistory(PRODUCT, store);
 	const pictures = frames();
 	let html = drawPage(store, null);
 

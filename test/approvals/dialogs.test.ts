@@ -2,7 +2,6 @@ import { render } from 'svelte/server';
 import { it } from 'vitest';
 import { idOf } from '../../src/cards/cards.ts';
 import { memoryFileStore } from '../../src/files/fileStore.ts';
-import { BACKLOG_DIR_NAME } from '../../src/files/folderNames.ts';
 import { readEveryCard } from '../../src/engineering/engineeringCards.ts';
 import { editProblems, valuesOf } from '../../src/map/cardEdit.ts';
 import { type CardView, cardView } from '../../src/map/cardView.ts';
@@ -16,12 +15,13 @@ import { expectApproved, frames } from '../support/approve.ts';
 import { fragmentText, propertyListText } from '../support/pageText.ts';
 import { BOARD_PATH, inBacklog } from '../support/paths.ts';
 import { exampleInMemory } from '../support/productInMemory.ts';
+import { PRODUCT } from '../support/paths.ts';
 
 const files = memoryFileStore(
 	new Map([...exampleInMemory(), [inBacklog('notes.md'), 'A file with no front matter.\n']])
 );
-const cards = readEveryCard(BACKLOG_DIR_NAME, files);
-const settings = toSettings(readSettings(BACKLOG_DIR_NAME, files));
+const cards = readEveryCard(PRODUCT, files);
+const settings = toSettings(readSettings(PRODUCT, files));
 
 function viewOf(id: string): CardView {
 	const card = cards.find(({ path }) => idOf(path) === id);

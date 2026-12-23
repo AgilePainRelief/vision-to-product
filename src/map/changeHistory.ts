@@ -1,6 +1,7 @@
 // The moves and edits made since the page opened, so the last one can be undone.
 
 import { type FileChange, type FileStore, fileName } from '../files/fileStore.ts';
+import type { ProductFolders } from '../files/productFolders.ts';
 import { type Edited, applyBoardEdit, applyCardEdit } from './applyEdit.ts';
 import { applyMove } from './applyMove.ts';
 import { applyListMove } from '../list/applyListMove.ts';
@@ -14,13 +15,12 @@ import {
 	LIST_MOVE_PATH,
 	MOVE_PATH
 } from './routes.ts';
-import { visionDirOf } from '../vision/board.ts';
 
 type Kind = 'move' | 'edit';
 
 interface ChangeRoute {
 	kind: Kind;
-	apply: (backlogDir: string, files: FileStore, body: unknown) => Edited;
+	apply: (product: ProductFolders, files: FileStore, body: unknown) => Edited;
 }
 
 const CHANGE_ROUTES: Record<string, ChangeRoute> = {
@@ -30,7 +30,7 @@ const CHANGE_ROUTES: Record<string, ChangeRoute> = {
 	[EDIT_CARD_PATH]: { kind: 'edit', apply: applyCardEdit },
 	[EDIT_BOARD_PATH]: {
 		kind: 'edit',
-		apply: (backlogDir, files, body) => applyBoardEdit(visionDirOf(backlogDir), files, body)
+		apply: ({ visionDir }, files, body) => applyBoardEdit(visionDir, files, body)
 	}
 };
 
@@ -79,12 +79,12 @@ function undoFiles(files: FileStore, { kind, files: changed }: Change): void {
 	}
 }
 
-export function changeHistory(backlogDir: string, files: FileStore): ChangeHistory {
+export function changeHistory(product: ProductFolders, files: FileStore): ChangeHistory {
 	const changes: Change[] = [];
 	return {
 		change(route, body) {
 			const { kind, apply } = changeAt(route);
-			const { title, changes: changed } = apply(backlogDir, files, body);
+			const { title, changes: changed } = apply(product, files, body);
 			if (changed.length > 0) changes.push({ kind, title, files: changed });
 			return fileNames(changed);
 		},

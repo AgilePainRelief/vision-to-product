@@ -17,7 +17,7 @@ npm run build      # tsc and Vite to dist/
 - `src/cli.ts`: the `vision-to-product` entry point.
 - `src/index.ts`: the library entry, which `package.json` `exports` names. An app that runs the tools itself, such as a desktop wrapper, imports from it.
 - `src/cards/`: reads cards and checks them against the card format. `cards.ts` holds what every card shares, and `backlogCards.ts` the active cards of the backlog folder. `cardFormat.ts` holds the format's constants, and `cardValues.ts` the helpers that test one value.
-- `src/files/`: reads and writes files. `fileStore.ts` holds the `FileStore` that every reader uses, and `folderNames.ts` the names of the folders in a product folder.
+- `src/files/`: reads and writes files. `fileStore.ts` holds the `FileStore` that every reader uses, and `folderNames.ts` the names of the folders in a product folder. `productFolders.ts` works out each folder from the product folder.
 - `src/settings/`: reads and checks `product.yml`. `stockSettings.json` holds the stock colours and types.
 - `skills/`: agent skills that ship with the tools, one folder per skill.
 - `src/vision/`: reads, checks and draws the vision files.
@@ -39,6 +39,7 @@ npm run build      # tsc and Vite to dist/
 
 - A change to a format changes its specification and `vision-to-product check` together. Each format has its own version.
 - `package.json` and `.claude-plugin/plugin.json` hold one version number. `test/versions.test.ts` fails when they differ. Skills carry no version: the plugin version covers them. Mark changes every version number, including a format specification's. When a change could need a new version, remind Mark to consider one.
+- Code that reads a product takes its `ProductFolders`, from `productFoldersOf(productDir)`. No function works out one folder from another.
 - Card reads and writes go through a `FileStore`. Modules that `src/web/` imports must not use Node APIs. `tsc -p tsconfig.web.json` fails if one does.
 - Each tool page passes a `credit` to `toolPageHtml`, which ends the page with it. The credit names the tool's author, if the tool is someone else's, and links to the Agile Pain Relief glossary page that explains the tool, with `learnMore`. Each skill's Attribution section does the same.
 - A person approves each change to a file in `test/approvals/approved/`. When an approval test fails, first decide whether the new result is right. If it is wrong, fix the code. If it is right, update the file and show the person the change: `npx vitest run test/approvals -u` for text, `npx playwright test -u` for screenshots. Never use `-u` only to make a check pass.

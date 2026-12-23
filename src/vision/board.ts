@@ -1,8 +1,7 @@
 // Reads and checks the Product Vision Board. Format: docs/vision-format.md
 
 import { type Section, splitSections, withSectionTexts } from '../cards/cards.ts';
-import { type FileStore, folderBeside, joinPath } from '../files/fileStore.ts';
-import { VISION_DIR_NAME } from '../files/folderNames.ts';
+import { type FileStore, joinPath } from '../files/fileStore.ts';
 import { TITLE_HEADING, boxProblems, readBoxes } from './box.ts';
 
 export const BOARD_FILE = 'board.md';
@@ -45,10 +44,6 @@ export interface Box {
 	name: string;
 	prompt: string;
 	text: string;
-}
-
-export function visionDirOf(backlogDir: string): string {
-	return folderBeside(backlogDir, VISION_DIR_NAME);
 }
 
 export function readBoard(visionDir: string, files: FileStore): Board | null {

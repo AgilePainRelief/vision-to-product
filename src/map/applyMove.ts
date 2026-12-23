@@ -1,6 +1,7 @@
 import { activeBacklogCardsByRank } from '../cards/backlogCards.ts';
 import { idOf, readCards, writeProperties } from '../cards/cards.ts';
 import type { FileChange, FileStore } from '../files/fileStore.ts';
+import type { ProductFolders } from '../files/productFolders.ts';
 import { readSettings, toSettings } from '../settings/settings.ts';
 import { type NewFile, type Write, parseMove, changesForMove } from './moveChanges.ts';
 
@@ -20,13 +21,13 @@ export function saveAndRecord(
 }
 
 export function applyMove(
-	backlogDir: string,
+	product: ProductFolders,
 	files: FileStore,
 	body: unknown
 ): { title: string; changes: FileChange[] } {
 	const move = parseMove(body);
-	const settings = toSettings(readSettings(backlogDir, files));
-	const cards = readCards(backlogDir, files);
+	const settings = toSettings(readSettings(product, files));
+	const cards = readCards(product.backlogDir, files);
 	const activeCards = activeBacklogCardsByRank(cards);
 	const takenIds = new Set(cards.map((card) => idOf(card.path)));
 	const { writes, newFiles } = changesForMove(settings, activeCards, move, takenIds);

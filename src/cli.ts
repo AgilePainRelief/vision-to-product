@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkBacklog } from './cards/check.ts';
 import { countOf } from './cards/cardTypes.ts';
@@ -12,6 +12,7 @@ import {
 	PRODUCT_DIR,
 	VISION_DIR_NAME
 } from './files/folderNames.ts';
+import { productFoldersOf } from './files/productFolders.ts';
 import { SETTINGS_FILE } from './settings/settings.ts';
 import { checkVision } from './vision/board.ts';
 import { MAP_SERVER_HOST, MAP_SERVER_PORT } from './links.ts';
@@ -50,11 +51,8 @@ const { positionals, values } = commandLine();
 const [command] = positionals;
 const OLD_PRODUCT_DIR = 'docs';
 const OLD_BACKLOG_DIR = `${OLD_PRODUCT_DIR}/${BACKLOG_DIR_NAME}`;
-const productDir = values.dir;
-const backlogDir = join(productDir, BACKLOG_DIR_NAME);
-const visionDir = join(productDir, VISION_DIR_NAME);
-const engineeringDir = join(productDir, ENGINEERING_DIR_NAME);
-const diagramsDir = join(productDir, DIAGRAMS_DIR_NAME);
+const product = productFoldersOf(values.dir);
+const { productDir, backlogDir, visionDir, engineeringDir, diagramsDir } = product;
 
 if (values.help || !command) {
 	console.log(USAGE);
@@ -71,7 +69,7 @@ if (values.help || !command) {
 		);
 		process.exit(1);
 	}
-	const backlog = checkBacklog(backlogDir, diskFileStore);
+	const backlog = checkBacklog(product, diskFileStore);
 	const vision = checkVision(visionDir, diskFileStore);
 	if (backlog.problems.length > 0) {
 		console.error(
@@ -97,7 +95,7 @@ if (values.help || !command) {
 } else if (command === 'map') {
 	const port = Number(values.port);
 	const server = startMapServer({
-		backlogDir,
+		productDir,
 		port,
 		fixHint: 'Run vision-to-product check.',
 		recentProductsFile: defaultRecentProductsFile()

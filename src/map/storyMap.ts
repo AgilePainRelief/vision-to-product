@@ -3,6 +3,7 @@
 import { type ActiveBacklogCard, activeBacklogCardsByRank } from '../cards/backlogCards.ts';
 import { readCards } from '../cards/cards.ts';
 import type { FileStore } from '../files/fileStore.ts';
+import type { ProductFolders } from '../files/productFolders.ts';
 import { layerOf } from '../cards/cardTypes.ts';
 import { improvementsByStory } from '../engineering/engineeringMap.ts';
 import { type Settings, readSettings, toSettings } from '../settings/settings.ts';
@@ -90,12 +91,13 @@ export function buildStoryMap(
 }
 
 export function readStoryMap(
-	backlogDir: string,
+	product: ProductFolders,
 	files: FileStore
 ): { storyMap: StoryMap | null; activeCards: ActiveBacklogCard[] } {
+	const { backlogDir, engineeringDir } = product;
 	if (!files.exists(backlogDir)) return { storyMap: null, activeCards: [] };
 	const activeCards = activeBacklogCardsByRank(readCards(backlogDir, files));
-	const settings = toSettings(readSettings(backlogDir, files));
-	const storyMap = buildStoryMap(settings, activeCards, improvementsByStory(backlogDir, files));
+	const settings = toSettings(readSettings(product, files));
+	const storyMap = buildStoryMap(settings, activeCards, improvementsByStory(engineeringDir, files));
 	return { storyMap, activeCards };
 }

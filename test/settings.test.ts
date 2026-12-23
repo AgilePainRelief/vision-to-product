@@ -2,13 +2,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { DEFAULT_BACKLOG_DIR, PRODUCT_DIR } from '../src/files/folderNames.ts';
 import { checkSettings } from '../src/settings/checkSettings.ts';
 import {
 	SETTINGS_FILE,
 	STOCK_SETTINGS,
 	parseSettings,
-	settingsPathOf,
 	toSettings,
 	STORY_MAP_SECTION,
 	ENGINEERING_MAP_SECTION
@@ -72,16 +70,6 @@ describe('toSettings', () => {
 		const settings = toSettings(STORY_MAP);
 		expect(settings.types).not.toContain('component');
 		expect(settings.typeColours).toMatchObject({ component: '#fdba74', improvement: '#fde68a' });
-	});
-});
-
-describe('settingsPathOf', () => {
-	it.each([
-		[DEFAULT_BACKLOG_DIR, `${PRODUCT_DIR}/${SETTINGS_FILE}`],
-		[`${DEFAULT_BACKLOG_DIR}/`, `${PRODUCT_DIR}/${SETTINGS_FILE}`],
-		['backlog', SETTINGS_FILE]
-	])('puts the settings for %s next to it', (backlogDir, path) => {
-		expect(settingsPathOf(backlogDir)).toBe(path);
 	});
 });
 

@@ -169,11 +169,11 @@ describe('a drag in the product backlog', () => {
 		const product = copyExampleProduct();
 		try {
 			const order = () =>
-				readStoryMap(product.dir, diskFileStore)
+				readStoryMap(product.folders, diskFileStore)
 					.storyMap?.cellCards.filter(({ slice }) => slice === 'first')
 					.map(({ id }) => id) ?? [];
 			const original = order();
-			const history = changeHistory(product.dir, diskFileStore);
+			const history = changeHistory(product.folders, diskFileStore);
 			history.change(LIST_MOVE_PATH, {
 				card: 'scale-servings',
 				slice: 'first',
@@ -187,7 +187,7 @@ describe('a drag in the product backlog', () => {
 				'weekly-meal-plan',
 				'browse-by-category'
 			]);
-			expect(checkBacklog(product.dir, diskFileStore).problems).toEqual([]);
+			expect(checkBacklog(product.folders, diskFileStore).problems).toEqual([]);
 			expect(history.undoLabel()).toBe('Undo move of Scale servings');
 			history.undo();
 			expect(order()).toEqual(original);

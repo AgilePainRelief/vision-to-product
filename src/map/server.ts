@@ -11,9 +11,9 @@ import {
 import { type FSWatcher, existsSync, readFileSync, readdirSync, statSync, watch } from 'node:fs';
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { findCard } from '../cards/cards.ts';
-import { BACKLOG_DIR_NAME } from '../files/folderNames.ts';
+import { type ProductFolders, productFoldersOf } from '../files/productFolders.ts';
 import { diskFileStore } from '../files/diskFileStore.ts';
 import { MAP_SERVER_HOST, MAP_SERVER_PORT } from '../links.ts';
 import { type ChangeHistory, changeHistory, doneLabel, isChangeRoute } from './changeHistory.ts';
@@ -38,7 +38,6 @@ import {
 	createBoard,
 	boardForEditing,
 	readBoard,
-	visionDirOf,
 	visionStatement
 } from '../vision/board.ts';
 import { isPhotoName, readBoxes } from '../vision/box.ts';
@@ -53,9 +52,9 @@ import {
 	VISION_PATH
 } from '../page/tools.ts';
 import { LIST_SCRIPT_PATH, renderListPage } from '../list/renderListPage.ts';
-import { diagramImagesUnder, diagramsDirOf, readDiagrams } from '../diagrams/diagrams.ts';
+import { diagramImagesUnder, readDiagrams } from '../diagrams/diagrams.ts';
 import { DIAGRAMS_SCRIPT_FOLDER, renderDiagramsPage } from '../diagrams/renderDiagramsPage.ts';
-import { engineeringDirOf, readEveryCard } from '../engineering/engineeringCards.ts';
+import { readEveryCard } from '../engineering/engineeringCards.ts';
 import { readEngineeringMap } from '../engineering/engineeringMap.ts';
 import {
 	ENGINEERING_SCRIPT_PATH,
@@ -65,7 +64,7 @@ import { cardView } from './cardView.ts';
 import { readStoryMap } from './storyMap.ts';
 import { VERSION } from '../version.ts';
 import { errorText } from '../errorText.ts';
-import { SETTINGS_FILE, readSettings, settingsPathOf, toSettings } from '../settings/settings.ts';
+import { SETTINGS_FILE, readSettings, toSettings } from '../settings/settings.ts';
 
 const MAX_BODY_BYTES = 1_000_000;
 const CHANGE_DELAY_MS = 150;
@@ -91,7 +90,7 @@ const IMAGE_CONTENT_TYPES: Record<string, string> = {
 };
 
 export interface MapServerOptions {
-	backlogDir: string;
+	productDir: string;
 	host?: string;
 	port?: number;
 	fixHint?: string;
@@ -103,12 +102,7 @@ export interface MapServer extends Server {
 	openProduct(folder: string): void;
 }
 
-interface OpenProduct {
-	productDir: string;
-	backlogDir: string;
-	visionDir: string;
-	engineeringDir: string;
-	diagramsDir: string;
+interface OpenProduct extends ProductFolders {
 	history: ChangeHistory;
 	watchFolders(): void;
 	close(): void;
@@ -148,11 +142,9 @@ function readBody(request: IncomingMessage): Promise<string> {
 	});
 }
 
-function openProductFolders(backlogDir: string, announceChange: () => void): OpenProduct {
-	const productDir = resolve(dirname(settingsPathOf(backlogDir)));
-	const visionDir = visionDirOf(backlogDir);
-	const engineeringDir = engineeringDirOf(backlogDir);
-	const diagramsDir = diagramsDirOf(backlogDir);
+function openProductFolders(folder: string, announceChange: () => void): OpenProduct {
+	const folders = productFoldersOf(resolve(folder));
+	const { productDir, backlogDir, visionDir, engineeringDir, diagramsDir } = folders;
 	const watchedInProductDir = [
 		SETTINGS_FILE,
 		basename(backlogDir),
@@ -181,12 +173,8 @@ function openProductFolders(backlogDir: string, announceChange: () => void): Ope
 	};
 	watchFolders();
 	return {
-		productDir,
-		backlogDir,
-		visionDir,
-		engineeringDir,
-		diagramsDir,
-		history: changeHistory(backlogDir, diskFileStore),
+		...folders,
+		history: changeHistory(folders, diskFileStore),
 		watchFolders,
 		close: () => {
 			watchers.forEach((watcher) => {
@@ -212,7 +200,7 @@ export function startMapServer(options: MapServerOptions): MapServer {
 			for (const listener of listeners) listener.write('data: changed\n\n');
 		}, CHANGE_DELAY_MS);
 	};
-	let product = openProductFolders(options.backlogDir, announceChange);
+	let product = openProductFolders(options.productDir, announceChange);
 	if (recentProductsFile && existsSync(product.productDir)) {
 		rememberProduct(recentProductsFile, product.productDir);
 	}
@@ -220,7 +208,7 @@ export function startMapServer(options: MapServerOptions): MapServer {
 	function openProduct(folder: string): void {
 		const productDir = productDirOf(folder);
 		product.close();
-		product = openProductFolders(join(productDir, BACKLOG_DIR_NAME), announceChange);
+		product = openProductFolders(productDir, announceChange);
 		if (recentProductsFile) rememberProduct(recentProductsFile, productDir);
 		console.log(`Opened: ${productDir}`);
 		announceChange();
@@ -316,20 +304,20 @@ export function startMapServer(options: MapServerOptions): MapServer {
 	}
 
 	function handleCard(response: ServerResponse, id: string): void {
-		const cards = readEveryCard(product.backlogDir, diskFileStore);
+		const cards = readEveryCard(product, diskFileStore);
 		const card = findCard(cards, id);
 		if (!card) {
 			send(response, NOT_FOUND, 'text/plain', `No card "${id}"`);
 			return;
 		}
-		const settings = toSettings(readSettings(product.backlogDir, diskFileStore));
+		const settings = toSettings(readSettings(product, diskFileStore));
 		const view = cardView(card, cards, settings, diskFileStore.read(card.path));
 		send(response, OK, 'application/json', JSON.stringify(view));
 	}
 
 	function handlePage(response: ServerResponse): void {
 		product.watchFolders();
-		const { storyMap, activeCards } = readStoryMap(product.backlogDir, diskFileStore);
+		const { storyMap, activeCards } = readStoryMap(product, diskFileStore);
 		const vision = visionStatement(readBoard(product.visionDir, diskFileStore));
 		const undoLabel = product.history.undoLabel();
 		const page = renderPage(storyMap, activeCards, VERSION, {
@@ -342,7 +330,7 @@ export function startMapServer(options: MapServerOptions): MapServer {
 
 	function handleList(response: ServerResponse): void {
 		product.watchFolders();
-		const { storyMap } = readStoryMap(product.backlogDir, diskFileStore);
+		const { storyMap } = readStoryMap(product, diskFileStore);
 		const undoLabel = product.history.undoLabel();
 		const page = renderListPage(storyMap, VERSION, { undoLabel, source: pageSource() });
 		send(response, OK, 'text/html', page);
@@ -350,7 +338,7 @@ export function startMapServer(options: MapServerOptions): MapServer {
 
 	function handleEngineering(response: ServerResponse): void {
 		product.watchFolders();
-		const map = readEngineeringMap(product.backlogDir, diskFileStore);
+		const map = readEngineeringMap(product, diskFileStore);
 		const undoLabel = product.history.undoLabel();
 		const page = renderEngineeringPage(map, VERSION, { undoLabel, source: pageSource() });
 		send(response, OK, 'text/html', page);

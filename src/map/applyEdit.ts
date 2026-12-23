@@ -2,6 +2,7 @@ import { type Section, findCard, withProperties, withTitleAndSections } from '..
 import { readEveryCard } from '../engineering/engineeringCards.ts';
 import { isRecord } from '../cards/cardValues.ts';
 import type { FileChange, FileStore } from '../files/fileStore.ts';
+import type { ProductFolders } from '../files/productFolders.ts';
 import { type TextEdit, sectionProblems } from '../page/textEdit.ts';
 import { readSettings, toSettings } from '../settings/settings.ts';
 import { readBoard, withBoardText } from '../vision/board.ts';
@@ -75,12 +76,12 @@ function writeEdit(
 	return [{ path, before, after }];
 }
 
-export function applyCardEdit(backlogDir: string, files: FileStore, body: unknown): Edited {
+export function applyCardEdit(product: ProductFolders, files: FileStore, body: unknown): Edited {
 	const edit = parseCardEdit(body);
-	const cards = readEveryCard(backlogDir, files);
+	const cards = readEveryCard(product, files);
 	const card = findCard(cards, edit.card);
 	if (!card) throw new ChangeRefused(`No card "${edit.card}"`, NOT_FOUND);
-	const settings = toSettings(readSettings(backlogDir, files));
+	const settings = toSettings(readSettings(product, files));
 	const propertyEdit = planPropertyEdit(card, cards, settings, edit.properties);
 	const problems = [...editProblems(edit), ...propertyEdit.problems];
 	const changes = writeEdit(files, card.path, edit, problems, card.sections, (text) =>

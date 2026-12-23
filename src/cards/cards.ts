@@ -87,10 +87,8 @@ function readCard(path: string, files: FileStore): Card {
 	}
 }
 
-export function readCards(backlogDir: string, files: FileStore): Card[] {
-	return cardFilesUnder(backlogDir, files).map((path) =>
-		readCard(joinPath(backlogDir, path), files)
-	);
+export function readCards(cardsDir: string, files: FileStore): Card[] {
+	return cardFilesUnder(cardsDir, files).map((path) => readCard(joinPath(cardsDir, path), files));
 }
 
 // Trusts the card format; vision-to-product check reports what breaks it.

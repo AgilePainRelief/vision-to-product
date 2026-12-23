@@ -3,6 +3,7 @@
 import { isRecord, isPlainWords } from '../cards/cardValues.ts';
 import { isEngineeringType } from '../cards/cardTypes.ts';
 import type { FileStore } from '../files/fileStore.ts';
+import type { ProductFolders } from '../files/productFolders.ts';
 import { errorText } from '../errorText.ts';
 import {
 	type NamedEntry,
@@ -136,11 +137,11 @@ export function checkSettings(raw: unknown, problems: string[]): SettingsLists {
 }
 
 export function checkSettingsFile(
-	backlogDir: string,
+	product: ProductFolders,
 	files: FileStore,
 	problems: string[]
 ): SettingsLists | null {
-	const path = settingsPathOf(backlogDir);
+	const path = settingsPathOf(product);
 	if (!files.exists(path)) {
 		problems.push(missingSettingsMessage(path, files));
 		return null;

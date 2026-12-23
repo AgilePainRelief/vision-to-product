@@ -1,17 +1,14 @@
 import { expect, it } from 'vitest';
 import { checkBacklog } from '../../src/cards/check.ts';
 import { memoryFileStore } from '../../src/files/fileStore.ts';
-import {
-	BACKLOG_DIR_NAME,
-	ENGINEERING_DIR_NAME,
-	VISION_DIR_NAME
-} from '../../src/files/folderNames.ts';
+import { ENGINEERING_DIR_NAME, VISION_DIR_NAME } from '../../src/files/folderNames.ts';
 import { SETTINGS_FILE } from '../../src/settings/settings.ts';
 import { checkVision } from '../../src/vision/board.ts';
 import { expectApproved, frames } from '../support/approve.ts';
 import { changedLines } from '../support/changedLines.ts';
 import { BOARD_PATH, CHOSEN_BOX_PATH, inBacklog, inVision } from '../support/paths.ts';
 import { exampleInMemory } from '../support/productInMemory.ts';
+import { PRODUCT } from '../support/paths.ts';
 
 const STORY = inBacklog('import-from-a-website.md');
 const STEP = inBacklog('search.md');
@@ -142,7 +139,7 @@ const VISION_FILES: NewFile[] = [
 function problemsIn(files: Map<string, string>): string {
 	const store = memoryFileStore(files);
 	const problems = [
-		...checkBacklog(BACKLOG_DIR_NAME, store).problems,
+		...checkBacklog(PRODUCT, store).problems,
 		...checkVision(VISION_DIR_NAME, store).problems
 	];
 	return (

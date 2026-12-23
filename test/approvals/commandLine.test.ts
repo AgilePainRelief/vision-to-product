@@ -4,11 +4,11 @@ import { join, resolve } from 'node:path';
 import { afterEach, it } from 'vitest';
 import { BACKLOG_DIR_NAME, PRODUCT_DIR, VISION_DIR_NAME } from '../../src/files/folderNames.ts';
 import { expectApproved, frames } from '../support/approve.ts';
-import { EXAMPLES, type ProductCopy, scratchFolder } from '../support/backlogCopy.ts';
+import { EXAMPLES, type ScratchFolder, scratchFolder } from '../support/backlogCopy.ts';
 
 const CLI = resolve(import.meta.dirname, '../../src/cli.ts');
 
-let project: ProductCopy;
+let project: ScratchFolder;
 afterEach(() => {
 	project.remove();
 });

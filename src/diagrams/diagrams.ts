@@ -1,8 +1,7 @@
 // Reads the diagram files in the product folder. Format: docs/card-format.md#the-diagrams-folder
 
 import { withoutFrontMatter } from '../cards/cards.ts';
-import { type FileStore, folderBeside, joinPath, visibleFilesUnder } from '../files/fileStore.ts';
-import { DIAGRAMS_DIR_NAME } from '../files/folderNames.ts';
+import { type FileStore, joinPath, visibleFilesUnder } from '../files/fileStore.ts';
 
 const MARKDOWN_TYPE = '.md';
 const MERMAID_TYPE = '.mmd';
@@ -11,10 +10,6 @@ const IMAGE_TYPES = ['.svg', '.png'];
 export type Diagram =
 	| { kind: 'markdown' | 'mermaid'; name: string; text: string }
 	| { kind: 'image'; name: string; href: string };
-
-export function diagramsDirOf(backlogDir: string): string {
-	return folderBeside(backlogDir, DIAGRAMS_DIR_NAME);
-}
 
 function hasType(name: string, types: string[]): boolean {
 	return types.some((type) => name.toLowerCase().endsWith(type));

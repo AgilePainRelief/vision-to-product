@@ -9,17 +9,11 @@ import {
 	createBoard,
 	productNameOn,
 	readBoard,
-	visionDirOf,
 	visionStatement,
 	withBoardText
 } from '../src/vision/board.ts';
 import { BOARD_PATH } from './support/paths.ts';
-import {
-	BACKLOG_DIR_NAME,
-	DEFAULT_BACKLOG_DIR,
-	PRODUCT_DIR,
-	VISION_DIR_NAME
-} from '../src/files/folderNames.ts';
+import { VISION_DIR_NAME } from '../src/files/folderNames.ts';
 
 const FULL_BOARD = `# Recipe Box
 
@@ -49,17 +43,6 @@ function boardFrom(text: string): Board {
 	if (board === null) throw new Error('The board file was not read');
 	return board;
 }
-
-describe('visionDirOf', () => {
-	it.each([
-		[DEFAULT_BACKLOG_DIR, `${PRODUCT_DIR}/${VISION_DIR_NAME}`],
-		[`${DEFAULT_BACKLOG_DIR}/`, `${PRODUCT_DIR}/${VISION_DIR_NAME}`],
-		[BACKLOG_DIR_NAME, VISION_DIR_NAME],
-		[`/home/sam/app/${DEFAULT_BACKLOG_DIR}`, `/home/sam/app/${PRODUCT_DIR}/${VISION_DIR_NAME}`]
-	])('puts the vision folder next to %s', (backlogDir, visionDir) => {
-		expect(visionDirOf(backlogDir)).toBe(visionDir);
-	});
-});
 
 describe('readBoard', () => {
 	it('returns null when there is no board file', () => {

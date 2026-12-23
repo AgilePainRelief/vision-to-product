@@ -2,20 +2,16 @@
 
 import { linkTarget, textOrNull } from '../cards/cardValues.ts';
 import { type Card, type ActiveCard, activeCardsByRank, readCards } from '../cards/cards.ts';
-import { type FileStore, folderBeside } from '../files/fileStore.ts';
-import { ENGINEERING_DIR_NAME } from '../files/folderNames.ts';
+import type { FileStore } from '../files/fileStore.ts';
+import type { ProductFolders } from '../files/productFolders.ts';
 
 export interface ActiveEngineeringCard extends ActiveCard {
 	horizon: string | null;
 	story: string | null;
 }
 
-export function engineeringDirOf(backlogDir: string): string {
-	return folderBeside(backlogDir, ENGINEERING_DIR_NAME);
-}
-
-export function readEveryCard(backlogDir: string, files: FileStore): Card[] {
-	return [...readCards(backlogDir, files), ...readCards(engineeringDirOf(backlogDir), files)];
+export function readEveryCard(product: ProductFolders, files: FileStore): Card[] {
+	return [...readCards(product.backlogDir, files), ...readCards(product.engineeringDir, files)];
 }
 
 export function activeEngineeringCardsByRank(cards: Card[]): ActiveEngineeringCard[] {

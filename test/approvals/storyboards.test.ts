@@ -2,7 +2,7 @@ import { beforeAll, it, vi } from 'vitest';
 import { idOf } from '../../src/cards/cards.ts';
 import type { FileStore } from '../../src/files/fileStore.ts';
 import { memoryFileStore } from '../../src/files/fileStore.ts';
-import { BACKLOG_DIR_NAME, VISION_DIR_NAME } from '../../src/files/folderNames.ts';
+import { VISION_DIR_NAME } from '../../src/files/folderNames.ts';
 import { readEveryCard } from '../../src/engineering/engineeringCards.ts';
 import {
 	EDIT_BOARD_PATH,
@@ -18,6 +18,7 @@ import { inBacklog } from '../support/paths.ts';
 import { exampleInMemory, fixtureInMemory } from '../support/productInMemory.ts';
 import { changedBoxesText } from '../support/pageText.ts';
 import { storyboard } from '../support/storyboard.ts';
+import { PRODUCT } from '../support/paths.ts';
 
 beforeAll(() => {
 	vi.setSystemTime(TODAY);
@@ -117,7 +118,7 @@ interface CardChanges {
 }
 
 function cardEdit(files: FileStore, id: string, { title, conversation, properties }: CardChanges) {
-	const card = readEveryCard(BACKLOG_DIR_NAME, files).find(({ path }) => idOf(path) === id);
+	const card = readEveryCard(PRODUCT, files).find(({ path }) => idOf(path) === id);
 	if (!card) throw new Error(`No card "${id}"`);
 	const { title: titleNow } = card.frontMatter as { title: string };
 	const sections = card.sections.map(({ name, text }) => ({

@@ -3,7 +3,6 @@ import { join, relative, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkBacklog } from '../src/cards/check.ts';
 import { diskFileStore } from '../src/files/diskFileStore.ts';
-import { BACKLOG_DIR_NAME, ENGINEERING_DIR_NAME } from '../src/files/folderNames.ts';
 import { SETTINGS_FILE } from '../src/settings/settings.ts';
 import {
 	EXAMPLES,
@@ -11,18 +10,17 @@ import {
 	copyExampleProduct,
 	copyFixtureBacklog
 } from './support/backlogCopy.ts';
-
-const EXAMPLE_BACKLOG = join(EXAMPLES, BACKLOG_DIR_NAME);
-const SETTINGS = join('..', SETTINGS_FILE);
+import { productFoldersOf } from '../src/files/productFolders.ts';
+import { inBacklog, inEngineering } from './support/paths.ts';
 
 let backlog: ProductCopy | undefined;
 afterEach(() => {
 	backlog?.remove();
 });
 
-function editCard(file: string, from: string, to: string): void {
-	if (!backlog) throw new Error('Copy the backlog before you edit a card');
-	const path = join(backlog.dir, file);
+function editFile(file: string, from: string, to: string): void {
+	if (!backlog) throw new Error('Copy the product before you edit a file');
+	const path = join(backlog.folders.productDir, file);
 	writeFileSync(path, readFileSync(path, 'utf8').replace(from, to));
 }
 
@@ -33,14 +31,14 @@ function problemsAfter(
 	copy: () => ProductCopy = copyFixtureBacklog
 ): string[] {
 	backlog = copy();
-	editCard(file, from, to);
-	return checkBacklog(backlog.dir, diskFileStore).problems;
+	editFile(file, from, to);
+	return checkBacklog(backlog.folders, diskFileStore).problems;
 }
 
 describe('checkBacklog', () => {
 	it('passes the fixture backlog', () => {
 		backlog = copyFixtureBacklog();
-		expect(checkBacklog(backlog.dir, diskFileStore)).toEqual({
+		expect(checkBacklog(backlog.folders, diskFileStore)).toEqual({
 			cardCount: 9,
 			engineeringCardCount: 0,
 			problems: []
@@ -48,7 +46,7 @@ describe('checkBacklog', () => {
 	});
 
 	it('passes the example backlog', () => {
-		expect(checkBacklog(EXAMPLE_BACKLOG, diskFileStore)).toEqual({
+		expect(checkBacklog(productFoldersOf(EXAMPLES), diskFileStore)).toEqual({
 			cardCount: 21,
 			engineeringCardCount: 9,
 			problems: []
@@ -56,8 +54,8 @@ describe('checkBacklog', () => {
 	});
 
 	it('finds no problems when there is no backlog folder yet', () => {
-		const noBacklog = resolve(import.meta.dirname, 'no-backlog-here');
-		expect(checkBacklog(noBacklog, diskFileStore)).toEqual({
+		const noBacklog = resolve(import.meta.dirname, 'no-product-here');
+		expect(checkBacklog(productFoldersOf(noBacklog), diskFileStore)).toEqual({
 			cardCount: 0,
 			engineeringCardCount: 0,
 			problems: []
@@ -66,17 +64,17 @@ describe('checkBacklog', () => {
 
 	it(`gives the full path where it looked for a missing ${SETTINGS_FILE}`, () => {
 		backlog = copyFixtureBacklog();
-		rmSync(join(backlog.dir, SETTINGS));
-		const relativeDir = relative(process.cwd(), backlog.dir);
-		expect(checkBacklog(relativeDir, diskFileStore).problems).toEqual([
-			`${SETTINGS_FILE} is missing. Looked for it at ${resolve(backlog.dir, SETTINGS)}`
+		rmSync(join(backlog.folders.productDir, SETTINGS_FILE));
+		const relativeDir = relative(process.cwd(), backlog.folders.productDir);
+		expect(checkBacklog(productFoldersOf(relativeDir), diskFileStore).problems).toEqual([
+			`${SETTINGS_FILE} is missing. Looked for it at ${resolve(backlog.folders.productDir, SETTINGS_FILE)}`
 		]);
 	});
 
 	it('tells a backlog with the old story-map.yml where its contents go', () => {
 		backlog = copyFixtureBacklog();
 		writeFileSync(join(backlog.dir, 'story-map.yml'), 'slices:\n  - first\n');
-		expect(checkBacklog(backlog.dir, diskFileStore).problems).toEqual([
+		expect(checkBacklog(backlog.folders, diskFileStore).problems).toEqual([
 			`story-map.yml is no longer read. Move its statuses, and its slices under "story map", to ${SETTINGS_FILE}`
 		]);
 	});
@@ -184,77 +182,83 @@ describe('checkBacklog', () => {
 			/also used by .*\(activities \/ 10\)/
 		]
 	])('reports %s', (_name, file, from, to, expected) => {
-		expect(problemsAfter(file, from, to)).toEqual([expect.stringMatching(expected)]);
+		expect(problemsAfter(inBacklog(file), from, to)).toEqual([expect.stringMatching(expected)]);
 	});
 
 	it('accepts a story with no slice', () => {
-		expect(problemsAfter('pay-by-card.md', 'slice: first\n', '')).toEqual([]);
+		expect(problemsAfter(inBacklog('pay-by-card.md'), 'slice: first\n', '')).toEqual([]);
 	});
 
 	it('reports a card with no type', () => {
-		expect(problemsAfter('pay-by-card.md', 'type: story\n', '')).toEqual([
+		expect(problemsAfter(inBacklog('pay-by-card.md'), 'type: story\n', '')).toEqual([
 			expect.stringMatching(/pay-by-card\.md: property "type" is missing/)
 		]);
 	});
 
 	it('reports a done card with no type', () => {
-		expect(problemsAfter('done/welcome-email.md', 'type: story\n', '')).toEqual([
+		expect(problemsAfter(inBacklog('done/welcome-email.md'), 'type: story\n', '')).toEqual([
 			expect.stringMatching(/welcome-email\.md: property "type" is missing/)
 		]);
 	});
 
 	it('accepts a defect where a story can be, from the stock types', () => {
-		expect(problemsAfter('pay-by-card.md', 'type: story', 'type: defect')).toEqual([]);
+		expect(problemsAfter(inBacklog('pay-by-card.md'), 'type: story', 'type: defect')).toEqual([]);
 	});
 
 	it(`accepts a type that ${SETTINGS_FILE} adds`, () => {
 		backlog = copyFixtureBacklog();
-		editCard(SETTINGS, 'statuses:', 'types:\n  - spike: yellow\nstatuses:');
-		editCard('pay-by-card.md', 'type: story', 'type: spike');
-		expect(checkBacklog(backlog.dir, diskFileStore).problems).toEqual([]);
+		editFile(SETTINGS_FILE, 'statuses:', 'types:\n  - spike: yellow\nstatuses:');
+		editFile(inBacklog('pay-by-card.md'), 'type: story', 'type: spike');
+		expect(checkBacklog(backlog.folders, diskFileStore).problems).toEqual([]);
 	});
 
 	it(`reports a stock type that the types in ${SETTINGS_FILE} leave out`, () => {
 		backlog = copyFixtureBacklog();
-		editCard(SETTINGS, 'statuses:', 'types:\n  - spike: yellow\nstatuses:');
-		editCard('pay-by-card.md', 'type: story', 'type: defect');
-		expect(checkBacklog(backlog.dir, diskFileStore).problems).toEqual([
+		editFile(SETTINGS_FILE, 'statuses:', 'types:\n  - spike: yellow\nstatuses:');
+		editFile(inBacklog('pay-by-card.md'), 'type: story', 'type: defect');
+		expect(checkBacklog(backlog.folders, diskFileStore).problems).toEqual([
 			expect.stringMatching(/type "defect" must be one of activity, step, story, spike$/)
 		]);
 	});
 
 	it('reports a story whose parent is a defect', () => {
 		backlog = copyFixtureBacklog();
-		editCard('pay-by-card.md', 'type: story', 'type: defect');
-		editCard('pay-by-invoice.md', 'parent: "[[pay]]"', 'parent: "[[pay-by-card]]"');
-		expect(checkBacklog(backlog.dir, diskFileStore).problems).toEqual([
+		editFile(inBacklog('pay-by-card.md'), 'type: story', 'type: defect');
+		editFile(inBacklog('pay-by-invoice.md'), 'parent: "[[pay]]"', 'parent: "[[pay-by-card]]"');
+		expect(checkBacklog(backlog.folders, diskFileStore).problems).toEqual([
 			expect.stringMatching(/a story's parent must be a step or an activity, .* is a defect/)
 		]);
 	});
 
 	it('accepts a colour for a listed status', () => {
-		expect(problemsAfter(SETTINGS, '  - committed\n', '  - committed: dark blue\n')).toEqual([]);
+		expect(problemsAfter(SETTINGS_FILE, '  - committed\n', '  - committed: dark blue\n')).toEqual(
+			[]
+		);
 	});
 
 	it('accepts a colour of your own for a status', () => {
 		const ownColour = 'colours:\n  - pink: "#f9c6d3"\nstatuses:\n  - committed: pink\n';
-		expect(problemsAfter(SETTINGS, 'statuses:\n  - committed\n', ownColour)).toEqual([]);
+		expect(problemsAfter(SETTINGS_FILE, 'statuses:\n  - committed\n', ownColour)).toEqual([]);
 	});
 
 	it('reports a done card that still has active children', () => {
-		expect(problemsAfter('pay.md', 'rank: 20', 'rank: 20\ndone: 2026-12-01')).toContainEqual(
+		expect(
+			problemsAfter(inBacklog('pay.md'), 'rank: 20', 'rank: 20\ndone: 2026-12-01')
+		).toContainEqual(
 			expect.stringMatching(/pay\.md: is done but has active children: pay-by-card, pay-by-invoice/)
 		);
 	});
 
 	it('passes a done card outside a done folder', () => {
-		expect(problemsAfter('pay-by-card.md', 'rank: 10', 'rank: 10\ndone: 2026-12-01')).toEqual([]);
+		expect(
+			problemsAfter(inBacklog('pay-by-card.md'), 'rank: 10', 'rank: 10\ndone: 2026-12-01')
+		).toEqual([]);
 	});
 
 	it('does not report an active card in a done folder for its folder', () => {
-		expect(problemsAfter('done/welcome-email.md', 'done: 2026-11-20\n', '')).not.toContainEqual(
-			expect.stringMatching(/"done" folder/)
-		);
+		expect(
+			problemsAfter(inBacklog('done/welcome-email.md'), 'done: 2026-11-20\n', '')
+		).not.toContainEqual(expect.stringMatching(/"done" folder/));
 	});
 
 	it('reports two cards with the same filename in different folders', () => {
@@ -264,24 +268,24 @@ describe('checkBacklog', () => {
 			join(backlog.dir, 'done/welcome-email.md'),
 			join(backlog.dir, 'payments/done/welcome-email.md')
 		);
-		expect(checkBacklog(backlog.dir, diskFileStore).problems).toContainEqual(
+		expect(checkBacklog(backlog.folders, diskFileStore).problems).toContainEqual(
 			expect.stringMatching(/welcome-email\.md: filename is also used by .*welcome-email\.md/)
 		);
 	});
 
 	it('lets a done card keep its slice and a rank that an active card uses', () => {
 		backlog = copyFixtureBacklog();
-		editCard(
-			'done/welcome-email.md',
+		editFile(
+			inBacklog('done/welcome-email.md'),
 			'parent: "[[confirm-email]]"',
 			'parent: "[[create-an-account]]"'
 		);
-		editCard(
-			'done/welcome-email.md',
+		editFile(
+			inBacklog('done/welcome-email.md'),
 			'done: 2026-11-20',
 			'done: 2026-11-20\nslice: first\nrank: 10'
 		);
-		expect(checkBacklog(backlog.dir, diskFileStore).problems).toEqual([]);
+		expect(checkBacklog(backlog.folders, diskFileStore).problems).toEqual([]);
 	});
 
 	it.each([
@@ -289,24 +293,28 @@ describe('checkBacklog', () => {
 		['a done date that does not exist', 'done: 2026-02-30', /"done" must be a date/],
 		['a done date with no such month', 'done: 2026-13-45', /"done" must be a date/]
 	])('reports %s', (_name, line, expected) => {
-		expect(problemsAfter('done/welcome-email.md', 'done: 2026-11-20', line)).toEqual([
+		expect(problemsAfter(inBacklog('done/welcome-email.md'), 'done: 2026-11-20', line)).toEqual([
 			expect.stringMatching(expected)
 		]);
 	});
 
 	it('accepts a goal for a listed slice', () => {
-		expect(problemsAfter(SETTINGS, '    - first\n', '    - first: Take a payment\n')).toEqual([]);
+		expect(problemsAfter(SETTINGS_FILE, '    - first\n', '    - first: Take a payment\n')).toEqual(
+			[]
+		);
 	});
 
 	it('names the line of a goal that needs quotes, and nothing that follows from it', () => {
-		expect(problemsAfter(SETTINGS, '    - first\n', '    - first: **Take** a payment\n')).toEqual([
+		expect(
+			problemsAfter(SETTINGS_FILE, '    - first\n', '    - first: **Take** a payment\n')
+		).toEqual([
 			`${SETTINGS_FILE} is not valid YAML. Line 6 needs quotes around the text after "first:", as in - first: "**Take** a payment"`
 		]);
 	});
 
 	it('accepts a story map with no slices yet', () => {
 		const problems = problemsAfter(
-			SETTINGS,
+			SETTINGS_FILE,
 			'  slices:\n    - first\n    - later\n',
 			'  slices:\n'
 		);
@@ -315,7 +323,7 @@ describe('checkBacklog', () => {
 
 	it('accepts a goal with Markdown formatting, quoted when it starts with *', () => {
 		expect(
-			problemsAfter(SETTINGS, '    - first\n', '    - first: "**Take** a *card* payment"\n')
+			problemsAfter(SETTINGS_FILE, '    - first\n', '    - first: "**Take** a *card* payment"\n')
 		).toEqual([]);
 	});
 
@@ -396,13 +404,11 @@ describe('checkBacklog', () => {
 			/"spike: big" in "types" is not plain words/
 		]
 	])(`reports %s in ${SETTINGS_FILE}`, (_name, from, to, expected) => {
-		expect(problemsAfter(SETTINGS, from, to)).toContainEqual(expect.stringMatching(expected));
+		expect(problemsAfter(SETTINGS_FILE, from, to)).toContainEqual(expect.stringMatching(expected));
 	});
 });
 
 describe('checkBacklog in the engineering folder', () => {
-	const ENGINEERING = join('..', ENGINEERING_DIR_NAME);
-
 	function engineeringProblemsAfter(file: string, from: string, to: string): string[] {
 		return problemsAfter(file, from, to, copyExampleProduct);
 	}
@@ -493,7 +499,7 @@ describe('checkBacklog in the engineering folder', () => {
 			/also used by .*\(improvements of recipe-import in now \/ 10\)/
 		]
 	])('reports %s', (_name, file, from, to, expected) => {
-		expect(engineeringProblemsAfter(join(ENGINEERING, file), from, to)).toEqual([
+		expect(engineeringProblemsAfter(inEngineering(file), from, to)).toEqual([
 			expect.stringMatching(expected)
 		]);
 	});
@@ -501,7 +507,7 @@ describe('checkBacklog in the engineering folder', () => {
 	it('reports a done component that still has active improvements', () => {
 		expect(
 			engineeringProblemsAfter(
-				join(ENGINEERING, 'recipe-import.md'),
+				inEngineering('recipe-import.md'),
 				'rank: 10',
 				'rank: 10\ndone: 2026-12-01'
 			)
@@ -514,26 +520,26 @@ describe('checkBacklog in the engineering folder', () => {
 
 	it('accepts an improvement that links to a defect', () => {
 		expect(
-			engineeringProblemsAfter('import-from-a-website.md', 'type: story', 'type: defect')
+			engineeringProblemsAfter(inBacklog('import-from-a-website.md'), 'type: story', 'type: defect')
 		).toEqual([]);
 	});
 
 	it('reports a component in the backlog folder', () => {
-		expect(problemsAfter('pay.md', 'type: activity', 'type: component')).toEqual([
+		expect(problemsAfter(inBacklog('pay.md'), 'type: activity', 'type: component')).toEqual([
 			expect.stringMatching(/type "component" must be one of activity, step, story, defect/)
 		]);
 	});
 
 	it('reports a horizon on a story', () => {
-		expect(problemsAfter('pay-by-card.md', 'slice: first', 'horizon: now')).toEqual([
+		expect(problemsAfter(inBacklog('pay-by-card.md'), 'slice: first', 'horizon: now')).toEqual([
 			expect.stringMatching(/pay-by-card\.md: property "horizon" is not allowed/)
 		]);
 	});
 
 	it('reports a filename that both folders use', () => {
 		backlog = copyExampleProduct();
-		cpSync(join(backlog.dir, 'cook.md'), join(backlog.dir, ENGINEERING, 'cook.md'));
-		expect(checkBacklog(backlog.dir, diskFileStore).problems).toContainEqual(
+		cpSync(join(backlog.dir, 'cook.md'), join(backlog.folders.engineeringDir, 'cook.md'));
+		expect(checkBacklog(backlog.folders, diskFileStore).problems).toContainEqual(
 			expect.stringMatching(/cook\.md: filename is also used by .*cook\.md/)
 		);
 	});
@@ -564,7 +570,7 @@ describe('checkBacklog in the engineering folder', () => {
 			/"engineering map" needs a "horizons" entry. Leave it empty for no horizons yet/
 		]
 	])(`reports %s in ${SETTINGS_FILE}`, (_name, from, to, expected) => {
-		expect(engineeringProblemsAfter(SETTINGS, from, to)).toContainEqual(
+		expect(engineeringProblemsAfter(SETTINGS_FILE, from, to)).toContainEqual(
 			expect.stringMatching(expected)
 		);
 	});

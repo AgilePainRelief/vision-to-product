@@ -3,7 +3,7 @@
 import { copyFileSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ENGINEERING_DIR_NAME } from '../../src/files/folderNames.ts';
-import { EXAMPLES, type ProductCopy, scratchFolder } from './backlogCopy.ts';
+import { EXAMPLES, type ScratchFolder, scratchFolder } from './backlogCopy.ts';
 import { CHOSEN_BOX_PATH, inBacklog, inVision } from './paths.ts';
 
 const PHOTO = resolve(import.meta.dirname, '../approvals/box-photo.png');
@@ -13,7 +13,7 @@ const CARDS_WITH_DUE_DATES = {
 	'weekly-meal-plan.md': '2099-12-10'
 };
 
-export function screenshotProduct(): ProductCopy {
+export function screenshotProduct(): ScratchFolder {
 	const { dir: scratch, remove } = scratchFolder();
 	const dir = join(scratch, 'recipe-box');
 	cpSync(EXAMPLES, dir, { recursive: true });

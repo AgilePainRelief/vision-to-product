@@ -4,7 +4,7 @@ import { NOT_FOUND, SERVER_ERROR } from '../map/httpStatus.ts';
 import { findCard } from '../cards/cards.ts';
 import { errorText } from '../errorText.ts';
 import { type FileStore, memoryFileStore } from '../files/fileStore.ts';
-import { BACKLOG_DIR_NAME } from '../files/folderNames.ts';
+import { productFoldersOf } from '../files/productFolders.ts';
 import { changeHistory, isChangeRoute } from '../map/changeHistory.ts';
 import { statusOf } from '../map/changeRefused.ts';
 import { renderPage } from '../map/render.ts';
@@ -19,9 +19,9 @@ import {
 	VISION_PATH
 } from '../page/tools.ts';
 import { renderListPage } from '../list/renderListPage.ts';
-import { diagramsDirOf, readDiagrams } from '../diagrams/diagrams.ts';
+import { readDiagrams } from '../diagrams/diagrams.ts';
 import { renderDiagramsPage } from '../diagrams/renderDiagramsPage.ts';
-import { engineeringDirOf, readEveryCard } from '../engineering/engineeringCards.ts';
+import { readEveryCard } from '../engineering/engineeringCards.ts';
 import { readEngineeringMap } from '../engineering/engineeringMap.ts';
 import { renderEngineeringPage } from '../engineering/renderEngineeringPage.ts';
 import { cardView } from '../map/cardView.ts';
@@ -31,7 +31,6 @@ import {
 	boardForEditing,
 	createBoard,
 	readBoard,
-	visionDirOf,
 	visionStatement
 } from '../vision/board.ts';
 import { readBoxes } from '../vision/box.ts';
@@ -39,10 +38,13 @@ import { renderVisionPage } from '../vision/renderVisionPage.ts';
 import { readSettings, toSettings } from '../settings/settings.ts';
 import { version } from '../../package.json';
 
-export const BACKLOG_DIR = BACKLOG_DIR_NAME;
-export const VISION_DIR = visionDirOf(BACKLOG_DIR);
-export const ENGINEERING_DIR = engineeringDirOf(BACKLOG_DIR);
-export const DIAGRAMS_DIR = diagramsDirOf(BACKLOG_DIR);
+export const PRODUCT = productFoldersOf('');
+export const {
+	backlogDir: BACKLOG_DIR,
+	visionDir: VISION_DIR,
+	engineeringDir: ENGINEERING_DIR,
+	diagramsDir: DIAGRAMS_DIR
+} = PRODUCT;
 
 export interface Site {
 	files: FileStore;
@@ -117,10 +119,10 @@ function showPage(html: string, site: Site): void {
 }
 
 function cardResponse(id: string, files: FileStore): Response {
-	const cards = readEveryCard(BACKLOG_DIR, files);
+	const cards = readEveryCard(PRODUCT, files);
 	const card = findCard(cards, id);
 	if (!card) return new Response(`No card "${id}"`, { status: NOT_FOUND });
-	const settings = toSettings(readSettings(BACKLOG_DIR, files));
+	const settings = toSettings(readSettings(PRODUCT, files));
 	return Response.json(cardView(card, cards, settings, files.read(card.path)));
 }
 
@@ -131,7 +133,7 @@ function boardResponse(files: FileStore): Response {
 }
 
 export function editableHost(files: FileStore, saved: () => void | Promise<void>): PageHost {
-	const history = changeHistory(BACKLOG_DIR, files);
+	const history = changeHistory(PRODUCT, files);
 	const respond = async (change: () => string[]): Promise<Response> => {
 		try {
 			const written = change();
@@ -154,18 +156,18 @@ export function editableHost(files: FileStore, saved: () => void | Promise<void>
 }
 
 function storyMapPage({ files }: Site, undoLabel: string | null = null): string {
-	const { storyMap, activeCards } = readStoryMap(BACKLOG_DIR, files);
+	const { storyMap, activeCards } = readStoryMap(PRODUCT, files);
 	const vision = visionStatement(readBoard(VISION_DIR, files));
 	return renderPage(storyMap, activeCards, version, { vision, undoLabel });
 }
 
 function listPage({ files }: Site, undoLabel: string | null = null): string {
-	const { storyMap } = readStoryMap(BACKLOG_DIR, files);
+	const { storyMap } = readStoryMap(PRODUCT, files);
 	return renderListPage(storyMap, version, { undoLabel });
 }
 
 function engineeringPage({ files }: Site, undoLabel: string | null = null): string {
-	return renderEngineeringPage(readEngineeringMap(BACKLOG_DIR, files), version, { undoLabel });
+	return renderEngineeringPage(readEngineeringMap(PRODUCT, files), version, { undoLabel });
 }
 
 function visionPage({ files }: Site, undoLabel: string | null = null): string {
