@@ -1,0 +1,11 @@
+.version {
+	visibility: hidden;
+}
+html {
+	--sidebar: 0rem !important;
+}
+.sidebar,
+.topbar,
+.about {
+	display: none !important;
+}

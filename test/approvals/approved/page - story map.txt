@@ -1,0 +1,69 @@
+===== The example product =====
+
+# Story map
+
+Vision → /vision
+
+Every household cooks a good meal at home on a busy weeknight, without stress.
+
+9 stories. Drag any item to move it. · ■ #a9ed92 Activity · ■ #86e6d9 User step · ■ #9edcfa Story · ■ #f28b82 Defect · Status: (waiting) (committed) (blocked)
+
+▪ Collect recipes                       │ ▪ Find a recipe                                              │ ▪ Cook                                  │ ▪ Plan meals
+───────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼───────────────────
+▪ Add by hand      │ ▪ Import from the  │ ▪ Search           │ ▪ Browse           │ ▪ Keep favourites  │ ▪ Follow the       │ ▪ Adjust the       │
+                   │   web              │                    │                    │                    │   recipe           │   recipe           │
+───────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼───────────────────
+── first · Cook a recipe found online
+                   │ ▪ Import a recipe  │ ▪ Search by        │ ▪ Browse by        │                    │ ▪ Step by step     │ ▪ Scale servings   │ ▪ Weekly meal plan
+                   │   from a website   │   ingredient       │   category         │                    │   cooking view     │   (committed)      │   Due Dec 10
+                   │   Past due Sep 30  │   Due Oct 15       │   (waiting)        │                    │   (committed)      │                    │   (committed)
+                   │   (blocked)        │   (committed)      │                    │                    │                    │                    │
+                   │   (Needs an        │   (Needs an        │                    │                    │                    │                    │
+                   │   improvement:     │   improvement:     │                    │                    │                    │                    │
+                   │   Read recipe      │   Index            │                    │                    │                    │                    │
+                   │   data, not the    │   ingredients)     │                    │                    │                    │                    │
+                   │   page layout)     │                    │                    │                    │                    │                    │
+───────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼───────────────────
+── next
+                   │                    │                    │                    │ ▪ Save favourites  │ ▪ Cooking timers   │                    │
+                   │                    │                    │                    │   (waiting)        │                    │                    │
+───────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │                    │                    │                    │                    │                    │ ▪ Shopping list
+                   │                    │                    │                    │                    │                    │                    │   from the meal
+                   │                    │                    │                    │                    │                    │                    │   plan
+───────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼───────────────────
+
+
+===== No vision, and nothing in the engineering folder =====
+
+# Story map
+
+No vision statement yet. Create a vision → /vision so everyone works toward the same goal.
+
+4 stories. Drag any item to move it. · ■ #a9ed92 Activity · ■ #86e6d9 User step · ■ #9edcfa Story · ■ #f28b82 Defect · Status: (committed) (waiting)
+
+▪ Sign up                               │ ▪ Pay
+───────────────────┼────────────────────┼───────────────────
+▪ Create an        │ ▪ Confirm email    │
+  account          │                    │
+───────────────────┼────────────────────┼───────────────────
+── first
+▪ Sign up with     │                    │ ▪ Pay by card
+  email            │                    │   (committed)
+▪ Sign up with     │                    │
+  Google           │                    │
+  (waiting)        │                    │
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │ ▪ Pay by invoice
+───────────────────┼────────────────────┼───────────────────
+
+
+===== An empty product folder =====
+
+# Story map
+
+No vision statement yet. Create a vision → /vision so everyone works toward the same goal.
+
+This map is blank: there is no backlog folder yet. Get started → https://visiontoproduct.ca/get-started/ shows how to make your first story map.

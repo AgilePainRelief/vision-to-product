@@ -1,0 +1,138 @@
+===== Start =====
+
+▪ Sign up                               │ ▪ Pay
+───────────────────┼────────────────────┼───────────────────
+▪ Create an        │ ▪ Confirm email    │
+  account          │                    │
+───────────────────┼────────────────────┼───────────────────
+── first
+▪ Sign up with     │                    │ ▪ Pay by card
+  email            │                    │   (committed)
+▪ Sign up with     │                    │
+  Google           │                    │
+  (waiting)        │                    │
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │ ▪ Pay by invoice
+───────────────────┼────────────────────┼───────────────────
+
+(no Undo button)
+
+No file changed
+
+
+===== Edit "Pay by invoice": a new title, a decision, a status and a due date =====
+
+▪ Sign up                               │ ▪ Pay
+───────────────────┼────────────────────┼───────────────────
+▪ Create an        │ ▪ Confirm email    │
+  account          │                    │
+───────────────────┼────────────────────┼───────────────────
+── first
+▪ Sign up with     │                    │ ▪ Pay by card
+  email            │                    │   (committed)
+▪ Sign up with     │                    │
+  Google           │                    │
+  (waiting)        │                    │
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │ ▪ Pay by monthly
+                   │                    │   invoice
+                   │                    │   Past due Oct 1
+                   │                    │   (waiting)
+───────────────────┼────────────────────┼───────────────────
+
+[Undo edit of Pay by monthly invoice]
+
+backlog/pay-by-invoice.md
+  - title: Pay by invoice
+  + title: Pay by monthly invoice
+  + status: waiting
+  + due_date: 2027-10-01
+  + ### 2027-10-05
+  + Companies only.
+
+
+===== Edit "Pay by card": no status, and done =====
+
+▪ Sign up                               │ ▪ Pay
+───────────────────┼────────────────────┼───────────────────
+▪ Create an        │ ▪ Confirm email    │
+  account          │                    │
+───────────────────┼────────────────────┼───────────────────
+── first
+▪ Sign up with     │                    │
+  email            │                    │
+▪ Sign up with     │                    │
+  Google           │                    │
+  (waiting)        │                    │
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │ ▪ Pay by monthly
+                   │                    │   invoice
+                   │                    │   Past due Oct 1
+                   │                    │   (waiting)
+───────────────────┼────────────────────┼───────────────────
+
+[Undo edit of Pay by card]
+
+backlog/pay-by-card.md
+  - status: committed
+  + done: 2027-10-05
+
+
+===== Undo edit of Pay by card =====
+
+▪ Sign up                               │ ▪ Pay
+───────────────────┼────────────────────┼───────────────────
+▪ Create an        │ ▪ Confirm email    │
+  account          │                    │
+───────────────────┼────────────────────┼───────────────────
+── first
+▪ Sign up with     │                    │ ▪ Pay by card
+  email            │                    │   (committed)
+▪ Sign up with     │                    │
+  Google           │                    │
+  (waiting)        │                    │
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │ ▪ Pay by monthly
+                   │                    │   invoice
+                   │                    │   Past due Oct 1
+                   │                    │   (waiting)
+───────────────────┼────────────────────┼───────────────────
+
+[Undo edit of Pay by monthly invoice]
+
+backlog/pay-by-card.md
+  - done: 2027-10-05
+  + status: committed
+
+
+===== Undo edit of Pay by monthly invoice =====
+
+▪ Sign up                               │ ▪ Pay
+───────────────────┼────────────────────┼───────────────────
+▪ Create an        │ ▪ Confirm email    │
+  account          │                    │
+───────────────────┼────────────────────┼───────────────────
+── first
+▪ Sign up with     │                    │ ▪ Pay by card
+  email            │                    │   (committed)
+▪ Sign up with     │                    │
+  Google           │                    │
+  (waiting)        │                    │
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │ ▪ Pay by invoice
+───────────────────┼────────────────────┼───────────────────
+
+(no Undo button)
+
+backlog/pay-by-invoice.md
+  - title: Pay by monthly invoice
+  - status: waiting
+  - due_date: 2027-10-01
+  - ### 2027-10-05
+  - Companies only.
+  + title: Pay by invoice

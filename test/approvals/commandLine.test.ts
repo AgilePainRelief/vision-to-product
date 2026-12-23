@@ -1,0 +1,44 @@
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { afterEach, it } from 'vitest';
+import { BACKLOG_DIR_NAME, PRODUCT_DIR, VISION_DIR_NAME } from '../../src/backlog/folderNames.ts';
+import { expectApproved, frames } from '../support/approve.ts';
+import { EXAMPLES, type ProductCopy, scratchFolder } from '../support/backlogCopy.ts';
+
+const CLI = resolve(import.meta.dirname, '../../src/cli.ts');
+
+let project: ProductCopy;
+afterEach(() => project.remove());
+
+function run(...options: string[]): string {
+	const { stdout, stderr, status } = spawnSync(process.execPath, [CLI, ...options], {
+		cwd: project.dir,
+		encoding: 'utf8'
+	});
+	const output = `${stdout}${stderr}`.replaceAll(realpathSync(project.dir), '<project>').trimEnd();
+	return `$ vision-to-product ${options.join(' ')}\n${output}\n(exit code ${status})`;
+}
+
+it('answers each command', async () => {
+	project = scratchFolder();
+	const pictures = frames();
+
+	pictures.add('Help', run('--help'));
+	pictures.add('An unknown command', run('chekc'));
+	pictures.add('No product folder', run('check'));
+
+	mkdirSync(join(project.dir, 'docs', BACKLOG_DIR_NAME), { recursive: true });
+	pictures.add('A project with the old folders', run('check'));
+
+	cpSync(EXAMPLES, join(project.dir, PRODUCT_DIR), { recursive: true });
+	pictures.add('A product that follows the rules', run('check'));
+	pictures.add('A folder that --dir names', run('check', '--dir', 'recipes'));
+
+	const inProduct = (...path: string[]) => join(project.dir, PRODUCT_DIR, ...path);
+	writeFileSync(inProduct(BACKLOG_DIR_NAME, 'print.md'), 'Print a recipe.\n');
+	writeFileSync(inProduct(VISION_DIR_NAME, 'box.md'), '![The box](box.png)\n');
+	pictures.add('A product with problems', run('check'));
+
+	await expectApproved(pictures.text(), 'command line');
+});

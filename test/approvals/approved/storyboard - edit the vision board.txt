@@ -1,0 +1,48 @@
+===== Edit the title and Needs, and empty Business Goals =====
+
+# Recipe Box for families
+
+## Needs
+
+- Keep the recipes they find in one place.
+- Decide what to cook this week in a few minutes.
+- Follow a recipe with messy hands.
+- Waste **less** food.
+
+## Business Goals
+
+What do you, or your organisation, get from the product? How will you know it is working?
+
+[Undo edit of the vision board]
+
+vision/board.md
+  - # Recipe Box
+  - - 10,000 weekly cooks in the first year.
+  - - A paid plan for families, from the second year.
+  + # Recipe Box for families
+  + - Waste **less** food.
+
+
+===== Undo edit of the vision board =====
+
+# Recipe Box
+
+## Needs
+
+- Keep the recipes they find in one place.
+- Decide what to cook this week in a few minutes.
+- Follow a recipe with messy hands.
+
+## Business Goals
+
+- 10,000 weekly cooks in the first year.
+- A paid plan for families, from the second year.
+
+(no Undo button)
+
+vision/board.md
+  - # Recipe Box for families
+  - - Waste **less** food.
+  + # Recipe Box
+  + - 10,000 weekly cooks in the first year.
+  + - A paid plan for families, from the second year.

@@ -1,0 +1,49 @@
+===== An empty product folder =====
+
+# Product vision
+
+## Vision board
+
+This board is blank: there is no `vision/board.md` yet. A vision board is optional. Choose the vision tools that suit your team.
+
+[Create vision/board.md]
+
+## Vision
+
+What is the reason for creating the product? What positive change should it create?
+
+## Target Group
+
+Who will use the product? Does someone else choose it or pay for it?
+
+## Needs
+
+What problem does the product solve for these people?
+
+## Product
+
+In one sentence, what is the product? What can it do that other options cannot? What could stop you from building it?
+
+## Business Goals
+
+What do you, or your organisation, get from the product? How will you know it is working?
+
+Or write the file yourself, with these headings
+
+    # Product name
+
+    ## Vision
+
+    ## Target Group
+
+    ## Needs
+
+    ## Product
+
+    ## Business Goals
+
+## Product box
+
+Draw the box on paper or in Miro or Mural. Link a photo of it from `vision/box.md`.
+
+Add a photo of your box

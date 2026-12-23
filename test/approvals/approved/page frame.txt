@@ -1,0 +1,67 @@
+===== sidebar =====
+
+**recipe-box** · Changes are saved to its files. · [Open another product]
+
+[Close sidebar]
+
+Why
+
+- Vision board → /vision#vision-board · **Vision board** One page that says who the product is for, what they need, what the product is, and why it matters to the business.
+- Product box → /vision#product-box · **Product box** The team designs the box the product would be sold in, to find the few features that make people want it.
+
+What next
+
+- Story map → / · **Story map** The work laid out as a map: what people do with the product across the top, and what to build next down the side.
+- Product backlog → /backlog · **Product backlog** The same stories as the story map, as one list in the order the team plans to build them.
+- Engineering map → /engineering · **Engineering map** The engineering improvements laid out as a map: the parts of the product across the top, and when to improve each one down the side.
+
+More
+
+- Diagrams → /diagrams · **Diagrams** The other diagrams your team chooses to keep with the product, such as a strategy or a causal loop diagram.
+
+About Vision to Product → https://visiontoproduct.ca/ · Get help: open a GitHub issue → https://github.com/AgilePainRelief/vision-to-product/issues/new/choose?version=v1.2.3 · v1.2.3
+
+
+===== story map =====
+
+Selected in the sidebar: Story map
+
+Breadcrumb: What next › Story map
+
+Story mapping comes from Jeff Patton → https://www.jpattonassociates.com/the-new-backlog/. Learn more about story mapping at Agile Pain Relief → https://agilepainrelief.com/glossary/story-mapping/.
+
+
+===== product backlog =====
+
+Selected in the sidebar: Product backlog
+
+Breadcrumb: What next › Product backlog
+
+The product backlog comes from the Scrum Guide → https://scrumguides.org/ by Ken Schwaber and Jeff Sutherland. Learn more about the product backlog at Agile Pain Relief → https://agilepainrelief.com/glossary/product-backlog/.
+
+
+===== engineering map =====
+
+Selected in the sidebar: Engineering map
+
+Breadcrumb: What next › Engineering map
+
+The engineering map follows the Product Hurricane Map → https://www.qwan.eu/2022/03/29/product-hurricane-map.html by Steve Freeman. Learn more about technical debt at Agile Pain Relief → https://agilepainrelief.com/glossary/technical-debt/.
+
+
+===== product vision =====
+
+Selected in the sidebar: Vision board, Product box
+
+Breadcrumb: Why › Product vision
+
+The board follows Roman Pichler's Product Vision Board → https://www.romanpichler.com/blog/the-product-vision-board/. The questions in the empty boxes adapt his, under CC BY-SA 4.0 → https://creativecommons.org/licenses/by-sa/4.0/. The product box comes from Luke Hohmann's Innovation Games → https://www.innovationgames.com/resources/innovation-games-book/. Learn more about product vision at Agile Pain Relief → https://agilepainrelief.com/glossary/vision/.
+
+
+===== diagrams =====
+
+Selected in the sidebar: Diagrams
+
+Breadcrumb: More › Diagrams
+
+Mermaid → https://mermaid.js.org/ draws the diagrams in the Markdown and `.mmd` files. Learn more about causal loop diagrams at Agile Pain Relief → https://agilepainrelief.com/glossary/causal-loop-diagram/.

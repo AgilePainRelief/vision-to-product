@@ -1,0 +1,48 @@
+===== The properties of a story =====
+
+Parent: Import from the web → #card=import-from-the-web
+Slice: first
+Rank: 10
+Due date: 2027-09-30
+
+
+===== The properties of a finished story =====
+
+Parent: Add by hand → #card=add-by-hand
+Done: 2026-11-20
+
+
+===== The properties of an improvement that helps a story =====
+
+Parent: Recipe import → #card=recipe-import
+Horizon: now
+Rank: 10
+Story: Import a recipe from a website → #card=import-from-a-website
+
+
+===== A card with empty sections =====
+
+Activity
+
+# Cook
+
+Rank: 30
+
+## Card
+
+A cook makes a recipe.
+
+## Conversation
+
+Nothing yet.
+
+## Confirmation
+
+Nothing yet.
+
+
+===== A file with no front matter =====
+
+# notes
+
+This card has no front matter that Vision to Product can read.

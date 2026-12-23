@@ -1,0 +1,419 @@
+===== Cards =====
+
+A property the format does not have
+  backlog/import-from-a-website.md
+  + owner: Sam
+  ✗ backlog/import-from-a-website.md: property "owner" is not allowed
+
+No title
+  backlog/import-from-a-website.md
+  - title: Import a recipe from a website
+  ✗ backlog/import-from-a-website.md: property "title" is missing
+
+No type
+  backlog/import-from-a-website.md
+  - type: story
+  ✗ backlog/import-from-a-website.md: property "type" is missing
+
+No parent
+  backlog/import-from-a-website.md
+  - parent: "[[import-from-the-web]]"
+  ✗ backlog/import-from-a-website.md: property "parent" is missing
+
+No rank
+  backlog/import-from-a-website.md
+  - rank: 10
+  ✗ backlog/import-from-a-website.md: property "rank" is missing
+
+A title that needs quotes
+  backlog/import-from-a-website.md
+  - title: Import a recipe from a website
+  + title: "Import: a recipe"
+  ✗ backlog/import-from-a-website.md: "title" must be plain words with no : # or quote marks
+
+A type that is not in the settings
+  backlog/import-from-a-website.md
+  - type: story
+  + type: epic
+  ✗ backlog/import-from-a-website.md: type "epic" must be one of activity, step, story, defect
+
+A status that is not in the settings
+  backlog/import-from-a-website.md
+  - status: blocked
+  + status: blokced
+  ✗ backlog/import-from-a-website.md: status "blokced" is not in product.yml
+
+A slice that is not in the settings
+  backlog/import-from-a-website.md
+  - slice: first
+  + slice: someday
+  ✗ backlog/import-from-a-website.md: slice "someday" is not in product.yml
+
+A rank in quotes
+  backlog/import-from-a-website.md
+  - rank: 10
+  + rank: "10"
+  ✗ backlog/import-from-a-website.md: "rank" must be a whole number, written without quotes
+
+A due date that does not exist
+  backlog/import-from-a-website.md
+  - due_date: 2027-09-30
+  + due_date: 2027-02-30
+  ✗ backlog/import-from-a-website.md: "due_date" must be a date, written as YYYY-MM-DD
+
+A parent that is not a link
+  backlog/import-from-a-website.md
+  - parent: "[[import-from-the-web]]"
+  + parent: import-from-the-web
+  ✗ backlog/import-from-a-website.md: "parent" must be a link to a card, written as "[[filename]]" with no .md
+
+A parent link with .md
+  backlog/import-from-a-website.md
+  - parent: "[[import-from-the-web]]"
+  + parent: "[[import-from-the-web.md]]"
+  ✗ backlog/import-from-a-website.md: "parent" must be a link to a card, written as "[[filename]]" with no .md
+
+A parent that names no card
+  backlog/import-from-a-website.md
+  - parent: "[[import-from-the-web]]"
+  + parent: "[[print]]"
+  ✗ backlog/import-from-a-website.md: parent "print" names no card
+
+A story under a story
+  backlog/import-from-a-website.md
+  - parent: "[[import-from-the-web]]"
+  + parent: "[[scale-servings]]"
+  ✗ backlog/import-from-a-website.md: a story's parent must be a step or an activity, and "scale-servings" is a story
+
+A story under an activity that has steps
+  backlog/import-from-a-website.md
+  - parent: "[[import-from-the-web]]"
+  + parent: "[[cook]]"
+  ✗ backlog/import-from-a-website.md: activity "cook" has steps, so this story's parent must be one of them
+
+A step under a step
+  backlog/search.md
+  - parent: "[[find-a-recipe]]"
+  + parent: "[[browse]]"
+  ✗ backlog/search.md: a step's parent must be an activity, and "browse" is a step
+
+A slice on a step
+  backlog/search.md
+  + slice: first
+  ✗ backlog/search.md: property "slice" is not allowed when the type is step
+
+A parent on an activity
+  backlog/cook.md
+  + parent: "[[plan-meals]]"
+  ✗ backlog/cook.md: property "parent" is not allowed when the type is activity
+
+Two activities with one rank
+  backlog/cook.md
+  - rank: 30
+  + rank: 20
+  ✗ backlog/find-a-recipe.md: rank 20 is also used by backlog/cook.md (activities / 20)
+
+Two steps with one rank
+  backlog/search.md
+  - rank: 10
+  + rank: 20
+  ✗ backlog/search.md: rank 20 is also used by backlog/browse.md (steps of find-a-recipe / 20)
+
+A done card with active children
+  backlog/cook.md
+  + done: 2027-10-01
+  ✗ backlog/cook.md: is done but has active children: adjust-the-recipe, follow-the-recipe
+
+A section with another name
+  backlog/import-from-a-website.md
+  - ## Conversation
+  + ## Notes
+  ✗ backlog/import-from-a-website.md: sections must be exactly ## Card, ## Conversation, ## Confirmation in that order
+
+An empty Card section
+  backlog/cook.md
+  - A cook makes a recipe.
+  ✗ backlog/cook.md: ## Card is empty
+
+Front matter that is not valid YAML
+  backlog/import-from-a-website.md
+  - title: Import a recipe from a website
+  + title: [Import a recipe from a website
+  ✗ backlog/import-from-a-website.md: front matter is not valid YAML: YAMLParseError: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:
+
+    title: [Import a recipe from a website
+    type: story
+    ^
+
+  ✗ engineering/read-recipe-data.md: story "import-from-a-website" names no card in the backlog folder
+
+No front matter
+  backlog/cook.md
+  - ---
+  - title: Cook
+  - type: activity
+  - rank: 30
+  - ---
+  ✗ backlog/cook.md: front matter is missing or is not a set of properties
+  ✗ backlog/adjust-the-recipe.md: parent "cook" names no card
+  ✗ backlog/follow-the-recipe.md: parent "cook" names no card
+
+A filename with capital letters
+  backlog/Print-A-Recipe.md (new)
+  + title: Print
+  + type: activity
+  + rank: 90
+  ✗ backlog/Print-A-Recipe.md: filename must be a lowercase slug
+
+One filename in both folders
+  engineering/cook.md (new)
+  + title: Cook
+  + type: component
+  + rank: 90
+  ✗ engineering/cook.md: filename is also used by backlog/cook.md
+
+One filename in two subfolders
+  backlog/later/cook.md (new)
+  + title: Cook
+  + type: activity
+  + rank: 90
+  ✗ backlog/later/cook.md: filename is also used by backlog/cook.md
+
+
+===== Engineering cards =====
+
+A story map type
+  engineering/recipe-import.md
+  - type: component
+  + type: story
+  ✗ engineering/recipe-import.md: type "story" must be one of component, improvement
+
+A horizon on a component
+  engineering/recipe-import.md
+  + horizon: now
+  ✗ engineering/recipe-import.md: property "horizon" is not allowed when the type is component
+
+A slice on an improvement
+  engineering/read-recipe-data.md
+  - horizon: now
+  + slice: first
+  ✗ engineering/read-recipe-data.md: property "slice" is not allowed
+
+A horizon that is not in the settings
+  engineering/read-recipe-data.md
+  - horizon: now
+  + horizon: soon
+  ✗ engineering/read-recipe-data.md: horizon "soon" is not in product.yml
+
+A parent that names no card
+  engineering/read-recipe-data.md
+  - parent: "[[recipe-import]]"
+  + parent: "[[recipe-export]]"
+  ✗ engineering/read-recipe-data.md: parent "recipe-export" names no card in the engineering folder
+
+An improvement under an improvement
+  engineering/read-recipe-data.md
+  - parent: "[[recipe-import]]"
+  + parent: "[[faster-start]]"
+  ✗ engineering/read-recipe-data.md: an improvement's parent must be a component, and "faster-start" is an improvement
+
+A story that names no card
+  engineering/read-recipe-data.md
+  - story: "[[import-from-a-website]]"
+  + story: "[[print]]"
+  ✗ engineering/read-recipe-data.md: story "print" names no card in the backlog folder
+
+A story link to a step
+  engineering/read-recipe-data.md
+  - story: "[[import-from-a-website]]"
+  + story: "[[search]]"
+  ✗ engineering/read-recipe-data.md: "story" must link to a story, and "search" is a step
+
+Two components with one rank
+  engineering/recipe-import.md
+  - rank: 10
+  + rank: 20
+  ✗ engineering/recipe-search.md: rank 20 is also used by engineering/recipe-import.md (components / 20)
+
+A done component with active improvements
+  engineering/recipe-import.md
+  + done: 2027-10-01
+  ✗ engineering/recipe-import.md: is done but has active children: read-recipe-data, test-ingredient-parsing
+
+
+===== Settings =====
+
+A section with a misspelt name
+  product.yml
+  + colors: []
+  ✗ product.yml: "colors" is not a section. The sections are colours, types, statuses, story map, engineering map
+
+A status listed twice
+  product.yml
+  -   - waiting
+  +   - blocked
+  ✗ product.yml: "statuses" lists a value twice
+  ✗ backlog/browse-by-category.md: status "waiting" is not in product.yml
+  ✗ backlog/save-favourites.md: status "waiting" is not in product.yml
+
+Statuses that are not a list
+  product.yml
+  -   - waiting
+  -   - committed
+  -   - blocked
+  +   waiting
+  ✗ product.yml: "statuses" must be a list
+  ✗ backlog/browse-by-category.md: status "waiting" is not in product.yml
+  ✗ backlog/import-from-a-website.md: status "blocked" is not in product.yml
+  ✗ backlog/save-favourites.md: status "waiting" is not in product.yml
+  ✗ backlog/scale-servings.md: status "committed" is not in product.yml
+  ✗ backlog/search-by-ingredient.md: status "committed" is not in product.yml
+  ✗ backlog/step-by-step-cooking-view.md: status "committed" is not in product.yml
+  ✗ backlog/weekly-meal-plan.md: status "committed" is not in product.yml
+
+A status with two colours
+  product.yml
+  -   - waiting
+  +   - waiting: blue
+  +     ready: grey
+  ✗ product.yml: each status is a name, or a name and one colour
+  ✗ backlog/browse-by-category.md: status "waiting" is not in product.yml
+  ✗ backlog/save-favourites.md: status "waiting" is not in product.yml
+
+A status with a colour that has no code
+  product.yml
+  -   - waiting
+  +   - waiting: pink
+  ✗ product.yml: the colour for "waiting" must be one of green, teal, blue, dark blue, yellow, orange, purple, grey, red
+
+A colour code without quotes
+  product.yml
+  + colours:
+  +   - pink: #f9c6d3
+  ✗ product.yml: the code for "pink" must be a colour code in quotes, as in "#9edcfa"
+
+A type with no colour
+  product.yml
+  + types:
+  +   - spike
+  ✗ product.yml: the colour for "spike" must be one of green, teal, blue, dark blue, yellow, orange, purple, grey, red
+
+A type that is not plain words
+  product.yml
+  + types:
+  +   - "spike: big": yellow
+  ✗ product.yml: "spike: big" in "types" is not plain words
+
+No slices entry
+  product.yml
+  -   slices:
+  -     - first: Cook a recipe found online
+  -     - next
+  -     - later
+  ✗ product.yml: "story map" needs a "slices" entry. Leave it empty for no slices yet
+  ✗ backlog/browse-by-category.md: slice "first" is not in product.yml
+  ✗ backlog/cooking-timers.md: slice "next" is not in product.yml
+  ✗ backlog/import-from-a-website.md: slice "first" is not in product.yml
+  ✗ backlog/save-favourites.md: slice "next" is not in product.yml
+  ✗ backlog/scale-servings.md: slice "first" is not in product.yml
+  ✗ backlog/search-by-ingredient.md: slice "first" is not in product.yml
+  ✗ backlog/shopping-list-from-plan.md: slice "later" is not in product.yml
+  ✗ backlog/step-by-step-cooking-view.md: slice "first" is not in product.yml
+  ✗ backlog/weekly-meal-plan.md: slice "first" is not in product.yml
+
+Slices that are not a list
+  product.yml
+  -   slices:
+  -     - first: Cook a recipe found online
+  -     - next
+  -     - later
+  +   slices: first
+  ✗ product.yml: "slices" under "story map" must be a list
+  ✗ backlog/browse-by-category.md: slice "first" is not in product.yml
+  ✗ backlog/cooking-timers.md: slice "next" is not in product.yml
+  ✗ backlog/import-from-a-website.md: slice "first" is not in product.yml
+  ✗ backlog/save-favourites.md: slice "next" is not in product.yml
+  ✗ backlog/scale-servings.md: slice "first" is not in product.yml
+  ✗ backlog/search-by-ingredient.md: slice "first" is not in product.yml
+  ✗ backlog/shopping-list-from-plan.md: slice "later" is not in product.yml
+  ✗ backlog/step-by-step-cooking-view.md: slice "first" is not in product.yml
+  ✗ backlog/weekly-meal-plan.md: slice "first" is not in product.yml
+
+Something else under story map
+  product.yml
+  +   goals: []
+  ✗ product.yml: "story map" holds only "slices", not "goals"
+
+An empty goal
+  product.yml
+  -     - first: Cook a recipe found online
+  +     - first: ""
+  ✗ product.yml: the goal for "first" must be text
+
+A goal that needs quotes
+  product.yml
+  -     - first: Cook a recipe found online
+  +     - first: **Cook** a recipe found online
+  ✗ product.yml is not valid YAML. Line 7 needs quotes around the text after "first:", as in - first: "**Cook** a recipe found online"
+
+Horizons that are not a list
+  product.yml
+  -   horizons:
+  -     - now: Imports safe to change
+  -     - next
+  -     - later
+  +   horizons: now
+  ✗ product.yml: "horizons" under "engineering map" must be a list
+  ✗ engineering/faster-start.md: horizon "later" is not in product.yml
+  ✗ engineering/index-ingredients.md: horizon "next" is not in product.yml
+  ✗ engineering/read-recipe-data.md: horizon "now" is not in product.yml
+  ✗ engineering/test-ingredient-parsing.md: horizon "next" is not in product.yml
+
+No settings file
+  ✗ product.yml is missing. Looked for it at product.yml
+
+The old story map file
+  backlog/story-map.yml (new)
+  + slices: []
+  ✗ story-map.yml is no longer read. Move its statuses, and its slices under "story map", to product.yml
+
+
+===== Vision =====
+
+A box that is missing
+  vision/board.md
+  - ## Needs
+  + Needs
+  ✗ vision/board.md: heading "## Needs" is missing
+
+A heading that is not a box
+  vision/board.md
+  - ## Needs
+  + ## Wants
+  ✗ vision/board.md: heading "## Wants" is not a box; the boxes are Vision, Target Group, Needs, Product, Business Goals
+  ✗ vision/board.md: heading "## Needs" is missing
+
+A box used twice
+  vision/board.md
+  + ## Vision
+  ✗ vision/board.md: heading "## Vision" is used twice
+
+A photo that is missing
+  vision/box.md (new)
+  + ![The box](box.png)
+  ✗ vision/box.md: image "box.png" is missing
+
+A photo in another folder
+  vision/box.md (new)
+  + ![The box](../photos/box.png)
+  ✗ vision/box.md: image "../photos/box.png" must sit next to the box file
+
+An image that is not a photo
+  vision/box.md (new)
+  + ![The box](box.pdf)
+  ✗ vision/box.md: image "box.pdf" is not a photo; use .png, .jpg, .jpeg, .gif or .webp
+
+Two images
+  vision/box-blue.md (new)
+  + ![Front](front.png) ![Back](back.png)
+  ✗ vision/box-blue.md: has more than one image; a box shows one image

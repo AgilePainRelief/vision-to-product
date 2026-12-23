@@ -1,0 +1,23 @@
+Product name []
+
+Vision
+
+  | (hint) What is the reason for creating the product? What positive change should it create?
+
+Target Group
+
+  | (hint) Who will use the product? Does someone else choose it or pay for it?
+
+Needs
+
+  | (hint) What problem does the product solve for these people?
+
+Product
+
+  | (hint) In one sentence, what is the product? What can it do that other options cannot? What could stop you from building it?
+
+Business Goals
+
+  | (hint) What do you, or your organisation, get from the product? How will you know it is working?
+
+[Cancel] [Save]

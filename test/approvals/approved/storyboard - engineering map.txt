@@ -1,0 +1,187 @@
+===== Start =====
+
+▪ Recipe import    │ ▪ Recipe search    │ ▪ Mobile app
+  2 improvements   │   1 improvement    │   2 improvements
+───────────────────┼────────────────────┼───────────────────
+── now · Imports safe to change
+▪ Read recipe      │                    │
+  data, not the    │                    │
+  page layout      │                    │
+  Story: Import a  │                    │
+  recipe from a    │                    │
+  website          │                    │
+───────────────────┼────────────────────┼───────────────────
+── next
+▪ Test ingredient  │ ▪ Index            │
+  parsing          │   ingredients      │
+                   │   Story: Search by │
+                   │   ingredient       │
+                   │   Past due Oct 1   │
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │ ▪ Faster start
+───────────────────┼────────────────────┼───────────────────
+── No horizon
+                   │                    │ ▪ Remove the old
+                   │                    │   timer code
+───────────────────┼────────────────────┼───────────────────
+
+(no Undo button)
+
+No file changed
+
+
+===== Drag "Test ingredient parsing" to now, above "Read recipe data" =====
+
+▪ Recipe import    │ ▪ Recipe search    │ ▪ Mobile app
+  2 improvements   │   1 improvement    │   2 improvements
+───────────────────┼────────────────────┼───────────────────
+── now · Imports safe to change
+▪ Test ingredient  │                    │
+  parsing          │                    │
+▪ Read recipe      │                    │
+  data, not the    │                    │
+  page layout      │                    │
+  Story: Import a  │                    │
+  recipe from a    │                    │
+  website          │                    │
+───────────────────┼────────────────────┼───────────────────
+── next
+                   │ ▪ Index            │
+                   │   ingredients      │
+                   │   Story: Search by │
+                   │   ingredient       │
+                   │   Past due Oct 1   │
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │ ▪ Faster start
+───────────────────┼────────────────────┼───────────────────
+── No horizon
+                   │                    │ ▪ Remove the old
+                   │                    │   timer code
+───────────────────┼────────────────────┼───────────────────
+
+[Undo move of Test ingredient parsing]
+
+engineering/test-ingredient-parsing.md
+  - horizon: next
+  - rank: 10
+  + horizon: now
+  + rank: 5
+
+
+===== Drag "Index ingredients" to No horizon, under Mobile app =====
+
+▪ Recipe import    │ ▪ Recipe search    │ ▪ Mobile app
+  2 improvements   │   0 improvements   │   3 improvements
+───────────────────┼────────────────────┼───────────────────
+── now · Imports safe to change
+▪ Test ingredient  │                    │
+  parsing          │                    │
+▪ Read recipe      │                    │
+  data, not the    │                    │
+  page layout      │                    │
+  Story: Import a  │                    │
+  recipe from a    │                    │
+  website          │                    │
+───────────────────┼────────────────────┼───────────────────
+── next
+                   │                    │
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │ ▪ Faster start
+───────────────────┼────────────────────┼───────────────────
+── No horizon
+                   │                    │ ▪ Remove the old
+                   │                    │   timer code
+                   │                    │ ▪ Index
+                   │                    │   ingredients
+                   │                    │   Story: Search by
+                   │                    │   ingredient
+                   │                    │   Past due Oct 1
+───────────────────┼────────────────────┼───────────────────
+
+[Undo move of Index ingredients]
+
+engineering/index-ingredients.md
+  - parent: "[[recipe-search]]"
+  - horizon: next
+  - rank: 10
+  + parent: "[[mobile-app]]"
+  + rank: 20
+
+
+===== Drag "Mobile app" to the left of "Recipe import" =====
+
+▪ Mobile app       │ ▪ Recipe import    │ ▪ Recipe search
+  3 improvements   │   2 improvements   │   0 improvements
+───────────────────┼────────────────────┼───────────────────
+── now · Imports safe to change
+                   │ ▪ Test ingredient  │
+                   │   parsing          │
+                   │ ▪ Read recipe      │
+                   │   data, not the    │
+                   │   page layout      │
+                   │   Story: Import a  │
+                   │   recipe from a    │
+                   │   website          │
+───────────────────┼────────────────────┼───────────────────
+── next
+                   │                    │
+───────────────────┼────────────────────┼───────────────────
+── later
+▪ Faster start     │                    │
+───────────────────┼────────────────────┼───────────────────
+── No horizon
+▪ Remove the old   │                    │
+  timer code       │                    │
+▪ Index            │                    │
+  ingredients      │                    │
+  Story: Search by │                    │
+  ingredient       │                    │
+  Past due Oct 1   │                    │
+───────────────────┼────────────────────┼───────────────────
+
+[Undo move of Mobile app]
+
+engineering/mobile-app.md
+  - rank: 30
+  + rank: 5
+
+
+===== Undo move of Mobile app =====
+
+▪ Recipe import    │ ▪ Recipe search    │ ▪ Mobile app
+  2 improvements   │   0 improvements   │   3 improvements
+───────────────────┼────────────────────┼───────────────────
+── now · Imports safe to change
+▪ Test ingredient  │                    │
+  parsing          │                    │
+▪ Read recipe      │                    │
+  data, not the    │                    │
+  page layout      │                    │
+  Story: Import a  │                    │
+  recipe from a    │                    │
+  website          │                    │
+───────────────────┼────────────────────┼───────────────────
+── next
+                   │                    │
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │ ▪ Faster start
+───────────────────┼────────────────────┼───────────────────
+── No horizon
+                   │                    │ ▪ Remove the old
+                   │                    │   timer code
+                   │                    │ ▪ Index
+                   │                    │   ingredients
+                   │                    │   Story: Search by
+                   │                    │   ingredient
+                   │                    │   Past due Oct 1
+───────────────────┼────────────────────┼───────────────────
+
+[Undo move of Index ingredients]
+
+engineering/mobile-app.md
+  - rank: 5
+  + rank: 30

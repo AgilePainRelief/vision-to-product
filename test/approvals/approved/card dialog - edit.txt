@@ -1,0 +1,122 @@
+===== A story =====
+
+Title [Import a recipe from a website]
+
+Card
+
+  | A cook pastes a link, and the recipe is saved without retyping it.
+
+Conversation
+
+  | ### 2026-11-03
+  |
+  | Start with sites that publish recipe data in their pages. Others show a clear message.
+
+Confirmation
+
+  | - A link to a page with recipe data saves the title, ingredients and steps.
+  | - A link to a page without recipe data says the recipe cannot be imported.
+
+[Cancel] [Save]
+
+The properties, below the title:
+
+Status [None | waiting | committed | *blocked*]
+
+Due date [2027-09-30]
+
+Done []
+
+
+===== An improvement =====
+
+Title [Read recipe data, not the page layout]
+
+Card
+
+  | Read the recipe data that sites publish, so a change to a page layout does not break the import.
+
+Conversation
+
+  |
+
+Confirmation
+
+  |
+
+[Cancel] [Save]
+
+The properties, below the title:
+
+Status [*None* | waiting | committed | blocked]
+
+Due date []
+
+Story [None | Browse by category | Cooking timers | *Import a recipe from a website* | Save favourites | Scale servings | Search by ingredient | Shopping list from the meal plan | Step by step cooking view | Weekly meal plan]
+
+Done []
+
+
+===== A title and a section that break the card format =====
+
+Title [Scale: servings]
+
+Card
+
+  |
+
+Conversation
+
+  | ### 2026-11-17
+  |
+  | Round to amounts a cook can measure, such as a quarter teaspoon.
+
+Confirmation
+
+  | - Doubling a recipe for 4 shows the amounts for 8.
+  | - Scaling never shows an amount smaller than a pinch.
+
+- The title must start with a letter or digit, and have no : # or quote marks.
+- Card must not be empty.
+
+[Cancel] [Save] (off)
+
+The properties, below the title:
+
+Status [None | waiting | *committed* | blocked]
+
+Due date []
+
+Done []
+
+
+===== A line that would start a new section =====
+
+Title [Scale servings]
+
+Card
+
+  | ## Notes
+
+Conversation
+
+  | ### 2026-11-17
+  |
+  | Round to amounts a cook can measure, such as a quarter teaspoon.
+
+Confirmation
+
+  | - Doubling a recipe for 4 shows the amounts for 8.
+  | - Scaling never shows an amount smaller than a pinch.
+
+- Card has a line that starts with "## ", which would start a new section.
+
+[Cancel] [Save] (off)
+
+The properties, below the title:
+
+Status [None | waiting | *committed* | blocked]
+
+Due date []
+
+Done []

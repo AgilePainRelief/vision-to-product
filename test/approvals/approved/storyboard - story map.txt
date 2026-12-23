@@ -1,0 +1,206 @@
+===== Start =====
+
+▪ Sign up                               │ ▪ Pay
+───────────────────┼────────────────────┼───────────────────
+▪ Create an        │ ▪ Confirm email    │
+  account          │                    │
+───────────────────┼────────────────────┼───────────────────
+── first
+▪ Sign up with     │                    │ ▪ Pay by card
+  email            │                    │   (committed)
+▪ Sign up with     │                    │
+  Google           │                    │
+  (waiting)        │                    │
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │ ▪ Pay by invoice
+───────────────────┼────────────────────┼───────────────────
+
+(no Undo button)
+
+No file changed
+
+
+===== Drag "Pay by invoice" to the first slice, above "Pay by card" =====
+
+▪ Sign up                               │ ▪ Pay
+───────────────────┼────────────────────┼───────────────────
+▪ Create an        │ ▪ Confirm email    │
+  account          │                    │
+───────────────────┼────────────────────┼───────────────────
+── first
+▪ Sign up with     │                    │ ▪ Pay by invoice
+  email            │                    │ ▪ Pay by card
+▪ Sign up with     │                    │   (committed)
+  Google           │                    │
+  (waiting)        │                    │
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │
+───────────────────┼────────────────────┼───────────────────
+
+[Undo move of Pay by invoice]
+
+backlog/pay-by-invoice.md
+  - slice: later
+  - rank: 10
+  + slice: first
+  + rank: 5
+
+
+===== Drag "Sign up with Google" to Pay, above "Pay by card" =====
+
+▪ Sign up                               │ ▪ Pay
+───────────────────┼────────────────────┼───────────────────
+▪ Create an        │ ▪ Confirm email    │
+  account          │                    │
+───────────────────┼────────────────────┼───────────────────
+── first
+▪ Sign up with     │                    │ ▪ Pay by invoice
+  email            │                    │ ▪ Sign up with
+                   │                    │   Google
+                   │                    │   (waiting)
+                   │                    │ ▪ Pay by card
+                   │                    │   (committed)
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │
+───────────────────┼────────────────────┼───────────────────
+
+[Undo move of Sign up with Google]
+
+backlog/sign-up-with-google.md
+  - parent: "[[create-an-account]]"
+  - rank: 20
+  + parent: "[[pay]]"
+  + rank: 7
+
+
+===== Drag "Pay by card" to the step row, under Pay =====
+
+▪ Sign up                               │ ▪ Pay
+───────────────────┼────────────────────┼────────────────────┼───────────────────
+▪ Create an        │ ▪ Confirm email    │ ▪ Pay by card      │ ▪ New step
+  account          │                    │   (committed)      │
+───────────────────┼────────────────────┼────────────────────┼───────────────────
+── first
+▪ Sign up with     │                    │                    │ ▪ Pay by invoice
+  email            │                    │                    │ ▪ Sign up with
+                   │                    │                    │   Google
+                   │                    │                    │   (waiting)
+───────────────────┼────────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │                    │
+───────────────────┼────────────────────┼────────────────────┼───────────────────
+
+[Undo move of Pay by card]
+
+backlog/pay-by-card.md
+  - type: story
+  - slice: first
+  + type: step
+backlog/pay-by-invoice.md
+  - parent: "[[pay]]"
+  + parent: "[[pay-step]]"
+backlog/pay-step.md (new)
+  + ---
+  + title: New step
+  + type: step
+  + parent: "[[pay]]"
+  + rank: 20
+  + ---
+  + ## Card
+  + Rename this step and say what the user does in it.
+  + ## Conversation
+  + ## Confirmation
+backlog/sign-up-with-google.md
+  - parent: "[[pay]]"
+  + parent: "[[pay-step]]"
+
+
+===== Undo move of Pay by card =====
+
+▪ Sign up                               │ ▪ Pay
+───────────────────┼────────────────────┼───────────────────
+▪ Create an        │ ▪ Confirm email    │
+  account          │                    │
+───────────────────┼────────────────────┼───────────────────
+── first
+▪ Sign up with     │                    │ ▪ Pay by invoice
+  email            │                    │ ▪ Sign up with
+                   │                    │   Google
+                   │                    │   (waiting)
+                   │                    │ ▪ Pay by card
+                   │                    │   (committed)
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │
+───────────────────┼────────────────────┼───────────────────
+
+[Undo move of Sign up with Google]
+
+backlog/pay-by-card.md
+  - type: step
+  + type: story
+  + slice: first
+backlog/pay-by-invoice.md
+  - parent: "[[pay-step]]"
+  + parent: "[[pay]]"
+backlog/pay-step.md (removed)
+backlog/sign-up-with-google.md
+  - parent: "[[pay-step]]"
+  + parent: "[[pay]]"
+
+
+===== Undo move of Sign up with Google =====
+
+▪ Sign up                               │ ▪ Pay
+───────────────────┼────────────────────┼───────────────────
+▪ Create an        │ ▪ Confirm email    │
+  account          │                    │
+───────────────────┼────────────────────┼───────────────────
+── first
+▪ Sign up with     │                    │ ▪ Pay by invoice
+  email            │                    │ ▪ Pay by card
+▪ Sign up with     │                    │   (committed)
+  Google           │                    │
+  (waiting)        │                    │
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │
+───────────────────┼────────────────────┼───────────────────
+
+[Undo move of Pay by invoice]
+
+backlog/sign-up-with-google.md
+  - parent: "[[pay]]"
+  - rank: 7
+  + parent: "[[create-an-account]]"
+  + rank: 20
+
+
+===== Undo move of Pay by invoice =====
+
+▪ Sign up                               │ ▪ Pay
+───────────────────┼────────────────────┼───────────────────
+▪ Create an        │ ▪ Confirm email    │
+  account          │                    │
+───────────────────┼────────────────────┼───────────────────
+── first
+▪ Sign up with     │                    │ ▪ Pay by card
+  email            │                    │   (committed)
+▪ Sign up with     │                    │
+  Google           │                    │
+  (waiting)        │                    │
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │ ▪ Pay by invoice
+───────────────────┼────────────────────┼───────────────────
+
+(no Undo button)
+
+backlog/pay-by-invoice.md
+  - slice: first
+  - rank: 5
+  + slice: later
+  + rank: 10

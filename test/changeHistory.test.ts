@@ -1,5 +1,3 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readCards } from '../src/backlog/cards.ts';
 import { memoryFileStore } from '../src/backlog/fileStore.ts';
@@ -9,24 +7,8 @@ import { CONFLICT } from '../src/map/httpStatus.ts';
 import { EDIT_BOARD_PATH, EDIT_CARD_PATH, MOVE_PATH } from '../src/map/routes.ts';
 import { MoveRefused } from '../src/map/planMove.ts';
 import { BACKLOG_DIR_NAME } from '../src/backlog/folderNames.ts';
-import { SETTINGS_FILE } from '../src/settings/settings.ts';
+import { fixtureInMemory } from './support/productInMemory.ts';
 import { BOARD_PATH, inBacklog } from './support/paths.ts';
-
-const FIXTURES = resolve(import.meta.dirname, 'fixtures');
-const FIXTURE_BACKLOG = resolve(FIXTURES, BACKLOG_DIR_NAME);
-
-function fixtureInMemory(): Map<string, string> {
-	const names = readdirSync(FIXTURE_BACKLOG, { recursive: true, encoding: 'utf8' });
-	return new Map([
-		[SETTINGS_FILE, readFileSync(resolve(FIXTURES, SETTINGS_FILE), 'utf8')],
-		...names
-			.filter((name) => name.endsWith('.md'))
-			.map((name): [string, string] => [
-				inBacklog(name),
-				readFileSync(resolve(FIXTURE_BACKLOG, name), 'utf8')
-			])
-	]);
-}
 
 const TO_FIRST_STEP = { card: 'pay-by-card', type: 'step', parent: 'pay' };
 const TO_LATER = { card: 'pay-by-card', type: 'story', parent: 'pay', slice: 'later' };

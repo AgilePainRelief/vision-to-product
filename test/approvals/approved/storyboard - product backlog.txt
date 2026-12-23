@@ -1,0 +1,77 @@
+===== Start =====
+
+── first
+  1  Sign up with email                  Sign up › Create an account
+  2  Pay by card                         Pay                                       (committed)
+  3  Sign up with Google                 Sign up › Create an account               (waiting)
+── later
+  4  Pay by invoice                      Pay
+
+(no Undo button)
+
+No file changed
+
+
+===== Drag "Sign up with Google" to the top of the first slice =====
+
+── first
+  1  Sign up with Google                 Sign up › Create an account               (waiting)
+  2  Sign up with email                  Sign up › Create an account
+  3  Pay by card                         Pay                                       (committed)
+── later
+  4  Pay by invoice                      Pay
+
+[Undo move of Sign up with Google]
+
+backlog/sign-up-with-google.md
+  - rank: 20
+  + rank: 5
+
+
+===== Drag "Pay by card" to the later slice, below "Pay by invoice" =====
+
+── first
+  1  Sign up with Google                 Sign up › Create an account               (waiting)
+  2  Sign up with email                  Sign up › Create an account
+── later
+  3  Pay by invoice                      Pay
+  4  Pay by card                         Pay                                       (committed)
+
+[Undo move of Pay by card]
+
+backlog/pay-by-card.md
+  - slice: first
+  - rank: 10
+  + slice: later
+  + rank: 20
+
+
+===== Drag "Pay by invoice" to No slice =====
+
+── first
+  1  Sign up with Google                 Sign up › Create an account               (waiting)
+  2  Sign up with email                  Sign up › Create an account
+── later
+  3  Pay by card                         Pay                                       (committed)
+── No slice
+  4  Pay by invoice                      Pay
+
+[Undo move of Pay by invoice]
+
+backlog/pay-by-invoice.md
+  - slice: later
+
+
+===== Undo move of Pay by invoice =====
+
+── first
+  1  Sign up with Google                 Sign up › Create an account               (waiting)
+  2  Sign up with email                  Sign up › Create an account
+── later
+  3  Pay by invoice                      Pay
+  4  Pay by card                         Pay                                       (committed)
+
+[Undo move of Pay by card]
+
+backlog/pay-by-invoice.md
+  + slice: later

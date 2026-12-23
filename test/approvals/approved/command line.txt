@@ -1,0 +1,70 @@
+===== Help =====
+
+$ vision-to-product --help
+Usage: vision-to-product <command> [--dir <product folder>] [--port <number>]
+
+Commands:
+  check   Check the cards, the settings and the vision files against their formats
+  map     Serve the product vision, story map, engineering map and diagrams at http://127.0.0.1:5180; drag a card to move it
+
+Options:
+  --dir   The product folder, which holds backlog, engineering, vision, diagrams and product.yml (default: product)
+  --port  The story map port (default: 5180)
+(exit code 0)
+
+
+===== An unknown command =====
+
+$ vision-to-product chekc
+Unknown command "chekc"
+
+Usage: vision-to-product <command> [--dir <product folder>] [--port <number>]
+
+Commands:
+  check   Check the cards, the settings and the vision files against their formats
+  map     Serve the product vision, story map, engineering map and diagrams at http://127.0.0.1:5180; drag a card to move it
+
+Options:
+  --dir   The product folder, which holds backlog, engineering, vision, diagrams and product.yml (default: product)
+  --port  The story map port (default: 5180)
+(exit code 1)
+
+
+===== No product folder =====
+
+$ vision-to-product check
+Found no backlog or vision folder in <project>/product. Run this command in your project folder, or name the product folder with --dir.
+(exit code 1)
+
+
+===== A project with the old folders =====
+
+$ vision-to-product check
+Found no backlog or vision folder in <project>/product. Run this command in your project folder, or name the product folder with --dir. Move docs/backlog, docs/vision and docs/rejected into product/.
+(exit code 1)
+
+
+===== A product that follows the rules =====
+
+$ vision-to-product check
+Backlog: 21 cards follow the rules.
+Engineering: 9 cards follow the rules.
+Vision board: follows the rules.
+(exit code 0)
+
+
+===== A folder that --dir names =====
+
+$ vision-to-product check --dir recipes
+Found no backlog or vision folder in <project>/recipes. Run this command in your project folder, or name the product folder with --dir. Move docs/backlog, docs/vision and docs/rejected into product/.
+(exit code 1)
+
+
+===== A product with problems =====
+
+$ vision-to-product check
+Backlog: 1 problem(s)
+product/backlog/print.md: front matter is missing or is not a set of properties
+Vision: 1 problem(s)
+product/vision/box.md: image "box.png" is missing
+(exit code 1)

@@ -126,6 +126,8 @@ Put your files in a `product` folder at the top of your project: the cards in `p
 
 Each card has the three sections of Ron Jeffries' [Card, Conversation, Confirmation](https://ronjeffries.com/xprog/articles/expcardconversationconfirmation/). You list the statuses your team uses, such as `blocked`, `committed` and `waiting`.
 
+The Confirmation can link to the test that holds the acceptance criteria. [Approval tests](docs/approval-tests.md) says how to write a test that a person can check without reading code, when to use one, and when to choose a text file or a screenshot.
+
 Run each command from your project's folder. The tools read the `product` folder unless you name another one with `--dir`.
 
 ```bash
@@ -180,6 +182,8 @@ npm run verify
 In a copy of this repository, `npm run map -- --dir examples` serves the example backlog. To undo your changes, run `git checkout examples`.
 
 `verify` runs the type check, ESLint, Prettier, the tests, the build, the web build and `vision-to-product check` on this repository's own backlog. Each fails on a warning.
+
+`npm run test:screenshots` builds the tools and the website, and compares their pages and dialogs with the approved screenshots. It needs Google Chrome. The approved screenshots come from a Mac, so other systems show differences. When a page changes, `tmp/screenshots/report` shows the two pictures side by side.
 
 `npm run web` serves the online site locally. `npm run preview` builds the whole site and serves it as GitHub Pages does, at `http://localhost:4173`. A push to `main` publishes the demo, the product vision and the story map to GitHub Pages.
 

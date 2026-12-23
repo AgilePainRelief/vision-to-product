@@ -1,0 +1,38 @@
+===== The example product =====
+
+# Product backlog
+
+9 stories. Drag a story to change the order. · ■ #9edcfa Story · ■ #f28b82 Defect · Status: (waiting) (committed) (blocked)
+
+── first · Cook a recipe found online
+  1  Import a recipe from a website      Collect recipes › Import from the web     Past due Sep 30 · (blocked)
+  2  Search by ingredient                Find a recipe › Search                    Due Oct 15 · (committed)
+  3  Step by step cooking view           Cook › Follow the recipe                  (committed)
+  4  Weekly meal plan                    Plan meals                                Due Dec 10 · (committed)
+  5  Browse by category                  Find a recipe › Browse                    (waiting)
+  6  Scale servings                      Cook › Adjust the recipe                  (committed)
+── next
+  7  Save favourites                     Find a recipe › Keep favourites           (waiting)
+  8  Cooking timers                      Cook › Follow the recipe
+── later
+  9  Shopping list from the meal plan    Plan meals
+
+
+===== Activities and steps, but no stories =====
+
+# Product backlog
+
+0 stories. Drag a story to change the order. · ■ #9edcfa Story · ■ #f28b82 Defect · Status: (waiting) (committed) (blocked)
+
+There are no stories yet. Each story on the story map → / appears here.
+
+── first · Cook a recipe found online
+── next
+── later
+
+
+===== An empty product folder =====
+
+# Product backlog
+
+This list is blank: there is no backlog folder yet. Get started → https://visiontoproduct.ca/get-started/ shows how to make your first story map. Its stories appear here.

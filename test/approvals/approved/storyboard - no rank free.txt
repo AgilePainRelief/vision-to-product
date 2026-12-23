@@ -1,0 +1,83 @@
+===== Start =====
+
+▪ Sign up                               │ ▪ Pay
+───────────────────┼────────────────────┼───────────────────
+▪ Create an        │ ▪ Confirm email    │
+  account          │                    │
+───────────────────┼────────────────────┼───────────────────
+── first
+▪ Sign up with     │                    │ ▪ Pay by card
+  email            │                    │   (committed)
+▪ Sign up with     │                    │
+  Google           │                    │
+  (waiting)        │                    │
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │ ▪ Pay by invoice
+───────────────────┼────────────────────┼───────────────────
+
+(no Undo button)
+
+No file changed
+
+
+===== Drag "Pay by card" between two cards with ranks 10 and 11 =====
+
+▪ Sign up                               │ ▪ Pay
+───────────────────┼────────────────────┼───────────────────
+▪ Create an        │ ▪ Confirm email    │
+  account          │                    │
+───────────────────┼────────────────────┼───────────────────
+── first
+▪ Sign up with     │                    │
+  email            │                    │
+▪ Pay by card      │                    │
+  (committed)      │                    │
+▪ Sign up with     │                    │
+  Google           │                    │
+  (waiting)        │                    │
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │ ▪ Pay by invoice
+───────────────────┼────────────────────┼───────────────────
+
+[Undo move of Pay by card]
+
+backlog/pay-by-card.md
+  - parent: "[[pay]]"
+  - rank: 10
+  + parent: "[[create-an-account]]"
+  + rank: 20
+backlog/sign-up-with-google.md
+  - rank: 11
+  + rank: 30
+
+
+===== Undo move of Pay by card =====
+
+▪ Sign up                               │ ▪ Pay
+───────────────────┼────────────────────┼───────────────────
+▪ Create an        │ ▪ Confirm email    │
+  account          │                    │
+───────────────────┼────────────────────┼───────────────────
+── first
+▪ Sign up with     │                    │ ▪ Pay by card
+  email            │                    │   (committed)
+▪ Sign up with     │                    │
+  Google           │                    │
+  (waiting)        │                    │
+───────────────────┼────────────────────┼───────────────────
+── later
+                   │                    │ ▪ Pay by invoice
+───────────────────┼────────────────────┼───────────────────
+
+(no Undo button)
+
+backlog/pay-by-card.md
+  - parent: "[[create-an-account]]"
+  - rank: 20
+  + parent: "[[pay]]"
+  + rank: 10
+backlog/sign-up-with-google.md
+  - rank: 30
+  + rank: 11

@@ -2,7 +2,7 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { BACKLOG_DIR_NAME } from '../../src/backlog/folderNames.ts';
 
-const FIXTURES = resolve(import.meta.dirname, '../fixtures');
+export const FIXTURES = resolve(import.meta.dirname, '../fixtures');
 export const EXAMPLES = resolve(import.meta.dirname, '../../examples');
 const SCRATCH_ROOT = resolve(import.meta.dirname, '../../tmp');
 

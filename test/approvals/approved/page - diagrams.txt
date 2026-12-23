@@ -1,0 +1,29 @@
+===== One of each kind of file =====
+
+# Diagrams
+
+- loop.md → #diagram=loop.md
+- strategy.mmd → #diagram=strategy.mmd
+- team/people.svg → #diagram=team%2Fpeople.svg
+
+# A loop
+
+Text.
+
+    flowchart LR
+
+(hidden: strategy.mmd)
+
+    flowchart LR
+      now --> next
+
+(hidden: team/people.svg)
+
+(image "team/people.svg" from /diagrams/team/people.svg)
+
+
+===== An empty product folder =====
+
+# Diagrams
+
+There are no diagrams yet. Put them in `diagrams`, for example `diagrams/strategy.md`. A diagram is a Markdown file with text and Mermaid, a Mermaid file (`.mmd`), or an SVG or PNG image.

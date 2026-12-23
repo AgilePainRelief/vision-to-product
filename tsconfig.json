@@ -16,7 +16,7 @@
 		"resolveJsonModule": true,
 		"skipLibCheck": true
 	},
-	"include": ["src", "test", "scripts", "vite.web.config.ts"],
+	"include": ["src", "test", "scripts", "vite.web.config.ts", "playwright.config.ts"],
 	"exclude": [
 		"src/map/client",
 		"src/list/client",
