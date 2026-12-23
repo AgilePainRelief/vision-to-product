@@ -7,6 +7,7 @@ import {
 	boxesOf,
 	checkVision,
 	createBoard,
+	productNameOn,
 	readBoard,
 	visionDirOf,
 	visionStatement,
@@ -138,6 +139,18 @@ describe('checkVision', () => {
 				expect.stringMatching(/^vision\/board\.md: heading "## Target group" is not a box/)
 			])
 		});
+	});
+});
+
+describe('productNameOn', () => {
+	it('is the title of the board', () => {
+		expect(productNameOn(boardFrom(FULL_BOARD))).toBe('Recipe Box');
+	});
+
+	it('is null with no board, no title or the title from the template', () => {
+		expect(productNameOn(null)).toBeNull();
+		expect(productNameOn(boardFrom(FULL_BOARD.replace('# Recipe Box\n\n', '')))).toBeNull();
+		expect(productNameOn(boardFrom(BOARD_TEMPLATE))).toBeNull();
 	});
 });
 

@@ -25,6 +25,14 @@ done: 2026-12-21
 - The dashboard and the web app also have "Choose a folder…" in the dialog. The dashboard shows the Mac folder picker. The web app shows the browser's folder picker.
 - The dashboard reopens the most recent product when it starts.
 
+### 2026-12-23
+
+- In the web app, many recent products showed only "product". A browser gives a web page the folder's own name, never its path.
+- The web app now shows the product name from the vision board, with the folder under it. Without a name on the board, it shows the folder.
+- When two rows still look the same, the dialog says to choose the project folder instead of its `product` folder. The new row shows the project's name, and replaces the row for its `product` folder.
+- A folder already in the list gets its product name the next time you open it.
+- The first click on "Open another product" in the web app did nothing. It now opens the dialog.
+
 ## Confirmation
 
 - The local map's sidebar shows the open product's name and "Open another product".
@@ -34,3 +42,5 @@ done: 2026-12-21
 - A product whose folder is gone shows "Folder not found" and cannot be selected.
 - The dashboard's dialog has "Choose a folder…", and the dashboard starts on the most recent product.
 - The web app's dialog lists the folders opened in that browser, and has "Choose a folder…".
+- The web app's dialog shows the product name from the vision board.
+- When two products in the web app's dialog look the same, the dialog says how to tell them apart.

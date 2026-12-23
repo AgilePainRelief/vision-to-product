@@ -11,11 +11,11 @@ import { joinPath, visibleFilesUnder } from '../backlog/fileStore.ts';
 import { PRODUCT_DIR } from '../backlog/folderNames.ts';
 import { version } from '../../package.json';
 import { BRAVE_FOLDER_ACCESS_FLAG, MAP_SERVER_URL, helpLinkFor } from '../links.ts';
-import { mount } from 'svelte';
+import { flushSync, mount } from 'svelte';
 import ProductDialog from '../page/client/ProductDialog.svelte';
 import { GET_HELP_LABEL, OPEN_ANOTHER_PRODUCT, SAVED_TO_FILES } from '../page/layout.ts';
 import { isDiagramImage } from '../diagrams/diagrams.ts';
-import { checkVision } from '../vision/board.ts';
+import { checkVision, productNameOn, readBoard } from '../vision/board.ts';
 import { isPhotoName } from '../vision/box.ts';
 import { SETTINGS_FILE } from '../settings/settings.ts';
 import {
@@ -28,7 +28,8 @@ import {
 	showSource
 } from './browserPages.ts';
 import { QUERY_HREFS, VISION_QUERY, showPageInQuery } from './queryPages.ts';
-import { loadRecentFolders, rememberFolder } from './savedFolder.ts';
+import { productLabel } from '../page/productChoice.ts';
+import { type RecentFolder, loadRecentFolders, rememberFolder } from './savedFolder.ts';
 
 const CHANGE_CHECK_MS = 3000;
 const READ_WRITE = { mode: 'readwrite' } as const;
@@ -98,14 +99,14 @@ function showUnsupported(): void {
 	);
 }
 
-function showOpenButtons(saved: FileSystemDirectoryHandle | undefined, error = ''): void {
+function showOpenButtons(saved: RecentFolder | undefined, error = ''): void {
 	const buttons = paragraph(
 		button(
 			'Open project folder',
 			() => void pickFolder(openFolder, (text) => showOpenButtons(saved, text))
 		)
 	);
-	if (saved) buttons.append(button(`Open ${saved.name} again`, () => void reopen(saved)));
+	if (saved) buttons.append(button(`Open ${saved.label.name} again`, () => void reopen(saved)));
 	showStart(
 		paragraph(
 			'Select your project folder: the folder your GenAI agent works in. The app finds the product folder in it, which holds ',
@@ -156,9 +157,10 @@ async function switchToFolder(folder: FileSystemDirectoryHandle): Promise<void> 
 	location.reload();
 }
 
-async function reopen(saved: FileSystemDirectoryHandle): Promise<void> {
-	if ((await saved.requestPermission(READ_WRITE)) === 'granted') await openFolder(saved);
-	else showOpenButtons(saved, `The browser did not allow access to ${saved.name}.`);
+async function reopen(saved: RecentFolder): Promise<void> {
+	if ((await saved.folder.requestPermission(READ_WRITE)) === 'granted') {
+		await openFolder(saved.folder);
+	} else showOpenButtons(saved, `The browser did not allow access to ${saved.label.name}.`);
 }
 
 const PRODUCT_PARTS = [BACKLOG_DIR, ENGINEERING_DIR, VISION_DIR, SETTINGS_FILE];
@@ -211,6 +213,8 @@ async function openFolder(selected: FileSystemDirectoryHandle): Promise<void> {
 	const name = inside ? `${selected.name}/${inside}` : selected.name;
 	const files = await readProduct(folder);
 	const store = folderFileStore(folder, files, name);
+	const label = productLabel(productNameOn(readBoard(VISION_DIR, store)), name);
+	await rememberFolder(selected, label, folder);
 	const readImageUrls = imageReader(folder, store);
 	const site: Site = {
 		files: store,
@@ -228,7 +232,10 @@ async function openFolder(selected: FileSystemDirectoryHandle): Promise<void> {
 			redraw();
 		};
 	} catch (error) {
-		showOpenButtons(selected, `The story map cannot be drawn: ${errorText(error)}`);
+		showOpenButtons(
+			{ folder: selected, label },
+			`The story map cannot be drawn: ${errorText(error)}`
+		);
 	}
 	showProduct(selected, name, store);
 	showFileChanges(folder, name, store, showChange);
@@ -325,19 +332,20 @@ function allFollowText(store: FolderFileStore, cardCount: number): string {
 	return 'No backlog or vision yet.';
 }
 
-let recentFolders: FileSystemDirectoryHandle[] = [];
+let recentFolders: RecentFolder[] = [];
 let productDialog: ReturnType<typeof mount> | undefined;
 
-async function reopenRecent(folder: FileSystemDirectoryHandle | undefined): Promise<void> {
-	if (!folder) return;
+async function reopenRecent(recent: RecentFolder | undefined): Promise<void> {
+	if (!recent) return;
+	const { folder, label } = recent;
 	if ((await folder.requestPermission(READ_WRITE)) === 'granted') await switchToFolder(folder);
-	else showProblemNotice(`The browser did not allow access to ${folder.name}.`);
+	else showProblemNotice(`The browser did not allow access to ${label.name}.`);
 }
 
 async function showRecentFolders(current: FileSystemDirectoryHandle): Promise<void> {
 	recentFolders = [];
-	for (const folder of await loadRecentFolders()) {
-		if (!(await folder.isSameEntry(current))) recentFolders.push(folder);
+	for (const recent of await loadRecentFolders()) {
+		if (!(await recent.folder.isSameEntry(current))) recentFolders.push(recent);
 	}
 	const dialog = (productDialog ??= mount(ProductDialog, {
 		target: document.body,
@@ -346,8 +354,10 @@ async function showRecentFolders(current: FileSystemDirectoryHandle): Promise<vo
 			onchoose: () => void pickFolder(switchToFolder, showProblemNotice)
 		}
 	}));
+	// A dialog mounted by this click cannot open until Svelte has put it on the page.
+	flushSync();
 	dialog.open({
-		products: recentFolders.map((folder) => ({ name: folder.name, detail: '', found: true })),
+		products: recentFolders.map(({ label }) => ({ ...label, found: true })),
 		canChoose: true
 	});
 }
@@ -392,8 +402,8 @@ async function start(): Promise<void> {
 	document.head.append(element('style', NOTICE_STYLE));
 	if (!window.showDirectoryPicker) return showUnsupported();
 	const [saved] = await loadRecentFolders();
-	if (saved && (await saved.queryPermission(READ_WRITE)) === 'granted') {
-		return openFolder(saved);
+	if (saved && (await saved.folder.queryPermission(READ_WRITE)) === 'granted') {
+		return openFolder(saved.folder);
 	}
 	showOpenButtons(saved);
 }

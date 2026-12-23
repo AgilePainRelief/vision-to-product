@@ -141,7 +141,13 @@ export function checkVision(visionDir: string, files: FileStore): VisionCheckRes
 	};
 }
 
-export const BOARD_TEMPLATE = `${['# Product name', ...BOARD_BOXES.map(({ name }) => `## ${name}`)].join('\n\n')}\n`;
+const TITLE_PLACEHOLDER = 'Product name';
+
+export function productNameOn(board: Board | null): string | null {
+	return board?.title === TITLE_PLACEHOLDER ? null : (board?.title ?? null);
+}
+
+export const BOARD_TEMPLATE = `${[`# ${TITLE_PLACEHOLDER}`, ...BOARD_BOXES.map(({ name }) => `## ${name}`)].join('\n\n')}\n`;
 
 export function createBoard(visionDir: string, files: FileStore): void {
 	const path = joinPath(visionDir, BOARD_FILE);

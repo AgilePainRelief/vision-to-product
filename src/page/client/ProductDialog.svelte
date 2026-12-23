@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { OPEN_ANOTHER_PRODUCT } from '../layout.ts';
-	import type { ProductChoice, ProductChoices } from '../productChoice.ts';
+	import { PRODUCT_DIR } from '../../backlog/folderNames.ts';
+	import { type ProductChoice, type ProductChoices, hasLookalikes } from '../productChoice.ts';
 	import ModalDialog from './ModalDialog.svelte';
 
 	let { onopen, onchoose }: { onopen: (index: number) => void; onchoose: () => void } = $props();
@@ -52,6 +53,12 @@
 				</li>
 			{/each}
 		</ul>
+	{/if}
+	{#if hasLookalikes(products)}
+		<p class="hint">
+			Some products here look the same, because a browser hides where a folder is. To see a
+			project's name, choose its project folder, not the <code>{PRODUCT_DIR}</code> folder inside it.
+		</p>
 	{/if}
 	{#if addProductCommand}
 		<p class="hint">
