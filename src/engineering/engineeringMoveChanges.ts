@@ -24,7 +24,7 @@ export function parseEngineeringMove(body: unknown): EngineeringMove {
 	};
 }
 
-function refuseBadDropPlace(
+function refuseBadDropTarget(
 	settings: Settings,
 	items: EngineeringItem[],
 	moving: EngineeringItem,
@@ -73,7 +73,7 @@ export function changesForEngineeringMove(
 ): Write[] {
 	const moving = items.find((item) => item.id === move.card);
 	if (!moving) throw new MoveRefused(`No active item "${move.card}"`);
-	refuseBadDropPlace(settings, items, moving, move);
+	refuseBadDropTarget(settings, items, moving, move);
 	const siblings = siblingsAt(items, moving, move);
 	const ranks = ranksAfterInsert(siblings, moving, move.before);
 	return [...ranks].flatMap(([item, rank]) =>

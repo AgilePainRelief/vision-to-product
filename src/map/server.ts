@@ -64,6 +64,7 @@ import {
 import { cardView } from './cardView.ts';
 import { readStoryMap } from './storyMap.ts';
 import { VERSION } from '../version.ts';
+import { errorText } from '../errorText.ts';
 import { SETTINGS_FILE, readSettings, settingsPathOf, toSettings } from '../settings/settings.ts';
 
 const MAX_BODY_BYTES = 1_000_000;
@@ -119,8 +120,7 @@ function send(response: ServerResponse, status: number, contentType: string, bod
 }
 
 function sendError(response: ServerResponse, error: unknown): void {
-	const message = error instanceof Error ? error.message : String(error);
-	send(response, statusOf(error), 'text/plain', message);
+	send(response, statusOf(error), 'text/plain', errorText(error));
 }
 
 function sendImage(response: ServerResponse, path: string): void {
@@ -447,7 +447,7 @@ export function startMapServer(options: MapServerOptions): MapServer {
 			}
 			send(response, NOT_FOUND, 'text/plain', 'Not found');
 		} catch (error) {
-			const message = error instanceof Error ? error.message : String(error);
+			const message = errorText(error);
 			console.error(`Story map: ${message}`);
 			send(response, SERVER_ERROR, 'text/plain', `${message}\n${options.fixHint ?? ''}`);
 		}

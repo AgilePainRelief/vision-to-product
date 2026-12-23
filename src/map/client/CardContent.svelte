@@ -22,7 +22,7 @@
 		<section>
 			<h2>{section.name}</h2>
 			{#if section.html}
-				<!-- eslint-disable-next-line svelte/no-at-html-tags -- markdown-it escapes raw HTML (html: false) -->
+				<!-- eslint-disable-next-line svelte/no-at-html-tags -- safeMarkdown passes no raw HTML -->
 				{@html section.html}
 			{:else}
 				<p class="empty">Nothing yet.</p>

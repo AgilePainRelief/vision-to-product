@@ -8,6 +8,7 @@ import {
 	changesForMove
 } from '../src/map/moveChanges.ts';
 import { toSettings, STORY_MAP_SECTION } from '../src/settings/settings.ts';
+import { item as builtItem } from './support/items.ts';
 import { inBacklog } from './support/paths.ts';
 
 const STORY_MAP = { [STORY_MAP_SECTION]: { slices: ['first', 'later'] } };
@@ -20,8 +21,7 @@ function item(
 	rank: number,
 	slice: string | null = null
 ): Item {
-	const unset = { status: null, dueDate: null };
-	return { id, path: inBacklog(`${id}.md`), type, title: id, parent, slice, rank, ...unset };
+	return builtItem(id, { type, parent, rank, slice });
 }
 
 const items = [

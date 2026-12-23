@@ -1,7 +1,8 @@
 // Shows the tool pages in the browser alone, from files held in memory.
 
 import { NOT_FOUND, SERVER_ERROR } from '../map/httpStatus.ts';
-import { idOf } from '../backlog/cards.ts';
+import { findCard } from '../backlog/cards.ts';
+import { errorText } from '../errorText.ts';
 import { type FileStore, memoryFileStore } from '../backlog/fileStore.ts';
 import { BACKLOG_DIR_NAME } from '../backlog/folderNames.ts';
 import { changeHistory, isChangeRoute } from '../map/changeHistory.ts';
@@ -115,7 +116,7 @@ function showPage(html: string, site: Site): void {
 
 function cardResponse(id: string, files: FileStore): Response {
 	const cards = readEveryCard(BACKLOG_DIR, files);
-	const card = cards.find((candidate) => idOf(candidate.path) === id);
+	const card = findCard(cards, id);
 	if (!card) return new Response(`No card "${id}"`, { status: NOT_FOUND });
 	const settings = toSettings(readSettings(BACKLOG_DIR, files));
 	return Response.json(cardView(card, cards, settings, files.read(card.path)));
@@ -135,8 +136,7 @@ export function editableHost(files: FileStore, saved: () => void | Promise<void>
 			await saved();
 			return Response.json({ written: written.length });
 		} catch (error) {
-			const message = error instanceof Error ? error.message : String(error);
-			return new Response(message, { status: statusOf(error) });
+			return new Response(errorText(error), { status: statusOf(error) });
 		}
 	};
 	return {
@@ -184,9 +184,7 @@ function pageResponse(site: Site, drawPage: () => string): Response {
 			headers: { 'content-type': 'text/html' }
 		});
 	} catch (error) {
-		return new Response(error instanceof Error ? error.message : String(error), {
-			status: SERVER_ERROR
-		});
+		return new Response(errorText(error), { status: SERVER_ERROR });
 	}
 }
 

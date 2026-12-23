@@ -3,6 +3,7 @@ title: One place for the id and the title of a card
 type: improvement
 parent: "[[cards]]"
 rank: 40
+done: 2026-12-23
 ---
 
 ## Card
@@ -22,6 +23,10 @@ Partly done the same day:
 
 - `titleOf` and `findCard` are in `cards.ts`. `cards.ts`, `cardView.ts`, `engineeringMap.ts`, `editableProperties.ts`, `server.ts` and `applyEdit.ts` use them.
 - `browserPages.ts` still finds a card by its id with its own code. No test runs that file, so it waits for one.
+
+Finished 2026-12-23:
+
+- `browserPages.ts` finds a card with `findCard`. The browser tests in `test/browser/site.spec.ts` now run that file.
 
 ## Confirmation
 

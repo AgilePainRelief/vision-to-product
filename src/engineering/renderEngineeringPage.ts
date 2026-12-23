@@ -25,6 +25,14 @@ import {
 import { ENGINEERING_PATH } from '../page/tools.ts';
 import type { EngineeringItem } from './engineeringCards.ts';
 import type { EngineeringMap } from './engineeringMap.ts';
+import {
+	CELL_CLASS,
+	COMPONENT_LANE_CLASS,
+	DRAG_TIP_CLASS,
+	LEGEND_CLASS,
+	MAP_CLASS,
+	NOTE_CLASS
+} from '../map/pageClasses.ts';
 
 export const ENGINEERING_SCRIPT_PATH = '/engineering.js';
 
@@ -34,7 +42,7 @@ const NO_COMPONENTS = `<p class="no-map">The engineering folder has no component
 function note(item: EngineeringItem, map: EngineeringMap, detail: string): string {
 	const id = escapeHtml(item.id);
 	const background = backgroundStyle(cardColour(item.type, item.status, map.settings));
-	return `<a class="note ${escapeHtml(item.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(item.type)}" href="${escapeHtml(cardHref(item.id))}"><span>${escapeHtml(item.title)}</span>${detail}${stackedProperties(item, map.settings.statuses)}</a>`;
+	return `<a class="${NOTE_CLASS} ${escapeHtml(item.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(item.type)}" href="${escapeHtml(cardHref(item.id))}"><span>${escapeHtml(item.title)}</span>${detail}${stackedProperties(item, map.settings.statuses)}</a>`;
 }
 
 function improvementsOf(map: EngineeringMap, component: EngineeringItem): EngineeringItem[] {
@@ -58,7 +66,7 @@ function improvementNote(map: EngineeringMap, improvement: EngineeringItem): str
 function backbone(map: EngineeringMap): string {
 	const lanes = map.components.map(
 		(component) =>
-			`<div class="lane component-lane" data-card="${escapeHtml(component.id)}">${componentNote(map, component)}</div>`
+			`<div class="lane ${COMPONENT_LANE_CLASS}" data-card="${escapeHtml(component.id)}">${componentNote(map, component)}</div>`
 	);
 	return `<div class="backbone">${lanes.join('')}</div>`;
 }
@@ -68,7 +76,7 @@ function cell(map: EngineeringMap, horizon: string | null, component: Engineerin
 	const improvements = improvementsOf(map, component).filter(
 		(improvement) => improvement.horizon === horizon
 	);
-	return `<div class="cell" data-parent="${escapeHtml(component.id)}"${horizonAttribute}>${improvements.map((improvement) => improvementNote(map, improvement)).join('')}</div>`;
+	return `<div class="${CELL_CLASS}" data-parent="${escapeHtml(component.id)}"${horizonAttribute}>${improvements.map((improvement) => improvementNote(map, improvement)).join('')}</div>`;
 }
 
 function horizonBand(map: EngineeringMap, horizon: string | null): string {
@@ -83,7 +91,7 @@ function legend(map: EngineeringMap, undoLabel: string | null): string {
 		.map((type) => swatch(typeColours[type] ?? '', typeLabel(type)))
 		.join('');
 	const undo = undoLabel === null ? '' : undoButton(undoLabel);
-	return `<p class="legend"><span>${counts}<span class="drag-tip"> Drag any item to move it.</span></span>${undo}${swatches}${statusLegend(statuses)}</p>`;
+	return `<p class="${LEGEND_CLASS}"><span>${counts}<span class="${DRAG_TIP_CLASS}"> Drag any item to move it.</span></span>${undo}${swatches}${statusLegend(statuses)}</p>`;
 }
 
 function mapContent(map: EngineeringMap, undoLabel: string | null): string {
@@ -95,7 +103,7 @@ function mapContent(map: EngineeringMap, undoLabel: string | null): string {
 		)
 		.join('');
 	return `${legend(map, undoLabel)}
-<div class="map" style="--columns: ${map.components.length}">${backbone(map)}${rows}</div>`;
+<div class="${MAP_CLASS}" style="--columns: ${map.components.length}">${backbone(map)}${rows}</div>`;
 }
 
 export function renderEngineeringPage(

@@ -1,6 +1,7 @@
 // Drag a card on a map or the list: the target lights up, a hint follows the pointer, and the drop sends the move.
 
 import { postChange } from '../../page/client/changes.ts';
+import { DROP_HINT_CLASS, byClass } from '../pageClasses.ts';
 
 export interface DropTarget<Move extends { before: string | null }> {
 	element: HTMLElement;
@@ -20,13 +21,20 @@ export function elements(selector: string): HTMLElement[] {
 	return [...document.querySelectorAll<HTMLElement>(selector)];
 }
 
-export function firstPast(
-	candidates: HTMLElement[],
-	isPast: (box: DOMRect) => boolean
-): string | null {
+export function firstPast(candidates: HTMLElement[], isPast: IsPast): string | null {
 	return (
 		candidates.find((candidate) => isPast(candidate.getBoundingClientRect()))?.dataset.card ?? null
 	);
+}
+
+type IsPast = (box: DOMRect) => boolean;
+
+export function leftOfMiddle(event: DragEvent): IsPast {
+	return (box) => event.clientX < box.left + box.width / 2;
+}
+
+export function aboveMiddle(event: DragEvent): IsPast {
+	return (box) => event.clientY < box.top + box.height / 2;
 }
 
 // Returns whether a drag is under way, so a redraw can wait for it.
@@ -38,7 +46,7 @@ export function dragToMove<Move extends { before: string | null }>({
 	let dragged: HTMLElement | null = null;
 	let dropped = false;
 	let highlighted: HTMLElement | null = null;
-	const hintBox = document.querySelector<HTMLElement>('.drop-hint');
+	const hintBox = document.querySelector<HTMLElement>(byClass(DROP_HINT_CLASS));
 
 	function showHint(target: DropTarget<Move> | null, event: DragEvent): void {
 		highlighted?.classList.remove('drop-target');

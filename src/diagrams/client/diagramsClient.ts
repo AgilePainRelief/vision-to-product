@@ -1,6 +1,7 @@
 // Browser half of the Diagrams page: shows the file that the address names, and draws its Mermaid.
 
 import type { MermaidConfig } from 'mermaid';
+import { errorText } from '../../errorText.ts';
 import { pageRedrawer, redrawOnChange } from '../../page/client/redraw.ts';
 import { DIAGRAMS_PATH } from '../../page/tools.ts';
 
@@ -32,7 +33,7 @@ function showDrawing(source: HTMLElement, svg: string): void {
 function showError(source: HTMLElement, error: unknown): void {
 	const message = document.createElement('p');
 	message.className = 'mermaid-error';
-	message.textContent = `Mermaid cannot draw this diagram. ${error instanceof Error ? error.message : String(error)}`;
+	message.textContent = `Mermaid cannot draw this diagram. ${errorText(error)}`;
 	source.before(message);
 }
 

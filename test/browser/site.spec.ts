@@ -141,3 +141,17 @@ test('the web app says when a folder holds no product folder', async ({ page }) 
 	await page.getByRole('button', { name: 'Open project folder' }).click();
 	await expect(page.locator('.start')).toContainText('empty-project holds no product folder yet.');
 });
+
+test('the web app says when the folder it opened last time is gone', async ({ page }) => {
+	await open(page, 'app/');
+	await pickExampleFolder(page);
+	await page.getByRole('button', { name: 'Open project folder' }).click();
+	await expect(page.locator('.sidebar-footer .check')).toBeVisible();
+	await page.evaluate(async () => {
+		const root = await navigator.storage.getDirectory();
+		await root.removeEntry('recipe-box', { recursive: true });
+	});
+	await page.reload();
+	await expect(page.locator('.start .error')).toContainText('cannot be opened');
+	await expect(page.getByRole('button', { name: 'Open project folder' })).toBeVisible();
+});

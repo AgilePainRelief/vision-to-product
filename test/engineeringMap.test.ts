@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { NO_HORIZON } from '../src/backlog/cardFormat.ts';
 import { memoryFileStore } from '../src/backlog/fileStore.ts';
 import { BACKLOG_DIR_NAME, ENGINEERING_DIR_NAME } from '../src/backlog/folderNames.ts';
-import { type EngineeringItem } from '../src/engineering/engineeringCards.ts';
 import {
 	buildEngineeringMap,
 	improvementsByStory,
@@ -20,6 +19,7 @@ import {
 	STORY_MAP_SECTION,
 	toSettings
 } from '../src/settings/settings.ts';
+import { engineeringItem } from './support/items.ts';
 import { EXAMPLES } from './support/backlogCopy.ts';
 
 const READ_RECIPE_DATA = `${ENGINEERING_DIR_NAME}/read-recipe-data.md`;
@@ -138,25 +138,12 @@ describe('renderEngineeringPage', () => {
 			[STORY_MAP_SECTION]: { slices: [] },
 			[ENGINEERING_MAP_SECTION]: { horizons: ['now'] }
 		});
-		const component: EngineeringItem = {
-			id: 'recipe-import',
-			path: `${ENGINEERING_DIR_NAME}/recipe-import.md`,
-			type: 'component',
-			title: 'Recipe import',
-			parent: null,
-			horizon: null,
-			rank: 10,
-			status: null,
-			dueDate: null,
-			story: null
-		};
-		const improvement = {
-			...component,
-			id: 'tidy',
+		const component = engineeringItem('recipe-import');
+		const improvement = engineeringItem('tidy', {
 			type: 'improvement',
 			parent: 'recipe-import',
 			horizon: 'now'
-		};
+		});
 		const html = renderEngineeringPage(
 			buildEngineeringMap(settings, [component, improvement]),
 			'1.2.3'

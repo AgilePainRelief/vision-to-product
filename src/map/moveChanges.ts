@@ -92,7 +92,7 @@ function isSteplessActivity(items: Item[], parent: Item | undefined): boolean {
 	return parent?.type === 'activity' && childrenOf(items, parent.id, 'step').length === 0;
 }
 
-function refuseBadDropPlace(items: Item[], moving: Item, move: Move, settings: Settings): void {
+function refuseBadDropTarget(items: Item[], moving: Item, move: Move, settings: Settings): void {
 	if (move.type === 'activity') {
 		if (move.parent !== null || move.slice !== null) {
 			throw new MoveRefused('An activity has no parent and no slice');
@@ -244,7 +244,7 @@ export function changesForMove(
 	if (!moving) throw new MoveRefused(`No active item "${move.card}"`);
 	const refusal = layerRefusal(items, moving, move.type);
 	if (refusal) throw new MoveRefused(refusal);
-	refuseBadDropPlace(items, moving, move, settings);
+	refuseBadDropTarget(items, moving, move, settings);
 	const siblings = siblingsAt(items, moving, move);
 
 	const activity = findActive(items, move.parent, 'activity');

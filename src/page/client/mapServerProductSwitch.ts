@@ -4,6 +4,7 @@
 import { mount } from 'svelte';
 import { CHOOSE_PRODUCT_PATH, OPEN_PRODUCT_PATH, RECENT_PRODUCTS_PATH } from '../../map/routes.ts';
 import { MAP_SERVER_OPEN_PRODUCT_CLASS } from '../layout.ts';
+import { postJson } from './postJson.ts';
 import ProductDialog from './ProductDialog.svelte';
 
 interface RecentProducts {
@@ -14,11 +15,7 @@ interface RecentProducts {
 const ADD_PRODUCT_COMMAND = 'vision-to-product map';
 
 async function askToOpen(path: string, body: unknown): Promise<void> {
-	const response = await fetch(path, {
-		method: 'POST',
-		headers: { 'content-type': 'application/json' },
-		body: JSON.stringify(body)
-	});
+	const response = await postJson(path, body);
 	if (!response.ok) return alert(`The product did not open: ${await response.text()}`);
 	const { opened } = (await response.json()) as { opened: boolean };
 	if (opened) location.reload();

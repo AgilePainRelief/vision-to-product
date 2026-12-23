@@ -2,6 +2,7 @@
 
 import { CONFLICT } from '../../map/httpStatus.ts';
 import type { TextEdit } from '../textEdit.ts';
+import { postJson } from './postJson.ts';
 
 interface Options<Edit extends TextEdit> {
 	noun: string;
@@ -48,11 +49,7 @@ export class EditSession<Edit extends TextEdit> {
 
 	async save(): Promise<void> {
 		if (!this.draft) return;
-		const response = await fetch(this.#options.savePath, {
-			method: 'POST',
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify(this.draft)
-		});
+		const response = await postJson(this.#options.savePath, this.draft);
 		if (response.status === CONFLICT) {
 			this.changedOnDisk = true;
 			return;

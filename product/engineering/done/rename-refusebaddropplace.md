@@ -3,6 +3,7 @@ title: Rename refuseBadDropPlace
 type: improvement
 parent: "[[map]]"
 rank: 30
+done: 2026-12-23
 ---
 
 ## Card
@@ -17,6 +18,10 @@ rank: 30
 - Mark does not say "drop place". MDN names the place where a person can drop a dragged item a "drop target".
 - The browser scripts already use the type `DropTarget`.
 - `grep -rn 'DropPlace' src` lists the places: `moveChanges.ts` and `engineeringMoveChanges.ts`.
+
+Finished 2026-12-23:
+
+- The function is `refuseBadDropTarget`, in `moveChanges.ts` and in `engineeringMoveChanges.ts`.
 
 ## Confirmation
 

@@ -9,7 +9,7 @@ import {
 	toSettings,
 	STORY_MAP_SECTION
 } from '../src/settings/settings.ts';
-import { inBacklog } from './support/paths.ts';
+import { item as builtItem } from './support/items.ts';
 
 const STORY_MAP = { [STORY_MAP_SECTION]: { slices: ['first'] } };
 const settings = toSettings({ statuses: ['blocked', 'committed'], ...STORY_MAP });
@@ -21,18 +21,7 @@ const DARK_BLUE = '#4aa8e8';
 const RED = '#f28b82';
 
 function item(id: string, overrides: Partial<Item> = {}): Item {
-	const base: Item = {
-		id,
-		path: inBacklog(`${id}.md`),
-		type: 'story',
-		title: id,
-		parent: 'pay',
-		slice: 'first',
-		rank: 10,
-		status: null,
-		dueDate: null
-	};
-	return { ...base, ...overrides };
+	return builtItem(id, { parent: 'pay', slice: 'first', ...overrides });
 }
 
 const pay = item('pay', { type: 'activity', parent: null, slice: null });

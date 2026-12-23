@@ -62,6 +62,29 @@ test('the story map refuses an activity with steps dropped in a cell', async ({ 
 	expect(cardFile('collect-recipes')).toBe(before);
 });
 
+test('a story dropped in a step lane becomes a step of that activity', async ({ page }) => {
+	await open(page, MAP_PATH);
+	await drag(
+		page.locator('.note[data-card="cooking-timers"]'),
+		page.locator('.step-lane[data-card="search"]')
+	);
+	await expect(page.locator('.step-lane[data-card="cooking-timers"]')).toBeVisible();
+	await expect.poll(() => cardFile('cooking-timers')).toContain('type: step');
+	expect(cardFile('cooking-timers')).toContain('parent: "[[find-a-recipe]]"');
+	expect(cardFile('cooking-timers')).not.toContain('slice:');
+});
+
+test('a story dropped in an activity lane becomes an activity', async ({ page }) => {
+	await open(page, MAP_PATH);
+	await drag(
+		page.locator('.note[data-card="cooking-timers"]'),
+		page.locator('.activity-lane[data-card="plan-meals"]')
+	);
+	await expect(page.locator('.activity-lane[data-card="cooking-timers"]')).toBeVisible();
+	await expect.poll(() => cardFile('cooking-timers')).toContain('type: activity');
+	expect(cardFile('cooking-timers')).not.toContain('parent:');
+});
+
 test('a drag in the product backlog moves the story to another slice', async ({ page }) => {
 	await open(page, LIST_PATH);
 	const later = page.locator('.slice-list[data-slice="later"]');
@@ -78,6 +101,22 @@ test('a drag on the engineering map moves the improvement to another cell', asyn
 	await expect(cell.locator('.note[data-card="faster-start"]')).toBeVisible();
 	await expect.poll(improvement).toContain('parent: "[[recipe-search]]"');
 	expect(improvement()).toContain('horizon: now');
+});
+
+test('a component dropped in the top row of the engineering map moves along it', async ({
+	page
+}) => {
+	const component = () => fileBesideBacklog(ENGINEERING_DIR_NAME, 'mobile-app.md');
+	await open(page, ENGINEERING_PATH);
+	const lanes = page.locator('.component-lane');
+	await expect(lanes.last()).toHaveAttribute('data-card', 'mobile-app');
+	await drag(
+		page.locator('.note[data-card="mobile-app"]'),
+		page.locator('.component-lane[data-card="recipe-import"]')
+	);
+	await expect(lanes.last()).toHaveAttribute('data-card', 'recipe-search');
+	await expect.poll(component).not.toContain('rank: 30');
+	expect(component()).toContain('type: component');
 });
 
 test('Save in the card dialog writes the new title to the card file', async ({ page }) => {

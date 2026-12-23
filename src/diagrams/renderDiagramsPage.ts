@@ -1,9 +1,9 @@
 // Draws the Diagrams page: the list of files, then each file. The browser script shows one file and draws its Mermaid.
 
-import MarkdownIt from 'markdown-it';
 import { joinPath } from '../backlog/fileStore.ts';
 import { MERMAID } from '../links.ts';
 import { type PageSource, escapeHtml, learnMore, toolPageHtml } from '../page/layout.ts';
+import { safeMarkdown } from '../page/safeMarkdown.ts';
 import { DIAGRAMS_PATH } from '../page/tools.ts';
 import type { Diagram } from './diagrams.ts';
 
@@ -18,11 +18,9 @@ function mermaidSource(source: string): string {
 	return `<pre class="mermaid-source">${escapeHtml(source)}</pre>`;
 }
 
-const markdown = new MarkdownIt({
-	html: false,
-	linkify: false,
-	highlight: (source, language) => (language === 'mermaid' ? mermaidSource(source) : '')
-});
+const markdown = safeMarkdown((source, language) =>
+	language === 'mermaid' ? mermaidSource(source) : ''
+);
 
 function listEntry({ name }: Diagram, position: number): string {
 	const current = position === 0 ? ' aria-current="true"' : '';

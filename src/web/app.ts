@@ -9,6 +9,7 @@ import {
 } from '../backlog/folderFileStore.ts';
 import { joinPath, visibleFilesUnder } from '../backlog/fileStore.ts';
 import { PRODUCT_DIR } from '../backlog/folderNames.ts';
+import { errorText } from '../errorText.ts';
 import { version } from '../../package.json';
 import { BRAVE_FOLDER_ACCESS_FLAG, MAP_SERVER_URL, helpLinkFor } from '../links.ts';
 import { flushSync, mount } from 'svelte';
@@ -30,6 +31,7 @@ import {
 import { QUERY_HREFS, VISION_QUERY, showPageInQuery } from './queryPages.ts';
 import { productLabel } from '../page/productChoice.ts';
 import { type RecentFolder, loadRecentFolders, rememberFolder } from './savedFolder.ts';
+import { SITE_DEMO, SITE_GET_STARTED, SITE_HOME } from './sitePaths.ts';
 
 const CHANGE_CHECK_MS = 3000;
 const READ_WRITE = { mode: 'readwrite' } as const;
@@ -66,6 +68,8 @@ function paragraph(...parts: (string | Node)[]): HTMLParagraphElement {
 	return created;
 }
 
+const aboutLink = () => paragraph(link('About Vision to Product', SITE_HOME));
+
 function showStart(...content: Node[]): void {
 	document
 		.querySelector('.start')
@@ -88,7 +92,7 @@ function showUnsupported(): void {
 		),
 		paragraph(
 			'Or open this page in a desktop browser built on Chromium, such as Google Chrome, Microsoft Edge or Opera. Or ',
-			link('try the demo', '../demo/'),
+			link('try the demo', SITE_DEMO),
 			', which keeps your changes in the browser tab only.'
 		),
 		paragraph(
@@ -106,7 +110,10 @@ function showOpenButtons(saved: RecentFolder | undefined, error = ''): void {
 			() => void pickFolder(openFolder, (text) => showOpenButtons(saved, text))
 		)
 	);
-	if (saved) buttons.append(button(`Open ${saved.label.name} again`, () => void reopen(saved)));
+	if (saved)
+		buttons.append(
+			button(`Open ${saved.label.name} again`, () => showIfFails(reopen(saved), cannotOpen(saved)))
+		);
 	showStart(
 		paragraph(
 			'Select your project folder: the folder your GenAI agent works in. The app finds the product folder in it, which holds ',
@@ -121,19 +128,15 @@ function showOpenButtons(saved: RecentFolder | undefined, error = ''): void {
 		...(error ? [element('p', error, 'error')] : []),
 		paragraph(
 			'No vision yet? ',
-			link('Get started', '../get-started/'),
+			link('Get started', SITE_GET_STARTED),
 			' shows how to make one with your GenAI agent.'
 		),
-		paragraph(link('About Vision to Product', '../'))
+		aboutLink()
 	);
 }
 
 function isPickerCancelled(error: unknown): boolean {
 	return error instanceof DOMException && error.name === 'AbortError';
-}
-
-function errorText(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }
 
 async function pickFolder(
@@ -150,6 +153,14 @@ async function pickFolder(
 
 function showProblemNotice(text: string): void {
 	showNotice(element('span', text));
+}
+
+function showIfFails(work: Promise<void>, showProblem = showProblemNotice): void {
+	work.catch((error: unknown) => showProblem(errorText(error)));
+}
+
+function cannotOpen(saved: RecentFolder): (text: string) => void {
+	return (text) => showOpenButtons(saved, `${saved.label.name} cannot be opened: ${text}`);
 }
 
 async function switchToFolder(folder: FileSystemDirectoryHandle): Promise<void> {
@@ -248,7 +259,7 @@ function showNoProduct(selected: FileSystemDirectoryHandle): void {
 		paragraph('In this folder, ask your GenAI agent: ', element('code', AGENT_REQUEST)),
 		paragraph(
 			'This page opens the product folder as soon as it appears. ',
-			link('Get started', '../get-started/'),
+			link('Get started', SITE_GET_STARTED),
 			' shows how to give your agent the skills.'
 		),
 		element('h2', 'Or start here'),
@@ -256,7 +267,7 @@ function showNoProduct(selected: FileSystemDirectoryHandle): void {
 			button(`Create ${PRODUCT_DIR} folder`, () => void createProductFolder(selected)),
 			button('Open another folder', () => void pickFolder(switchToFolder, showProblemNotice))
 		),
-		paragraph(link('About Vision to Product', '../'))
+		aboutLink()
 	);
 	watchForProduct(selected);
 }
@@ -265,8 +276,8 @@ function showProductChoice(selected: FileSystemDirectoryHandle, folders: string[
 	const openOne = async (name: string) => switchToFolder(await selected.getDirectoryHandle(name));
 	showStart(
 		paragraph(element('code', selected.name), ' holds more than one product folder. Select one:'),
-		paragraph(...folders.map((name) => button(name, () => void openOne(name)))),
-		paragraph(link('About Vision to Product', '../'))
+		paragraph(...folders.map((name) => button(name, () => showIfFails(openOne(name))))),
+		aboutLink()
 	);
 }
 
@@ -279,18 +290,24 @@ async function createProductFolder(selected: FileSystemDirectoryHandle): Promise
 	}
 }
 
-function watchForProduct(selected: FileSystemDirectoryHandle): void {
+function checkUntil(isFinished: () => Promise<boolean>): void {
 	const check = async () => {
 		try {
-			if ((await productLocation(selected, PRODUCT_PARTS)).found !== 'none') {
-				return location.reload();
-			}
+			if (await isFinished()) return;
 		} catch (error) {
 			return showProblemNotice(`The folder cannot be read now: ${errorText(error)}`);
 		}
 		setTimeout(() => void check(), CHANGE_CHECK_MS);
 	};
 	setTimeout(() => void check(), CHANGE_CHECK_MS);
+}
+
+function watchForProduct(selected: FileSystemDirectoryHandle): void {
+	checkUntil(async () => {
+		const isFound = (await productLocation(selected, PRODUCT_PARTS)).found !== 'none';
+		if (isFound) location.reload();
+		return isFound;
+	});
 }
 
 const NOTICE_STYLE = `
@@ -350,7 +367,7 @@ async function showRecentFolders(current: FileSystemDirectoryHandle): Promise<vo
 	const dialog = (productDialog ??= mount(ProductDialog, {
 		target: document.body,
 		props: {
-			onopen: (index: number) => void reopenRecent(recentFolders[index]),
+			onopen: (index: number) => showIfFails(reopenRecent(recentFolders[index])),
 			onchoose: () => void pickFolder(switchToFolder, showProblemNotice)
 		}
 	}));
@@ -370,7 +387,7 @@ function showProduct(
 	showSource({
 		name,
 		note: SAVED_TO_FILES,
-		action: button(OPEN_ANOTHER_PRODUCT, () => void showRecentFolders(selected))
+		action: button(OPEN_ANOTHER_PRODUCT, () => showIfFails(showRecentFolders(selected)))
 	});
 	showCheck(name, store);
 }
@@ -381,21 +398,15 @@ function showFileChanges(
 	store: FolderFileStore,
 	showChange: () => void | Promise<void>
 ): void {
-	const check = async () => {
-		if (!store.isSaving()) {
-			try {
-				const onDisk = await readProduct(product);
-				if (!store.isSaving() && store.replaceFiles(onDisk)) {
-					showCheck(name, store);
-					await showChange();
-				}
-			} catch (error) {
-				return showNotice(element('span', `The folder cannot be read now: ${errorText(error)}`));
-			}
+	checkUntil(async () => {
+		if (store.isSaving()) return false;
+		const onDisk = await readProduct(product);
+		if (!store.isSaving() && store.replaceFiles(onDisk)) {
+			showCheck(name, store);
+			await showChange();
 		}
-		setTimeout(() => void check(), CHANGE_CHECK_MS);
-	};
-	setTimeout(() => void check(), CHANGE_CHECK_MS);
+		return false;
+	});
 }
 
 async function start(): Promise<void> {
@@ -403,9 +414,9 @@ async function start(): Promise<void> {
 	if (!window.showDirectoryPicker) return showUnsupported();
 	const [saved] = await loadRecentFolders();
 	if (saved && (await saved.folder.queryPermission(READ_WRITE)) === 'granted') {
-		return openFolder(saved.folder);
+		return showIfFails(openFolder(saved.folder), cannotOpen(saved));
 	}
 	showOpenButtons(saved);
 }
 
-void start();
+showIfFails(start());

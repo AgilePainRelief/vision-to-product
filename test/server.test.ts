@@ -1,6 +1,4 @@
 import { appendFileSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { once } from 'node:events';
-import type { AddressInfo } from 'node:net';
 import { dirname, join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { describe, expect, it } from 'vitest';
@@ -15,10 +13,10 @@ import {
 	RECENT_PRODUCTS_PATH,
 	UNDO_PATH
 } from '../src/map/routes.ts';
-import { startMapServer } from '../src/map/server.ts';
 import { DIAGRAMS_PATH, LIST_PATH } from '../src/page/tools.ts';
 import { SETTINGS_FILE } from '../src/settings/settings.ts';
 import { copyExampleProduct, copyFixtureBacklog, scratchFolder } from './support/backlogCopy.ts';
+import { withMapServer } from './support/mapServer.ts';
 
 const COPY_EVENTS_PASS_MS = 500;
 const APPEND_AGAIN_MS = 300;
@@ -55,84 +53,39 @@ describe('startMapServer', () => {
 	it(`tells the page when ${SETTINGS_FILE} changes`, async () => {
 		const backlog = copyFixtureBacklog();
 		await wait(COPY_EVENTS_PASS_MS);
-		const server = startMapServer({ backlogDir: backlog.dir, port: 0 });
-		try {
-			await once(server, 'listening');
-			const { port } = server.address() as AddressInfo;
+		await withMapServer(backlog, async (port) => {
 			const settings = join(backlog.dir, '..', SETTINGS_FILE);
 			expect(await nextEventAfterAppend(port, settings)).toBe('data: changed\n\n');
-		} finally {
-			server.closeAllConnections();
-			server.close();
-			backlog.remove();
-		}
+		});
 	});
 
-	it('accepts a change from its own page when it picks its own port', async () => {
-		const backlog = copyFixtureBacklog();
-		const server = startMapServer({ backlogDir: backlog.dir, port: 0 });
-		try {
-			await once(server, 'listening');
-			const { port } = server.address() as AddressInfo;
-			const undo = await fetch(`http://127.0.0.1:${port}${UNDO_PATH}`, {
-				method: 'POST',
-				headers: { origin: `http://127.0.0.1:${port}`, 'content-type': 'application/json' },
-				body: '{}'
-			});
+	it('accepts a change from its own page when it picks its own port', () =>
+		withMapServer(copyFixtureBacklog(), async (port) => {
+			const undo = await postJson(port, UNDO_PATH, {});
 			expect(await undo.text()).toBe('There is nothing to undo');
-		} finally {
-			server.closeAllConnections();
-			server.close();
-			backlog.remove();
-		}
-	});
+		}));
 
-	it('serves the product backlog', async () => {
-		const backlog = copyExampleProduct();
-		const server = startMapServer({ backlogDir: backlog.dir, port: 0 });
-		try {
-			await once(server, 'listening');
-			const { port } = server.address() as AddressInfo;
+	it('serves the product backlog', () =>
+		withMapServer(copyExampleProduct(), async (port) => {
 			const page = await fetch(`http://127.0.0.1:${port}${LIST_PATH}`);
 			expect(await page.text()).toContain('Step by step cooking view');
-		} finally {
-			server.closeAllConnections();
-			server.close();
-			backlog.remove();
-		}
-	});
+		}));
 
-	it('serves the engineering map, and opens an improvement card', async () => {
-		const backlog = copyExampleProduct();
-		const server = startMapServer({ backlogDir: backlog.dir, port: 0 });
-		try {
-			await once(server, 'listening');
-			const { port } = server.address() as AddressInfo;
+	it('serves the engineering map, and opens an improvement card', () =>
+		withMapServer(copyExampleProduct(), async (port) => {
 			const page = await fetch(`http://127.0.0.1:${port}/engineering`);
 			expect(await page.text()).toContain('Read recipe data, not the page layout');
 			const card = await fetch(`http://127.0.0.1:${port}/card/read-recipe-data`);
 			expect(await card.json()).toMatchObject({ readable: true, typeLabel: 'Improvement' });
-		} finally {
-			server.closeAllConnections();
-			server.close();
-			backlog.remove();
-		}
-	});
+		}));
 
 	it('tells the page when an engineering card changes', async () => {
 		const backlog = copyExampleProduct();
 		await wait(COPY_EVENTS_PASS_MS);
-		const server = startMapServer({ backlogDir: backlog.dir, port: 0 });
-		try {
-			await once(server, 'listening');
-			const { port } = server.address() as AddressInfo;
+		await withMapServer(backlog, async (port) => {
 			const card = join(backlog.dir, '..', ENGINEERING_DIR_NAME, 'recipe-import.md');
 			expect(await nextEventAfterAppend(port, card)).toBe('data: changed\n\n');
-		} finally {
-			server.closeAllConnections();
-			server.close();
-			backlog.remove();
-		}
+		});
 	});
 
 	it('tells the page when the backlog folder appears, then when its cards change', async () => {
@@ -140,21 +93,14 @@ describe('startMapServer', () => {
 		const parked = join(dirname(backlog.dir), 'parked');
 		renameSync(backlog.dir, parked);
 		await wait(COPY_EVENTS_PASS_MS);
-		const server = startMapServer({ backlogDir: backlog.dir, port: 0 });
-		try {
-			await once(server, 'listening');
-			const { port } = server.address() as AddressInfo;
+		await withMapServer(backlog, async (port) => {
 			expect(await nextEvent(port, () => renameSync(parked, backlog.dir))).toBe(
 				'data: changed\n\n'
 			);
 			await wait(COPY_EVENTS_PASS_MS);
 			const card = join(backlog.dir, 'confirm-email.md');
 			expect(await nextEventAfterAppend(port, card)).toBe('data: changed\n\n');
-		} finally {
-			server.closeAllConnections();
-			server.close();
-			backlog.remove();
-		}
+		});
 	});
 });
 
@@ -170,16 +116,7 @@ describe('startMapServer with diagrams', () => {
 		const diagramsDir = join(dirname(product.dir), DIAGRAMS_DIR_NAME);
 		writeFileSync(join(diagramsDir, IMAGE), SVG);
 		await wait(COPY_EVENTS_PASS_MS);
-		const server = startMapServer({ backlogDir: product.dir, port: 0 });
-		try {
-			await once(server, 'listening');
-			const { port } = server.address() as AddressInfo;
-			await check(`http://127.0.0.1:${port}`, port, diagramsDir);
-		} finally {
-			server.closeAllConnections();
-			server.close();
-			product.remove();
-		}
+		await withMapServer(product, (port) => check(`http://127.0.0.1:${port}`, port, diagramsDir));
 	}
 
 	it('serves each image at the address the page gives it, with its scripts stopped', async () => {
@@ -222,20 +159,10 @@ describe('startMapServer with a list of recent products', () => {
 		const scratch = scratchFolder();
 		const recentFile = join(scratch.dir, 'recent-products.json');
 		rememberProduct(recentFile, dirname(recipes.dir));
-		const server = startMapServer({
-			backlogDir: shop.dir,
-			port: 0,
-			recentProductsFile: recentFile,
-			...(chooseFolder ? { chooseFolder } : {})
-		});
+		const options = { recentProductsFile: recentFile, ...(chooseFolder ? { chooseFolder } : {}) };
 		try {
-			await once(server, 'listening');
-			const { port } = server.address() as AddressInfo;
-			await check(port, dirname(recipes.dir), recentFile);
+			await withMapServer(shop, (port) => check(port, dirname(recipes.dir), recentFile), options);
 		} finally {
-			server.closeAllConnections();
-			server.close();
-			shop.remove();
 			recipes.remove();
 			scratch.remove();
 		}
@@ -295,17 +222,9 @@ describe('startMapServer with a list of recent products', () => {
 });
 
 describe('startMapServer reads a change', () => {
-	async function withServer(run: (port: number, backlogDir: string) => Promise<void>) {
+	function withServer(run: (port: number, backlogDir: string) => Promise<void>) {
 		const backlog = copyExampleProduct();
-		const server = startMapServer({ backlogDir: backlog.dir, port: 0 });
-		try {
-			await once(server, 'listening');
-			await run((server.address() as AddressInfo).port, backlog.dir);
-		} finally {
-			server.closeAllConnections();
-			server.close();
-			backlog.remove();
-		}
+		return withMapServer(backlog, (port) => run(port, backlog.dir));
 	}
 
 	const TIMERS_TO_LATER = {

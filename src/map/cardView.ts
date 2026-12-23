@@ -1,9 +1,9 @@
 // What the card dialog shows: one card's properties, and its sections as text and as formatted Markdown.
 
 import { isRecord, linkTarget, typeOf } from '../backlog/cardValues.ts';
-import MarkdownIt from 'markdown-it';
 import { type Card, findCard, idOf, titleOf } from '../backlog/cards.ts';
 import type { Settings } from '../settings/settings.ts';
+import { safeMarkdown } from '../page/safeMarkdown.ts';
 import { type EditableProperty, editableProperties } from './editableProperties.ts';
 import { cardColour, cardHref, statusClass, typeLabel } from './render.ts';
 
@@ -34,7 +34,7 @@ export interface ReadableCardView {
 
 export type CardView = ReadableCardView | { readable: false; id: string };
 
-const markdown = new MarkdownIt({ html: false, linkify: false });
+const markdown = safeMarkdown();
 
 function linkProperty(name: string, value: unknown, cards: Card[]): CardProperty | null {
 	const id = linkTarget(value);

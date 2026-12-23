@@ -3,6 +3,7 @@
 import { isRecord, isPlainWords } from '../backlog/cardValues.ts';
 import { isEngineeringType } from '../backlog/itemTypes.ts';
 import type { FileStore } from '../backlog/fileStore.ts';
+import { errorText } from '../errorText.ts';
 import {
 	type NamedEntry,
 	ENGINEERING_MAP_SECTION,
@@ -148,7 +149,7 @@ export function checkSettingsFile(
 	try {
 		raw = parseSettings(files.read(path));
 	} catch (error) {
-		problems.push(error instanceof Error ? error.message : String(error));
+		problems.push(errorText(error));
 		return null;
 	}
 	return checkSettings(raw, problems);

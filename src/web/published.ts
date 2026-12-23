@@ -12,14 +12,12 @@ import {
 	type Site,
 	byProductPath,
 	serveFromMemory,
-	showBacklogList,
-	showDiagrams,
-	showEngineeringMap,
 	showSource,
-	showStoryMap,
-	showVisionPage,
 	siteFiles
 } from './browserPages.ts';
+import { VISION_QUERY, pageNamed } from './queryPages.ts';
+import { SITE_DEMO } from './sitePaths.ts';
+import { DRAG_TIP_CLASS, byClass } from '../map/pageClasses.ts';
 
 const PRODUCT = '../../product/';
 const ownFiles: Record<string, string> = import.meta.glob(
@@ -50,7 +48,7 @@ const site: Site = {
 
 function showPublishedSource(): void {
 	const tryDemo = document.createElement('a');
-	tryDemo.href = '../demo/';
+	tryDemo.href = SITE_DEMO;
 	tryDemo.textContent = 'Try the demo';
 	showSource({ name: 'Vision to Product', note: 'The current plan, read-only.', action: tryDemo });
 }
@@ -60,7 +58,7 @@ function readOnly(): Response {
 }
 
 function stopDragging(): void {
-	document.querySelector('.drag-tip')?.remove();
+	document.querySelector(byClass(DRAG_TIP_CLASS))?.remove();
 	document
 		.querySelectorAll('[draggable="true"]')
 		.forEach((note) => note.setAttribute('draggable', 'false'));
@@ -76,27 +74,13 @@ function serveReadOnly(): void {
 	document.body.dataset.readOnly = '';
 }
 
-if (document.body.dataset.page === 'vision') {
-	showVisionPage(site);
+const page = pageNamed((name) => name === document.body.dataset.page);
+page.show(site);
+if (page.query === VISION_QUERY) {
 	document.querySelectorAll('.no-board button, .board-buttons').forEach((shown) => shown.remove());
-} else if (document.body.dataset.page === 'backlog') {
-	showBacklogList(site);
-	stopDragging();
-	serveReadOnly();
-	void import('../list/client/listClient.ts');
-} else if (document.body.dataset.page === 'engineering') {
-	showEngineeringMap(site);
-	stopDragging();
-	serveReadOnly();
-	void import('../engineering/client/engineeringClient.ts');
-} else if (document.body.dataset.page === 'diagrams') {
-	showDiagrams(site);
-	serveReadOnly();
-	void import('../diagrams/client/diagramsClient.ts');
 } else {
-	showStoryMap(site);
 	stopDragging();
 	serveReadOnly();
-	void import('../map/client/mapClient.ts');
+	void page.startScript();
 }
 showPublishedSource();

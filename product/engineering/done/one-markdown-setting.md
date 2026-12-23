@@ -3,6 +3,7 @@ title: One safe setting for Markdown
 type: improvement
 parent: "[[pages]]"
 rank: 20
+done: 2026-12-23
 ---
 
 ## Card
@@ -18,6 +19,11 @@ Several files each make a Markdown renderer with `html: false`. That setting sto
 - `CardContent.svelte` turns off a lint rule because of this setting. A new renderer without it shows raw HTML from a card.
 - Two differ on purpose. The goal renderer turns off links. The diagrams renderer adds a highlighter for Mermaid.
 - `markdownPage.ts` uses `html: true` on purpose. It renders the repository's own docs, not a user's files.
+
+Finished 2026-12-23:
+
+- `safeMarkdown` in `src/page/safeMarkdown.ts` makes each renderer. The diagrams page passes its Mermaid highlighter to it. The goal renderer turns off links on the renderer it gets.
+- `markdownPage.ts` keeps its own renderer, with `html: true`, for the repository's own docs.
 
 ## Confirmation
 

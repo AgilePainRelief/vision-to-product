@@ -1,13 +1,10 @@
 // Sends a change to the page's host, and undoes the last change on request.
 
 import { UNDO_PATH } from '../../map/routes.ts';
+import { postJson } from './postJson.ts';
 
 export async function postChange(path: string, body: unknown, failure: string): Promise<void> {
-	const response = await fetch(path, {
-		method: 'POST',
-		headers: { 'content-type': 'application/json' },
-		body: JSON.stringify(body)
-	});
+	const response = await postJson(path, body);
 	if (!response.ok) alert(`${failure}: ${await response.text()}`);
 }
 

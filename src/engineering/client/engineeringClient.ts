@@ -1,46 +1,67 @@
 // Browser half of the engineering map: where a dragged component or improvement lands.
 
-import { type DropTarget, elements, firstPast } from '../../map/client/dragToMove.ts';
+import {
+	type DropTarget,
+	aboveMiddle,
+	elements,
+	firstPast,
+	leftOfMiddle
+} from '../../map/client/dragToMove.ts';
 import { startMapPage } from '../../map/client/mapPage.ts';
 import { ENGINEERING_MOVE_PATH } from '../../map/routes.ts';
 import type { EngineeringMove } from '../engineeringMoveChanges.ts';
 import { ENGINEERING_PATH } from '../../page/tools.ts';
+import {
+	CELL_CLASS,
+	COMPONENT_LANE_CLASS,
+	LEGEND_CLASS,
+	MAP_CLASS,
+	NOTE_CLASS,
+	byClass
+} from '../../map/pageClasses.ts';
 
-function targetAt(
-	element: Element,
-	event: DragEvent,
-	note: HTMLElement
-): DropTarget<EngineeringMove> | null {
-	const id = note.dataset.card ?? '';
-	const isComponent = note.dataset.type === 'component';
+interface Dragged {
+	note: HTMLElement;
+	id: string;
+	isComponent: boolean;
+	event: DragEvent;
+}
 
-	const lane = element.closest<HTMLElement>('.component-lane');
-	if (lane) {
-		const lanes = elements('.component-lane').filter((other) => other.dataset.card !== id);
-		return {
-			element: lane,
-			move: {
-				card: id,
-				parent: null,
-				horizon: null,
-				before: firstPast(lanes, (box) => event.clientX < box.left + box.width / 2)
-			},
-			hint: null,
-			refusal: isComponent ? null : 'Drop an improvement in a cell under a component',
-			previewInPlace: false
-		};
-	}
+function componentLaneTarget(
+	lane: HTMLElement,
+	{ id, isComponent, event }: Dragged
+): DropTarget<EngineeringMove> {
+	const lanes = elements(byClass(COMPONENT_LANE_CLASS)).filter(
+		(other) => other.dataset.card !== id
+	);
+	return {
+		element: lane,
+		move: {
+			card: id,
+			parent: null,
+			horizon: null,
+			before: firstPast(lanes, leftOfMiddle(event))
+		},
+		hint: null,
+		refusal: isComponent ? null : 'Drop an improvement in a cell under a component',
+		previewInPlace: false
+	};
+}
 
-	const cell = element.closest<HTMLElement>('.cell');
-	if (!cell) return null;
-	const cards = [...cell.querySelectorAll<HTMLElement>('.note')].filter((card) => card !== note);
+function cellTarget(
+	cell: HTMLElement,
+	{ note, id, isComponent, event }: Dragged
+): DropTarget<EngineeringMove> {
+	const cards = [...cell.querySelectorAll<HTMLElement>(byClass(NOTE_CLASS))].filter(
+		(card) => card !== note
+	);
 	return {
 		element: cell,
 		move: {
 			card: id,
 			parent: cell.dataset.parent ?? null,
 			horizon: cell.dataset.horizon ?? null,
-			before: firstPast(cards, (box) => event.clientY < box.top + box.height / 2)
+			before: firstPast(cards, aboveMiddle(event))
 		},
 		hint: null,
 		refusal: isComponent ? 'Drop a component in the top row' : null,
@@ -48,9 +69,26 @@ function targetAt(
 	};
 }
 
+function targetAt(
+	element: Element,
+	event: DragEvent,
+	note: HTMLElement
+): DropTarget<EngineeringMove> | null {
+	const dragged = {
+		note,
+		event,
+		id: note.dataset.card ?? '',
+		isComponent: note.dataset.type === 'component'
+	};
+	const lane = element.closest<HTMLElement>(byClass(COMPONENT_LANE_CLASS));
+	if (lane) return componentLaneTarget(lane, dragged);
+	const cell = element.closest<HTMLElement>(byClass(CELL_CLASS));
+	return cell ? cellTarget(cell, dragged) : null;
+}
+
 startMapPage({
 	path: ENGINEERING_PATH,
-	parts: ['.legend', '.map'],
+	parts: [LEGEND_CLASS, MAP_CLASS].map(byClass),
 	movePath: ENGINEERING_MOVE_PATH,
 	targetAt
 });

@@ -3,6 +3,7 @@ title: Published pages use the page table
 type: improvement
 parent: "[[hosts]]"
 rank: 50
+done: 2026-12-23
 ---
 
 ## Card
@@ -16,6 +17,11 @@ rank: 50
 - A code smell pass found this. The report is `tmp/code-smells-2026-12-23.md`.
 - A new tool page needs both places changed. A missed place fails only on the published site.
 - The published pages differ in some ways. They stop dragging. The vision page removes its buttons and loads no script.
+
+Finished 2026-12-23:
+
+- `published.ts` finds its page with `pageNamed` from `queryPages.ts`. The page name in each `web/*/index.html` is the same word as the query.
+- The vision page still removes its buttons and loads no script.
 
 ## Confirmation
 

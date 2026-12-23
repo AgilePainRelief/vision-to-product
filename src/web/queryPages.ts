@@ -21,7 +21,7 @@ import {
 
 export const VISION_QUERY = 'vision';
 
-interface QueryPage {
+export interface QueryPage {
 	path: string;
 	query: string;
 	show(site: Site): void;
@@ -67,9 +67,13 @@ export const QUERY_HREFS: Record<string, string> = Object.fromEntries(
 	QUERY_PAGES.map(({ path, query }) => [path, `?${query}`])
 );
 
+export function pageNamed(isAsked: (name: string) => boolean): QueryPage {
+	return QUERY_PAGES.find(({ query }) => query && isAsked(query)) ?? STORY_MAP;
+}
+
 export function showPageInQuery(site: Site, host: PageHost): Redraw {
 	const asked = new URLSearchParams(location.search);
-	const page = QUERY_PAGES.find(({ query }) => query && asked.has(query)) ?? STORY_MAP;
+	const page = pageNamed((name) => asked.has(name));
 	page.show(site);
 	const redraw = serveFromMemory(site, host);
 	void page.startScript();

@@ -1,6 +1,5 @@
 // Draws the story map: activities, user steps, then one row of cards per slice.
 
-import MarkdownIt from 'markdown-it';
 import { NO_SLICE } from '../backlog/cardFormat.ts';
 import type { Item, MapItem } from '../backlog/cards.ts';
 import { countOf, isExtraType, layerOf } from '../backlog/itemTypes.ts';
@@ -17,7 +16,20 @@ import {
 	undoButton
 } from '../page/layout.ts';
 import { iconSvg } from '../page/icons.ts';
+import { safeMarkdown } from '../page/safeMarkdown.ts';
 import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import {
+	ACTIVITY_LANE_CLASS,
+	CELL_CLASS,
+	DRAG_TIP_CLASS,
+	DROP_HINT_CLASS,
+	GOAL_CLASS,
+	LEGEND_CLASS,
+	MAP_CLASS,
+	NOTE_CLASS,
+	STEP_LANE_CLASS,
+	VISION_STATEMENT_CLASS
+} from './pageClasses.ts';
 
 export const CLIENT_SCRIPT_PATH = '/map.js';
 export function cardHref(id: string): string {
@@ -98,7 +110,7 @@ function improvementMarker(improvements: string[]): string {
 function note(item: Item, items: Item[], settings: Settings, improvements: string[] = []): string {
 	const id = escapeHtml(item.id);
 	const background = backgroundStyle(cardColour(item.type, item.status, settings));
-	return `<a class="note ${layerOf(item.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(item.type)}"${dragAttributes(items, item)} href="${escapeHtml(cardHref(item.id))}"><span>${escapeHtml(item.title)}</span>${stackedProperties(item, settings.statuses, improvementMarker(improvements))}</a>`;
+	return `<a class="${NOTE_CLASS} ${layerOf(item.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(item.type)}"${dragAttributes(items, item)} href="${escapeHtml(cardHref(item.id))}"><span>${escapeHtml(item.title)}</span>${stackedProperties(item, settings.statuses, improvementMarker(improvements))}</a>`;
 }
 
 export function swatch(colour: string, label: string): string {
@@ -142,12 +154,12 @@ function backbone(storyMap: StoryMap, items: Item[]): string {
 	const activities = storyMap.activities
 		.map(
 			({ activity, steps }) =>
-				`<div class="lane activity-lane" data-card="${escapeHtml(activity.id)}" style="grid-column: span ${Math.max(steps.length, 1)}">${note(activity, items, storyMap.settings)}</div>`
+				`<div class="lane ${ACTIVITY_LANE_CLASS}" data-card="${escapeHtml(activity.id)}" style="grid-column: span ${Math.max(steps.length, 1)}">${note(activity, items, storyMap.settings)}</div>`
 		)
 		.join('');
 	const steps = columnsOf(storyMap)
 		.map(({ activity, step }) => {
-			const target = `class="lane step-lane" data-activity="${escapeHtml(activity.id)}" data-activity-title="${escapeHtml(activity.title)}"`;
+			const target = `class="lane ${STEP_LANE_CLASS}" data-activity="${escapeHtml(activity.id)}" data-activity-title="${escapeHtml(activity.title)}"`;
 			return step === null
 				? `<div ${target}></div>`
 				: `<div ${target} data-card="${escapeHtml(step.id)}">${note(step, items, storyMap.settings)}</div>`;
@@ -165,17 +177,15 @@ function cell(storyMap: StoryMap, items: Item[], slice: string | null, column: C
 	const notes = cards.map((card) =>
 		note(card, items, storyMap.settings, storyMap.improvementsByStory[card.id])
 	);
-	return `<div class="cell" data-parent="${escapeHtml(parent.id)}"${sliceAttribute}>${notes.join('')}</div>`;
+	return `<div class="${CELL_CLASS}" data-parent="${escapeHtml(parent.id)}"${sliceAttribute}>${notes.join('')}</div>`;
 }
 
-const goalMarkdown = new MarkdownIt({ html: false, linkify: false }).disable([
-	'link',
-	'image',
-	'autolink'
-]);
+const goalMarkdown = safeMarkdown().disable(['link', 'image', 'autolink']);
 
 export function goalHtml(goal: string | undefined): string {
-	return goal === undefined ? '' : `<span class="goal">${goalMarkdown.renderInline(goal)}</span>`;
+	return goal === undefined
+		? ''
+		: `<span class="${GOAL_CLASS}">${goalMarkdown.renderInline(goal)}</span>`;
 }
 
 export function sliceBand({ settings }: StoryMap, slice: string | null): string {
@@ -183,13 +193,13 @@ export function sliceBand({ settings }: StoryMap, slice: string | null): string 
 	return `<div class="slice"><span class="slice-name">${escapeHtml(slice ?? NO_SLICE)}</span>${goalHtml(goal)}</div>`;
 }
 
-const markdown = new MarkdownIt({ html: false, linkify: false });
+const markdown = safeMarkdown();
 
 function visionStatement(vision: string): string {
 	if (vision === '') {
-		return `<p class="vision-statement empty">No vision statement yet. <a href="${VISION_PATH}">Create a vision</a> so everyone works toward the same goal.</p>`;
+		return `<p class="${VISION_STATEMENT_CLASS} empty">No vision statement yet. <a href="${VISION_PATH}">Create a vision</a> so everyone works toward the same goal.</p>`;
 	}
-	return `<div class="vision-statement"><a class="label" href="${VISION_PATH}">Vision</a>${markdown.render(vision)}</div>`;
+	return `<div class="${VISION_STATEMENT_CLASS}"><a class="label" href="${VISION_PATH}">Vision</a>${markdown.render(vision)}</div>`;
 }
 
 const BLANK_MAP = `<p class="no-map">This map is blank: there is no backlog folder yet. <a href="${GET_STARTED}">Get started</a> shows how to make your first story map.</p>`;
@@ -202,11 +212,11 @@ function mapContent(storyMap: StoryMap, items: Item[], undoLabel: string | null)
 				`${sliceBand(storyMap, slice)}${columns.map((column) => cell(storyMap, items, slice, column)).join('')}`
 		)
 		.join('');
-	return `<p class="legend"><span>${cardCount(storyMap)}<span class="drag-tip"> Drag any item to move it.</span></span>${undoLabel === null ? '' : undoButton(undoLabel)}${typeLegend(storyMap.settings)}${statusLegend(storyMap.settings.statuses)}</p>
-<div class="map" style="--columns: ${columns.length}">${backbone(storyMap, items)}${sliceRows}</div>`;
+	return `<p class="${LEGEND_CLASS}"><span>${cardCount(storyMap)}<span class="${DRAG_TIP_CLASS}"> Drag any item to move it.</span></span>${undoLabel === null ? '' : undoButton(undoLabel)}${typeLegend(storyMap.settings)}${statusLegend(storyMap.settings.statuses)}</p>
+<div class="${MAP_CLASS}" style="--columns: ${columns.length}">${backbone(storyMap, items)}${sliceRows}</div>`;
 }
 
-export const DROP_HINT = '<p class="drop-hint" hidden></p>';
+export const DROP_HINT = `<p class="${DROP_HINT_CLASS}" hidden></p>`;
 
 export const MAP_STYLE = `
 	.stacked-properties { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }

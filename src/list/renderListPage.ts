@@ -18,6 +18,13 @@ import {
 import { type Column, type StoryMap, columnsOf, parentOfColumn } from '../map/storyMap.ts';
 import { escapeHtml, learnMore, toolPageHtml, undoButton } from '../page/layout.ts';
 import { LIST_PATH, MAP_PATH } from '../page/tools.ts';
+import {
+	BACKLOG_LIST_CLASS,
+	DRAG_TIP_CLASS,
+	LEGEND_CLASS,
+	ROW_CLASS,
+	SLICE_LIST_CLASS
+} from '../map/pageClasses.ts';
 
 export const LIST_SCRIPT_PATH = '/list.js';
 
@@ -49,7 +56,7 @@ function row(card: Item, place: string, { settings }: StoryMap): string {
 	const colour = escapeHtml(cardColour(card.type, card.status, settings));
 	const title = `<a class="title" draggable="false" href="${href}">${escapeHtml(card.title)}</a>`;
 	const mapLink = `<a class="place" draggable="false" href="${MAP_PATH}${href}" title="Show on the story map">${escapeHtml(place)}</a>`;
-	return `<li class="row" draggable="true" data-card="${id}" style="--card-colour: ${colour}"><div class="row-text">${title}${mapLink}</div>${stackedProperties(card, settings.statuses)}</li>`;
+	return `<li class="${ROW_CLASS}" draggable="true" data-card="${id}" style="--card-colour: ${colour}"><div class="row-text">${title}${mapLink}</div>${stackedProperties(card, settings.statuses)}</li>`;
 }
 
 function sliceList(
@@ -61,7 +68,7 @@ function sliceList(
 	const rows = storyMap.cellCards
 		.filter((card) => card.slice === slice)
 		.map((card) => row(card, placeByParent.get(card.parent) ?? '', storyMap));
-	return `<section class="slice-list"${sliceAttribute}>${sliceBand(storyMap, slice)}<ol>${rows.join('')}</ol></section>`;
+	return `<section class="${SLICE_LIST_CLASS}"${sliceAttribute}>${sliceBand(storyMap, slice)}<ol>${rows.join('')}</ol></section>`;
 }
 
 function listContent(storyMap: StoryMap, undoLabel: string | null): string {
@@ -72,8 +79,8 @@ function listContent(storyMap: StoryMap, undoLabel: string | null): string {
 	const storyTypes = settings.types.filter((type) => layerOf(type) === 'story');
 	const undo = undoLabel === null ? '' : undoButton(undoLabel);
 	const lists = slices.map((slice) => sliceList(storyMap, slice, placeByParent)).join('');
-	return `<p class="legend"><span>${cardCount(storyMap)}<span class="drag-tip"> Drag a story to change the order.</span></span>${undo}${typeLegend({ ...settings, types: storyTypes })}${statusLegend(settings.statuses)}</p>
-<div class="backlog-list">${storyMap.cellCards.length === 0 ? NO_STORIES : ''}${lists}</div>`;
+	return `<p class="${LEGEND_CLASS}"><span>${cardCount(storyMap)}<span class="${DRAG_TIP_CLASS}"> Drag a story to change the order.</span></span>${undo}${typeLegend({ ...settings, types: storyTypes })}${statusLegend(settings.statuses)}</p>
+<div class="${BACKLOG_LIST_CLASS}">${storyMap.cellCards.length === 0 ? NO_STORIES : ''}${lists}</div>`;
 }
 
 export function renderListPage(
