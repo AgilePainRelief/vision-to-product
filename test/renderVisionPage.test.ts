@@ -26,7 +26,7 @@ describe('renderVisionPage', () => {
 	it('puts the board and the product boxes in the part the page script redraws', () => {
 		const html = page('# Home cooking\n\n## Vision\n\nEasy.\n');
 		expect(html).toMatch(
-			/<h1>Home cooking<\/h1>\s*<div class="vision-content">\s*<div class="board-heading"><h2 class="tool" id="vision-board">[\s\S]*<h2 class="tool" id="product-box">[\s\S]*<\/div>\s*<footer/
+			/<h1>Home cooking<\/h1>\s*<div class="vision-content">\s*<div class="board-heading"><h2 class="tool" id="vision-board">[\s\S]*<h2 class="tool" id="product-box">[\s\S]*<\/div>\s*<\/main>\s*<footer/
 		);
 		expect(html).toContain(`<script type="module" src="${VISION_SCRIPT_PATH}"></script>`);
 	});

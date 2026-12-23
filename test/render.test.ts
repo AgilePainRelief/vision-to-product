@@ -71,7 +71,7 @@ describe('renderPage', () => {
 		);
 	});
 
-	it('marks a story that an improvement links to, and names the improvement', () => {
+	it('marks a story that an improvement links to, with a count and the name of the improvement', () => {
 		const items = [pay, item('one'), item('two', { rank: 20 })];
 		const html = renderPage(
 			buildStoryMap(settings, items, { one: ['Split the card gateway'] }),
@@ -79,7 +79,7 @@ describe('renderPage', () => {
 			'1.2.3'
 		);
 		expect(html).toMatch(
-			/data-card="one".*<span class="needs-improvement" title="Needs an improvement: Split the card gateway"><svg /
+			/data-card="one".*<span class="needs-improvement" title="Needs Split the card gateway"><svg .*<\/svg>1 improvement<\/span>/
 		);
 		expect(noteTag(html, 'two')).not.toBe('');
 		expect(html).not.toMatch(/data-card="two"(?:(?!<\/a>).)*needs-improvement/);
@@ -92,7 +92,8 @@ describe('renderPage', () => {
 			items,
 			'1.2.3'
 		);
-		expect(html).toContain('title="Needs 2 improvements: Split the gateway, Test refunds"');
+		expect(html).toContain('title="Needs Split the gateway, Test refunds"');
+		expect(html).toContain('</svg>2 improvements</span>');
 	});
 
 	it(`leaves the status legend out when ${SETTINGS_FILE} lists no statuses`, () => {
@@ -109,6 +110,12 @@ describe('renderPage', () => {
 		expect(page([pay, item('one', { status: 'committed' })], committedInDarkBlue)).toMatch(
 			new RegExp(`style="background: ${DARK_BLUE}"[^>]*data-card="one"`)
 		);
+	});
+
+	it('names the type on a defect, and not on a story', () => {
+		const html = page([pay, item('bug', { type: 'defect' }), item('one')]);
+		expect(html).toContain('<span><span class="type-name">Defect</span>bug</span>');
+		expect(html).toContain('<span>one</span>');
 	});
 
 	it('keeps a defect in the defect colour whatever its status', () => {
@@ -172,13 +179,13 @@ describe('renderPage', () => {
 	it('shows the No slice row only when a story has no slice', () => {
 		expect(page([pay, item('one')])).not.toContain(NO_SLICE);
 		expect(page([pay, item('one', { slice: null })])).toContain(
-			'<div class="slice"><span class="slice-name">No slice</span></div>'
+			'<div class="slice"><h2 class="slice-name">No slice</h2></div>'
 		);
 	});
 
 	it('shows the goal of a slice beside its name, in the band above the slice', () => {
 		expect(page([pay], { ...settings, goals: { first: 'Take a payment' } })).toContain(
-			'<div class="slice"><span class="slice-name">first</span><span class="goal">Take a payment</span></div><div class="cell"'
+			'<div class="slice"><h2 class="slice-name">first</h2><span class="goal">Take a payment</span></div><div class="cell"'
 		);
 	});
 

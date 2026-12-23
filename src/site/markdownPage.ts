@@ -1,5 +1,6 @@
 // Renders a Markdown file from the repository as a page of the site.
 import MarkdownIt from 'markdown-it';
+import { withFocusableCodeBlocks } from '../page/safeMarkdown.ts';
 
 export interface PageLinks {
 	siteUrl: string;
@@ -9,7 +10,7 @@ export interface PageLinks {
 	assetPrefix: string;
 }
 
-const markdown = new MarkdownIt({ html: true });
+const markdown = withFocusableCodeBlocks(new MarkdownIt({ html: true }));
 type Token = ReturnType<typeof markdown.parse>[number];
 
 function isRelative(url: string): boolean {

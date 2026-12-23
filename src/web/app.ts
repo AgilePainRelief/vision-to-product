@@ -8,6 +8,7 @@ import {
 	readFolder
 } from '../backlog/folderFileStore.ts';
 import { joinPath, visibleFilesUnder } from '../backlog/fileStore.ts';
+import { countOf } from '../backlog/itemTypes.ts';
 import { PRODUCT_DIR } from '../backlog/folderNames.ts';
 import { errorText } from '../errorText.ts';
 import { version } from '../../package.json';
@@ -329,7 +330,7 @@ function showCheck(name: string, store: FolderFileStore): void {
 	if (problems.length > 0) {
 		const list = document.createElement('ul');
 		list.append(...problems.map((problem) => element('li', problem)));
-		showNotice(element('strong', `${problems.length} problem(s) in ${name}:`), list);
+		showNotice(element('strong', `${countOf(problems.length, 'problem')} in ${name}:`), list);
 		return;
 	}
 	document

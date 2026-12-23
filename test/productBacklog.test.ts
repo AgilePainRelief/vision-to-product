@@ -48,7 +48,7 @@ function rowsBySlice(page: string): Record<string, string[]> {
 	const sections = [...page.matchAll(/<section class="slice-list"[^>]*>(.*?)<\/section>/gs)];
 	return Object.fromEntries(
 		sections.map(([, section = '']) => [
-			/<span class="slice-name">(.*?)</.exec(section)?.[1],
+			/<h2 class="slice-name">(.*?)</.exec(section)?.[1],
 			[...section.matchAll(/data-card="([^"]+)"/g)].map(([, id = '']) => id)
 		])
 	);
@@ -79,6 +79,11 @@ describe('renderListPage', () => {
 	it('shows the due date and the status', () => {
 		expect(rowOf('pay-by-card')).toContain('Past due Jan 15, 2020');
 		expect(rowOf('pay-by-card')).toContain('>blocked<');
+	});
+
+	it('names the type on a defect, and not on a story', () => {
+		expect(rowOf('bug')).toContain('<span class="type-name">Defect</span>');
+		expect(rowOf('email')).not.toContain('type-name');
 	});
 
 	it('says when there is no backlog folder, and when there are no stories', () => {

@@ -2,7 +2,7 @@
 
 import { AGILE_PAIN_RELIEF, VISION_TO_PRODUCT, helpLinkFor } from '../links.ts';
 import { iconSvg } from './icons.ts';
-import { SHARED_STYLE_VALUES, type StyleValues, rootRule } from './styleValues.ts';
+import { NARROW_PAGE, SHARED_STYLE_VALUES, type StyleValues, rootRule } from './styleValues.ts';
 import { TOOLS, type Tool } from './tools.ts';
 
 export const SIDEBAR_SCRIPT_PATH = '/sidebar.js';
@@ -10,6 +10,8 @@ export const GET_HELP_LABEL = 'Get help: open a GitHub issue';
 export const OPEN_ANOTHER_PRODUCT = 'Open another product';
 export const SAVED_TO_FILES = 'Changes are saved to its files.';
 export const MAP_SERVER_OPEN_PRODUCT_CLASS = 'map-server-open-product';
+export const CONTENT_ID = 'content';
+export const SKIP_TO_CONTENT = 'Skip to content';
 
 const TOOL_PAGE_VALUES: StyleValues = {
 	...SHARED_STYLE_VALUES,
@@ -25,6 +27,9 @@ export const BASE_STYLE = `	${rootRule(TOOL_PAGE_VALUES)}
 	body { margin: 0; padding: 24px 32px 24px calc(var(--sidebar) + 32px); font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; background: #fff; color: var(--ink); }
 	h1 { font: 600 28px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; margin: 0 0 4px; }
 	ul, ol { padding-left: 1.5em; }
+	@media ${NARROW_PAGE} { body { padding: 16px 12px 16px calc(var(--sidebar) + 12px); } }
+	.skip-link { position: fixed; top: 8px; left: 8px; z-index: 5; padding: 6px 10px; border-radius: 6px; background: var(--ink); color: #fff; transform: translateY(-200%); }
+	.skip-link:focus { transform: none; }
 	.sidebar { position: fixed; inset: 0 auto 0 0; z-index: 3; display: flex; flex-direction: column; width: var(--sidebar); box-sizing: border-box; padding: 12px 8px; background: var(--panel); border-right: 1px solid var(--hairline); }
 	.sidebar ul { margin: 0; padding: 0; list-style: none; }
 	.sidebar li { position: relative; }
@@ -34,8 +39,10 @@ export const BASE_STYLE = `	${rootRule(TOOL_PAGE_VALUES)}
 	.sidebar-toggle { color: var(--ink-muted); }
 	.sidebar .group { margin: 16px 8px 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
 	.icon { flex: none; }
-	.tooltip { position: absolute; top: 50%; left: calc(100% + 12px); z-index: 4; width: 16rem; padding: 8px 10px; border-radius: var(--radius); background: var(--ink); color: #fff; font-size: 12px; line-height: 1.4; transform: translateY(-50%); visibility: hidden; pointer-events: none; }
+	.tooltip { position: absolute; top: 50%; left: calc(100% + 12px); z-index: 4; width: 16rem; padding: 8px 10px; border-radius: var(--radius); background: var(--ink); color: #fff; font-size: 12px; line-height: 1.4; transform: translateY(-50%); visibility: hidden; }
+	.tooltip::before { content: ''; position: absolute; inset: 0 100% 0 -12px; }
 	.sidebar li:hover .tooltip, .sidebar a:focus-visible + .tooltip { visibility: visible; }
+	.tooltips-dismissed .sidebar li .tooltip { visibility: hidden; }
 	.tooltip-name { display: none; }
 	.sidebar-closed .tooltip-name { display: block; margin-bottom: 2px; }
 	.sidebar-closed .sidebar ul { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hairline); }
@@ -78,7 +85,8 @@ export const BASE_STYLE = `	${rootRule(TOOL_PAGE_VALUES)}
 	.text-editor .property-fields :is(input, select) { width: 100%; height: 32px; box-sizing: border-box; background: #fff; }
 	.text-editor textarea { min-height: 5lh; max-height: 50vh; field-sizing: content; resize: vertical; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
 	.text-editor .problems { margin: 0; padding-left: 20px; color: var(--accent); font-size: 14px; }
-	.text-editor .actions { position: sticky; bottom: -20px; display: flex; justify-content: flex-end; gap: 8px; margin: 0 -24px -20px; padding: 12px 24px 20px; border-top: 1px solid var(--hairline); background: #fff; }
+	.text-editor .problem-status { flex: 1; min-width: 0; }
+	.text-editor .actions { position: sticky; bottom: -20px; display: flex; justify-content: flex-end; align-items: flex-end; gap: 8px; margin: 0 -24px -20px; padding: 12px 24px 20px; border-top: 1px solid var(--hairline); background: #fff; }
 	.text-editor .save { border-color: var(--ink); background: var(--ink); color: #fff; }
 	.text-editor .save:disabled { opacity: 0.4; cursor: not-allowed; }
 `;
@@ -185,8 +193,11 @@ export function toolPageHtml(
 ${BASE_STYLE}${style}</style>
 </head>
 <body>
+<a class="skip-link" href="#${CONTENT_ID}">${SKIP_TO_CONTENT}</a>
 ${pageNav(path, title, version, source)}
+<main id="${CONTENT_ID}">
 ${content}
+</main>
 ${aboutFooter(credit)}
 <script type="module" src="${scriptPath}"></script>
 </body>

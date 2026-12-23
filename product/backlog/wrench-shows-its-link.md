@@ -25,6 +25,18 @@ Mark, after he saw the wrench on "Search by ingredient" in the example product a
 - Open: does the improvement open on the engineering map, or in a dialog on the story map?
 - [[engineering-map]] added the wrench.
 
+### 2026-12-23, later
+
+Mark asked Claude to fix the wrench, after the accessibility check found that only a hover explains it.
+
+- The story card now shows a count beside the wrench, such as "1 improvement". A component on the engineering map shows the same words.
+- An opened story now lists each improvement after the wrench and the word "Needs". Each one is a link.
+- Settled, more than one improvement: the count says how many, and the opened story lists them all in rank order.
+- Settled, where it opens: the improvement opens in the dialog on the story map. An opened improvement links to its story the same way.
+- The wrench on the card is not a link of its own. The whole card is one link, and a link cannot hold another link. It takes two clicks to reach the improvement.
+- Not done: the product backlog rows show no wrench.
+- Not checked: whether someone new can say what the wrench is for.
+
 ## Confirmation
 
 - Someone new to the map can say what the wrench is for, without help.

@@ -18,11 +18,10 @@ Every household cooks a good meal at home on a busy weeknight, without stress.
                    │   from a website   │   ingredient       │   category         │                    │   cooking view     │   (committed)      │   Due Dec 10
                    │   Past due Sep 30  │   Due Oct 15       │   (waiting)        │                    │   (committed)      │                    │   (committed)
                    │   (blocked)        │   (committed)      │                    │                    │                    │                    │
-                   │   (Needs an        │   (Needs an        │                    │                    │                    │                    │
-                   │   improvement:     │   improvement:     │                    │                    │                    │                    │
-                   │   Read recipe      │   Index            │                    │                    │                    │                    │
-                   │   data, not the    │   ingredients)     │                    │                    │                    │                    │
-                   │   page layout)     │                    │                    │                    │                    │                    │
+                   │   1 improvement    │   1 improvement    │                    │                    │                    │                    │
+                   │   (Needs Read      │   (Needs Index     │                    │                    │                    │                    │
+                   │   recipe data, not │   ingredients)     │                    │                    │                    │                    │
+                   │   the page layout) │                    │                    │                    │                    │                    │
 ───────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼───────────────────
 ── next
                    │                    │                    │                    │ ▪ Save favourites  │ ▪ Cooking timers   │                    │

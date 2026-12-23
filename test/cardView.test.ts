@@ -68,6 +68,21 @@ describe('cardView', () => {
 		]);
 	});
 
+	it('links a story to the improvements that help it, in rank order, and leaves out a done one', () => {
+		const helps = { type: 'improvement', story: '[[sign-up-with-email]]' };
+		const later = card('test-refunds', { ...helps, title: 'Test refunds', rank: 20 });
+		const sooner = card('split-the-gateway', { ...helps, title: 'Split the gateway', rank: 10 });
+		const done = { ...card('old', { ...helps, rank: 5 }), isDone: true };
+		const other = card('faster', { type: 'improvement', story: '[[sign-up]]', rank: 1 });
+		const view = cardView(email, [signUp, email, later, sooner, done, other], settings, '');
+		if (!view.readable) throw new Error('The story is not readable');
+		expect(view.improvements).toEqual([
+			{ text: 'Split the gateway', href: '#card=split-the-gateway' },
+			{ text: 'Test refunds', href: '#card=test-refunds' }
+		]);
+		expect(readable(signUp).improvements).toEqual([]);
+	});
+
 	it('lists the due date', () => {
 		const due = card('due', { title: 'Due', rank: 10, due_date: '2027-01-15' });
 		expect(readable(due).properties).toContainEqual({

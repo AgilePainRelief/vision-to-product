@@ -10,6 +10,7 @@ import {
 	cardColour,
 	cardCount,
 	cardHref,
+	extraTypeName,
 	sliceBand,
 	stackedProperties,
 	statusLegend,
@@ -38,7 +39,7 @@ const LIST_STYLE = `
 	.row[draggable='true'] { cursor: grab; }
 	.row.dragging { opacity: 0.4; }
 	.row::before { content: counter(position); flex: none; width: 1.5em; text-align: right; font-variant-numeric: tabular-nums; }
-	.row-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+	.row-text { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
 	.row-text a { align-self: flex-start; color: var(--ink); text-decoration: none; }
 	.row-text a:is(:hover, :focus-visible) { text-decoration: underline; }
 	.row-text .title { font-size: 14px; font-weight: 600; }
@@ -56,7 +57,7 @@ function row(card: Item, place: string, { settings }: StoryMap): string {
 	const colour = escapeHtml(cardColour(card.type, card.status, settings));
 	const title = `<a class="title" draggable="false" href="${href}">${escapeHtml(card.title)}</a>`;
 	const mapLink = `<a class="place" draggable="false" href="${MAP_PATH}${href}" title="Show on the story map">${escapeHtml(place)}</a>`;
-	return `<li class="${ROW_CLASS}" draggable="true" data-card="${id}" style="--card-colour: ${colour}"><div class="row-text">${title}${mapLink}</div>${stackedProperties(card, settings.statuses)}</li>`;
+	return `<li class="${ROW_CLASS}" draggable="true" data-card="${id}" style="--card-colour: ${colour}"><div class="row-text">${title}${mapLink}</div>${stackedProperties(card, settings.statuses, extraTypeName(card.type))}</li>`;
 }
 
 function sliceList(

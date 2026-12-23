@@ -1,3 +1,6 @@
+types:
+  - defect: red
+  - usability: purple
 statuses:
   - raw
   - refined: dark blue

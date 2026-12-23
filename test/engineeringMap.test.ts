@@ -126,7 +126,7 @@ describe('renderEngineeringPage', () => {
 	});
 
 	it('shows each horizon with its goal, then No horizon', () => {
-		const horizons = [...page.matchAll(/<span class="horizon-name">(.*?)<\/span>/g)].map(
+		const horizons = [...page.matchAll(/<h2 class="horizon-name">(.*?)<\/h2>/g)].map(
 			([, name]) => name
 		);
 		expect(horizons).toEqual(['now', 'next', 'later', NO_HORIZON]);

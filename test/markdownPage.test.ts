@@ -12,6 +12,12 @@ const home = {
 const getStarted = { ...home, sourcePath: 'docs/get-started.md', pathToSiteRoot: '../' };
 
 describe('markdownPageHtml', () => {
+	it('lets the keyboard reach a code block, which scrolls sideways', () => {
+		expect(markdownPageHtml('```bash\nnpm install\n```', home)).toContain(
+			'<pre tabindex="0"><code class="language-bash">npm install'
+		);
+	});
+
 	it('makes links to the site relative', () => {
 		const html = markdownPageHtml(
 			'[map](https://visiontoproduct.ca/map/) [home](https://visiontoproduct.ca/)',

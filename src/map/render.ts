@@ -70,6 +70,10 @@ export function typeLabel(type: string): string {
 	return BUILT_IN_LABELS[type] ?? `${type.charAt(0).toUpperCase()}${type.slice(1)}`;
 }
 
+export function extraTypeName(type: string): string {
+	return isExtraType(type) ? `<span class="type-name">${escapeHtml(typeLabel(type))}</span>` : '';
+}
+
 export function cardColour(type: string, status: string | null, settings: Settings): string {
 	const statusColour = type === 'story' && status !== null ? settings.statusColours[status] : null;
 	return statusColour ?? settings.typeColours[type] ?? settings.typeColours.story ?? '';
@@ -101,16 +105,15 @@ function dragAttributes(items: Item[], item: Item): string {
 
 function improvementMarker(improvements: string[]): string {
 	if (improvements.length === 0) return '';
-	const needs =
-		improvements.length === 1 ? 'an improvement' : countOf(improvements.length, 'improvement');
-	const title = escapeHtml(`Needs ${needs}: ${improvements.join(', ')}`);
-	return `<span class="needs-improvement" title="${title}">${iconSvg('engineeringMap', 12)}</span>`;
+	const count = countOf(improvements.length, 'improvement');
+	const title = escapeHtml(`Needs ${improvements.join(', ')}`);
+	return `<span class="needs-improvement" title="${title}">${iconSvg('engineeringMap', 12)}${count}</span>`;
 }
 
 function note(item: Item, items: Item[], settings: Settings, improvements: string[] = []): string {
 	const id = escapeHtml(item.id);
 	const background = backgroundStyle(cardColour(item.type, item.status, settings));
-	return `<a class="${NOTE_CLASS} ${layerOf(item.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(item.type)}"${dragAttributes(items, item)} href="${escapeHtml(cardHref(item.id))}"><span>${escapeHtml(item.title)}</span>${stackedProperties(item, settings.statuses, improvementMarker(improvements))}</a>`;
+	return `<a class="${NOTE_CLASS} ${layerOf(item.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(item.type)}"${dragAttributes(items, item)} href="${escapeHtml(cardHref(item.id))}"><span>${extraTypeName(item.type)}${escapeHtml(item.title)}</span>${stackedProperties(item, settings.statuses, improvementMarker(improvements))}</a>`;
 }
 
 export function swatch(colour: string, label: string): string {
@@ -190,7 +193,7 @@ export function goalHtml(goal: string | undefined): string {
 
 export function sliceBand({ settings }: StoryMap, slice: string | null): string {
 	const goal = slice === null ? undefined : settings.goals[slice];
-	return `<div class="slice"><span class="slice-name">${escapeHtml(slice ?? NO_SLICE)}</span>${goalHtml(goal)}</div>`;
+	return `<div class="slice"><h2 class="slice-name">${escapeHtml(slice ?? NO_SLICE)}</h2>${goalHtml(goal)}</div>`;
 }
 
 const markdown = safeMarkdown();
@@ -221,6 +224,7 @@ export const DROP_HINT = `<p class="${DROP_HINT_CLASS}" hidden></p>`;
 export const MAP_STYLE = `
 	.stacked-properties { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 	.due { font-size: 11px; font-weight: 700; }
+	.type-name { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
 	.status { padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgb(255 255 255 / 0.7); color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--hairline); }
 	.status.colour-0 { background: hsl(36 84% 93%); color: hsl(28 78% 24%); }
 	.status.colour-1 { background: hsl(120 17% 90%); color: hsl(120 17% 15%); }
@@ -238,10 +242,10 @@ export const MAP_STYLE = `
 	a.note:hover, a.note:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 	.note.dragging { opacity: 0.4; }
 	.activity, .component { width: calc(var(--column) - var(--gutter)); font-weight: 600; text-align: center; }
-	.improvement-count { font-size: 11px; font-weight: 400; color: var(--ink-muted); }
+	.improvement-count { font-size: 11px; font-weight: 400; }
 	.improvement { justify-content: space-between; gap: 8px; }
 	.story-link { font-size: 11px; color: var(--ink-muted); }
-	.needs-improvement { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; color: var(--ink-muted); }
+	.needs-improvement { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; }
 	.step { text-align: center; }
 	.drop-target { background: hsl(210 60% 96%); }
 	.drop-hint { position: fixed; z-index: 2; margin: 0; padding: 4px 8px; border-radius: var(--radius); background: var(--ink); color: #fff; pointer-events: none; }
@@ -254,7 +258,7 @@ export const MAP_STYLE = `
 	.no-map { max-width: 48rem; font-size: 15px; }
 	.no-map a { color: var(--accent); }
 	.slice, .horizon { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; min-width: 0; padding: 16px var(--gutter) 0 0; white-space: nowrap; }
-	.slice-name, .horizon-name { flex: none; font: 600 18px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; }
+	.slice-name, .horizon-name { flex: none; margin: 0; font: 600 18px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; }
 	:is(.slice-name, .horizon-name)::first-letter { text-transform: uppercase; }
 	.goal { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 13px/1.4 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif; color: var(--ink-muted); }
 	.goal strong { color: var(--ink); }
@@ -267,6 +271,8 @@ export const MAP_STYLE = `
 	dialog.card dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 16px 0; }
 	dialog.card dt { color: var(--ink-muted); }
 	dialog.card dd { margin: 0; }
+	dialog.card .needs { display: flex; align-items: center; gap: 4px; }
+	dialog.card .improvements { display: flex; flex-direction: column; gap: 2px; }
 	dialog.card h2 { font: 600 18px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; margin: 24px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--hairline); }
 	dialog.card section { font-size: 14px; line-height: 1.5; }
 	dialog.card pre, dialog.card code { font-size: 12px; background: var(--code-background); border-radius: 4px; }

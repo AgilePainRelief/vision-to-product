@@ -74,7 +74,7 @@ describe('renderDiagramsPage', () => {
 
 	it('leaves other code blocks as code', () => {
 		expect(pageOf({ 'code.md': '```js\nrun();\n```\n' })).toContain(
-			'<pre><code class="language-js">run();\n</code></pre>'
+			'<pre tabindex="0"><code class="language-js">run();\n</code></pre>'
 		);
 	});
 

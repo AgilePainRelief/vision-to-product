@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '../../page/client/Icon.svelte';
 	import type { CardView } from '../cardView.ts';
 
 	let { view }: { view: CardView } = $props();
@@ -17,6 +18,14 @@
 				{#if property.href}<a href={property.href}>{property.text}</a>{:else}{property.text}{/if}
 			</dd>
 		{/each}
+		{#if view.improvements.length > 0}
+			<dt class="needs"><Icon name="engineeringMap" size={12} /> Needs</dt>
+			<dd class="improvements">
+				{#each view.improvements as improvement (improvement.href)}
+					<a href={improvement.href}>{improvement.text}</a>
+				{/each}
+			</dd>
+		{/if}
 	</dl>
 	{#each view.sections as section, index (index)}
 		<section>

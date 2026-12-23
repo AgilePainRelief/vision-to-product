@@ -28,6 +28,11 @@ function showDrawing(source: HTMLElement, svg: string): void {
 	drawing.className = 'mermaid-drawing';
 	drawing.innerHTML = svg;
 	source.replaceWith(drawing);
+	const name = drawing.closest('.diagram')?.getAttribute('aria-label');
+	const picture = drawing.querySelector('svg');
+	if (name && picture && !picture.hasAttribute('aria-labelledby')) {
+		picture.setAttribute('aria-label', `Diagram in ${name}`);
+	}
 }
 
 function showError(source: HTMLElement, error: unknown): void {

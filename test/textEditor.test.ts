@@ -25,7 +25,7 @@ describe('TextEditor', () => {
 		const html = shown('Pay by card', 'Pay by card.');
 		expect(html).toContain('<label>Title <input value="Pay by card"/></label>');
 		expect(html).toContain('Conversation <textarea rows="4">Stripe.</textarea></label>');
-		expect(html).not.toContain('class="problems"');
+		expect(html).toContain('<div class="problem-status" role="status"></div>');
 		expect(html).toContain('<button type="submit" class="save">Save</button>');
 	});
 
@@ -37,8 +37,10 @@ describe('TextEditor', () => {
 
 	it('lists the problems and turns off Save while the text breaks the format', () => {
 		const html = shown('Pay: by card', '');
+		expect(html).toContain(
+			'<div class="problem-status" role="status"><ul class="problems"><li>The title must start'
+		);
 		expect(html).toContain('<li>Card must not be empty.</li>');
-		expect(html).toContain('<li>The title must start with a letter or digit');
 		expect(html).toContain('<button type="submit" class="save" disabled="">Save</button>');
 	});
 });

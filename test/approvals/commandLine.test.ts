@@ -26,6 +26,8 @@ it('answers each command', async () => {
 
 	pictures.add('Help', run('--help'));
 	pictures.add('An unknown command', run('chekc'));
+	pictures.add('An unknown option', run('check', '--version'));
+	pictures.add('An option with no value', run('check', '--dir'));
 	pictures.add('No product folder', run('check'));
 
 	mkdirSync(join(project.dir, 'docs', BACKLOG_DIR_NAME), { recursive: true });

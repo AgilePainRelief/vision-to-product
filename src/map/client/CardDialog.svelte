@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import Icon from '../../page/client/Icon.svelte';
 	import EditPanel from '../../page/client/EditPanel.svelte';
 	import ModalDialog from '../../page/client/ModalDialog.svelte';
@@ -18,6 +18,8 @@
 	let frame: ReturnType<typeof ModalDialog> | undefined = $state();
 	let view: CardView | null = $state(null);
 	let problem = $state('');
+	let editButton: HTMLButtonElement | undefined = $state();
+	let wasEditing = false;
 
 	function hashId(): string | null {
 		const encodedId = CARD_HASH.exec(location.hash)?.[1];
@@ -50,6 +52,12 @@
 		savePath: EDIT_CARD_PATH,
 		freshEdit,
 		onsaved: () => onsaved()
+	});
+
+	$effect(() => {
+		const isEditing = session.draft !== null;
+		if (wasEditing && !isEditing) void tick().then(() => editButton?.focus());
+		wasEditing = isEditing;
 	});
 
 	async function showCardInHash(): Promise<void> {
@@ -100,6 +108,7 @@
 	{#snippet buttons()}
 		{#if canEdit && view?.readable && !session.draft}
 			<button
+				bind:this={editButton}
 				type="button"
 				class="edit"
 				onclick={() => view?.readable && session.start(editOf(view))}

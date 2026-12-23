@@ -15,7 +15,7 @@ import { lineOf } from './inlineText.ts';
 import { backlogText, gridText } from './mapText.ts';
 
 const BLOCK_TAGS =
-	'article details div dl figcaption figure footer form h1 h2 h3 header label li nav ol p pre section summary textarea ul'.split(
+	'article details div dl figcaption figure footer form h1 h2 h3 header label li main nav ol p pre section summary textarea ul'.split(
 		' '
 	);
 
@@ -89,7 +89,7 @@ function blocksIn(nodes: Node[]): string[] {
 	return blocks;
 }
 
-const FRAME = ['sidebar', 'topbar', 'about'];
+const FRAME = ['skip-link', 'sidebar', 'topbar', 'about'];
 
 function partOf(html: string, name: string): Element {
 	const [part] = findAll(bodyOf(html), (element) => hasClass(element, name));

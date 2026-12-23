@@ -81,7 +81,7 @@ function cell(map: EngineeringMap, horizon: string | null, component: Engineerin
 
 function horizonBand(map: EngineeringMap, horizon: string | null): string {
 	const goal = horizon === null ? undefined : map.settings.horizonGoals[horizon];
-	return `<div class="horizon"><span class="horizon-name">${escapeHtml(horizon ?? NO_HORIZON)}</span>${goalHtml(goal)}</div>`;
+	return `<div class="horizon"><h2 class="horizon-name">${escapeHtml(horizon ?? NO_HORIZON)}</h2>${goalHtml(goal)}</div>`;
 }
 
 function legend(map: EngineeringMap, undoLabel: string | null): string {

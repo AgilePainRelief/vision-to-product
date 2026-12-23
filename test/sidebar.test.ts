@@ -4,7 +4,7 @@ import { renderDiagramsPage } from '../src/diagrams/renderDiagramsPage.ts';
 import { renderEngineeringPage } from '../src/engineering/renderEngineeringPage.ts';
 import { renderListPage } from '../src/list/renderListPage.ts';
 import { renderPage } from '../src/map/render.ts';
-import { MAP_SERVER_OPEN_PRODUCT_CLASS } from '../src/page/layout.ts';
+import { CONTENT_ID, MAP_SERVER_OPEN_PRODUCT_CLASS, SKIP_TO_CONTENT } from '../src/page/layout.ts';
 import { renderVisionPage } from '../src/vision/renderVisionPage.ts';
 
 const storyMapPage = renderPage(null, [], '1.2.3');
@@ -214,5 +214,17 @@ describe('the top of the sidebar', () => {
 
 	it('is empty on a page with no product', () => {
 		expect(sidebarOf(storyMapPage)).not.toContain('sidebar-source');
+	});
+});
+
+describe.each(pages)('the frame of the $name page', ({ html }) => {
+	it('starts with a link that skips the sidebar', () => {
+		expect(html).toMatch(
+			new RegExp(`<body>\\s*<a class="skip-link" href="#${CONTENT_ID}">${SKIP_TO_CONTENT}</a>`)
+		);
+	});
+
+	it('holds the heading in the main part, which the skip link points to', () => {
+		expect(html).toMatch(new RegExp(`<main id="${CONTENT_ID}">\\s*<h1>.*</main>`, 's'));
 	});
 });

@@ -30,6 +30,40 @@ Options:
 (exit code 1)
 
 
+===== An unknown option =====
+
+$ vision-to-product check --version
+Unknown option '--version'.
+
+Usage: vision-to-product <command> [--dir <product folder>] [--port <number>]
+
+Commands:
+  check   Check the cards, the settings and the vision files against their formats
+  map     Serve the product vision, story map, engineering map and diagrams at http://127.0.0.1:5180; drag a card to move it
+
+Options:
+  --dir   The product folder, which holds backlog, engineering, vision, diagrams and product.yml (default: product)
+  --port  The story map port (default: 5180)
+(exit code 1)
+
+
+===== An option with no value =====
+
+$ vision-to-product check --dir
+Option '--dir <value>' argument missing.
+
+Usage: vision-to-product <command> [--dir <product folder>] [--port <number>]
+
+Commands:
+  check   Check the cards, the settings and the vision files against their formats
+  map     Serve the product vision, story map, engineering map and diagrams at http://127.0.0.1:5180; drag a card to move it
+
+Options:
+  --dir   The product folder, which holds backlog, engineering, vision, diagrams and product.yml (default: product)
+  --port  The story map port (default: 5180)
+(exit code 1)
+
+
 ===== No product folder =====
 
 $ vision-to-product check
@@ -63,8 +97,8 @@ Found no backlog or vision folder in <project>/recipes. Run this command in your
 ===== A product with problems =====
 
 $ vision-to-product check
-Backlog: 1 problem(s)
+Backlog: 1 problem
 product/backlog/print.md: front matter is missing or is not a set of properties
-Vision: 1 problem(s)
+Vision: 1 problem
 product/vision/box.md: image "box.png" is missing
 (exit code 1)

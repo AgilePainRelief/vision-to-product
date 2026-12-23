@@ -36,3 +36,5 @@ export function rootRule(values: StyleValues): string {
 	const declarations = Object.entries(values).map(([name, value]) => `${name}: ${value};`);
 	return `:root { ${declarations.join(' ')} }`;
 }
+
+export const NARROW_PAGE = '(max-width: 40rem)';

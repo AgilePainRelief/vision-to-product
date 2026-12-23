@@ -13,6 +13,11 @@ export interface CardProperty {
 	href: string | null;
 }
 
+export interface CardLink {
+	text: string;
+	href: string;
+}
+
 export interface CardSection {
 	name: string;
 	text: string;
@@ -27,6 +32,7 @@ export interface ReadableCardView {
 	colour: string;
 	status: { name: string; className: string } | null;
 	properties: CardProperty[];
+	improvements: CardLink[];
 	editable: EditableProperty[];
 	sections: CardSection[];
 	fileText: string;
@@ -45,6 +51,26 @@ function linkProperty(name: string, value: unknown, cards: Card[]): CardProperty
 
 function plainProperty(name: string, value: unknown): CardProperty | null {
 	return value == null ? null : { name, text: String(value), href: null };
+}
+
+function helps(improvement: Card, storyId: string): boolean {
+	const { isDone, frontMatter } = improvement;
+	if (isDone || !isRecord(frontMatter)) return false;
+	return typeOf(frontMatter) === 'improvement' && linkTarget(frontMatter.story) === storyId;
+}
+
+function rankOf({ frontMatter }: Card): number {
+	return isRecord(frontMatter) ? Number(frontMatter.rank ?? 0) : 0;
+}
+
+function improvementsThatHelp(storyId: string, cards: Card[]): CardLink[] {
+	return cards
+		.filter((card) => helps(card, storyId))
+		.sort((first, second) => rankOf(first) - rankOf(second))
+		.map((improvement) => ({
+			text: titleOf(improvement),
+			href: cardHref(idOf(improvement.path))
+		}));
 }
 
 export function cardView(
@@ -76,6 +102,7 @@ export function cardView(
 		status:
 			status === null ? null : { name: status, className: statusClass(status, settings.statuses) },
 		properties: properties.filter((property) => property !== null),
+		improvements: improvementsThatHelp(id, cards),
 		editable: editableProperties(card, cards, settings),
 		sections: card.sections.map(({ name, text }) => ({
 			name,

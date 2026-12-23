@@ -45,12 +45,14 @@
 			></textarea>
 		</label>
 	{/each}
-	{#if problems.length > 0}
-		<ul class="problems">
-			{#each problems as problem (problem)}<li>{problem}</li>{/each}
-		</ul>
-	{/if}
 	<div class="actions">
+		<div class="problem-status" role="status">
+			{#if problems.length > 0}
+				<ul class="problems">
+					{#each problems as problem (problem)}<li>{problem}</li>{/each}
+				</ul>
+			{/if}
+		</div>
 		<button type="button" onclick={oncancel}>Cancel</button>
 		<button type="submit" class="save" disabled={problems.length > 0}>Save</button>
 	</div>

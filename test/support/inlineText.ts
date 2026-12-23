@@ -51,6 +51,7 @@ function elementText(element: Element): string {
 	if (hasClass(element, 'swatch')) return swatchText(element);
 	if (hasClass(element, 'status')) return `(${text})`;
 	const title = attributeOf(element, 'title');
+	if (hasClass(element, 'needs-improvement')) return `${text} (${title})`;
 	return text === '' && title !== null ? `(${title})` : text;
 }
 

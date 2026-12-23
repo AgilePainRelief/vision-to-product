@@ -4,6 +4,7 @@ Parent: Import from the web → #card=import-from-the-web
 Slice: first
 Rank: 10
 Due date: 2027-09-30
+Needs: Read recipe data, not the page layout → #card=read-recipe-data
 
 
 ===== The properties of a finished story =====

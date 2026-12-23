@@ -2,6 +2,8 @@
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkBacklog } from './backlog/check.ts';
+import { countOf } from './backlog/itemTypes.ts';
+import { errorText } from './errorText.ts';
 import { diskFileStore } from './backlog/diskFileStore.ts';
 import {
 	BACKLOG_DIR_NAME,
@@ -26,14 +28,24 @@ Options:
   --dir   The product folder, which holds ${BACKLOG_DIR_NAME}, ${ENGINEERING_DIR_NAME}, ${VISION_DIR_NAME}, ${DIAGRAMS_DIR_NAME} and ${SETTINGS_FILE} (default: ${PRODUCT_DIR})
   --port  The story map port (default: ${MAP_SERVER_PORT})`;
 
-const { positionals, values } = parseArgs({
-	allowPositionals: true,
-	options: {
-		dir: { type: 'string', default: PRODUCT_DIR },
-		port: { type: 'string', default: String(MAP_SERVER_PORT) },
-		help: { type: 'boolean', short: 'h' }
+function commandLine() {
+	try {
+		return parseArgs({
+			allowPositionals: true,
+			options: {
+				dir: { type: 'string', default: PRODUCT_DIR },
+				port: { type: 'string', default: String(MAP_SERVER_PORT) },
+				help: { type: 'boolean', short: 'h' }
+			}
+		});
+	} catch (error) {
+		const [problem] = errorText(error).split('. ');
+		console.error(`${problem?.replace(/\.$/, '')}.\n\n${USAGE}`);
+		process.exit(1);
 	}
-});
+}
+
+const { positionals, values } = commandLine();
 
 const [command] = positionals;
 const OLD_PRODUCT_DIR = 'docs';
@@ -62,7 +74,9 @@ if (values.help || !command) {
 	const backlog = checkBacklog(backlogDir, diskFileStore);
 	const vision = checkVision(visionDir, diskFileStore);
 	if (backlog.problems.length > 0) {
-		console.error(`Backlog: ${backlog.problems.length} problem(s)\n${backlog.problems.join('\n')}`);
+		console.error(
+			`Backlog: ${countOf(backlog.problems.length, 'problem')}\n${backlog.problems.join('\n')}`
+		);
 	} else {
 		console.log(
 			hasBacklog ? `Backlog: ${backlog.cardCount} cards follow the rules.` : 'Backlog: none yet.'
@@ -72,7 +86,9 @@ if (values.help || !command) {
 		}
 	}
 	if (vision.problems.length > 0) {
-		console.error(`Vision: ${vision.problems.length} problem(s)\n${vision.problems.join('\n')}`);
+		console.error(
+			`Vision: ${countOf(vision.problems.length, 'problem')}\n${vision.problems.join('\n')}`
+		);
 	} else {
 		if (vision.hasBoard) console.log('Vision board: follows the rules.');
 		if (vision.boxCount > 0) console.log(`Product boxes (${vision.boxCount}): follow the rules.`);
