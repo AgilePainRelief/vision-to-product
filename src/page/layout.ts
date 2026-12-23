@@ -73,7 +73,9 @@ export const BASE_STYLE = `	${rootRule(TOOL_PAGE_VALUES)}
 	.edit-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 88px 12px 0; padding: 8px 12px; border-radius: 6px; background: hsl(40 100% 92%); font-size: 14px; }
 	.text-editor { display: flex; flex-direction: column; gap: 12px; margin-top: 32px; }
 	.text-editor label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 14px; }
-	.text-editor input, .text-editor textarea { padding: 6px 8px; border: 1px solid var(--hairline); border-radius: 6px; font: inherit; font-weight: 400; color: var(--ink); }
+	.text-editor :is(input, select, textarea) { padding: 6px 8px; border: 1px solid var(--hairline); border-radius: 6px; font: inherit; font-weight: 400; color: var(--ink); }
+	.text-editor .property-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 12px; }
+	.text-editor .property-fields :is(input, select) { width: 100%; height: 32px; box-sizing: border-box; background: #fff; }
 	.text-editor textarea { min-height: 5lh; max-height: 50vh; field-sizing: content; resize: vertical; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
 	.text-editor .problems { margin: 0; padding-left: 20px; color: var(--accent); font-size: 14px; }
 	.text-editor .actions { position: sticky; bottom: -20px; display: flex; justify-content: flex-end; gap: 8px; margin: 0 -24px -20px; padding: 12px 24px 20px; border-top: 1px solid var(--hairline); background: #fff; }

@@ -1,4 +1,4 @@
-// Bundles each browser script into one self-contained file, where the map server reads it.
+// Bundles each browser script where the map server reads it: one file each, and Mermaid in files of its own.
 import { basename } from 'node:path';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { build } from 'vite';
@@ -7,7 +7,8 @@ const BROWSER_SCRIPTS = [
 	{ entry: 'src/map/client/mapClient.ts', outDir: 'dist/map/client' },
 	{ entry: 'src/page/client/sidebar.ts', outDir: 'dist/page/client' },
 	{ entry: 'src/vision/client/visionClient.ts', outDir: 'dist/vision/client' },
-	{ entry: 'src/engineering/client/engineeringClient.ts', outDir: 'dist/engineering/client' }
+	{ entry: 'src/engineering/client/engineeringClient.ts', outDir: 'dist/engineering/client' },
+	{ entry: 'src/diagrams/client/diagramsClient.ts', outDir: 'dist/diagrams/client' }
 ];
 
 for (const { entry, outDir } of BROWSER_SCRIPTS) {
@@ -19,6 +20,7 @@ for (const { entry, outDir } of BROWSER_SCRIPTS) {
 		build: {
 			outDir,
 			emptyOutDir: false,
+			license: { fileName: 'licenses.md' },
 			lib: { entry, formats: ['es'], fileName: () => `${basename(entry, '.ts')}.js` }
 		}
 	});

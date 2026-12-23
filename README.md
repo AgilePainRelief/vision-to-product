@@ -21,8 +21,9 @@ Free, open-source software under Apache-2.0. No account. I build Vision to Produ
 
 - **Vision board**: reminds team members, and the agent, why the product is being built and what problem it solves. It puts the target group, their needs, the product and the business goals on one page, following Roman Pichler's Product Vision Board.
 - **Product box**: the box your group drew to sell the product, shown next to the vision board. A good box shows the customer's problem, and what they gain.
-- **Story map**: see the whole product before you build a part of it. When a stakeholder asks for a feature, you can show where it fits. Or that it doesn't. Drag a card to move it, or open it to edit its text.
+- **Story map**: see the whole product before you build a part of it. When a stakeholder asks for a feature, you can show where it fits. Or that it doesn't. Drag a card to move it, or open it to edit its text, status and due date.
 - **Engineering map**: keep technical debt out of the product backlog, and still see it. The parts of the product run across the top, and when to improve each one runs down the side. A story that an improvement helps shows a wrench on the story map.
+- **Diagrams**: keep any other diagram beside the vision and the map, such as a strategy or a causal loop diagram. Add a Markdown file with [Mermaid](https://mermaid.js.org/), a Mermaid file (`.mmd`), or an SVG or PNG image, to `product/diagrams/`.
 - **Versioned with your code**: the vision, the story map and every card are plain text files in your project. They're versioned in Git, along with the product you're building, so you can see what changed, who changed it and when.
 - **Skills for your GenAI agent**: new to product work? The vision-board and story-map skills help you start asking the right questions, one at a time, and write the answers to the files. They work with Claude Code, Claude Cowork, Codex, Cursor and other agents.
 - **No install required**: open your product folder in Chrome or Edge at [visiontoproduct.ca/app](https://visiontoproduct.ca/app/). Or install the tools, and run the map on your own computer.
@@ -138,7 +139,7 @@ npx vision-to-product map
 
 Once the tools are installed in your project, `v2p` is a short name for the same command, for example `npx v2p check`.
 
-The map opens at `http://127.0.0.1:5180`. Select **Vision board** or **Product box** in the sidebar to see them. Each page updates when a file changes. Stop it with Ctrl-C.
+The map opens at `http://127.0.0.1:5180`. Select **Vision board**, **Product box** or **Diagrams** in the sidebar to see them. Each page updates when a file changes. Stop it with Ctrl-C.
 
 The map remembers the last 10 products you opened with it, in `~/.config/vision-to-product/recent-products.json`. Select **Open another product** at the top of the sidebar to switch to one of them.
 

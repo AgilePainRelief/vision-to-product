@@ -9,7 +9,7 @@ export interface FolderEntry {
 }
 
 export interface FileHandle {
-	getFile(): Promise<{ text(): Promise<string> }>;
+	getFile(): Promise<{ lastModified: number; text(): Promise<string> }>;
 	createWritable(): Promise<{ write(text: string): Promise<void>; close(): Promise<void> }>;
 }
 
@@ -32,33 +32,32 @@ async function readEntry(
 	folder: FolderHandle,
 	entry: FolderEntry,
 	path: string,
-	readsAsEmpty: (name: string) => boolean,
+	isImage: (name: string) => boolean,
 	files: Map<string, string>
 ): Promise<void> {
 	if (entry.kind === 'directory') {
 		const subfolder = await folder.getDirectoryHandle(entry.name);
 		for await (const child of subfolder.values()) {
 			if (!child.name.startsWith('.')) {
-				await readEntry(subfolder, child, `${path}/${child.name}`, readsAsEmpty, files);
+				await readEntry(subfolder, child, `${path}/${child.name}`, isImage, files);
 			}
 		}
-	} else if (readsAsEmpty(entry.name)) {
-		files.set(path, '');
 	} else {
-		files.set(path, await (await (await folder.getFileHandle(entry.name)).getFile()).text());
+		const file = await (await folder.getFileHandle(entry.name)).getFile();
+		files.set(path, isImage(entry.name) ? String(file.lastModified) : await file.text());
 	}
 }
 
-/** Reads each of names that exists in folder: a file, or every file under a folder. Keyed by path from folder; hidden files are left out. */
+/** Reads each of names that exists in folder: a file, or every file under a folder. Keyed by path from folder; hidden files are left out. An image reads as the time of its last change. */
 export async function readFolder(
 	folder: FolderHandle,
 	names: string[],
-	readsAsEmpty: (name: string) => boolean
+	isImage: (name: string) => boolean
 ): Promise<Map<string, string>> {
 	const files = new Map<string, string>();
 	for await (const entry of folder.values()) {
 		if (names.includes(entry.name)) {
-			await readEntry(folder, entry, entry.name, readsAsEmpty, files);
+			await readEntry(folder, entry, entry.name, isImage, files);
 		}
 	}
 	return files;

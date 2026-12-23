@@ -1,11 +1,12 @@
 // The tool pages of the demo and the web app. The query in the address picks the page.
 
-import { ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import { DIAGRAMS_PATH, ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import {
 	type PageHost,
 	type Redraw,
 	type Site,
 	serveFromMemory,
+	showDiagrams,
 	showEngineeringMap,
 	showStoryMap,
 	showVisionPage
@@ -40,6 +41,12 @@ const QUERY_PAGES: QueryPage[] = [
 		query: 'engineering',
 		show: showEngineeringMap,
 		startScript: () => import('../engineering/client/engineeringClient.ts')
+	},
+	{
+		path: DIAGRAMS_PATH,
+		query: 'diagrams',
+		show: showDiagrams,
+		startScript: () => import('../diagrams/client/diagramsClient.ts')
 	}
 ];
 

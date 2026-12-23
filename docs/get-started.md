@@ -61,7 +61,7 @@ claude plugin install vision-to-product@agile-pain-relief-skills
 
 Keep this tab open. When your agent changes a file, the page updates within a few seconds. The browser remembers your project folder for the next time.
 
-Your files stay on your computer. Vision to Product reads and changes files only in `product/backlog` and `product/vision`.
+Your files stay on your computer. Vision to Product reads and changes files only in your product folder.
 
 ## 4. Work on your product vision
 

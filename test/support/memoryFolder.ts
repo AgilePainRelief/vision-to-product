@@ -3,6 +3,7 @@ import type { FileHandle, FolderEntry, FolderHandle } from '../../src/backlog/fo
 export interface MemoryFolder extends FolderHandle {
 	files: Map<string, string>;
 	failWrites: boolean;
+	lastModified: number;
 }
 
 function notFound(name: string): Error {
@@ -34,7 +35,10 @@ function folderAt(root: MemoryFolder, dir: string): FolderHandle {
 			const path = `${prefix}${name}`;
 			if (!root.files.has(path) && !options?.create) throw notFound(name);
 			return {
-				getFile: async () => ({ text: async () => root.files.get(path) ?? '' }),
+				getFile: async () => ({
+					lastModified: root.lastModified,
+					text: async () => root.files.get(path) ?? ''
+				}),
 				async createWritable() {
 					let written = '';
 					return {
@@ -54,6 +58,10 @@ function folderAt(root: MemoryFolder, dir: string): FolderHandle {
 }
 
 export function memoryFolder(files: Record<string, string>): MemoryFolder {
-	const root = { files: new Map(Object.entries(files)), failWrites: false } as MemoryFolder;
+	const root = {
+		files: new Map(Object.entries(files)),
+		failWrites: false,
+		lastModified: 1
+	} as MemoryFolder;
 	return Object.assign(root, folderAt(root, ''));
 }

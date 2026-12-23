@@ -1,8 +1,8 @@
-// Shows the story map, engineering map and Product vision pages in the browser alone, from files held in memory.
+// Shows the tool pages in the browser alone, from files held in memory.
 
 import { NOT_FOUND, SERVER_ERROR } from '../map/httpStatus.ts';
 import { idOf } from '../backlog/cards.ts';
-import { type FileStore, fileName, memoryFileStore } from '../backlog/fileStore.ts';
+import { type FileStore, memoryFileStore } from '../backlog/fileStore.ts';
 import { BACKLOG_DIR_NAME } from '../backlog/folderNames.ts';
 import { changeHistory, isChangeRoute } from '../map/changeHistory.ts';
 import { statusOf } from '../map/changeRefused.ts';
@@ -10,7 +10,9 @@ import { renderPage } from '../map/render.ts';
 import { BOARD_PATH, CARD_PATH, UNDO_PATH } from '../map/routes.ts';
 import { startSidebar } from '../page/client/sidebar.ts';
 import { sourceHtml } from '../page/layout.ts';
-import { ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import { DIAGRAMS_PATH, ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import { diagramsDirOf, readDiagrams } from '../diagrams/diagrams.ts';
+import { renderDiagramsPage } from '../diagrams/renderDiagramsPage.ts';
 import { engineeringDirOf, readEveryCard } from '../engineering/engineeringCards.ts';
 import { readEngineeringMap } from '../engineering/engineeringMap.ts';
 import { renderEngineeringPage } from '../engineering/renderEngineeringPage.ts';
@@ -32,11 +34,13 @@ import { version } from '../../package.json';
 export const BACKLOG_DIR = BACKLOG_DIR_NAME;
 export const VISION_DIR = visionDirOf(BACKLOG_DIR);
 export const ENGINEERING_DIR = engineeringDirOf(BACKLOG_DIR);
+export const DIAGRAMS_DIR = diagramsDirOf(BACKLOG_DIR);
 
 export interface Site {
 	files: FileStore;
 	pageHrefs: Record<string, string>;
-	photoUrls: Record<string, string>;
+	/** The address of each image, by its path from the product folder. */
+	imageUrls: Record<string, string>;
 }
 
 export interface PageHost {
@@ -59,19 +63,20 @@ export function showSource({ name, note, action }: Source): void {
 	sidebar?.querySelector('.source-text')?.append(action);
 }
 
-export function filesFrom(globbed: Record<string, string>, prefix: string): Map<string, string> {
-	return new Map(Object.entries(globbed).map(([path, text]) => [path.slice(prefix.length), text]));
-}
-
-export function photosFrom(globbed: Record<string, string>): Record<string, string> {
-	return Object.fromEntries(Object.entries(globbed).map(([path, url]) => [fileName(path), url]));
+export function byProductPath(
+	globbed: Record<string, string>,
+	prefix: string
+): Record<string, string> {
+	return Object.fromEntries(
+		Object.entries(globbed).map(([path, value]) => [path.slice(prefix.length), value])
+	);
 }
 
 export function siteFiles(
 	files: Map<string, string>,
-	photoUrls: Record<string, string>
+	imageUrls: Record<string, string>
 ): FileStore {
-	for (const name of Object.keys(photoUrls)) files.set(`${VISION_DIR}/${name}`, '');
+	for (const path of Object.keys(imageUrls)) files.set(path, '');
 	return memoryFileStore(files);
 }
 
@@ -87,7 +92,7 @@ function parsePage(html: string, site: Site): Document {
 	}
 	page.querySelectorAll<HTMLImageElement>(`img[src^="${VISION_PATH}/"]`).forEach((image) => {
 		const name = decodeURIComponent(image.getAttribute('src')?.slice(VISION_PATH.length + 1) ?? '');
-		const url = site.photoUrls[name];
+		const url = site.imageUrls[`${VISION_DIR}/${name}`];
 		if (url) image.src = url;
 	});
 	return page;
@@ -155,6 +160,11 @@ function visionPage({ files }: Site, undoLabel: string | null = null): string {
 	return renderVisionPage(board, boxes, VISION_DIR, version, { undoLabel });
 }
 
+function diagramsPage({ files, imageUrls }: Site): string {
+	const imageHref = (name: string) => imageUrls[`${DIAGRAMS_DIR}/${name}`] ?? '';
+	return renderDiagramsPage(readDiagrams(DIAGRAMS_DIR, files, imageHref), DIAGRAMS_DIR, version);
+}
+
 function pageResponse(site: Site, drawPage: () => string): Response {
 	try {
 		const page = parsePage(drawPage(), site);
@@ -183,6 +193,7 @@ export function serveFromMemory(site: Site, host: PageHost): Redraw {
 		if (input === ENGINEERING_PATH) {
 			return pageResponse(site, () => engineeringPage(site, host.undoLabel()));
 		}
+		if (input === DIAGRAMS_PATH) return pageResponse(site, () => diagramsPage(site));
 		if (input === BOARD_PATH) return boardResponse(site.files);
 		if (typeof input === 'string' && input.startsWith(CARD_PATH)) {
 			return cardResponse(decodeURIComponent(input.slice(CARD_PATH.length)), site.files);
@@ -208,4 +219,8 @@ export function showEngineeringMap(site: Site): void {
 
 export function showVisionPage(site: Site): void {
 	showPage(visionPage(site), site);
+}
+
+export function showDiagrams(site: Site): void {
+	showPage(diagramsPage(site), site);
 }

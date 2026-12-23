@@ -4,10 +4,11 @@
 	import EditPanel from '../../page/client/EditPanel.svelte';
 	import ModalDialog from '../../page/client/ModalDialog.svelte';
 	import { EditSession } from '../../page/client/editSession.svelte.ts';
-	import { type CardEdit, editProblems } from '../cardEdit.ts';
+	import { type CardEdit, editProblems, valuesOf } from '../cardEdit.ts';
 	import type { CardView, ReadableCardView } from '../cardView.ts';
 	import { CARD_PATH, EDIT_CARD_PATH } from '../routes.ts';
 	import CardContent from './CardContent.svelte';
+	import PropertyFields from './PropertyFields.svelte';
 
 	let { onsaved }: { onsaved: () => Promise<void> } = $props();
 
@@ -29,11 +30,12 @@
 		return { view: (await response.json()) as CardView };
 	}
 
-	function editOf({ id, fileText, title, sections }: ReadableCardView): CardEdit {
+	function editOf({ id, fileText, title, editable, sections }: ReadableCardView): CardEdit {
 		return {
 			card: id,
 			before: fileText,
 			title,
+			properties: valuesOf(editable),
 			sections: sections.map(({ name, text }) => ({ name, text }))
 		};
 	}
@@ -115,7 +117,13 @@
 				oncancel={() => {
 					if (session.confirmDiscard()) session.stop();
 				}}
-			/>
+			>
+				{#snippet fields()}
+					{#if session.draft && view?.readable}
+						<PropertyFields properties={view.editable} bind:values={session.draft.properties} />
+					{/if}
+				{/snippet}
+			</EditPanel>
 		{:else if view}
 			<CardContent {view} />
 		{:else}

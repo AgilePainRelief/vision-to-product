@@ -1,9 +1,9 @@
 // Reads and writes cards. Format: docs/card-format.md
 
 import { parse } from 'yaml';
-import { PROPERTY_ORDER } from './cardFormat.ts';
+import { ENGINEERING_LINK_PROPERTIES, PROPERTY_ORDER } from './cardFormat.ts';
 import { isPlainObject, linkTarget, linkTo, textOrNull, typeOf } from './cardValues.ts';
-import { type FileStore, fileName, joinPath } from './fileStore.ts';
+import { type FileStore, fileName, joinPath, visibleFilesUnder } from './fileStore.ts';
 
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
 const SECTION_HEADING = /^## (.+)$/gm;
@@ -29,6 +29,7 @@ export interface MapItem {
 	parent: string | null;
 	rank: number;
 	status: string | null;
+	dueDate: string | null;
 }
 
 export interface Item extends MapItem {
@@ -42,11 +43,11 @@ export function idOf(path: string): string {
 }
 
 function cardFilesUnder(dir: string, files: FileStore): string[] {
-	if (!files.exists(dir)) return [];
-	return files
-		.listFilesUnder(dir)
-		.filter((path) => path.endsWith('.md') && !path.split('/').some((part) => part.startsWith('.')))
-		.sort();
+	return visibleFilesUnder(dir, files).filter((path) => path.endsWith('.md'));
+}
+
+export function withoutFrontMatter(text: string): string {
+	return FRONT_MATTER.exec(text)?.[2] ?? text;
 }
 
 export function splitSections(body: string): Section[] {
@@ -97,7 +98,8 @@ export function activeMapItemsByRank<Extra>(
 				title: String(frontMatter.title ?? id),
 				parent: linkTarget(frontMatter.parent),
 				rank: Number(frontMatter.rank ?? 0),
-				status: textOrNull(frontMatter.status)
+				status: textOrNull(frontMatter.status),
+				dueDate: textOrNull(frontMatter.due_date)
 			};
 			return [{ ...item, ...extraOf(frontMatter) }];
 		})
@@ -109,10 +111,10 @@ export function activeItemsByRank(cards: Card[]): Item[] {
 }
 
 function withProperty(frontMatter: string, key: string, value: string | number | null): string {
-	const line = new RegExp(`^${key}: .*$`, 'm');
+	const line = new RegExp(`^${key}:.*$`, 'm');
 	if (line.test(frontMatter)) {
 		return value === null
-			? frontMatter.replace(new RegExp(`^${key}: .*\\n?`, 'm'), '').replace(/\n$/, '')
+			? frontMatter.replace(new RegExp(`^${key}:.*\\n?`, 'm'), '').replace(/\n$/, '')
 			: frontMatter.replace(line, () => `${key}: ${value}`);
 	}
 	if (value === null) return frontMatter;
@@ -125,15 +127,20 @@ function withProperty(frontMatter: string, key: string, value: string | number |
 	return lines.join('\n');
 }
 
-export function writeProperties(path: string, changes: PropertyChanges, files: FileStore): void {
-	const match = FRONT_MATTER.exec(files.read(path));
-	if (!match) throw new Error(`${path} has no front matter`);
+export function withProperties(text: string, changes: PropertyChanges): string {
+	const match = FRONT_MATTER.exec(text);
+	if (!match) throw new Error('The card has no front matter');
 	let frontMatter = match[1] ?? '';
 	for (const [key, value] of Object.entries(changes)) {
-		const written = key === 'parent' && typeof value === 'string' ? linkTo(value) : value;
+		const isLink = ENGINEERING_LINK_PROPERTIES.includes(key);
+		const written = isLink && typeof value === 'string' ? linkTo(value) : value;
 		frontMatter = withProperty(frontMatter, key, written);
 	}
-	files.write(path, `---\n${frontMatter}\n---\n${match[2] ?? ''}`);
+	return `---\n${frontMatter}\n---\n${match[2] ?? ''}`;
+}
+
+export function writeProperties(path: string, changes: PropertyChanges, files: FileStore): void {
+	files.write(path, withProperties(files.read(path), changes));
 }
 
 function sectionBody(text: string, isLast: boolean): string {

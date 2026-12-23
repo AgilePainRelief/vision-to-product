@@ -29,7 +29,8 @@ function item(id: string, overrides: Partial<Item> = {}): Item {
 		parent: 'pay',
 		slice: 'first',
 		rank: 10,
-		status: null
+		status: null,
+		dueDate: null
 	};
 	return { ...base, ...overrides };
 }
@@ -62,6 +63,19 @@ describe('renderPage', () => {
 		expect(page([pay, item('one')])).not.toMatch(/data-card="one"[^>]*>.*class="status/);
 	});
 
+	it('stacks the due date above the status', () => {
+		const one = item('one', { status: 'blocked', dueDate: '2999-01-15' });
+		expect(page([pay, one])).toContain(
+			'<span class="stacked-properties"><span class="due">Due Jan 15, 2999</span><span class="status colour-0">blocked</span></span>'
+		);
+	});
+
+	it('says when a due date has passed', () => {
+		expect(page([pay, item('one', { dueDate: '2001-01-15' })])).toContain(
+			'<span class="due">Past due Jan 15, 2001</span>'
+		);
+	});
+
 	it(`shows a status that is not in ${SETTINGS_FILE} without a colour`, () => {
 		expect(page([pay, item('one', { status: 'someday' })])).toContain(
 			'<span class="status">someday</span>'
@@ -79,9 +93,7 @@ describe('renderPage', () => {
 			/data-card="one".*<span class="needs-improvement" title="Needs an improvement: Split the card gateway"><svg /
 		);
 		expect(noteTag(html, 'two')).not.toBe('');
-		expect(html).not.toMatch(
-			/data-card="two"[^<]*<span>two<\/span><span class="needs-improvement"/
-		);
+		expect(html).not.toMatch(/data-card="two"(?:(?!<\/a>).)*needs-improvement/);
 	});
 
 	it('names every improvement that links to a story', () => {

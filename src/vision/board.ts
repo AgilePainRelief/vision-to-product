@@ -1,7 +1,7 @@
 // Reads and checks the Product Vision Board. Format: docs/vision-format.md
 
 import { type Section, splitSections, withSectionTexts } from '../backlog/cards.ts';
-import { type FileStore, joinPath } from '../backlog/fileStore.ts';
+import { type FileStore, folderBeside, joinPath } from '../backlog/fileStore.ts';
 import { VISION_DIR_NAME } from '../backlog/folderNames.ts';
 import { TITLE_HEADING, boxProblems, readBoxes } from './box.ts';
 
@@ -48,7 +48,7 @@ export interface Box {
 }
 
 export function visionDirOf(backlogDir: string): string {
-	return backlogDir.replace(/[\\/]+$/, '').replace(/[^\\/]*$/, VISION_DIR_NAME);
+	return folderBeside(backlogDir, VISION_DIR_NAME);
 }
 
 export function readBoard(visionDir: string, files: FileStore): Board | null {

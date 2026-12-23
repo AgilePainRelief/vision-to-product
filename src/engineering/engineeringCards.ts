@@ -2,7 +2,7 @@
 
 import { linkTarget, textOrNull } from '../backlog/cardValues.ts';
 import { type Card, type MapItem, activeMapItemsByRank, readCards } from '../backlog/cards.ts';
-import type { FileStore } from '../backlog/fileStore.ts';
+import { type FileStore, folderBeside } from '../backlog/fileStore.ts';
 import { ENGINEERING_DIR_NAME } from '../backlog/folderNames.ts';
 
 export interface EngineeringItem extends MapItem {
@@ -11,7 +11,7 @@ export interface EngineeringItem extends MapItem {
 }
 
 export function engineeringDirOf(backlogDir: string): string {
-	return backlogDir.replace(/[\\/]+$/, '').replace(/[^\\/]*$/, ENGINEERING_DIR_NAME);
+	return folderBeside(backlogDir, ENGINEERING_DIR_NAME);
 }
 
 export function readEveryCard(backlogDir: string, files: FileStore): Card[] {

@@ -1,10 +1,13 @@
-import { type Section, idOf, withTitleAndSections } from '../backlog/cards.ts';
+import { type Section, idOf, withProperties, withTitleAndSections } from '../backlog/cards.ts';
 import { readEveryCard } from '../engineering/engineeringCards.ts';
+import { isPlainObject } from '../backlog/cardValues.ts';
 import type { FileChange, FileStore } from '../backlog/fileStore.ts';
 import { type TextEdit, sectionProblems } from '../page/textEdit.ts';
+import { readSettings, toSettings } from '../settings/settings.ts';
 import { readBoard, withBoardText } from '../vision/board.ts';
 import { type CardEdit, editProblems } from './cardEdit.ts';
 import { ChangeRefused } from './changeRefused.ts';
+import { type PropertyValues, planPropertyEdit } from './editableProperties.ts';
 import { CONFLICT, NOT_FOUND } from './httpStatus.ts';
 
 export const BOARD_TITLE = 'the vision board';
@@ -18,6 +21,10 @@ function isSection(value: unknown): value is Section {
 	if (typeof value !== 'object' || value === null) return false;
 	const { name, text } = value as Record<string, unknown>;
 	return typeof name === 'string' && typeof text === 'string';
+}
+
+function isPropertyValues(value: unknown): value is PropertyValues {
+	return isPlainObject(value) && Object.values(value).every((text) => typeof text === 'string');
 }
 
 function parseTextEdit(body: unknown): TextEdit {
@@ -35,9 +42,12 @@ function parseTextEdit(body: unknown): TextEdit {
 
 export function parseCardEdit(body: unknown): CardEdit {
 	const edit = parseTextEdit(body);
-	const { card } = body as Record<string, unknown>;
+	const { card, properties = {} } = body as Record<string, unknown>;
 	if (typeof card !== 'string') throw new ChangeRefused('An edit to a card needs the card');
-	return { ...edit, card };
+	if (!isPropertyValues(properties)) {
+		throw new ChangeRefused('Each property in an edit must be text');
+	}
+	return { ...edit, card, properties };
 }
 
 function writeEdit(
@@ -64,12 +74,14 @@ function writeEdit(
 
 export function applyCardEdit(backlogDir: string, files: FileStore, body: unknown): Edited {
 	const edit = parseCardEdit(body);
-	const card = readEveryCard(backlogDir, files).find(
-		(candidate) => idOf(candidate.path) === edit.card
-	);
+	const cards = readEveryCard(backlogDir, files);
+	const card = cards.find((candidate) => idOf(candidate.path) === edit.card);
 	if (!card) throw new ChangeRefused(`No card "${edit.card}"`, NOT_FOUND);
-	const changes = writeEdit(files, card.path, edit, editProblems(edit), card.sections, (text) =>
-		withTitleAndSections(text, edit.title, edit.sections)
+	const settings = toSettings(readSettings(backlogDir, files));
+	const propertyEdit = planPropertyEdit(card, cards, settings, edit.properties);
+	const problems = [...editProblems(edit), ...propertyEdit.problems];
+	const changes = writeEdit(files, card.path, edit, problems, card.sections, (text) =>
+		withProperties(withTitleAndSections(text, edit.title, edit.sections), propertyEdit.changes)
 	);
 	return { title: edit.title, changes };
 }

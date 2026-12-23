@@ -68,6 +68,15 @@ describe('cardView', () => {
 		]);
 	});
 
+	it('lists the due date', () => {
+		const due = card('due', { title: 'Due', rank: 10, due_date: '2027-01-15' });
+		expect(readable(due).properties).toContainEqual({
+			name: 'Due date',
+			text: '2027-01-15',
+			href: null
+		});
+	});
+
 	it('leaves out the properties a card does not have', () => {
 		expect(readable(signUp).properties.map((property) => property.name)).toEqual(['Rank']);
 	});

@@ -10,7 +10,7 @@ import {
 	cardColour,
 	cardHref,
 	goalHtml,
-	statusLabel,
+	stackedProperties,
 	statusLegend,
 	swatch,
 	typeLabel
@@ -33,9 +33,8 @@ const NO_COMPONENTS = `<p class="no-map">The engineering folder has no component
 
 function note(item: EngineeringItem, map: EngineeringMap, detail: string): string {
 	const id = escapeHtml(item.id);
-	const label = item.status === null ? '' : statusLabel(item.status, map.settings.statuses);
 	const background = backgroundStyle(cardColour(item.type, item.status, map.settings));
-	return `<a class="note ${escapeHtml(item.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(item.type)}" href="${escapeHtml(cardHref(item.id))}"><span>${escapeHtml(item.title)}</span>${detail}${label}</a>`;
+	return `<a class="note ${escapeHtml(item.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(item.type)}" href="${escapeHtml(cardHref(item.id))}"><span>${escapeHtml(item.title)}</span>${detail}${stackedProperties(item, map.settings.statuses)}</a>`;
 }
 
 function improvementsOf(map: EngineeringMap, component: EngineeringItem): EngineeringItem[] {

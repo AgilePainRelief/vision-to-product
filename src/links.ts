@@ -14,6 +14,7 @@ export const ENGINEERING_FOLDER_FORMAT =
 export const PICHLER_BOARD = 'https://www.romanpichler.com/blog/the-product-vision-board/';
 export const CC_BY_SA_4 = 'https://creativecommons.org/licenses/by-sa/4.0/';
 export const INNOVATION_GAMES = 'https://www.innovationgames.com/resources/innovation-games-book/';
+export const MERMAID = 'https://mermaid.js.org/';
 export const BRAVE_FOLDER_ACCESS_FLAG = 'brave://flags/#file-system-access-api';
 
 export const MAP_SERVER_HOST = '127.0.0.1';

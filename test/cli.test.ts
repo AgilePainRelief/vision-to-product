@@ -1,8 +1,9 @@
 import { spawnSync } from 'node:child_process';
-import { resolve } from 'node:path';
+import { mkdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BACKLOG_DIR_NAME } from '../src/backlog/folderNames.ts';
-import { EXAMPLES } from './support/backlogCopy.ts';
+import { BACKLOG_DIR_NAME, DIAGRAMS_DIR_NAME } from '../src/backlog/folderNames.ts';
+import { EXAMPLES, scratchFolder } from './support/backlogCopy.ts';
 
 const CLI = resolve(import.meta.dirname, '../src/cli.ts');
 const FIXTURE_PRODUCT = resolve(import.meta.dirname, 'fixtures');
@@ -23,6 +24,16 @@ describe('vision-to-product check --dir', () => {
 		const run = check(EXAMPLES);
 		expect(run.stdout).toContain('Engineering: 9 cards follow the rules.');
 		expect(run.status).toBe(0);
+	});
+
+	it('accepts a product folder that holds only diagrams', () => {
+		const product = scratchFolder();
+		try {
+			mkdirSync(join(product.dir, DIAGRAMS_DIR_NAME));
+			expect(check(product.dir).status).toBe(0);
+		} finally {
+			product.remove();
+		}
 	});
 
 	it('gives the full path of a folder that holds no backlog or vision folder', () => {

@@ -29,6 +29,19 @@ export function folderOf(path: string): string {
 	return path.slice(0, Math.max(path.length - fileName(path).length - 1, 0));
 }
 
+export function folderBeside(dir: string, name: string): string {
+	return dir.replace(/[\\/]+$/, '').replace(/[^\\/]*$/, name);
+}
+
+/** The files under dir as paths relative to it, without hidden files or the files in hidden folders. */
+export function visibleFilesUnder(dir: string, files: FileStore): string[] {
+	if (!files.exists(dir)) return [];
+	return files
+		.listFilesUnder(dir)
+		.filter((path) => !path.split('/').some((part) => part.startsWith('.')))
+		.sort();
+}
+
 export function memoryFileStore(files: Map<string, string>): FileStore {
 	return {
 		exists: (path) =>

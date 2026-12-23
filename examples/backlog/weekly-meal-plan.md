@@ -5,6 +5,7 @@ parent: "[[plan-meals]]"
 slice: first
 rank: 10
 status: committed
+due_date: 2027-12-10
 ---
 
 ## Card

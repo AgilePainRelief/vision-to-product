@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { type Snippet, onMount } from 'svelte';
 	import type { Section } from '../../backlog/cards.ts';
 	import type { TextEdit } from '../textEdit.ts';
 
@@ -9,6 +9,7 @@
 		problemsOf,
 		titleLabel = 'Title',
 		placeholders = {},
+		fields,
 		onsave,
 		oncancel
 	}: {
@@ -17,6 +18,7 @@
 		problemsOf: (edit: Pick<TextEdit, 'title' | 'sections'>) => string[];
 		titleLabel?: string;
 		placeholders?: Record<string, string>;
+		fields?: Snippet;
 		onsave: () => void;
 		oncancel: () => void;
 	} = $props();
@@ -35,6 +37,7 @@
 	}}
 >
 	<label>{titleLabel} <input bind:this={titleInput} bind:value={title} /></label>
+	{@render fields?.()}
 	{#each sections as section, index (index)}
 		<label>
 			{section.name}

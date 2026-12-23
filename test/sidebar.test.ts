@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { VISION_DIR_NAME } from '../src/backlog/folderNames.ts';
+import { DIAGRAMS_DIR_NAME, VISION_DIR_NAME } from '../src/backlog/folderNames.ts';
+import { renderDiagramsPage } from '../src/diagrams/renderDiagramsPage.ts';
 import { renderEngineeringPage } from '../src/engineering/renderEngineeringPage.ts';
 import { renderPage } from '../src/map/render.ts';
 import { MAP_SERVER_OPEN_PRODUCT_CLASS } from '../src/page/layout.ts';
@@ -8,10 +9,12 @@ import { renderVisionPage } from '../src/vision/renderVisionPage.ts';
 const storyMapPage = renderPage(null, [], '1.2.3');
 const visionPage = renderVisionPage(null, [], VISION_DIR_NAME, '1.2.3');
 const engineeringPage = renderEngineeringPage(null, '1.2.3');
+const diagramsPage = renderDiagramsPage([], DIAGRAMS_DIR_NAME, '1.2.3');
 const pages = [
 	{ name: 'story map', html: storyMapPage },
 	{ name: 'product vision', html: visionPage },
-	{ name: 'engineering map', html: engineeringPage }
+	{ name: 'engineering map', html: engineeringPage },
+	{ name: 'diagrams', html: diagramsPage }
 ];
 
 function sidebarOf(html: string): string {
@@ -46,7 +49,8 @@ describe('the sidebar links', () => {
 			'Vision board': '/vision#vision-board',
 			'Product box': '/vision#product-box',
 			'Story map': '/',
-			'Engineering map': '/engineering'
+			'Engineering map': '/engineering',
+			Diagrams: '/diagrams'
 		});
 	});
 
@@ -78,6 +82,10 @@ describe('the breadcrumb', () => {
 	it('runs from the group to the engineering map', () => {
 		expect(breadcrumbOf(engineeringPage)).toEqual(['What next', 'Engineering map (current)']);
 	});
+
+	it('runs from the group to the diagrams', () => {
+		expect(breadcrumbOf(diagramsPage)).toEqual(['More', 'Diagrams (current)']);
+	});
 });
 
 describe('the sidebar marks the current tool', () => {
@@ -91,6 +99,10 @@ describe('the sidebar marks the current tool', () => {
 
 	it('marks the engineering map on the engineering map page', () => {
 		expect(currentTools(engineeringPage)).toEqual(['Engineering map']);
+	});
+
+	it('marks the diagrams on the diagrams page', () => {
+		expect(currentTools(diagramsPage)).toEqual(['Diagrams']);
 	});
 });
 
@@ -130,7 +142,8 @@ describe.each(pages)('the sidebar on the $name page', ({ html }) => {
 			'Vision board',
 			'Product box',
 			'Story map',
-			'Engineering map'
+			'Engineering map',
+			'Diagrams'
 		]);
 		for (const [tool, explanation] of Object.entries(explained)) {
 			expect(explanation, tool).not.toBe('');
@@ -149,7 +162,9 @@ describe.each(pages)('the sidebar on the $name page', ({ html }) => {
 			'Product box',
 			'What next:',
 			'Story map',
-			'Engineering map'
+			'Engineering map',
+			'More:',
+			'Diagrams'
 		]);
 	});
 });
@@ -161,7 +176,8 @@ const pagesWithProduct = [
 		name: 'product vision',
 		html: renderVisionPage(null, [], VISION_DIR_NAME, '1.2.3', { source: shop })
 	},
-	{ name: 'engineering map', html: renderEngineeringPage(null, '1.2.3', { source: shop }) }
+	{ name: 'engineering map', html: renderEngineeringPage(null, '1.2.3', { source: shop }) },
+	{ name: 'diagrams', html: renderDiagramsPage([], DIAGRAMS_DIR_NAME, '1.2.3', shop) }
 ];
 
 describe.each(pagesWithProduct)('the top of the sidebar on the $name page', ({ html }) => {

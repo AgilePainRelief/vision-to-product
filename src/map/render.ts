@@ -2,10 +2,11 @@
 
 import MarkdownIt from 'markdown-it';
 import { NO_SLICE } from '../backlog/cardFormat.ts';
-import type { Item } from '../backlog/cards.ts';
+import type { Item, MapItem } from '../backlog/cards.ts';
 import { countOf, isExtraType, layerOf } from '../backlog/itemTypes.ts';
 import type { Settings } from '../settings/settings.ts';
 import { GET_STARTED, PATTON_STORY_MAP } from '../links.ts';
+import { dueText } from './dueDate.ts';
 import { layerRefusal, parentWhenDroppedInOwnColumn } from './planMove.ts';
 import { type Column, type StoryMap, columnsOf, parentOfColumn } from './storyMap.ts';
 import {
@@ -32,6 +33,17 @@ export function statusClass(status: string, statuses: string[]): string {
 
 export function statusLabel(status: string, statuses: string[]): string {
 	return `<span class="${statusClass(status, statuses)}">${escapeHtml(status)}</span>`;
+}
+
+export function stackedProperties(
+	{ dueDate, status }: MapItem,
+	statuses: string[],
+	marker = ''
+): string {
+	const due = dueDate === null ? '' : `<span class="due">${escapeHtml(dueText(dueDate))}</span>`;
+	const label = status === null ? '' : statusLabel(status, statuses);
+	const lines = due + label + marker;
+	return lines === '' ? '' : `<span class="stacked-properties">${lines}</span>`;
 }
 
 const BUILT_IN_LABELS: Record<string, string> = {
@@ -85,9 +97,8 @@ function improvementMarker(improvements: string[]): string {
 
 function note(item: Item, items: Item[], settings: Settings, improvements: string[] = []): string {
 	const id = escapeHtml(item.id);
-	const label = item.status === null ? '' : statusLabel(item.status, settings.statuses);
 	const background = backgroundStyle(cardColour(item.type, item.status, settings));
-	return `<a class="note ${layerOf(item.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(item.type)}"${dragAttributes(items, item)} href="${escapeHtml(cardHref(item.id))}"><span>${escapeHtml(item.title)}</span>${label}${improvementMarker(improvements)}</a>`;
+	return `<a class="note ${layerOf(item.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(item.type)}"${dragAttributes(items, item)} href="${escapeHtml(cardHref(item.id))}"><span>${escapeHtml(item.title)}</span>${stackedProperties(item, settings.statuses, improvementMarker(improvements))}</a>`;
 }
 
 export function swatch(colour: string, label: string): string {
@@ -193,7 +204,9 @@ function mapContent(storyMap: StoryMap, items: Item[], undoLabel: string | null)
 export const DROP_HINT = '<p class="drop-hint" hidden></p>';
 
 export const MAP_STYLE = `
-	.status { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgb(255 255 255 / 0.7); color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--hairline); }
+	.stacked-properties { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+	.due { font-size: 11px; font-weight: 700; }
+	.status { padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgb(255 255 255 / 0.7); color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--hairline); }
 	.status.colour-0 { background: hsl(36 84% 93%); color: hsl(28 78% 24%); }
 	.status.colour-1 { background: hsl(120 17% 90%); color: hsl(120 17% 15%); }
 	.status.colour-2 { background: hsl(350 70% 94%); color: hsl(350 60% 30%); }
@@ -213,7 +226,7 @@ export const MAP_STYLE = `
 	.improvement-count { font-size: 11px; font-weight: 400; color: var(--ink-muted); }
 	.improvement { justify-content: space-between; gap: 8px; }
 	.story-link { font-size: 11px; color: var(--ink-muted); }
-	.needs-improvement { align-self: flex-end; display: inline-flex; align-items: center; gap: 2px; font-size: 11px; color: var(--ink-muted); }
+	.needs-improvement { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; color: var(--ink-muted); }
 	.step { text-align: center; }
 	.drop-target { background: hsl(210 60% 96%); }
 	.drop-hint { position: fixed; z-index: 2; margin: 0; padding: 4px 8px; border-radius: var(--radius); background: var(--ink); color: #fff; pointer-events: none; }
@@ -234,6 +247,7 @@ export const MAP_STYLE = `
 	.cell { display: flex; flex-direction: column; gap: 10px; align-self: stretch; min-height: 64px; }
 	.story { justify-content: space-between; gap: 8px; }
 	dialog.card header { display: flex; flex-direction: column; gap: 6px; margin-right: 88px; padding: 16px 20px; border-radius: var(--radius); }
+	dialog.card .status { align-self: flex-start; }
 	dialog.card .type { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
 	dialog.card dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 16px 0; }
 	dialog.card dt { color: var(--ink-muted); }

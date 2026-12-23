@@ -1,4 +1,5 @@
 <script lang="ts" generics="Edit extends TextEdit">
+	import type { Snippet } from 'svelte';
 	import type { TextEdit } from '../textEdit.ts';
 	import type { EditSession } from './editSession.svelte.ts';
 	import TextEditor from './TextEditor.svelte';
@@ -8,12 +9,14 @@
 		problemsOf,
 		titleLabel = 'Title',
 		placeholders = {},
+		fields,
 		oncancel
 	}: {
 		session: EditSession<Edit>;
 		problemsOf: (edit: Pick<TextEdit, 'title' | 'sections'>) => string[];
 		titleLabel?: string;
 		placeholders?: Record<string, string>;
+		fields?: Snippet;
 		oncancel: () => void;
 	} = $props();
 </script>
@@ -39,6 +42,7 @@
 		{problemsOf}
 		{titleLabel}
 		{placeholders}
+		{fields}
 		onsave={() => void session.save()}
 		{oncancel}
 	/>

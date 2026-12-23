@@ -11,6 +11,7 @@ The product folder holds every file that Vision to Product reads. The default is
 - `backlog/`: the cards.
 - `engineering/`: the cards of the engineering map, as in [the engineering folder](#the-engineering-folder). It is optional.
 - `vision/`: the vision files, as in [the vision format](vision-format.md).
+- `diagrams/`: any other diagrams that belong to the product, as in [the diagrams folder](#the-diagrams-folder). It is optional.
 - `rejected/`: the rejected cards.
 - `product.yml`: the settings, as in [the settings format](settings-format.md). It lists the slices, the horizons, the statuses and any extra types.
 
@@ -38,21 +39,23 @@ The activities and steps are the columns of the map. An activity with no steps i
 
 ## Front matter
 
-| Property | Type   | Values                                                          |
-| -------- | ------ | --------------------------------------------------------------- |
-| `title`  | text   | Free text.                                                      |
-| `type`   | text   | `activity`, `step`, `story`, or an extra type.                  |
-| `parent` | link   | A link to the card one layer up, as `"[[filename]]"`, no `.md`. |
-| `slice`  | text   | One of the slices in `product.yml`. Optional.                   |
-| `rank`   | number | Order among the card's siblings. Gaps of 10.                    |
-| `status` | text   | One of the statuses in `product.yml`. Optional.                 |
-| `done`   | date   | The day the card was finished, as `YYYY-MM-DD`.                 |
+| Property   | Type   | Values                                                          |
+| ---------- | ------ | --------------------------------------------------------------- |
+| `title`    | text   | Free text.                                                      |
+| `type`     | text   | `activity`, `step`, `story`, or an extra type.                  |
+| `parent`   | link   | A link to the card one layer up, as `"[[filename]]"`, no `.md`. |
+| `slice`    | text   | One of the slices in `product.yml`. Optional.                   |
+| `rank`     | number | Order among the card's siblings. Gaps of 10.                    |
+| `status`   | text   | One of the statuses in `product.yml`. Optional.                 |
+| `due_date` | date   | The day the card is needed, as `YYYY-MM-DD`. Optional.          |
+| `done`     | date   | The day the card was finished, as `YYYY-MM-DD`.                 |
 
 - An activity has no `parent` and no `slice`.
 - A step's `parent` is an activity. A step has no `slice`.
 - A story's `parent` is a step, or an activity with no steps. A story with no `slice` is in the "No slice" row at the bottom of the map.
 - Every card needs `title` and `type`.
 - An active card has no `done`. It also needs `rank`, and a `parent` unless it is an activity.
+- Any card can have a `due_date`. It has the same name and format as in [Backlog.md](https://github.com/MrLesk/Backlog.md). The map shows it above the status, and says "Past due" after that day. It does not change the order of the cards.
 - A card with `done` is finished. The map does not show it. It needs only `title` and `type`. It can keep its other properties.
 - A finished card cannot have active children. Finish them or move them first.
 
@@ -82,16 +85,17 @@ The engineering folder holds the cards of the engineering map: the parts of the 
   - **`improvement`**: an engineering improvement to one component, such as a refactoring, a test or a tool. It sits in a cell of the engineering map.
 - `component` and `improvement` are not allowed in the backlog folder.
 
-| Property  | Type   | Values                                                              |
-| --------- | ------ | ------------------------------------------------------------------- |
-| `title`   | text   | Free text.                                                          |
-| `type`    | text   | `component` or `improvement`.                                       |
-| `parent`  | link   | An improvement's component, as `"[[filename]]"`.                    |
-| `horizon` | text   | One of the horizons in `product.yml`. Optional.                     |
-| `rank`    | number | Order among the card's siblings. Gaps of 10.                        |
-| `status`  | text   | One of the statuses in `product.yml`. Optional.                     |
-| `story`   | link   | A story in the backlog folder that the improvement helps. Optional. |
-| `done`    | date   | The day the card was finished, as `YYYY-MM-DD`.                     |
+| Property   | Type   | Values                                                              |
+| ---------- | ------ | ------------------------------------------------------------------- |
+| `title`    | text   | Free text.                                                          |
+| `type`     | text   | `component` or `improvement`.                                       |
+| `parent`   | link   | An improvement's component, as `"[[filename]]"`.                    |
+| `horizon`  | text   | One of the horizons in `product.yml`. Optional.                     |
+| `rank`     | number | Order among the card's siblings. Gaps of 10.                        |
+| `status`   | text   | One of the statuses in `product.yml`. Optional.                     |
+| `due_date` | date   | The day the card is needed, as `YYYY-MM-DD`. Optional.              |
+| `story`    | link   | A story in the backlog folder that the improvement helps. Optional. |
+| `done`     | date   | The day the card was finished, as `YYYY-MM-DD`.                     |
 
 - A component has no `parent`, no `horizon` and no `story`.
 - An improvement's `parent` is a component. An improvement with no `horizon` is in the "No horizon" row at the bottom of the map.
@@ -99,6 +103,15 @@ The engineering folder holds the cards of the engineering map: the parts of the 
 - Components are ordered among all components. Improvements are ordered inside one cell of the map: one component and one horizon.
 - An active component needs `rank`. An active improvement needs `parent` and `rank`.
 - `slice` is not allowed here. `horizon` and `story` are not allowed in the backlog folder.
+
+## The diagrams folder
+
+The diagrams folder holds the diagrams you choose to keep with the product, such as a strategy, a causal loop diagram or an Opportunity Solution Tree. It is `diagrams/`, in the product folder. The Diagrams page lists the files and shows the one you select. You edit the files in your own tools.
+
+- A diagram is a Markdown file (`.md`), a Mermaid file (`.mmd`) or an image (`.svg` or `.png`). The page leaves out every other file.
+- A Markdown file holds text and [Mermaid](https://mermaid.js.org/) diagrams. Put each Mermaid diagram in a code block that starts with ` ```mermaid `. One file can hold more than one. A Mermaid file holds the code of one diagram and nothing else. A diagram that sets no theme of its own uses the theme `redux-color` with the look `neo`.
+- Files can be in subfolders, at any depth. The page leaves out files and folders whose name starts with a dot.
+- These files are not cards. `vision-to-product check` holds them to no rules.
 
 ## Rules for values
 

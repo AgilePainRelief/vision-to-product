@@ -5,6 +5,7 @@ parent: "[[search]]"
 slice: first
 rank: 10
 status: committed
+due_date: 2027-10-15
 ---
 
 ## Card

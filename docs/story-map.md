@@ -23,6 +23,8 @@ A drag onto another row of the map changes a card's `type`, `parent` and `slice`
 ## Editing a card
 
 - **Edit** in the card dialog shows the card's title and each section in a text box. **Save** writes them to the card file.
+- **Edit** also shows the properties that dragging does not set: the status, the due date and the done date. An improvement also has its story. **None**, or an empty date, removes the property from the file. To change the parent, slice or rank, drag the card.
+- A card with a done date leaves the map. A card with active children cannot get a done date.
 - Saving writes only the title line and the sections you changed. The other front matter and sections stay as they were.
 - **Save** stays off while the title breaks the [card format](card-format.md), the Card section is empty, or a section has a line that starts with `## `. The editor lists what to fix.
 - An edit keeps the card's sections. It cannot add, remove or rename one.

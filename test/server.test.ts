@@ -1,10 +1,10 @@
-import { appendFileSync, renameSync } from 'node:fs';
+import { appendFileSync, renameSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { dirname, join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { describe, expect, it } from 'vitest';
-import { ENGINEERING_DIR_NAME } from '../src/backlog/folderNames.ts';
+import { DIAGRAMS_DIR_NAME, ENGINEERING_DIR_NAME } from '../src/backlog/folderNames.ts';
 import { readRecentProducts, rememberProduct } from '../src/map/recentProducts.ts';
 import {
 	CHOOSE_PRODUCT_PATH,
@@ -13,6 +13,7 @@ import {
 	UNDO_PATH
 } from '../src/map/routes.ts';
 import { startMapServer } from '../src/map/server.ts';
+import { DIAGRAMS_PATH } from '../src/page/tools.ts';
 import { SETTINGS_FILE } from '../src/settings/settings.ts';
 import { copyExampleProduct, copyFixtureBacklog, scratchFolder } from './support/backlogCopy.ts';
 
@@ -136,6 +137,58 @@ describe('startMapServer', () => {
 			server.close();
 			backlog.remove();
 		}
+	});
+});
+
+describe('startMapServer with diagrams', () => {
+	const EXAMPLE_DIAGRAM = 'cook-more-often.md';
+	const IMAGE = 'tree & roots.svg';
+	const SVG = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+
+	async function withDiagrams(
+		check: (origin: string, port: number, diagramsDir: string) => Promise<void>
+	): Promise<void> {
+		const product = copyExampleProduct();
+		const diagramsDir = join(dirname(product.dir), DIAGRAMS_DIR_NAME);
+		writeFileSync(join(diagramsDir, IMAGE), SVG);
+		await wait(COPY_EVENTS_PASS_MS);
+		const server = startMapServer({ backlogDir: product.dir, port: 0 });
+		try {
+			await once(server, 'listening');
+			const { port } = server.address() as AddressInfo;
+			await check(`http://127.0.0.1:${port}`, port, diagramsDir);
+		} finally {
+			server.closeAllConnections();
+			server.close();
+			product.remove();
+		}
+	}
+
+	it('serves each image at the address the page gives it, with its scripts stopped', async () => {
+		await withDiagrams(async (origin) => {
+			const page = await (await fetch(`${origin}${DIAGRAMS_PATH}`)).text();
+			const src = /<img src="([^"]+)"/.exec(page)?.[1] ?? '';
+			const image = await fetch(`${origin}${src}`);
+			expect(await image.text()).toBe(SVG);
+			expect(image.headers.get('content-type')).toBe('image/svg+xml');
+			expect(image.headers.get('content-security-policy')).toBe('sandbox');
+		});
+	});
+
+	it('serves no file outside the diagrams folder, and no file that is not an image', async () => {
+		await withDiagrams(async (origin) => {
+			for (const name of ['../product.yml', '../vision/box.png', EXAMPLE_DIAGRAM]) {
+				const refused = await fetch(`${origin}${DIAGRAMS_PATH}/${encodeURIComponent(name)}`);
+				expect(refused.status, name).toBe(404);
+			}
+		});
+	});
+
+	it('tells the page when a diagram changes', async () => {
+		await withDiagrams(async (_origin, port, diagramsDir) => {
+			const event = await nextEventAfterAppend(port, join(diagramsDir, EXAMPLE_DIAGRAM));
+			expect(event).toBe('data: changed\n\n');
+		});
 	});
 });
 

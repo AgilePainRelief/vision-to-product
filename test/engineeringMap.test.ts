@@ -146,6 +146,7 @@ describe('renderEngineeringPage', () => {
 			horizon: null,
 			rank: 10,
 			status: null,
+			dueDate: null,
 			story: null
 		};
 		const improvement = {

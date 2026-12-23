@@ -64,6 +64,9 @@ export default defineConfig({
 	build: {
 		outDir: resolve(import.meta.dirname, 'site'),
 		emptyOutDir: true,
+		license: { fileName: 'licenses.md' },
+		// Mermaid's ELK layout is one file of 1.5 MB. The browser loads it only to draw a diagram such as a flowchart.
+		chunkSizeWarningLimit: 1600,
 		rolldownOptions: {
 			input: {
 				home: homePage,
@@ -72,7 +75,8 @@ export default defineConfig({
 				demo: resolve(root, 'demo/index.html'),
 				vision: resolve(root, 'vision/index.html'),
 				map: resolve(root, 'map/index.html'),
-				engineering: resolve(root, 'engineering/index.html')
+				engineering: resolve(root, 'engineering/index.html'),
+				diagrams: resolve(root, 'diagrams/index.html')
 			}
 		}
 	}

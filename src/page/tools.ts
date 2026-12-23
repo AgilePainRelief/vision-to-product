@@ -5,6 +5,7 @@ import { iconSvg } from './icons.ts';
 export const MAP_PATH = '/';
 export const VISION_PATH = '/vision';
 export const ENGINEERING_PATH = '/engineering';
+export const DIAGRAMS_PATH = '/diagrams';
 export const VISION_BOARD_SECTION = 'vision-board';
 export const PRODUCT_BOX_SECTION = 'product-box';
 
@@ -51,5 +52,13 @@ export const TOOLS: Tool[] = [
 		icon: iconSvg('engineeringMap'),
 		explanation:
 			'The engineering improvements laid out as a map: the parts of the product across the top, and when to improve each one down the side.'
+	},
+	{
+		label: 'Diagrams',
+		group: 'More',
+		path: DIAGRAMS_PATH,
+		icon: iconSvg('diagrams'),
+		explanation:
+			'The other diagrams your team chooses to keep with the product, such as a strategy or a causal loop diagram.'
 	}
 ];

@@ -1,12 +1,12 @@
-// This repository's own vision, story map and engineering map, read-only, as published from main.
+// This repository's own tool pages, read-only, as published from main.
 
 import { FORBIDDEN } from '../map/httpStatus.ts';
-import { ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import { DIAGRAMS_PATH, ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
 import {
 	type Site,
-	filesFrom,
-	photosFrom,
+	byProductPath,
 	serveFromMemory,
+	showDiagrams,
 	showEngineeringMap,
 	showSource,
 	showStoryMap,
@@ -14,24 +14,30 @@ import {
 	siteFiles
 } from './browserPages.ts';
 
+const PRODUCT = '../../product/';
 const ownFiles: Record<string, string> = import.meta.glob(
-	['../../product/{backlog,engineering,vision}/**/*.md', '../../product/*.yml'],
+	[
+		'../../product/{backlog,engineering,vision,diagrams}/**/*.md',
+		'../../product/diagrams/**/*.mmd',
+		'../../product/*.yml'
+	],
 	{ query: '?raw', import: 'default', eager: true }
 );
-const ownPhotos: Record<string, string> = import.meta.glob(
-	'../../product/vision/*.{png,jpg,jpeg,gif,webp}',
+const ownImages: Record<string, string> = import.meta.glob(
+	['../../product/vision/*.{png,jpg,jpeg,gif,webp}', '../../product/diagrams/**/*.{svg,png}'],
 	{ query: '?url', import: 'default', eager: true }
 );
 
-const photoUrls = photosFrom(ownPhotos);
+const imageUrls = byProductPath(ownImages, PRODUCT);
 const site: Site = {
-	files: siteFiles(filesFrom(ownFiles, '../../product/'), photoUrls),
+	files: siteFiles(new Map(Object.entries(byProductPath(ownFiles, PRODUCT))), imageUrls),
 	pageHrefs: {
 		[MAP_PATH]: '../map/',
 		[VISION_PATH]: '../vision/',
-		[ENGINEERING_PATH]: '../engineering/'
+		[ENGINEERING_PATH]: '../engineering/',
+		[DIAGRAMS_PATH]: '../diagrams/'
 	},
-	photoUrls
+	imageUrls
 };
 
 function showPublishedSource(): void {
@@ -70,6 +76,10 @@ if (document.body.dataset.page === 'vision') {
 	stopDragging();
 	serveReadOnly();
 	void import('../engineering/client/engineeringClient.ts');
+} else if (document.body.dataset.page === 'diagrams') {
+	showDiagrams(site);
+	serveReadOnly();
+	void import('../diagrams/client/diagramsClient.ts');
 } else {
 	showStoryMap(site);
 	stopDragging();

@@ -10,8 +10,8 @@ interface Options<Edit extends TextEdit> {
 	onsaved: () => Promise<void>;
 }
 
-function textOf({ title, sections }: TextEdit): string {
-	return JSON.stringify({ title, sections });
+function textOf(edit: TextEdit): string {
+	return JSON.stringify({ ...edit, before: '' });
 }
 
 export class EditSession<Edit extends TextEdit> {

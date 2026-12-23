@@ -1,6 +1,6 @@
 // The rules that every card folder shares: the backlog folder and the engineering folder. Format: docs/card-format.md
 
-import { REQUIRED_OF_ANY_CARD, SECTIONS } from './cardFormat.ts';
+import { DATE_PROPERTIES, REQUIRED_OF_ANY_CARD, SECTIONS } from './cardFormat.ts';
 import { isDate, isPlainObject, isPlainWords, isSlug, linkTarget, typeOf } from './cardValues.ts';
 import { type Card, idOf } from './cards.ts';
 import { fileName } from './fileStore.ts';
@@ -48,8 +48,10 @@ function checkProperties({ card, frontMatter, type }: Entry, rules: FolderRules,
 	if ('rank' in frontMatter && !Number.isInteger(frontMatter.rank)) {
 		report('"rank" must be a whole number, written without quotes');
 	}
-	if ('done' in frontMatter && !isDate(frontMatter.done)) {
-		report('"done" must be a date, written as YYYY-MM-DD');
+	for (const key of DATE_PROPERTIES) {
+		if (key in frontMatter && !isDate(frontMatter[key])) {
+			report(`"${key}" must be a date, written as YYYY-MM-DD`);
+		}
 	}
 }
 

@@ -1,4 +1,4 @@
-// Serves the story map, the engineering map and the vision page on localhost, and tells them when a file changes.
+// Serves the tool pages on localhost, and tells them when a file changes.
 
 import {
 	FORBIDDEN,
@@ -8,7 +8,7 @@ import {
 	SERVER_ERROR,
 	TOO_LARGE
 } from './httpStatus.ts';
-import { type FSWatcher, existsSync, readFileSync, watch } from 'node:fs';
+import { type FSWatcher, existsSync, readFileSync, readdirSync, statSync, watch } from 'node:fs';
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -45,7 +45,9 @@ import { isPhotoName, readBoxes } from '../vision/box.ts';
 import { VISION_SCRIPT_PATH, renderVisionPage } from '../vision/renderVisionPage.ts';
 import { CLIENT_SCRIPT_PATH, renderPage } from './render.ts';
 import { type PageSource, SIDEBAR_SCRIPT_PATH } from '../page/layout.ts';
-import { ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import { DIAGRAMS_PATH, ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import { diagramImagesUnder, diagramsDirOf, readDiagrams } from '../diagrams/diagrams.ts';
+import { DIAGRAMS_SCRIPT_FOLDER, renderDiagramsPage } from '../diagrams/renderDiagramsPage.ts';
 import { engineeringDirOf, readEveryCard } from '../engineering/engineeringCards.ts';
 import { readEngineeringMap } from '../engineering/engineeringMap.ts';
 import {
@@ -69,7 +71,10 @@ const ENGINEERING_SCRIPT = join(
 	'client',
 	'engineeringClient.js'
 );
-const PHOTO_CONTENT_TYPES: Record<string, string> = {
+// Mermaid is in this folder too, in files of its own that the script loads when it needs them.
+const DIAGRAMS_SCRIPTS = join(import.meta.dirname, '..', 'diagrams', 'client');
+const IMAGE_CONTENT_TYPES: Record<string, string> = {
+	svg: 'image/svg+xml',
 	png: 'image/png',
 	jpg: 'image/jpeg',
 	jpeg: 'image/jpeg',
@@ -95,6 +100,7 @@ interface OpenProduct {
 	backlogDir: string;
 	visionDir: string;
 	engineeringDir: string;
+	diagramsDir: string;
 	history: ChangeHistory;
 	watchFolders(): void;
 	close(): void;
@@ -108,6 +114,17 @@ function send(response: ServerResponse, status: number, contentType: string, bod
 function sendError(response: ServerResponse, error: unknown): void {
 	const message = error instanceof Error ? error.message : String(error);
 	send(response, statusOf(error), 'text/plain', message);
+}
+
+function sendImage(response: ServerResponse, path: string): void {
+	const extension = path.slice(path.lastIndexOf('.') + 1).toLowerCase();
+	response.writeHead(OK, {
+		'content-type': IMAGE_CONTENT_TYPES[extension] ?? 'application/octet-stream',
+		'x-content-type-options': 'nosniff',
+		// Stops a script inside an SVG, which could otherwise change cards from this origin.
+		'content-security-policy': 'sandbox'
+	});
+	response.end(readFileSync(path));
 }
 
 function readBody(request: IncomingMessage): Promise<string> {
@@ -126,11 +143,13 @@ function openProductFolders(backlogDir: string, announceChange: () => void): Ope
 	const productDir = resolve(dirname(settingsPathOf(backlogDir)));
 	const visionDir = visionDirOf(backlogDir);
 	const engineeringDir = engineeringDirOf(backlogDir);
+	const diagramsDir = diagramsDirOf(backlogDir);
 	const watchedInProductDir = [
 		SETTINGS_FILE,
 		basename(backlogDir),
 		basename(visionDir),
-		basename(engineeringDir)
+		basename(engineeringDir),
+		basename(diagramsDir)
 	];
 	const watchers = new Map<string, FSWatcher>();
 	const watchIfPresent = (dir: string): void => {
@@ -142,6 +161,7 @@ function openProductFolders(backlogDir: string, announceChange: () => void): Ope
 		watchIfPresent(backlogDir);
 		watchIfPresent(visionDir);
 		watchIfPresent(engineeringDir);
+		watchIfPresent(diagramsDir);
 		if (watchers.has(productDir) || !existsSync(productDir)) return;
 		const onChange = (_event: string, name: string | null): void => {
 			if (name !== null && !watchedInProductDir.includes(name)) return;
@@ -156,6 +176,7 @@ function openProductFolders(backlogDir: string, announceChange: () => void): Ope
 		backlogDir,
 		visionDir,
 		engineeringDir,
+		diagramsDir,
 		history: changeHistory(backlogDir, diskFileStore),
 		watchFolders,
 		close: () => watchers.forEach((watcher) => watcher.close())
@@ -332,12 +353,33 @@ export function startMapServer(options: MapServerOptions): MapServer {
 		const path = join(product.visionDir, name);
 		if (!isPhotoName(name) || !existsSync(path))
 			return send(response, NOT_FOUND, 'text/plain', 'Not found');
-		const extension = name.slice(name.lastIndexOf('.') + 1).toLowerCase();
-		response.writeHead(OK, {
-			'content-type': PHOTO_CONTENT_TYPES[extension] ?? 'application/octet-stream',
-			'x-content-type-options': 'nosniff'
-		});
-		response.end(readFileSync(path));
+		sendImage(response, path);
+	}
+
+	// The time of the last change is in the address, so the browser fetches a changed image again.
+	function diagramImageHref(name: string): string {
+		const { mtimeMs } = statSync(join(product.diagramsDir, name));
+		return `${DIAGRAMS_PATH}/${encodeURIComponent(name)}?changed=${mtimeMs}`;
+	}
+
+	function handleDiagrams(response: ServerResponse): void {
+		product.watchFolders();
+		const { diagramsDir } = product;
+		const diagrams = readDiagrams(diagramsDir, diskFileStore, diagramImageHref);
+		const page = renderDiagramsPage(diagrams, diagramsDir, VERSION, pageSource());
+		send(response, OK, 'text/html', page);
+	}
+
+	function handleDiagramImage(response: ServerResponse, name: string): void {
+		if (!diagramImagesUnder(product.diagramsDir, diskFileStore).includes(name))
+			return send(response, NOT_FOUND, 'text/plain', 'Not found');
+		sendImage(response, join(product.diagramsDir, name));
+	}
+
+	function handleDiagramsScript(response: ServerResponse, name: string): void {
+		if (!name.endsWith('.js') || !readdirSync(DIAGRAMS_SCRIPTS).includes(name))
+			return send(response, NOT_FOUND, 'text/plain', 'Not found');
+		send(response, OK, 'text/javascript', readFileSync(join(DIAGRAMS_SCRIPTS, name), 'utf8'));
 	}
 
 	const handleRequest = (request: IncomingMessage, response: ServerResponse): void => {
@@ -368,8 +410,16 @@ export function startMapServer(options: MapServerOptions): MapServer {
 			if (pathname === MAP_PATH) return handlePage(response);
 			if (pathname === VISION_PATH) return handleVision(response);
 			if (pathname === ENGINEERING_PATH) return handleEngineering(response);
+			if (pathname === DIAGRAMS_PATH) return handleDiagrams(response);
 			if (pathname.startsWith(`${VISION_PATH}/`)) {
 				return handlePhoto(response, decodeURIComponent(pathname.slice(VISION_PATH.length + 1)));
+			}
+			if (pathname.startsWith(`${DIAGRAMS_PATH}/`)) {
+				const name = decodeURIComponent(pathname.slice(DIAGRAMS_PATH.length + 1));
+				return handleDiagramImage(response, name);
+			}
+			if (pathname.startsWith(DIAGRAMS_SCRIPT_FOLDER)) {
+				return handleDiagramsScript(response, pathname.slice(DIAGRAMS_SCRIPT_FOLDER.length));
 			}
 			if (pathname === CLIENT_SCRIPT_PATH) {
 				return send(response, OK, 'text/javascript', readFileSync(CLIENT_SCRIPT, 'utf8'));

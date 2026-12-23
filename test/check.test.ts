@@ -108,6 +108,13 @@ describe('checkBacklog', () => {
 			'status: blokced',
 			`status "blokced" is not in ${SETTINGS_FILE}`
 		],
+		[
+			'a due date that is not a real date',
+			'pay-by-card.md',
+			'status: committed',
+			'status: committed\ndue_date: 2027-02-30',
+			/"due_date" must be a date, written as YYYY-MM-DD/
+		],
 		['an unknown type', 'pay.md', 'type: activity', 'type: epic', /type "epic" must be one of/],
 		[
 			'a parent on an activity',

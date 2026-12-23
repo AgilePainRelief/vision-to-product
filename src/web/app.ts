@@ -7,17 +7,20 @@ import {
 	productLocation,
 	readFolder
 } from '../backlog/folderFileStore.ts';
+import { joinPath, visibleFilesUnder } from '../backlog/fileStore.ts';
 import { PRODUCT_DIR } from '../backlog/folderNames.ts';
 import { version } from '../../package.json';
 import { BRAVE_FOLDER_ACCESS_FLAG, MAP_SERVER_URL, helpLinkFor } from '../links.ts';
 import { mount } from 'svelte';
 import ProductDialog from '../page/client/ProductDialog.svelte';
 import { GET_HELP_LABEL, OPEN_ANOTHER_PRODUCT, SAVED_TO_FILES } from '../page/layout.ts';
+import { isDiagramImage } from '../diagrams/diagrams.ts';
 import { checkVision } from '../vision/board.ts';
 import { isPhotoName } from '../vision/box.ts';
 import { SETTINGS_FILE } from '../settings/settings.ts';
 import {
 	BACKLOG_DIR,
+	DIAGRAMS_DIR,
 	ENGINEERING_DIR,
 	type Site,
 	VISION_DIR,
@@ -160,25 +163,40 @@ async function reopen(saved: FileSystemDirectoryHandle): Promise<void> {
 
 const PRODUCT_PARTS = [BACKLOG_DIR, ENGINEERING_DIR, VISION_DIR, SETTINGS_FILE];
 
-const readProduct = (product: FileSystemDirectoryHandle) =>
-	readFolder(product, PRODUCT_PARTS, isPhotoName);
+const isImage = (name: string) => isPhotoName(name) || isDiagramImage(name);
 
-async function photoUrls(
+// A diagrams folder alone does not mark a product folder: many projects have one, for example in docs.
+const readProduct = (product: FileSystemDirectoryHandle) =>
+	readFolder(product, [...PRODUCT_PARTS, DIAGRAMS_DIR], isImage);
+
+async function fileAt(folder: FileSystemDirectoryHandle, path: string): Promise<File> {
+	const [name = '', ...rest] = path.split('/');
+	if (rest.length > 0) return fileAt(await folder.getDirectoryHandle(name), rest.join('/'));
+	return (await folder.getFileHandle(name)).getFile();
+}
+
+function imageReader(
 	product: FileSystemDirectoryHandle,
-	store: FolderFileStore,
-	known: Record<string, string> = {}
-): Promise<Record<string, string>> {
-	const names = store.exists(VISION_DIR) ? store.listFilesUnder(VISION_DIR) : [];
-	const newNames = names.filter((name) => isPhotoName(name) && !(name in known));
-	if (newNames.length === 0) return known;
-	const vision = await product.getDirectoryHandle(VISION_DIR);
-	const entries = await Promise.all(
-		newNames.map(async (name) => {
-			const file = await (await vision.getFileHandle(name)).getFile();
-			return [name, URL.createObjectURL(file)] as const;
-		})
-	);
-	return { ...known, ...Object.fromEntries(entries) };
+	store: FolderFileStore
+): () => Promise<Record<string, string>> {
+	const known = new Map<string, { changed: string; url: string }>();
+	const urlOf = async (path: string): Promise<string> => {
+		const changed = store.read(path);
+		const image = known.get(path);
+		if (image?.changed === changed) return image.url;
+		const url = URL.createObjectURL(await fileAt(product, path));
+		known.set(path, { changed, url });
+		return url;
+	};
+	return async () => {
+		const paths = [VISION_DIR, DIAGRAMS_DIR].flatMap((dir) =>
+			visibleFilesUnder(dir, store)
+				.filter(isImage)
+				.map((name) => joinPath(dir, name))
+		);
+		const entries = paths.map(async (path) => [path, await urlOf(path)] as const);
+		return Object.fromEntries(await Promise.all(entries));
+	};
 }
 
 async function openFolder(selected: FileSystemDirectoryHandle): Promise<void> {
@@ -193,10 +211,11 @@ async function openFolder(selected: FileSystemDirectoryHandle): Promise<void> {
 	const name = inside ? `${selected.name}/${inside}` : selected.name;
 	const files = await readProduct(folder);
 	const store = folderFileStore(folder, files, name);
+	const readImageUrls = imageReader(folder, store);
 	const site: Site = {
 		files: store,
 		pageHrefs: QUERY_HREFS,
-		photoUrls: await photoUrls(folder, store)
+		imageUrls: await readImageUrls()
 	};
 	let showChange: () => void | Promise<void> = () => location.reload();
 	try {
@@ -205,7 +224,7 @@ async function openFolder(selected: FileSystemDirectoryHandle): Promise<void> {
 			editableHost(store, () => store.saved())
 		);
 		showChange = async () => {
-			site.photoUrls = await photoUrls(folder, store, site.photoUrls);
+			site.imageUrls = await readImageUrls();
 			redraw();
 		};
 	} catch (error) {

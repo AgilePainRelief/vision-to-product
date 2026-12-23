@@ -5,6 +5,7 @@ import { checkBacklog } from './backlog/check.ts';
 import { diskFileStore } from './backlog/diskFileStore.ts';
 import {
 	BACKLOG_DIR_NAME,
+	DIAGRAMS_DIR_NAME,
 	ENGINEERING_DIR_NAME,
 	PRODUCT_DIR,
 	VISION_DIR_NAME
@@ -19,10 +20,10 @@ const USAGE = `Usage: vision-to-product <command> [--dir <product folder>] [--po
 
 Commands:
   check   Check the cards, the settings and the vision files against their formats
-  map     Serve the product vision, story map and engineering map at http://${MAP_SERVER_HOST}:${MAP_SERVER_PORT}; drag a card to move it
+  map     Serve the product vision, story map, engineering map and diagrams at http://${MAP_SERVER_HOST}:${MAP_SERVER_PORT}; drag a card to move it
 
 Options:
-  --dir   The product folder, which holds ${BACKLOG_DIR_NAME}, ${ENGINEERING_DIR_NAME}, ${VISION_DIR_NAME} and ${SETTINGS_FILE} (default: ${PRODUCT_DIR})
+  --dir   The product folder, which holds ${BACKLOG_DIR_NAME}, ${ENGINEERING_DIR_NAME}, ${VISION_DIR_NAME}, ${DIAGRAMS_DIR_NAME} and ${SETTINGS_FILE} (default: ${PRODUCT_DIR})
   --port  The story map port (default: ${MAP_SERVER_PORT})`;
 
 const { positionals, values } = parseArgs({
@@ -41,13 +42,15 @@ const productDir = values.dir;
 const backlogDir = join(productDir, BACKLOG_DIR_NAME);
 const visionDir = join(productDir, VISION_DIR_NAME);
 const engineeringDir = join(productDir, ENGINEERING_DIR_NAME);
+const diagramsDir = join(productDir, DIAGRAMS_DIR_NAME);
 
 if (values.help || !command) {
 	console.log(USAGE);
 } else if (command === 'check') {
 	const hasBacklog = diskFileStore.exists(backlogDir);
 	const hasEngineering = diskFileStore.exists(engineeringDir);
-	if (!hasBacklog && !hasEngineering && !diskFileStore.exists(visionDir)) {
+	const hasOtherFiles = [visionDir, diagramsDir].some((dir) => diskFileStore.exists(dir));
+	if (!hasBacklog && !hasEngineering && !hasOtherFiles) {
 		const oldLayout = diskFileStore.exists(OLD_BACKLOG_DIR)
 			? ` Move ${OLD_PRODUCT_DIR}/${BACKLOG_DIR_NAME}, ${OLD_PRODUCT_DIR}/${VISION_DIR_NAME} and ${OLD_PRODUCT_DIR}/rejected into ${PRODUCT_DIR}/.`
 			: '';

@@ -20,7 +20,8 @@ function item(
 	rank: number,
 	slice: string | null = null
 ): Item {
-	return { id, path: inBacklog(`${id}.md`), type, title: id, parent, slice, rank, status: null };
+	const unset = { status: null, dueDate: null };
+	return { id, path: inBacklog(`${id}.md`), type, title: id, parent, slice, rank, ...unset };
 }
 
 const items = [

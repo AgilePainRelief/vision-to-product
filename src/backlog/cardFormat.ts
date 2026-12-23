@@ -26,6 +26,7 @@ export const PROPERTY_ORDER = [
 	'horizon',
 	'rank',
 	'status',
+	'due_date',
 	'story',
 	'done'
 ];
@@ -33,6 +34,7 @@ export const BACKLOG_PROPERTIES = PROPERTY_ORDER.filter(
 	(key) => key !== 'horizon' && key !== 'story'
 );
 export const TEXT_PROPERTIES = ['title', 'type', 'slice', 'status'];
+export const DATE_PROPERTIES = ['due_date', 'done'];
 export const LINK_PROPERTIES = ['parent'];
 export const NOT_ALLOWED_BY_LAYER: Record<Layer, string[]> = {
 	activity: ['parent', 'slice'],

@@ -33,13 +33,13 @@ function folder() {
 }
 
 describe('readFolder', () => {
-	it('reads the named files, and the named folders at any depth, without hidden files, and photos as empty', async () => {
+	it('reads the named files, and the named folders at any depth, without hidden files, and photos as the time of their last change', async () => {
 		const files = await readFolder(folder(), DOCS, isPhoto);
 		expect(Object.fromEntries(files)).toEqual({
 			[SETTINGS_FILE]: 'statuses: [raw]\n',
 			[CARD]: '---\ntitle: Pay by card\n---\n',
 			[BOARD_PATH]: '# Recipes\n',
-			[PHOTO]: ''
+			[PHOTO]: '1'
 		});
 	});
 
@@ -91,6 +91,13 @@ describe('folderFileStore', () => {
 		expect(store.exists(CARD)).toBe(false);
 		expect(store.isSaving()).toBe(false);
 		expect(store.replaceFiles(await readFolder(opened, DOCS, isPhoto))).toBe(false);
+	});
+
+	it('says that the files differ when a photo changes', async () => {
+		const opened = folder();
+		const store = folderFileStore(opened, await readFolder(opened, DOCS, isPhoto), SELECTED);
+		opened.lastModified = 2;
+		expect(store.replaceFiles(await readFolder(opened, DOCS, isPhoto))).toBe(true);
 	});
 
 	it('locates a path from the folder the user selected', () => {

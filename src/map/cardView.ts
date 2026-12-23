@@ -4,6 +4,7 @@ import { isPlainObject, linkTarget, typeOf } from '../backlog/cardValues.ts';
 import MarkdownIt from 'markdown-it';
 import { type Card, idOf } from '../backlog/cards.ts';
 import type { Settings } from '../settings/settings.ts';
+import { type EditableProperty, editableProperties } from './editableProperties.ts';
 import { cardColour, cardHref, statusClass, typeLabel } from './render.ts';
 
 export interface CardProperty {
@@ -26,6 +27,7 @@ export interface ReadableCardView {
 	colour: string;
 	status: { name: string; className: string } | null;
 	properties: CardProperty[];
+	editable: EditableProperty[];
 	sections: CardSection[];
 	fileText: string;
 }
@@ -62,6 +64,7 @@ export function cardView(
 		plainProperty('Slice', frontMatter.slice),
 		plainProperty('Horizon', frontMatter.horizon),
 		plainProperty('Rank', frontMatter.rank),
+		plainProperty('Due date', frontMatter.due_date),
 		linkProperty('Story', frontMatter.story, cards),
 		plainProperty('Done', frontMatter.done)
 	];
@@ -74,6 +77,7 @@ export function cardView(
 		status:
 			status === null ? null : { name: status, className: statusClass(status, settings.statuses) },
 		properties: properties.filter((property) => property !== null),
+		editable: editableProperties(card, cards, settings),
 		sections: card.sections.map(({ name, text }) => ({
 			name,
 			text,

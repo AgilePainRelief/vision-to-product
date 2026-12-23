@@ -5,6 +5,7 @@ parent: "[[import-from-the-web]]"
 slice: first
 rank: 10
 status: blocked
+due_date: 2027-09-30
 ---
 
 ## Card

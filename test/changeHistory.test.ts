@@ -111,11 +111,15 @@ describe('undo', () => {
 
 const PAY_BY_CARD = inBacklog('pay-by-card.md');
 
-function editOf(files: Map<string, string>, changes: { title?: string; card?: string }) {
+function editOf(
+	files: Map<string, string>,
+	changes: { title?: string; card?: string; properties?: Record<string, string> }
+) {
 	return {
 		card: 'pay-by-card',
 		before: files.get(PAY_BY_CARD),
 		title: changes.title ?? 'Pay by card',
+		properties: changes.properties ?? {},
 		sections: [
 			{ name: 'Card', text: changes.card ?? 'Pay by card.' },
 			{ name: 'Conversation', text: 'Stripe.' },
@@ -168,7 +172,10 @@ describe('edits', () => {
 	it.each([
 		['a title that is not plain words', { title: 'Pay: by card' }],
 		['an empty Card section', { card: '  ' }],
-		['a line that would start a new section', { card: 'Pay by card.\n## Notes' }]
+		['a line that would start a new section', { card: 'Pay by card.\n## Notes' }],
+		['a due date that is not a real date', { properties: { due_date: '2027-02-30' } }],
+		['a status that is not in the settings', { properties: { status: 'blokced' } }],
+		['a property that dragging sets', { properties: { rank: '20' } }]
 	])('refuses %s and leaves the file as it is', (_name, changes) => {
 		const files = fixtureInMemory();
 		const original = files.get(PAY_BY_CARD);
@@ -176,6 +183,50 @@ describe('edits', () => {
 			ChangeRefused
 		);
 		expect(files.get(PAY_BY_CARD)).toBe(original);
+	});
+
+	it('writes the changed properties, and undo puts them back', () => {
+		const files = fixtureInMemory();
+		const original = files.get(PAY_BY_CARD);
+		const history = historyOver(files);
+		history.change(
+			EDIT_CARD_PATH,
+			editOf(files, { properties: { status: '', due_date: '2027-01-15' } })
+		);
+		expect(files.get(PAY_BY_CARD)).toBe(
+			original?.replace('status: committed', 'due_date: 2027-01-15')
+		);
+		history.undo();
+		expect(files.get(PAY_BY_CARD)).toBe(original);
+	});
+
+	it('fills in a due date that the file has with no value', () => {
+		const files = fixtureInMemory();
+		const original = files.get(PAY_BY_CARD) ?? '';
+		files.set(PAY_BY_CARD, original.replace('status: committed', 'status: committed\ndue_date:'));
+		historyOver(files).change(
+			EDIT_CARD_PATH,
+			editOf(files, { properties: { due_date: '2027-01-15' } })
+		);
+		expect(files.get(PAY_BY_CARD)).toBe(
+			original.replace('status: committed', 'status: committed\ndue_date: 2027-01-15')
+		);
+	});
+
+	it('refuses to finish a card that has active children', () => {
+		const files = fixtureInMemory();
+		const edit = {
+			card: 'pay',
+			before: files.get(inBacklog('pay.md')),
+			title: 'Pay',
+			properties: { done: '2026-12-23' },
+			sections: readCards(BACKLOG_DIR_NAME, memoryFileStore(files)).find(({ path }) =>
+				path.endsWith('/pay.md')
+			)?.sections
+		};
+		expect(() => historyOver(files).change(EDIT_CARD_PATH, edit)).toThrow(
+			'This card has active children. Finish or move them first: Pay by card'
+		);
 	});
 
 	it('refuses an edit that adds or renames a section', () => {
