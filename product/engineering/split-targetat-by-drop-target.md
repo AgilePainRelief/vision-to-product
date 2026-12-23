@@ -1,5 +1,5 @@
 ---
-title: Split targetAt by drop place
+title: Split targetAt by drop target
 type: improvement
 parent: "[[map]]"
 rank: 10
@@ -7,7 +7,7 @@ rank: 10
 
 ## Card
 
-`targetAt` in `mapClient.ts` is one long function that works out three different drop places: an activity lane, a step lane and a cell. Give each drop place its own function.
+`targetAt` in `mapClient.ts` is one long function that works out three different drop targets: an activity lane, a step lane and a cell. Give each drop target its own function.
 
 ## Conversation
 
@@ -21,5 +21,5 @@ rank: 10
 
 ## Confirmation
 
-- Each drop place of the story map has its own function.
+- Each drop target of the story map has its own function.
 - The check for the middle of a box is written once.
