@@ -5,8 +5,10 @@ import { readCards, withTitleAndSections, writeProperties } from '../src/cards/c
 import { diskFileStore } from '../src/files/diskFileStore.ts';
 import { copyFixtureBacklog } from './support/backlogCopy.ts';
 
-let backlog: ReturnType<typeof copyFixtureBacklog>;
-afterEach(() => backlog?.remove());
+let backlog: ReturnType<typeof copyFixtureBacklog> | undefined;
+afterEach(() => {
+	backlog?.remove();
+});
 
 describe('readCards', () => {
 	it('reads a card with a done date as done', () => {
@@ -29,9 +31,10 @@ describe('readCards', () => {
 			join(backlog.dir, 'pay-by-invoice.md'),
 			join(backlog.dir, 'payments/done/pay-by-invoice.md')
 		);
-		const cards = readCards(backlog.dir, diskFileStore);
+		const { dir } = backlog;
+		const cards = readCards(dir, diskFileStore);
 		const doneByPath = cards
-			.map((card) => [card.path.slice(backlog.dir.length + 1), card.isDone])
+			.map((card) => [card.path.slice(dir.length + 1), card.isDone])
 			.filter(([path]) => String(path).startsWith('payments/'));
 		expect(doneByPath).toEqual([
 			['payments/done/pay-by-invoice.md', false],

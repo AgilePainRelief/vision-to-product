@@ -33,7 +33,7 @@ function currentTools(html: string): string[] {
 function toolHrefs(html: string): Record<string, string> {
 	return Object.fromEntries(
 		[...sidebarOf(html).matchAll(/<a href="([^"]*)"[^>]*>.*?<span class="label">(.*?)</g)].map(
-			([, href, label]) => [label, href]
+			([, href = '', label = '']): [string, string] => [label, href]
 		)
 	);
 }
@@ -70,7 +70,8 @@ describe('the sidebar links', () => {
 function breadcrumbOf(html: string): string[] {
 	const trail = /<nav class="breadcrumb"[^>]*>(.*?)<\/nav>/s.exec(html)?.[1] ?? '';
 	return [...trail.matchAll(/<li([^>]*)>(.*?)<\/li>/g)].map(
-		([, attributes, text]) => `${text}${attributes?.includes('aria-current') ? ' (current)' : ''}`
+		([, attributes = '', text = '']) =>
+			`${text}${attributes.includes('aria-current') ? ' (current)' : ''}`
 	);
 }
 

@@ -18,7 +18,7 @@ test.beforeAll(async () => {
 test.afterAll(() => site.close());
 
 async function open(page: Page, path: string): Promise<void> {
-	await page.goto(`${site.resolvedUrls?.local[0]}${path}`);
+	await page.goto(`${site.resolvedUrls?.local[0] ?? ''}${path}`);
 }
 
 const TO_NEXT = '.cell[data-parent="keep-favourites"][data-slice="next"]';

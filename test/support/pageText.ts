@@ -66,7 +66,7 @@ function blocksOf(block: Element): string[] {
 	if (block.tagName === 'textarea') return [textBoxText(block)];
 	const blocks = blocksIn(block.childNodes);
 	const isHidden = attributeOf(block, 'hidden') !== null && blocks.length > 0;
-	return isHidden ? [`(hidden: ${attributeOf(block, 'aria-label')})`, ...blocks] : blocks;
+	return isHidden ? [`(hidden: ${attributeOf(block, 'aria-label') ?? ''})`, ...blocks] : blocks;
 }
 
 function blocksIn(nodes: Node[]): string[] {

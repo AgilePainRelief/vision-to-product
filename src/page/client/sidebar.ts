@@ -13,7 +13,9 @@ function dismissTooltipsOnEscape(): void {
 	document.addEventListener('keydown', (event) => {
 		if (event.key === 'Escape') root.classList.add(TOOLTIPS_DISMISSED_CLASS);
 	});
-	const showAgain = (): void => root.classList.remove(TOOLTIPS_DISMISSED_CLASS);
+	const showAgain = (): void => {
+		root.classList.remove(TOOLTIPS_DISMISSED_CLASS);
+	};
 	sidebar?.addEventListener('focusin', showAgain);
 	sidebar?.addEventListener('mouseover', (event) => {
 		const from = event.relatedTarget instanceof Element ? event.relatedTarget.closest('li') : null;

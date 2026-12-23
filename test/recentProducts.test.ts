@@ -20,7 +20,9 @@ function makeScratch(): void {
 	recentFile = join(scratch.dir, 'config', 'recent-products.json');
 }
 
-afterEach(() => scratch.remove());
+afterEach(() => {
+	scratch.remove();
+});
 
 describe('rememberProduct', () => {
 	it('puts the product at the top, once', () => {

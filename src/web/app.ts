@@ -108,12 +108,17 @@ function showOpenButtons(saved: RecentFolder | undefined, error = ''): void {
 	const buttons = paragraph(
 		button(
 			'Open project folder',
-			() => void pickFolder(openFolder, (text) => showOpenButtons(saved, text))
+			() =>
+				void pickFolder(openFolder, (text) => {
+					showOpenButtons(saved, text);
+				})
 		)
 	);
 	if (saved)
 		buttons.append(
-			button(`Open ${saved.label.name} again`, () => showIfFails(reopen(saved), cannotOpen(saved)))
+			button(`Open ${saved.label.name} again`, () => {
+				showIfFails(reopen(saved), cannotOpen(saved));
+			})
 		);
 	showStart(
 		paragraph(
@@ -157,11 +162,15 @@ function showProblemNotice(text: string): void {
 }
 
 function showIfFails(work: Promise<void>, showProblem = showProblemNotice): void {
-	work.catch((error: unknown) => showProblem(errorText(error)));
+	work.catch((error: unknown) => {
+		showProblem(errorText(error));
+	});
 }
 
 function cannotOpen(saved: RecentFolder): (text: string) => void {
-	return (text) => showOpenButtons(saved, `${saved.label.name} cannot be opened: ${text}`);
+	return (text) => {
+		showOpenButtons(saved, `${saved.label.name} cannot be opened: ${text}`);
+	};
 }
 
 async function switchToFolder(folder: FileSystemDirectoryHandle): Promise<void> {
@@ -216,9 +225,13 @@ function imageReader(
 async function openFolder(selected: FileSystemDirectoryHandle): Promise<void> {
 	await rememberFolder(selected);
 	const where = await productLocation(selected, PRODUCT_PARTS);
-	if (where.found === 'none') return showNoProduct(selected);
+	if (where.found === 'none') {
+		showNoProduct(selected);
+		return;
+	}
 	if (where.found === 'inside' && where.folders.length > 1) {
-		return showProductChoice(selected, where.folders);
+		showProductChoice(selected, where.folders);
+		return;
 	}
 	const [inside] = where.found === 'inside' ? where.folders : [];
 	const folder = inside ? await selected.getDirectoryHandle(inside) : selected;
@@ -233,7 +246,9 @@ async function openFolder(selected: FileSystemDirectoryHandle): Promise<void> {
 		pageHrefs: QUERY_HREFS,
 		imageUrls: await readImageUrls()
 	};
-	let showChange: () => void | Promise<void> = () => location.reload();
+	let showChange: () => void | Promise<void> = () => {
+		location.reload();
+	};
 	try {
 		const redraw = showPageInQuery(
 			site,
@@ -277,7 +292,13 @@ function showProductChoice(selected: FileSystemDirectoryHandle, folders: string[
 	const openOne = async (name: string) => switchToFolder(await selected.getDirectoryHandle(name));
 	showStart(
 		paragraph(element('code', selected.name), ' holds more than one product folder. Select one:'),
-		paragraph(...folders.map((name) => button(name, () => showIfFails(openOne(name))))),
+		paragraph(
+			...folders.map((name) =>
+				button(name, () => {
+					showIfFails(openOne(name));
+				})
+			)
+		),
 		aboutLink()
 	);
 }
@@ -296,7 +317,8 @@ function checkUntil(isFinished: () => Promise<boolean>): void {
 		try {
 			if (await isFinished()) return;
 		} catch (error) {
-			return showProblemNotice(`The folder cannot be read now: ${errorText(error)}`);
+			showProblemNotice(`The folder cannot be read now: ${errorText(error)}`);
+			return;
 		}
 		setTimeout(() => void check(), CHANGE_CHECK_MS);
 	};
@@ -324,7 +346,9 @@ function showNotice(...content: Node[]): void {
 }
 
 function showCheck(name: string, store: FolderFileStore): void {
-	document.querySelectorAll('.notice, .sidebar-footer .check').forEach((shown) => shown.remove());
+	document.querySelectorAll('.notice, .sidebar-footer .check').forEach((shown) => {
+		shown.remove();
+	});
 	const backlog = checkBacklog(BACKLOG_DIR, store);
 	const problems = [...backlog.problems, ...checkVision(VISION_DIR, store).problems];
 	if (problems.length > 0) {
@@ -368,7 +392,9 @@ async function showRecentFolders(current: FileSystemDirectoryHandle): Promise<vo
 	const dialog = (productDialog ??= mount(ProductDialog, {
 		target: document.body,
 		props: {
-			onopen: (index: number) => showIfFails(reopenRecent(recentFolders[index])),
+			onopen: (index: number) => {
+				showIfFails(reopenRecent(recentFolders[index]));
+			},
 			onchoose: () => void pickFolder(switchToFolder, showProblemNotice)
 		}
 	}));
@@ -388,7 +414,9 @@ function showProduct(
 	showSource({
 		name,
 		note: SAVED_TO_FILES,
-		action: button(OPEN_ANOTHER_PRODUCT, () => showIfFails(showRecentFolders(selected)))
+		action: button(OPEN_ANOTHER_PRODUCT, () => {
+			showIfFails(showRecentFolders(selected));
+		})
 	});
 	showCheck(name, store);
 }
@@ -412,10 +440,14 @@ function showFileChanges(
 
 async function start(): Promise<void> {
 	document.head.append(element('style', NOTICE_STYLE));
-	if (!window.showDirectoryPicker) return showUnsupported();
+	if (!window.showDirectoryPicker) {
+		showUnsupported();
+		return;
+	}
 	const [saved] = await loadRecentFolders();
 	if (saved && (await saved.folder.queryPermission(READ_WRITE)) === 'granted') {
-		return showIfFails(openFolder(saved.folder), cannotOpen(saved));
+		showIfFails(openFolder(saved.folder), cannotOpen(saved));
+		return;
 	}
 	showOpenButtons(saved);
 }

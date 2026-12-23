@@ -17,14 +17,21 @@ function copyProduct(source: string): ProductCopy {
 	cpSync(source, productDir, { recursive: true });
 	return {
 		dir: join(productDir, BACKLOG_DIR_NAME),
-		remove: () => rmSync(productDir, { recursive: true, force: true })
+		remove: () => {
+			rmSync(productDir, { recursive: true, force: true });
+		}
 	};
 }
 
 export function scratchFolder(): ProductCopy {
 	mkdirSync(SCRATCH_ROOT, { recursive: true });
 	const dir = mkdtempSync(join(SCRATCH_ROOT, 'scratch-'));
-	return { dir, remove: () => rmSync(dir, { recursive: true, force: true }) };
+	return {
+		dir,
+		remove: () => {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	};
 }
 
 export function copyFixtureBacklog(): ProductCopy {

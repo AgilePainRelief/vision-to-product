@@ -17,8 +17,12 @@ function unopenedFolder(folder: FileSystemDirectoryHandle): RecentFolder {
 
 function request<Result>(pending: IDBRequest<Result>): Promise<Result> {
 	return new Promise((resolve, reject) => {
-		pending.onsuccess = () => resolve(pending.result);
-		pending.onerror = () => reject(pending.error);
+		pending.onsuccess = () => {
+			resolve(pending.result);
+		};
+		pending.onerror = () => {
+			reject(pending.error ?? new Error('The browser did not read its storage'));
+		};
 	});
 }
 
@@ -34,7 +38,7 @@ type SavedFolder = RecentFolder | FileSystemDirectoryHandle;
 
 export async function loadRecentFolders(): Promise<RecentFolder[]> {
 	try {
-		const recent = await request((await folderStore('readonly')).get(RECENT_KEY));
+		const recent: unknown = await request((await folderStore('readonly')).get(RECENT_KEY));
 		return ((recent as SavedFolder[] | undefined) ?? []).map((saved) =>
 			saved instanceof FileSystemDirectoryHandle ? unopenedFolder(saved) : saved
 		);

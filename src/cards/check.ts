@@ -59,7 +59,10 @@ function checkParent(
 	if (entry.card.isDone || !isSlug(parentId)) return;
 	if (entry.type === null || entry.type === 'activity') return;
 	const parent = entriesById.get(parentId);
-	if (!parent) return report(`parent "${parentId}" names no card`);
+	if (!parent) {
+		report(`parent "${parentId}" names no card`);
+		return;
+	}
 	if (parent.card.isDone || parent.type === null) return;
 	if (entry.type === 'step' && parent.type !== 'activity') {
 		report(`a step's parent must be an activity, and "${parentId}" is a ${parent.type}`);

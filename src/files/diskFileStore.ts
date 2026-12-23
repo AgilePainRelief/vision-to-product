@@ -9,7 +9,9 @@ export const diskFileStore: FileStore = {
 		mkdirSync(dirname(path), { recursive: true });
 		writeFileSync(path, text);
 	},
-	remove: (path) => rmSync(path),
+	remove: (path) => {
+		rmSync(path);
+	},
 	listFilesUnder: (dir) =>
 		readdirSync(dir, { withFileTypes: true, recursive: true })
 			.filter((entry) => entry.isFile())

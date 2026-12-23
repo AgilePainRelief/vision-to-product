@@ -15,10 +15,13 @@ import {
 const EXAMPLE_BACKLOG = join(EXAMPLES, BACKLOG_DIR_NAME);
 const SETTINGS = join('..', SETTINGS_FILE);
 
-let backlog: ProductCopy;
-afterEach(() => backlog?.remove());
+let backlog: ProductCopy | undefined;
+afterEach(() => {
+	backlog?.remove();
+});
 
 function editCard(file: string, from: string, to: string): void {
+	if (!backlog) throw new Error('Copy the backlog before you edit a card');
 	const path = join(backlog.dir, file);
 	writeFileSync(path, readFileSync(path, 'utf8').replace(from, to));
 }

@@ -59,9 +59,9 @@ function readOnly(): Response {
 
 function stopDragging(): void {
 	document.querySelector(byClass(DRAG_TIP_CLASS))?.remove();
-	document
-		.querySelectorAll('[draggable="true"]')
-		.forEach((note) => note.setAttribute('draggable', 'false'));
+	document.querySelectorAll('[draggable="true"]').forEach((note) => {
+		note.setAttribute('draggable', 'false');
+	});
 }
 
 function serveReadOnly(): void {
@@ -77,7 +77,9 @@ function serveReadOnly(): void {
 const page = pageNamed((name) => name === document.body.dataset.page);
 page.show(site);
 if (page.query === VISION_QUERY) {
-	document.querySelectorAll('.no-board button, .board-buttons').forEach((shown) => shown.remove());
+	document.querySelectorAll('.no-board button, .board-buttons').forEach((shown) => {
+		shown.remove();
+	});
 } else {
 	stopDragging();
 	serveReadOnly();

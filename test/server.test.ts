@@ -35,12 +35,14 @@ async function nextEvent(port: number, change: () => void): Promise<string> {
 	change();
 	const first = await reader?.read();
 	await reader?.cancel();
-	return new TextDecoder().decode(first?.value);
+	return new TextDecoder().decode(first?.value as Uint8Array | undefined);
 }
 
 // A watcher can miss a change made just after it starts, so the change repeats until the page hears one.
 async function nextEventAfterAppend(port: number, file: string): Promise<string> {
-	const append = (): void => appendFileSync(file, '\n');
+	const append = (): void => {
+		appendFileSync(file, '\n');
+	};
 	const again = setInterval(append, APPEND_AGAIN_MS);
 	try {
 		return await nextEvent(port, append);
@@ -94,9 +96,11 @@ describe('startMapServer', () => {
 		renameSync(backlog.dir, parked);
 		await wait(COPY_EVENTS_PASS_MS);
 		await withMapServer(backlog, async (port) => {
-			expect(await nextEvent(port, () => renameSync(parked, backlog.dir))).toBe(
-				'data: changed\n\n'
-			);
+			expect(
+				await nextEvent(port, () => {
+					renameSync(parked, backlog.dir);
+				})
+			).toBe('data: changed\n\n');
 			await wait(COPY_EVENTS_PASS_MS);
 			const card = join(backlog.dir, 'confirm-email.md');
 			expect(await nextEventAfterAppend(port, card)).toBe('data: changed\n\n');
@@ -171,8 +175,9 @@ describe('startMapServer with a list of recent products', () => {
 	it('puts the product it starts on at the top of the list, and names it in the sidebar', async () => {
 		await withTwoProducts(async (port, _recipes, recentFile) => {
 			const [top] = readRecentProducts(recentFile);
+			if (!top) throw new Error('The recent products file is empty');
 			const page = await fetch(`http://127.0.0.1:${port}/`);
-			expect(await page.text()).toContain(`<strong>${top?.name}</strong>`);
+			expect(await page.text()).toContain(`<strong>${top.name}</strong>`);
 		});
 	});
 
@@ -216,7 +221,7 @@ describe('startMapServer with a list of recent products', () => {
 				const page = await fetch(`http://127.0.0.1:${port}/engineering`);
 				expect(await page.text()).toContain(RECIPE_CARD_TEXT);
 			},
-			async () => chosen
+			() => Promise.resolve(chosen)
 		);
 	});
 });

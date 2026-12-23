@@ -17,7 +17,7 @@ test.afterAll(() => site.close());
 
 for (const [name, path] of Object.entries(PAGES)) {
 	test(`site: ${name}`, async ({ page }) => {
-		await page.goto(`${site.resolvedUrls?.local[0]}${path}`);
+		await page.goto(`${site.resolvedUrls?.local[0] ?? ''}${path}`);
 		await expect(page).toHaveScreenshot([`look - site ${name}.png`], { fullPage: true });
 	});
 }

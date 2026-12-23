@@ -13,8 +13,8 @@ export interface DropTarget<Move extends { before: string | null }> {
 
 export interface MapDragging<Move extends { before: string | null }> {
 	movePath: string;
-	targetAt(element: Element, event: DragEvent, note: HTMLElement): DropTarget<Move> | null;
-	redraw(): Promise<void>;
+	targetAt: (element: Element, event: DragEvent, note: HTMLElement) => DropTarget<Move> | null;
+	redraw: () => Promise<void>;
 }
 
 export function elements(selector: string): HTMLElement[] {

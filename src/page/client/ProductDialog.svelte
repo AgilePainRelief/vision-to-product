@@ -41,7 +41,11 @@
 					<button
 						type="button"
 						disabled={!product.found}
-						onclick={() => closeThen(() => onopen(index))}
+						onclick={() => {
+							closeThen(() => {
+								onopen(index);
+							});
+						}}
 					>
 						<strong>{product.name}</strong>
 						{#if !product.found}
@@ -67,7 +71,14 @@
 	{/if}
 	<div class="actions">
 		{#if canChoose}
-			<button type="button" onclick={() => closeThen(onchoose)}>Choose a folder…</button>
+			<button
+				type="button"
+				onclick={() => {
+					closeThen(onchoose);
+				}}
+			>
+				Choose a folder…
+			</button>
 		{/if}
 		<button type="button" onclick={() => frame?.close()}>Cancel</button>
 	</div>

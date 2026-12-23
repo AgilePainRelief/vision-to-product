@@ -145,7 +145,7 @@ describe('edits', () => {
 	it('refuses with a conflict when the card changed after the page read it', () => {
 		const files = fixtureInMemory();
 		const edit = editOf(files, { title: 'Pay with a card' });
-		files.set(PAY_BY_CARD, `${files.get(PAY_BY_CARD)}\nEdited outside.\n`);
+		files.set(PAY_BY_CARD, `${files.get(PAY_BY_CARD) ?? ''}\nEdited outside.\n`);
 		expect(() => historyOver(files).change(EDIT_CARD_PATH, edit)).toThrow(
 			expect.objectContaining({ status: CONFLICT })
 		);

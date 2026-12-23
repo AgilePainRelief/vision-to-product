@@ -20,7 +20,7 @@ type Kind = 'move' | 'edit';
 
 interface ChangeRoute {
 	kind: Kind;
-	apply(backlogDir: string, files: FileStore, body: unknown): Edited;
+	apply: (backlogDir: string, files: FileStore, body: unknown) => Edited;
 }
 
 const CHANGE_ROUTES: Record<string, ChangeRoute> = {

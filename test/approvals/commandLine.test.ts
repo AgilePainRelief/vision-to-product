@@ -9,7 +9,9 @@ import { EXAMPLES, type ProductCopy, scratchFolder } from '../support/backlogCop
 const CLI = resolve(import.meta.dirname, '../../src/cli.ts');
 
 let project: ProductCopy;
-afterEach(() => project.remove());
+afterEach(() => {
+	project.remove();
+});
 
 function run(...options: string[]): string {
 	const { stdout, stderr, status } = spawnSync(process.execPath, [CLI, ...options], {
@@ -17,7 +19,7 @@ function run(...options: string[]): string {
 		encoding: 'utf8'
 	});
 	const output = `${stdout}${stderr}`.replaceAll(realpathSync(project.dir), '<project>').trimEnd();
-	return `$ vision-to-product ${options.join(' ')}\n${output}\n(exit code ${status})`;
+	return `$ vision-to-product ${options.join(' ')}\n${output}\n(exit code ${String(status)})`;
 }
 
 it('answers each command', async () => {

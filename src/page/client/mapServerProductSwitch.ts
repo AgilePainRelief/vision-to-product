@@ -16,7 +16,10 @@ const ADD_PRODUCT_COMMAND = 'vision-to-product map';
 
 async function askToOpen(path: string, body: unknown): Promise<void> {
 	const response = await postJson(path, body);
-	if (!response.ok) return alert(`The product did not open: ${await response.text()}`);
+	if (!response.ok) {
+		alert(`The product did not open: ${await response.text()}`);
+		return;
+	}
 	const { opened } = (await response.json()) as { opened: boolean };
 	if (opened) location.reload();
 }
@@ -34,9 +37,12 @@ export function startMapServerProductSwitch(): void {
 			onchoose: () => void askToOpen(CHOOSE_PRODUCT_PATH, {})
 		}
 	});
-	button.addEventListener('click', async () => {
+	const showRecentProducts = async (): Promise<void> => {
 		const response = await fetch(RECENT_PRODUCTS_PATH);
-		if (!response.ok) return alert(`The recent products did not load: ${await response.text()}`);
+		if (!response.ok) {
+			alert(`The recent products did not load: ${await response.text()}`);
+			return;
+		}
 		recent = (await response.json()) as RecentProducts;
 		const inPlainBrowser = !recent.canChoose;
 		dialog.open({
@@ -44,5 +50,6 @@ export function startMapServerProductSwitch(): void {
 			canChoose: recent.canChoose,
 			...(inPlainBrowser ? { addProductCommand: ADD_PRODUCT_COMMAND } : {})
 		});
-	});
+	};
+	button.addEventListener('click', () => void showRecentProducts());
 }

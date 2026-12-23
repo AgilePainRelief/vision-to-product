@@ -48,7 +48,10 @@ async function draw(source: HTMLElement, fileHref: string): Promise<void> {
 	// The file is in the key because two files that share a drawing would share the ids inside it.
 	const key = `${fileHref}\n${text}`;
 	const known = drawings.get(key);
-	if (known !== undefined) return showDrawing(source, known);
+	if (known !== undefined) {
+		showDrawing(source, known);
+		return;
+	}
 	try {
 		const svg = await mermaidSvg(text);
 		drawings.set(key, svg);

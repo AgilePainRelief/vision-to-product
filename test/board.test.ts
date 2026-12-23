@@ -133,12 +133,11 @@ describe('checkVision', () => {
 
 	it('reports a board problem with the path of the board', () => {
 		const files = memoryFileStore(new Map([[BOARD_PATH, '## Vision\n## Target group\n']]));
-		expect(checkVision(VISION_DIR_NAME, files)).toMatchObject({
-			hasBoard: true,
-			problems: expect.arrayContaining([
-				expect.stringMatching(/^vision\/board\.md: heading "## Target group" is not a box/)
-			])
-		});
+		const { hasBoard, problems } = checkVision(VISION_DIR_NAME, files);
+		expect(hasBoard).toBe(true);
+		expect(problems).toContainEqual(
+			expect.stringMatching(/^vision\/board\.md: heading "## Target group" is not a box/)
+		);
 	});
 });
 

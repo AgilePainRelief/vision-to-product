@@ -1,6 +1,6 @@
 // What the card dialog shows: one card's properties, and its sections as text and as formatted Markdown.
 
-import { isRecord, linkTarget, typeOf } from '../cards/cardValues.ts';
+import { isRecord, linkTarget, textOrNull, typeOf } from '../cards/cardValues.ts';
 import { type Card, findCard, idOf, titleOf } from '../cards/cards.ts';
 import type { Settings } from '../settings/settings.ts';
 import { safeMarkdown } from '../page/safeMarkdown.ts';
@@ -50,7 +50,8 @@ function linkProperty(name: string, value: unknown, cards: Card[]): CardProperty
 }
 
 function plainProperty(name: string, value: unknown): CardProperty | null {
-	return value == null ? null : { name, text: String(value), href: null };
+	const text = textOrNull(value);
+	return text === null ? null : { name, text, href: null };
 }
 
 function helps(improvement: Card, storyId: string): boolean {
@@ -83,7 +84,7 @@ export function cardView(
 	if (!isRecord(card.frontMatter)) return { readable: false, id };
 	const { frontMatter } = card;
 	const type = typeOf(frontMatter);
-	const status = frontMatter.status == null ? null : String(frontMatter.status);
+	const status = textOrNull(frontMatter.status);
 	const properties = [
 		linkProperty('Parent', frontMatter.parent, cards),
 		plainProperty('Slice', frontMatter.slice),

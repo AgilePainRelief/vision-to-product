@@ -1,5 +1,6 @@
 // A FileStore over a folder opened in the browser: it holds the files in memory and writes each change to the folder.
 
+import { errorText } from '../errorText.ts';
 import { type FileStore, fileName, memoryFileStore } from './fileStore.ts';
 import { PRODUCT_DIR } from './folderNames.ts';
 
@@ -142,13 +143,13 @@ export function folderFileStore(
 	const memory = memoryFileStore(files);
 	let writes = Promise.resolve();
 	let pending = 0;
-	let failure: unknown = null;
+	let failure: Error | null = null;
 	const queue = (change: () => Promise<void>): void => {
 		pending += 1;
 		writes = writes
 			.then(change)
 			.catch((error: unknown) => {
-				failure ??= error;
+				failure ??= error instanceof Error ? error : new Error(errorText(error));
 			})
 			.finally(() => {
 				pending -= 1;

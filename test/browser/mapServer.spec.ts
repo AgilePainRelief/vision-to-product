@@ -12,7 +12,9 @@ test.beforeEach(async () => {
 	product = await startBuiltMapServer();
 });
 
-test.afterEach(() => product.stop());
+test.afterEach(() => {
+	product.stop();
+});
 
 function cardFile(name: string): string {
 	return readFileSync(join(product.backlogDir, `${name}.md`), 'utf8');

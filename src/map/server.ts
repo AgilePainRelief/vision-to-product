@@ -141,7 +141,9 @@ function readBody(request: IncomingMessage): Promise<string> {
 			body += chunk.toString('utf8');
 			if (body.length > MAX_BODY_BYTES) reject(new ChangeRefused('Request too large', TOO_LARGE));
 		});
-		request.on('end', () => resolve(body));
+		request.on('end', () => {
+			resolve(body);
+		});
 		request.on('error', reject);
 	});
 }
@@ -186,7 +188,11 @@ function openProductFolders(backlogDir: string, announceChange: () => void): Ope
 		diagramsDir,
 		history: changeHistory(backlogDir, diskFileStore),
 		watchFolders,
-		close: () => watchers.forEach((watcher) => watcher.close())
+		close: () => {
+			watchers.forEach((watcher) => {
+				watcher.close();
+			});
+		}
 	};
 }
 
@@ -241,7 +247,10 @@ export function startMapServer(options: MapServerOptions): MapServer {
 		change: (body: unknown) => string[],
 		label: string
 	): Promise<void> {
-		if (!isSameOriginJson(request)) return send(response, FORBIDDEN, 'text/plain', 'Forbidden');
+		if (!isSameOriginJson(request)) {
+			send(response, FORBIDDEN, 'text/plain', 'Forbidden');
+			return;
+		}
 		try {
 			const written = change(JSON.parse(await readBody(request)));
 			console.log(`${label}: ${written.join(', ') || 'nothing changed'}`);
@@ -254,9 +263,12 @@ export function startMapServer(options: MapServerOptions): MapServer {
 	async function handleProductChange(
 		request: IncomingMessage,
 		response: ServerResponse,
-		change: (body: unknown) => Promise<boolean>
+		change: (body: unknown) => boolean | Promise<boolean>
 	): Promise<void> {
-		if (!isSameOriginJson(request)) return send(response, FORBIDDEN, 'text/plain', 'Forbidden');
+		if (!isSameOriginJson(request)) {
+			send(response, FORBIDDEN, 'text/plain', 'Forbidden');
+			return;
+		}
 		try {
 			const opened = await change(JSON.parse(await readBody(request)));
 			send(response, OK, 'application/json', JSON.stringify({ opened }));
@@ -272,7 +284,7 @@ export function startMapServer(options: MapServerOptions): MapServer {
 		);
 	}
 
-	async function openRecentProduct(body: unknown): Promise<boolean> {
+	function openRecentProduct(body: unknown): boolean {
 		const { folder } = body as { folder?: unknown };
 		const known = recentProducts().find((recent) => recent.folder === folder && recent.found);
 		if (!known) throw new ChangeRefused(`${String(folder)} is not a recent product`);
@@ -306,7 +318,10 @@ export function startMapServer(options: MapServerOptions): MapServer {
 	function handleCard(response: ServerResponse, id: string): void {
 		const cards = readEveryCard(product.backlogDir, diskFileStore);
 		const card = findCard(cards, id);
-		if (!card) return send(response, NOT_FOUND, 'text/plain', `No card "${id}"`);
+		if (!card) {
+			send(response, NOT_FOUND, 'text/plain', `No card "${id}"`);
+			return;
+		}
 		const settings = toSettings(readSettings(product.backlogDir, diskFileStore));
 		const view = cardView(card, cards, settings, diskFileStore.read(card.path));
 		send(response, OK, 'application/json', JSON.stringify(view));
@@ -342,7 +357,10 @@ export function startMapServer(options: MapServerOptions): MapServer {
 	}
 
 	function handleCreateBoard(request: IncomingMessage, response: ServerResponse): void {
-		if (!isSameOriginJson(request)) return send(response, FORBIDDEN, 'text/plain', 'Forbidden');
+		if (!isSameOriginJson(request)) {
+			send(response, FORBIDDEN, 'text/plain', 'Forbidden');
+			return;
+		}
 		createBoard(product.visionDir, diskFileStore);
 		product.watchFolders();
 		console.log(`Created: ${join(product.visionDir, BOARD_FILE)}`);
@@ -363,15 +381,20 @@ export function startMapServer(options: MapServerOptions): MapServer {
 
 	function handleBoard(response: ServerResponse): void {
 		const board = readBoard(product.visionDir, diskFileStore);
-		if (!board) return send(response, NOT_FOUND, 'text/plain', 'There is no vision board');
+		if (!board) {
+			send(response, NOT_FOUND, 'text/plain', 'There is no vision board');
+			return;
+		}
 		const view = boardForEditing(board, diskFileStore.read(board.path));
 		send(response, OK, 'application/json', JSON.stringify(view));
 	}
 
 	function handlePhoto(response: ServerResponse, name: string): void {
 		const path = join(product.visionDir, name);
-		if (!isPhotoName(name) || !existsSync(path))
-			return send(response, NOT_FOUND, 'text/plain', 'Not found');
+		if (!isPhotoName(name) || !existsSync(path)) {
+			send(response, NOT_FOUND, 'text/plain', 'Not found');
+			return;
+		}
 		sendImage(response, path);
 	}
 
@@ -390,14 +413,18 @@ export function startMapServer(options: MapServerOptions): MapServer {
 	}
 
 	function handleDiagramImage(response: ServerResponse, name: string): void {
-		if (!diagramImagesUnder(product.diagramsDir, diskFileStore).includes(name))
-			return send(response, NOT_FOUND, 'text/plain', 'Not found');
+		if (!diagramImagesUnder(product.diagramsDir, diskFileStore).includes(name)) {
+			send(response, NOT_FOUND, 'text/plain', 'Not found');
+			return;
+		}
 		sendImage(response, join(product.diagramsDir, name));
 	}
 
 	function handleDiagramsScript(response: ServerResponse, name: string): void {
-		if (!name.endsWith('.js') || !readdirSync(DIAGRAMS_SCRIPTS).includes(name))
-			return send(response, NOT_FOUND, 'text/plain', 'Not found');
+		if (!name.endsWith('.js') || !readdirSync(DIAGRAMS_SCRIPTS).includes(name)) {
+			send(response, NOT_FOUND, 'text/plain', 'Not found');
+			return;
+		}
 		send(response, OK, 'text/javascript', readFileSync(join(DIAGRAMS_SCRIPTS, name), 'utf8'));
 	}
 
@@ -414,7 +441,8 @@ export function startMapServer(options: MapServerOptions): MapServer {
 				return;
 			}
 			if (request.method === 'POST' && pathname === VISION_PATH) {
-				return handleCreateBoard(request, response);
+				handleCreateBoard(request, response);
+				return;
 			}
 			if (request.method === 'POST' && pathname === OPEN_PRODUCT_PATH) {
 				void handleProductChange(request, response, openRecentProduct);
@@ -424,30 +452,63 @@ export function startMapServer(options: MapServerOptions): MapServer {
 				void handleProductChange(request, response, openChosenFolder);
 				return;
 			}
-			if (request.method !== 'GET')
-				return send(response, METHOD_NOT_ALLOWED, 'text/plain', 'Method not allowed');
-			if (pathname === MAP_PATH) return handlePage(response);
-			if (pathname === LIST_PATH) return handleList(response);
-			if (pathname === VISION_PATH) return handleVision(response);
-			if (pathname === ENGINEERING_PATH) return handleEngineering(response);
-			if (pathname === DIAGRAMS_PATH) return handleDiagrams(response);
+			if (request.method !== 'GET') {
+				send(response, METHOD_NOT_ALLOWED, 'text/plain', 'Method not allowed');
+				return;
+			}
+			if (pathname === MAP_PATH) {
+				handlePage(response);
+				return;
+			}
+			if (pathname === LIST_PATH) {
+				handleList(response);
+				return;
+			}
+			if (pathname === VISION_PATH) {
+				handleVision(response);
+				return;
+			}
+			if (pathname === ENGINEERING_PATH) {
+				handleEngineering(response);
+				return;
+			}
+			if (pathname === DIAGRAMS_PATH) {
+				handleDiagrams(response);
+				return;
+			}
 			if (pathname.startsWith(`${VISION_PATH}/`)) {
-				return handlePhoto(response, decodeURIComponent(pathname.slice(VISION_PATH.length + 1)));
+				handlePhoto(response, decodeURIComponent(pathname.slice(VISION_PATH.length + 1)));
+				return;
 			}
 			if (pathname.startsWith(`${DIAGRAMS_PATH}/`)) {
 				const name = decodeURIComponent(pathname.slice(DIAGRAMS_PATH.length + 1));
-				return handleDiagramImage(response, name);
+				handleDiagramImage(response, name);
+				return;
 			}
 			if (pathname.startsWith(DIAGRAMS_SCRIPT_FOLDER)) {
-				return handleDiagramsScript(response, pathname.slice(DIAGRAMS_SCRIPT_FOLDER.length));
+				handleDiagramsScript(response, pathname.slice(DIAGRAMS_SCRIPT_FOLDER.length));
+				return;
 			}
 			const script = SCRIPT_FILES.get(pathname);
-			if (script) return send(response, OK, 'text/javascript', readFileSync(script, 'utf8'));
-			if (pathname === EVENTS_PATH) return handleEvents(request, response);
-			if (pathname === BOARD_PATH) return handleBoard(response);
-			if (pathname === RECENT_PRODUCTS_PATH) return handleRecentProducts(response);
+			if (script) {
+				send(response, OK, 'text/javascript', readFileSync(script, 'utf8'));
+				return;
+			}
+			if (pathname === EVENTS_PATH) {
+				handleEvents(request, response);
+				return;
+			}
+			if (pathname === BOARD_PATH) {
+				handleBoard(response);
+				return;
+			}
+			if (pathname === RECENT_PRODUCTS_PATH) {
+				handleRecentProducts(response);
+				return;
+			}
 			if (pathname.startsWith(CARD_PATH)) {
-				return handleCard(response, decodeURIComponent(pathname.slice(CARD_PATH.length)));
+				handleCard(response, decodeURIComponent(pathname.slice(CARD_PATH.length)));
+				return;
 			}
 			send(response, NOT_FOUND, 'text/plain', 'Not found');
 		} catch (error) {
@@ -458,7 +519,9 @@ export function startMapServer(options: MapServerOptions): MapServer {
 	};
 
 	const server = Object.assign(createServer(handleRequest), { openProduct });
-	server.on('close', () => product.close());
+	server.on('close', () => {
+		product.close();
+	});
 	server.listen(port, host);
 	return server;
 }

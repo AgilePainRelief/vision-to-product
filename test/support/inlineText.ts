@@ -32,7 +32,7 @@ function elementText(element: Element): string {
 	const text = joined(element.childNodes);
 	switch (element.tagName) {
 		case 'a':
-			return `${text} → ${attributeOf(element, 'href')}`;
+			return `${text} → ${attributeOf(element, 'href') ?? ''}`;
 		case 'button':
 			return buttonText(element, text);
 		case 'code':
@@ -42,7 +42,7 @@ function elementText(element: Element): string {
 		case 'em':
 			return `*${text}*`;
 		case 'img':
-			return `(image "${attributeOf(element, 'alt')}" from ${attributeOf(element, 'src')})`;
+			return `(image "${attributeOf(element, 'alt') ?? ''}" from ${attributeOf(element, 'src') ?? ''})`;
 		case 'input':
 			return `[${attributeOf(element, 'value') ?? ''}]`;
 		case 'select':
@@ -51,7 +51,7 @@ function elementText(element: Element): string {
 	if (hasClass(element, 'swatch')) return swatchText(element);
 	if (hasClass(element, 'status')) return `(${text})`;
 	const title = attributeOf(element, 'title');
-	if (hasClass(element, 'needs-improvement')) return `${text} (${title})`;
+	if (hasClass(element, 'needs-improvement')) return `${text} (${title ?? ''})`;
 	return text === '' && title !== null ? `(${title})` : text;
 }
 

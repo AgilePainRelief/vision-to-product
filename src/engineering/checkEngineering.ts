@@ -51,18 +51,22 @@ function checkImprovementLinks(
 ): void {
 	if (entry.card.isDone || entry.type !== 'improvement') return;
 	const parentId = linkedId(entry, 'parent');
-	const parent = parentId === null ? undefined : entriesById.get(parentId);
-	if (parentId !== null && !parent) {
-		report(`parent "${parentId}" names no card in the engineering folder`);
-	} else if (parent && !parent.card.isDone && parent.type === 'improvement') {
-		report(`an improvement's parent must be a component, and "${parentId}" is an improvement`);
+	if (parentId !== null) {
+		const parent = entriesById.get(parentId);
+		if (!parent) {
+			report(`parent "${parentId}" names no card in the engineering folder`);
+		} else if (!parent.card.isDone && parent.type === 'improvement') {
+			report(`an improvement's parent must be a component, and "${parentId}" is an improvement`);
+		}
 	}
 	const storyId = linkedId(entry, 'story');
-	const story = storyId === null ? undefined : backlogById.get(storyId);
-	if (storyId !== null && !story) {
-		report(`story "${storyId}" names no card in the backlog folder`);
-	} else if (story?.type && layerOf(story.type) !== 'story') {
-		report(`"story" must link to a story, and "${storyId}" is a ${story.type}`);
+	if (storyId !== null) {
+		const story = backlogById.get(storyId);
+		if (!story) {
+			report(`story "${storyId}" names no card in the backlog folder`);
+		} else if (story.type && layerOf(story.type) !== 'story') {
+			report(`"story" must link to a story, and "${storyId}" is a ${story.type}`);
+		}
 	}
 }
 

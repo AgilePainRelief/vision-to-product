@@ -111,7 +111,9 @@
 				bind:this={editButton}
 				type="button"
 				class="edit"
-				onclick={() => view?.readable && session.start(editOf(view))}
+				onclick={() => {
+					if (view?.readable) session.start(editOf(view));
+				}}
 			>
 				<Icon name="edit" size={14} />
 				Edit

@@ -173,7 +173,9 @@ it('passes the example product', () => {
 
 it('explains each problem it finds', async () => {
 	const pictures = frames();
-	const add = (caption: string, reports: string[]) => pictures.add(caption, reports.join('\n\n'));
+	const add = (caption: string, reports: string[]) => {
+		pictures.add(caption, reports.join('\n\n'));
+	};
 	const withoutSettings = exampleInMemory();
 	withoutSettings.delete(SETTINGS_FILE);
 

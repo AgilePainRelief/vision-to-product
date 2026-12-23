@@ -211,7 +211,7 @@ describe('changesForMove to another layer', () => {
 					path: inBacklog('pay-step.md'),
 					text: expect.stringMatching(
 						/^---\ntitle: New step\ntype: step\nparent: "\[\[pay\]\]"\nrank: 20\n---\n/
-					)
+					) as string
 				}
 			]
 		});

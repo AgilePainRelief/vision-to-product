@@ -41,10 +41,15 @@ export function storyboard(
 	}
 
 	return {
-		start: () => draw('Start'),
-		change: (caption: string, route: string, body: object) =>
-			draw(caption, () => void history.change(route, body)),
-		undo: () => draw(history.undoLabel() ?? 'Undo', () => void history.undo()),
+		start: () => {
+			draw('Start');
+		},
+		change: (caption: string, route: string, body: object) => {
+			draw(caption, () => void history.change(route, body));
+		},
+		undo: () => {
+			draw(history.undoLabel() ?? 'Undo', () => void history.undo());
+		},
 		text: pictures.text
 	};
 }

@@ -40,7 +40,7 @@ export function idOf(path: string): string {
 
 export function titleOf(card: Card): string {
 	const title = isRecord(card.frontMatter) ? card.frontMatter.title : undefined;
-	return String(title ?? idOf(card.path));
+	return textOrNull(title) ?? idOf(card.path);
 }
 
 export function findCard(cards: Card[], id: string): Card | undefined {

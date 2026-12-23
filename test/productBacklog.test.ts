@@ -51,8 +51,8 @@ const html = renderListPage(buildStoryMap(settings, activeCards), '1.2.3');
 function rowsBySlice(page: string): Record<string, string[]> {
 	const sections = [...page.matchAll(/<section class="slice-list"[^>]*>(.*?)<\/section>/gs)];
 	return Object.fromEntries(
-		sections.map(([, section = '']) => [
-			/<h2 class="slice-name">(.*?)</.exec(section)?.[1],
+		sections.map(([, section = '']): [string, string[]] => [
+			/<h2 class="slice-name">(.*?)</.exec(section)?.[1] ?? '',
 			[...section.matchAll(/data-card="([^"]+)"/g)].map(([, id = '']) => id)
 		])
 	);

@@ -108,7 +108,9 @@ function parsePage(html: string, site: Site): Document {
 
 function showPage(html: string, site: Site): void {
 	const page = parsePage(html, site);
-	page.querySelectorAll('script').forEach((script) => script.remove());
+	page.querySelectorAll('script').forEach((script) => {
+		script.remove();
+	});
 	document.head.append(...page.head.querySelectorAll('style'));
 	document.body.replaceChildren(...page.body.childNodes);
 	startSidebar();
@@ -194,7 +196,8 @@ export function serveFromMemory(site: Site, host: PageHost): Redraw {
 	const networkFetch = window.fetch.bind(window);
 	window.fetch = async (input, init) => {
 		if (init?.method === 'POST' && typeof input === 'string') {
-			if (isChangeRoute(input)) return host.change(input, String(init.body));
+			const body = typeof init.body === 'string' ? init.body : '';
+			if (isChangeRoute(input)) return host.change(input, body);
 			if (input === UNDO_PATH) return host.undo();
 			if (input === VISION_PATH) return host.createBoard();
 		}
@@ -217,7 +220,11 @@ export function serveFromMemory(site: Site, host: PageHost): Redraw {
 			changeListeners.push(listener);
 		}
 	} as unknown as typeof EventSource;
-	return () => changeListeners.forEach((listener) => listener());
+	return () => {
+		changeListeners.forEach((listener) => {
+			listener();
+		});
+	};
 }
 
 export function showStoryMap(site: Site): void {

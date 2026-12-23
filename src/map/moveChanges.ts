@@ -154,7 +154,8 @@ interface Ranked {
 }
 
 function placeBefore(cards: Ranked[], before: string | null): number {
-	const index = before ? cards.findIndex((card) => card.id === before) : cards.length;
+	if (!before) return cards.length;
+	const index = cards.findIndex((card) => card.id === before);
 	if (index === -1) throw new MoveRefused(`No card "${before}" at that place`);
 	return index;
 }

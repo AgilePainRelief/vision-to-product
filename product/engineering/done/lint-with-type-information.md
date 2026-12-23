@@ -2,8 +2,8 @@
 title: Lint with type information
 type: improvement
 parent: "[[tests]]"
-horizon: now
 rank: 10
+done: 2026-12-23
 ---
 
 ## Card
@@ -22,6 +22,13 @@ ESLint runs without type information, so no rule finds a promise that nobody wai
 - `@typescript-eslint/switch-exhaustiveness-check` is in no preset. Consider it in the same change.
 - Fix every finding first, then turn the rules on. `npm run verify` already runs `npm run lint`, so the release is blocked from then on.
 - This card is under Tests because no component covers the build tools.
+- Done. The settings use `parserOptions.project` with the four projects. `projectService` was not tried: it starts from `tsconfig.json`, which leaves out the browser folders.
+- `vitest.config.ts` was in no project. It is now in `tsconfig.json`, so the type check reads it too.
+- The rules reported 193 findings. The autofix added braces around calls that return nothing. The rest were fixed by hand: text that could print "null" or "[object Object]", the async click listener, and values of type `any` from `JSON.parse` and IndexedDB.
+- `restrict-template-expressions` allows a number in template text. A number prints as itself, so `String()` around each one adds nothing.
+- The `no-unsafe` rules are off in `.svelte` files and in the files that mount a component. ESLint sees an import from a `.svelte` file as `any`. `svelte-check` reads the real type. `typescript-eslint-parser-for-extra-files` could give ESLint the type, at the cost of a dependency.
+- `require-await` is off in `test/support/memoryFolder.ts`. It stands in for the browser's folder API, whose methods all return promises.
+- `switch-exhaustiveness-check` is on.
 
 ## Confirmation
 

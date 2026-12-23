@@ -39,8 +39,8 @@ function commandLine() {
 			}
 		});
 	} catch (error) {
-		const [problem] = errorText(error).split('. ');
-		console.error(`${problem?.replace(/\.$/, '')}.\n\n${USAGE}`);
+		const [problem = ''] = errorText(error).split('. ');
+		console.error(`${problem.replace(/\.$/, '')}.\n\n${USAGE}`);
 		process.exit(1);
 	}
 }
@@ -102,9 +102,9 @@ if (values.help || !command) {
 		fixHint: 'Run vision-to-product check.',
 		recentProductsFile: defaultRecentProductsFile()
 	});
-	server.on('listening', () =>
-		console.log(`Story map: http://${MAP_SERVER_HOST}:${port} (Ctrl-C to stop)`)
-	);
+	server.on('listening', () => {
+		console.log(`Story map: http://${MAP_SERVER_HOST}:${port} (Ctrl-C to stop)`);
+	});
 	server.on('error', (error) => {
 		console.error(`Story map: ${error.message}`);
 		process.exit(1);

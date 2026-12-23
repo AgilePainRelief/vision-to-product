@@ -31,7 +31,10 @@
 
 	export async function open(): Promise<void> {
 		const edit = await freshEdit();
-		if (!edit) return alert('There is no vision board.');
+		if (!edit) {
+			alert('There is no vision board.');
+			return;
+		}
 		session.start(edit);
 		frame?.show();
 	}
@@ -46,7 +49,9 @@
 	kind="board-dialog"
 	label="Vision board"
 	confirmDiscard={() => session.confirmDiscard()}
-	onclose={() => session.stop()}
+	onclose={() => {
+		session.stop();
+	}}
 >
 	<EditPanel
 		{session}

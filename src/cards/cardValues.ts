@@ -35,5 +35,8 @@ export function linkTo(id: string): string {
 }
 
 export function textOrNull(value: unknown): string | null {
-	return value === undefined || value === null ? null : String(value);
+	if (value === undefined || value === null) return null;
+	if (typeof value === 'string') return value;
+	if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+	return JSON.stringify(value);
 }

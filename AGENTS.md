@@ -52,6 +52,7 @@ npm run build      # tsc and Vite to dist/
 - Every icon comes from Lucide. `src/page/icons.ts` holds a copy of each one the pages use, and `test/icons.test.ts` checks the copies against the `lucide` dev dependency. HTML strings draw an icon with `iconSvg`, and Svelte components with `Icon.svelte`.
 - Web addresses that the code links to, and the map server's host and port, are constants in `src/links.ts`. The addresses of the site's own pages are in `src/web/sitePaths.ts`.
 - A renderer for a user's Markdown comes from `safeMarkdown` in `src/page/safeMarkdown.ts`, which passes no raw HTML to the page. A browser script posts JSON with `postJson` in `src/page/client/postJson.ts`. The text of a caught error comes from `errorText` in `src/errorText.ts`.
+- ESLint reads types. `eslint.config.js` lists the TypeScript projects, and every linted `.ts` file must be in one of them. It turns off the `no-unsafe` rules where a file uses a Svelte component, because ESLint sees the component as `any`. A new file that mounts a component joins that list.
 - Source imports use `.ts` extensions. `tsc` rewrites them to `.js` on build.
 - The story map server listens on `127.0.0.1` only, and refuses a move from another origin.
 - This repo is public. This file holds only what a contributor needs to change the code. Personal details, preferences and the reasons behind decisions go in your private instructions or memory, never here.

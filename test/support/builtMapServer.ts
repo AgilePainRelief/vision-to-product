@@ -14,7 +14,11 @@ async function untilNoChangeIsReported(eventsAddress: string): Promise<void> {
 	if (!events) throw new Error('The server sends no events');
 	let isQuiet = false;
 	while (!isQuiet) {
-		const quiet = new Promise<'quiet'>((resolve) => setTimeout(() => resolve('quiet'), QUIET_MS));
+		const quiet = new Promise<'quiet'>((resolve) =>
+			setTimeout(() => {
+				resolve('quiet');
+			}, QUIET_MS)
+		);
 		isQuiet = (await Promise.race([events.read(), quiet])) === 'quiet';
 	}
 	await events.cancel();
