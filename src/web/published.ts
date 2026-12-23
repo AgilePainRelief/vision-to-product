@@ -1,11 +1,18 @@
 // This repository's own tool pages, read-only, as published from main.
 
 import { FORBIDDEN } from '../map/httpStatus.ts';
-import { DIAGRAMS_PATH, ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import {
+	DIAGRAMS_PATH,
+	ENGINEERING_PATH,
+	LIST_PATH,
+	MAP_PATH,
+	VISION_PATH
+} from '../page/tools.ts';
 import {
 	type Site,
 	byProductPath,
 	serveFromMemory,
+	showBacklogList,
 	showDiagrams,
 	showEngineeringMap,
 	showSource,
@@ -33,6 +40,7 @@ const site: Site = {
 	files: siteFiles(new Map(Object.entries(byProductPath(ownFiles, PRODUCT))), imageUrls),
 	pageHrefs: {
 		[MAP_PATH]: '../map/',
+		[LIST_PATH]: '../backlog/',
 		[VISION_PATH]: '../vision/',
 		[ENGINEERING_PATH]: '../engineering/',
 		[DIAGRAMS_PATH]: '../diagrams/'
@@ -71,6 +79,11 @@ function serveReadOnly(): void {
 if (document.body.dataset.page === 'vision') {
 	showVisionPage(site);
 	document.querySelectorAll('.no-board button, .board-buttons').forEach((shown) => shown.remove());
+} else if (document.body.dataset.page === 'backlog') {
+	showBacklogList(site);
+	stopDragging();
+	serveReadOnly();
+	void import('../list/client/listClient.ts');
 } else if (document.body.dataset.page === 'engineering') {
 	showEngineeringMap(site);
 	stopDragging();

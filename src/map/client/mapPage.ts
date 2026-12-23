@@ -1,4 +1,4 @@
-// Starts a map page: drag to move, the card dialog, undo, and a redraw on every change.
+// Starts a map page or the list page: drag to move, the card dialog, undo, and a redraw on every change.
 
 import { mount } from 'svelte';
 import { undoOnRequest } from '../../page/client/changes.ts';

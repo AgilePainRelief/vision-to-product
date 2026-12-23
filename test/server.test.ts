@@ -13,7 +13,7 @@ import {
 	UNDO_PATH
 } from '../src/map/routes.ts';
 import { startMapServer } from '../src/map/server.ts';
-import { DIAGRAMS_PATH } from '../src/page/tools.ts';
+import { DIAGRAMS_PATH, LIST_PATH } from '../src/page/tools.ts';
 import { SETTINGS_FILE } from '../src/settings/settings.ts';
 import { copyExampleProduct, copyFixtureBacklog, scratchFolder } from './support/backlogCopy.ts';
 
@@ -77,6 +77,21 @@ describe('startMapServer', () => {
 				body: '{}'
 			});
 			expect(await undo.text()).toBe('There is nothing to undo');
+		} finally {
+			server.closeAllConnections();
+			server.close();
+			backlog.remove();
+		}
+	});
+
+	it('serves the product backlog', async () => {
+		const backlog = copyExampleProduct();
+		const server = startMapServer({ backlogDir: backlog.dir, port: 0 });
+		try {
+			await once(server, 'listening');
+			const { port } = server.address() as AddressInfo;
+			const page = await fetch(`http://127.0.0.1:${port}${LIST_PATH}`);
+			expect(await page.text()).toContain('Step by step cooking view');
 		} finally {
 			server.closeAllConnections();
 			server.close();

@@ -10,7 +10,14 @@ import { renderPage } from '../map/render.ts';
 import { BOARD_PATH, CARD_PATH, UNDO_PATH } from '../map/routes.ts';
 import { startSidebar } from '../page/client/sidebar.ts';
 import { sourceHtml } from '../page/layout.ts';
-import { DIAGRAMS_PATH, ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import {
+	DIAGRAMS_PATH,
+	ENGINEERING_PATH,
+	LIST_PATH,
+	MAP_PATH,
+	VISION_PATH
+} from '../page/tools.ts';
+import { renderListPage } from '../list/renderListPage.ts';
 import { diagramsDirOf, readDiagrams } from '../diagrams/diagrams.ts';
 import { renderDiagramsPage } from '../diagrams/renderDiagramsPage.ts';
 import { engineeringDirOf, readEveryCard } from '../engineering/engineeringCards.ts';
@@ -150,6 +157,11 @@ function storyMapPage({ files }: Site, undoLabel: string | null = null): string 
 	return renderPage(storyMap, items, version, { vision, undoLabel });
 }
 
+function listPage({ files }: Site, undoLabel: string | null = null): string {
+	const { storyMap } = readStoryMap(BACKLOG_DIR, files);
+	return renderListPage(storyMap, version, { undoLabel });
+}
+
 function engineeringPage({ files }: Site, undoLabel: string | null = null): string {
 	return renderEngineeringPage(readEngineeringMap(BACKLOG_DIR, files), version, { undoLabel });
 }
@@ -189,6 +201,7 @@ export function serveFromMemory(site: Site, host: PageHost): Redraw {
 			if (input === VISION_PATH) return host.createBoard();
 		}
 		if (input === MAP_PATH) return pageResponse(site, () => storyMapPage(site, host.undoLabel()));
+		if (input === LIST_PATH) return pageResponse(site, () => listPage(site, host.undoLabel()));
 		if (input === VISION_PATH) return pageResponse(site, () => visionPage(site, host.undoLabel()));
 		if (input === ENGINEERING_PATH) {
 			return pageResponse(site, () => engineeringPage(site, host.undoLabel()));
@@ -211,6 +224,10 @@ export function serveFromMemory(site: Site, host: PageHost): Redraw {
 
 export function showStoryMap(site: Site): void {
 	showPage(storyMapPage(site), site);
+}
+
+export function showBacklogList(site: Site): void {
+	showPage(listPage(site), site);
 }
 
 export function showEngineeringMap(site: Site): void {

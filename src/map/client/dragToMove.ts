@@ -1,4 +1,4 @@
-// Drag a note onto a map: the target lights up, a hint follows the pointer, and the drop sends the move.
+// Drag a card on a map or the list: the target lights up, a hint follows the pointer, and the drop sends the move.
 
 import { postChange } from '../../page/client/changes.ts';
 
@@ -64,7 +64,7 @@ export function dragToMove<Move extends { before: string | null }>({
 
 	document.addEventListener('dragstart', (event) => {
 		if (!(event.target instanceof Element)) return;
-		dragged = event.target.closest<HTMLElement>('a.note[draggable="true"]');
+		dragged = event.target.closest<HTMLElement>('[data-card][draggable="true"]');
 		if (!dragged || !event.dataTransfer) return;
 		dropped = false;
 		event.dataTransfer.effectAllowed = 'move';

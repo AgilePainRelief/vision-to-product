@@ -5,6 +5,7 @@ import { build } from 'vite';
 
 const BROWSER_SCRIPTS = [
 	{ entry: 'src/map/client/mapClient.ts', outDir: 'dist/map/client' },
+	{ entry: 'src/list/client/listClient.ts', outDir: 'dist/list/client' },
 	{ entry: 'src/page/client/sidebar.ts', outDir: 'dist/page/client' },
 	{ entry: 'src/vision/client/visionClient.ts', outDir: 'dist/vision/client' },
 	{ entry: 'src/engineering/client/engineeringClient.ts', outDir: 'dist/engineering/client' },

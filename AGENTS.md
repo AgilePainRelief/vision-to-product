@@ -1,6 +1,6 @@
 # Vision to Product
 
-A TypeScript CLI (`vision-to-product`) for a product backlog kept as Markdown cards. [docs/card-format.md](docs/card-format.md) specifies the cards, [docs/settings-format.md](docs/settings-format.md) specifies `product.yml`, the settings for every map, and [docs/vision-format.md](docs/vision-format.md) specifies the vision files. [docs/story-map.md](docs/story-map.md) says what the story map writes when you drag a card, and [docs/engineering-map.md](docs/engineering-map.md) says the same for the engineering map. The code follows them.
+A TypeScript CLI (`vision-to-product`) for a product backlog kept as Markdown cards. [docs/card-format.md](docs/card-format.md) specifies the cards, [docs/settings-format.md](docs/settings-format.md) specifies `product.yml`, the settings for every map, and [docs/vision-format.md](docs/vision-format.md) specifies the vision files. [docs/story-map.md](docs/story-map.md) says what the story map writes when you drag a card. [docs/product-backlog.md](docs/product-backlog.md) and [docs/engineering-map.md](docs/engineering-map.md) say the same for the product backlog list and the engineering map. The code follows them.
 
 ## Commands
 
@@ -19,6 +19,7 @@ npm run build      # tsc and Vite to dist/
 - `skills/`: agent skills that ship with the tools, one folder per skill.
 - `src/vision/`: reads, checks and draws the vision files.
 - `src/engineering/`: reads, checks and draws the engineering map, from the cards in the `engineering` folder. `src/engineering/client/` is its browser script.
+- `src/list/`: the product backlog, the stories of the story map as one ordered list. `src/list/client/` is its browser script.
 - `src/diagrams/`: reads and draws the files in the `diagrams` folder. `src/diagrams/client/` is its browser script, the only one that loads Mermaid.
 - `src/map/`: the story map server, the page, and the move logic. `recentProducts.ts` keeps the list of recent products for the map server, which `vision-to-product map` and the desktop dashboard both run.
 - `src/page/client/ProductDialog.svelte`: the "Open another product" dialog. Pages from the map server fill it with the server's list (`mapServerProductSwitch.ts`), and the web app from the folders saved in the browser (`src/web/savedFolder.ts`).

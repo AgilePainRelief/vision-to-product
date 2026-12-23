@@ -42,21 +42,30 @@ export function columnsOf({ activities }: Pick<StoryMap, 'activities'>): Column[
 	);
 }
 
+function activitiesOf(items: Item[]): ActivityColumns[] {
+	return items
+		.filter((item) => item.type === 'activity')
+		.map((activity) => ({ activity, steps: childrenOf(items, activity.id, 'step') }));
+}
+
+// The cards of every cell, by rank. For two cards with the same rank, the one further left on the map comes first.
+function cellCardsByRank(items: Item[], activities: ActivityColumns[]): Item[] {
+	return columnsOf({ activities })
+		.flatMap((column) => cellCardsOf(items, parentOfColumn(column).id))
+		.sort((first, second) => first.rank - second.rank);
+}
+
+export function sliceCardsInOrder(items: Item[], slice: string | null): Item[] {
+	return cellCardsByRank(items, activitiesOf(items)).filter((card) => card.slice === slice);
+}
+
 export function buildStoryMap(
 	settings: Settings,
 	items: Item[],
 	storyImprovements: Record<string, string[]> = {}
 ): StoryMap {
-	const activities = items
-		.filter((item) => item.type === 'activity')
-		.map((activity) => ({ activity, steps: childrenOf(items, activity.id, 'step') }));
-	const columnParents = new Set(
-		columnsOf({ activities }).map((column) => parentOfColumn(column).id)
-	);
-	const cellCards = items.filter(
-		(item) =>
-			layerOf(item.type) === 'story' && item.parent !== null && columnParents.has(item.parent)
-	);
+	const activities = activitiesOf(items);
+	const cellCards = cellCardsByRank(items, activities);
 	const hasCardWithNoSlice = cellCards.some((card) => card.slice === null);
 	return {
 		activities,

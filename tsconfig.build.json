@@ -4,6 +4,7 @@
 	"include": ["src"],
 	"exclude": [
 		"src/map/client",
+		"src/list/client",
 		"src/page/client",
 		"src/vision/client",
 		"src/engineering/client",

@@ -1,11 +1,18 @@
 // The tool pages of the demo and the web app. The query in the address picks the page.
 
-import { DIAGRAMS_PATH, ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import {
+	DIAGRAMS_PATH,
+	ENGINEERING_PATH,
+	LIST_PATH,
+	MAP_PATH,
+	VISION_PATH
+} from '../page/tools.ts';
 import {
 	type PageHost,
 	type Redraw,
 	type Site,
 	serveFromMemory,
+	showBacklogList,
 	showDiagrams,
 	showEngineeringMap,
 	showStoryMap,
@@ -30,6 +37,12 @@ const STORY_MAP: QueryPage = {
 
 const QUERY_PAGES: QueryPage[] = [
 	STORY_MAP,
+	{
+		path: LIST_PATH,
+		query: 'backlog',
+		show: showBacklogList,
+		startScript: () => import('../list/client/listClient.ts')
+	},
 	{
 		path: VISION_PATH,
 		query: VISION_QUERY,

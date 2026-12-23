@@ -3,10 +3,17 @@
 import { type FileChange, type FileStore, fileName } from '../backlog/fileStore.ts';
 import { type Edited, applyBoardEdit, applyCardEdit } from './applyEdit.ts';
 import { applyMove } from './applyMove.ts';
+import { applyListMove } from '../list/applyListMove.ts';
 import { applyEngineeringMove } from '../engineering/applyEngineeringMove.ts';
 import { ChangeRefused } from './changeRefused.ts';
 import { NOT_FOUND } from './httpStatus.ts';
-import { EDIT_BOARD_PATH, EDIT_CARD_PATH, ENGINEERING_MOVE_PATH, MOVE_PATH } from './routes.ts';
+import {
+	EDIT_BOARD_PATH,
+	EDIT_CARD_PATH,
+	ENGINEERING_MOVE_PATH,
+	LIST_MOVE_PATH,
+	MOVE_PATH
+} from './routes.ts';
 import { visionDirOf } from '../vision/board.ts';
 
 type Kind = 'move' | 'edit';
@@ -18,6 +25,7 @@ interface ChangeRoute {
 
 const CHANGE_ROUTES: Record<string, ChangeRoute> = {
 	[MOVE_PATH]: { kind: 'move', apply: applyMove },
+	[LIST_MOVE_PATH]: { kind: 'move', apply: applyListMove },
 	[ENGINEERING_MOVE_PATH]: { kind: 'move', apply: applyEngineeringMove },
 	[EDIT_CARD_PATH]: { kind: 'edit', apply: applyCardEdit },
 	[EDIT_BOARD_PATH]: {

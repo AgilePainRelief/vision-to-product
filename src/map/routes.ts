@@ -1,6 +1,7 @@
 // The requests the story map and vision pages send. No imports, so the browser scripts can bundle it.
 
 export const MOVE_PATH = '/move';
+export const LIST_MOVE_PATH = '/backlog/move';
 export const ENGINEERING_MOVE_PATH = '/engineering/move';
 export const EDIT_CARD_PATH = '/edit-card';
 export const EDIT_BOARD_PATH = '/edit-board';

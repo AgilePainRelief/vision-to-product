@@ -4,6 +4,7 @@ import { iconSvg } from './icons.ts';
 
 export const MAP_PATH = '/';
 export const VISION_PATH = '/vision';
+export const LIST_PATH = '/backlog';
 export const ENGINEERING_PATH = '/engineering';
 export const DIAGRAMS_PATH = '/diagrams';
 export const VISION_BOARD_SECTION = 'vision-board';
@@ -44,6 +45,14 @@ export const TOOLS: Tool[] = [
 		icon: iconSvg('storyMap'),
 		explanation:
 			'The work laid out as a map: what people do with the product across the top, and what to build next down the side.'
+	},
+	{
+		label: 'Product backlog',
+		group: 'What next',
+		path: LIST_PATH,
+		icon: iconSvg('productBacklog'),
+		explanation:
+			'The same stories as the story map, as one list in the order the team plans to build them.'
 	},
 	{
 		label: 'Engineering map',

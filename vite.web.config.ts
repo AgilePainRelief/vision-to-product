@@ -75,6 +75,7 @@ export default defineConfig({
 				demo: resolve(root, 'demo/index.html'),
 				vision: resolve(root, 'vision/index.html'),
 				map: resolve(root, 'map/index.html'),
+				backlog: resolve(root, 'backlog/index.html'),
 				engineering: resolve(root, 'engineering/index.html'),
 				diagrams: resolve(root, 'diagrams/index.html')
 			}

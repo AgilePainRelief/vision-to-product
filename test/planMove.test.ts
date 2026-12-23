@@ -59,11 +59,16 @@ describe('planMove inside one layer', () => {
 		expect(plan({ card: 'four', ...toPay }).writes[0]?.changes.rank).toBe(31);
 	});
 
-	it('renumbers the siblings when no whole number is left between the neighbours', () => {
+	it('renumbers the whole slice when no whole number is left between the neighbours', () => {
 		const ranks = plan({ card: 'four', ...toPay, before: 'three' }).writes.map(
 			({ path, changes }) => `${path}=${String(changes.rank)}`
 		);
-		expect(ranks).toEqual([`${inBacklog('four.md')}=30`, `${inBacklog('three.md')}=40`]);
+		expect(ranks).toEqual([
+			`${inBacklog('one.md')}=20`,
+			`${inBacklog('two.md')}=30`,
+			`${inBacklog('four.md')}=40`,
+			`${inBacklog('three.md')}=50`
+		]);
 	});
 
 	it('writes nothing when an item is dropped where it already is', () => {
@@ -87,8 +92,38 @@ describe('planMove inside one layer', () => {
 		};
 		expect(planMove(settings, [...items, loose], move, takenIds).writes[0]?.changes).toEqual({
 			slice: 'later',
-			rank: 10
+			rank: 20
 		});
+	});
+
+	it('keeps the rank of a card dropped in an empty cell of its slice', () => {
+		const move = { card: 'three', type: 'story', parent: 'plan', slice: 'first' } as const;
+		expect(plan(move).writes).toEqual([
+			{ path: inBacklog('three.md'), changes: { parent: 'plan' } }
+		]);
+	});
+
+	it('puts a card dropped in an empty cell of another slice at the bottom of that slice', () => {
+		const move = { card: 'four', type: 'story', parent: 'plan', slice: 'first' } as const;
+		expect(plan(move).writes[0]?.changes).toEqual({ parent: 'plan', slice: 'first', rank: 31 });
+	});
+
+	it('puts a card just above the one it is dropped on, not above the rest of the slice', () => {
+		const late = item('late', 'story', 'plan', 100, 'first');
+		const move: Move = {
+			card: 'four',
+			type: 'story',
+			parent: 'plan',
+			slice: 'first',
+			before: 'late'
+		};
+		expect(planMove(settings, [...items, late], move, takenIds).writes[0]?.changes.rank).toBe(60);
+	});
+
+	it('puts a card dropped below another just after it in the slice', () => {
+		expect(plan({ card: 'one', ...toPay }).writes).toEqual([
+			{ path: inBacklog('one.md'), changes: { rank: 31 } }
+		]);
 	});
 
 	it('reorders activities', () => {

@@ -45,7 +45,7 @@ The activities and steps are the columns of the map. An activity with no steps i
 | `type`     | text   | `activity`, `step`, `story`, or an extra type.                  |
 | `parent`   | link   | A link to the card one layer up, as `"[[filename]]"`, no `.md`. |
 | `slice`    | text   | One of the slices in `product.yml`. Optional.                   |
-| `rank`     | number | Order among the card's siblings. Gaps of 10.                    |
+| `rank`     | number | Order among the card's siblings, or in its slice. Gaps of 10.   |
 | `status`   | text   | One of the statuses in `product.yml`. Optional.                 |
 | `due_date` | date   | The day the card is needed, as `YYYY-MM-DD`. Optional.          |
 | `done`     | date   | The day the card was finished, as `YYYY-MM-DD`.                 |
@@ -71,8 +71,10 @@ Each card has these sections, in this order:
 
 ## Rank
 
-- `rank` orders a card among its siblings. Activities are ordered among all activities. Steps are ordered among the steps of their activity. Stories and cards of extra types are ordered together inside one cell of the map: one parent and one slice.
-- Two active siblings cannot have the same `rank`. A finished card's `rank` does not count.
+- Activities are ordered among all activities. Steps are ordered among the steps of their activity.
+- Stories and cards of extra types are ordered together across their whole slice. The product backlog shows that order. Each cell of the map, one parent and one slice, shows its own cards in the same order. Cards with no slice are ordered together too.
+- Two active activities, two steps of one activity, or two cards in one cell cannot have the same `rank`. A finished card's `rank` does not count.
+- Two cards in one slice but in different columns can have the same `rank`. The one further left on the map comes first.
 - To move a card by hand, type a new `rank` between its neighbours, for example `15` between `10` and `20`.
 
 ## The engineering folder

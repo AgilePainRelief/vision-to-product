@@ -1,5 +1,4 @@
-// Works out which files a drag writes. Takes the rank between the neighbours; renumbers only when no whole number is left.
-// The move rules: docs/story-map.md.
+// Works out which files a drag writes. The move rules: docs/story-map.md.
 
 import { linkTo } from '../backlog/cardValues.ts';
 import { type Item, type PropertyChanges } from '../backlog/cards.ts';
@@ -7,7 +6,7 @@ import { countOf, isExtraType, layerOf } from '../backlog/itemTypes.ts';
 import { folderOf, joinPath } from '../backlog/fileStore.ts';
 import type { Settings } from '../settings/settings.ts';
 import { ChangeRefused } from './changeRefused.ts';
-import { cellCardsOf, childrenOf } from './storyMap.ts';
+import { cellCardsOf, childrenOf, sliceCardsInOrder } from './storyMap.ts';
 
 export const RANK_GAP = 10;
 export const NEW_STEP_TITLE = 'New step';
@@ -118,22 +117,70 @@ function siblingsAt(items: Item[], moving: Item, move: Move, settings: Settings)
 	return cellCardsOf(others, move.parent ?? '').filter((card) => card.slice === move.slice);
 }
 
-export function ranksAfterInsert<Card extends { id: string; rank: number }>(
+interface Ranked {
+	id: string;
+	rank: number;
+}
+
+function placeBefore(cards: Ranked[], before: string | null): number {
+	const index = before ? cards.findIndex((card) => card.id === before) : cards.length;
+	if (index === -1) throw new MoveRefused(`No item "${before}" at that place`);
+	return index;
+}
+
+function rankBetween(lower = 0, upper = lower + 2 * RANK_GAP): number | null {
+	const rank = Math.floor((lower + upper) / 2);
+	return rank > lower && rank < upper ? rank : null;
+}
+
+function renumbered<Card>(cards: Card[], moving: Card, index: number): Map<Card, number> {
+	const reordered = cards.toSpliced(index, 0, moving);
+	return new Map(reordered.map((card, position) => [card, (position + 1) * RANK_GAP]));
+}
+
+export function ranksAfterInsert<Card extends Ranked>(
 	siblings: Card[],
 	moving: Card,
 	before: string | null
 ): Map<Card, number> {
-	const index = before ? siblings.findIndex((item) => item.id === before) : siblings.length;
-	if (index === -1) throw new MoveRefused(`No item "${before}" at that place`);
-	const lower = siblings[index - 1]?.rank ?? 0;
-	const upper = siblings[index]?.rank ?? lower + 2 * RANK_GAP;
-	const rank = Math.floor((lower + upper) / 2);
-	if (rank > lower && rank < upper) return new Map([[moving, rank]]);
-	const reordered = siblings.toSpliced(index, 0, moving);
-	return new Map(reordered.map((item, position) => [item, (position + 1) * RANK_GAP]));
+	const index = placeBefore(siblings, before);
+	const rank = rankBetween(siblings[index - 1]?.rank, siblings[index]?.rank);
+	return rank === null ? renumbered(siblings, moving, index) : new Map([[moving, rank]]);
 }
 
-function changesFor(item: Item, wanted: PropertyChanges): Write[] {
+function ranksInCell(items: Item[], moving: Item, move: Move): Map<Item, number> {
+	const slice = sliceCardsInOrder(
+		items.filter((item) => item !== moving),
+		move.slice
+	);
+	const cell = slice.filter((card) => card.parent === move.parent);
+	const index = placeBefore(cell, move.before);
+	const above = cell[index - 1];
+	const below = cell[index];
+
+	const staysInSlice = layerOf(moving.type) === 'story' && moving.slice === move.slice;
+	const alreadyFits =
+		moving.rank > (above?.rank ?? 0) && moving.rank < (below?.rank ?? Number.POSITIVE_INFINITY);
+	if (staysInSlice && alreadyFits) return new Map([[moving, moving.rank]]);
+
+	if (below) {
+		const lower = slice.findLast((card) => card.rank < below.rank);
+		const rank = rankBetween(lower?.rank, below.rank);
+		return rank === null
+			? renumbered(slice, moving, slice.indexOf(below))
+			: new Map([[moving, rank]]);
+	}
+	if (above && staysInSlice) {
+		const upper = slice.find((card) => card.rank > above.rank);
+		const rank = rankBetween(above.rank, upper?.rank);
+		return rank === null
+			? renumbered(slice, moving, slice.indexOf(above) + 1)
+			: new Map([[moving, rank]]);
+	}
+	return ranksAfterInsert(slice, moving, null);
+}
+
+export function changesFor(item: Item, wanted: PropertyChanges): Write[] {
 	const current: PropertyChanges = {
 		type: item.type,
 		parent: item.parent,
@@ -196,7 +243,10 @@ export function planMove(
 		cellCardsOf(items, activity.id).some((card) => card !== moving);
 	if (activity && needsNewStep) return firstStepPlan(items, moving, activity, takenIds);
 
-	const ranks = ranksAfterInsert(siblings, moving, move.before);
+	const ranks =
+		layerOf(move.type) === 'story'
+			? ranksInCell(items, moving, move)
+			: ranksAfterInsert(siblings, moving, move.before);
 	const writes = [...ranks].flatMap(([item, rank]) =>
 		item === moving
 			? changesFor(item, {

@@ -2,17 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { DIAGRAMS_DIR_NAME, VISION_DIR_NAME } from '../src/backlog/folderNames.ts';
 import { renderDiagramsPage } from '../src/diagrams/renderDiagramsPage.ts';
 import { renderEngineeringPage } from '../src/engineering/renderEngineeringPage.ts';
+import { renderListPage } from '../src/list/renderListPage.ts';
 import { renderPage } from '../src/map/render.ts';
 import { MAP_SERVER_OPEN_PRODUCT_CLASS } from '../src/page/layout.ts';
 import { renderVisionPage } from '../src/vision/renderVisionPage.ts';
 
 const storyMapPage = renderPage(null, [], '1.2.3');
 const visionPage = renderVisionPage(null, [], VISION_DIR_NAME, '1.2.3');
+const listPage = renderListPage(null, '1.2.3');
 const engineeringPage = renderEngineeringPage(null, '1.2.3');
 const diagramsPage = renderDiagramsPage([], DIAGRAMS_DIR_NAME, '1.2.3');
 const pages = [
 	{ name: 'story map', html: storyMapPage },
 	{ name: 'product vision', html: visionPage },
+	{ name: 'product backlog', html: listPage },
 	{ name: 'engineering map', html: engineeringPage },
 	{ name: 'diagrams', html: diagramsPage }
 ];
@@ -49,6 +52,7 @@ describe('the sidebar links', () => {
 			'Vision board': '/vision#vision-board',
 			'Product box': '/vision#product-box',
 			'Story map': '/',
+			'Product backlog': '/backlog',
 			'Engineering map': '/engineering',
 			Diagrams: '/diagrams'
 		});
@@ -79,6 +83,10 @@ describe('the breadcrumb', () => {
 		expect(breadcrumbOf(visionPage)).toEqual(['Why', 'Product vision (current)']);
 	});
 
+	it('runs from the group to the product backlog', () => {
+		expect(breadcrumbOf(listPage)).toEqual(['What next', 'Product backlog (current)']);
+	});
+
 	it('runs from the group to the engineering map', () => {
 		expect(breadcrumbOf(engineeringPage)).toEqual(['What next', 'Engineering map (current)']);
 	});
@@ -95,6 +103,10 @@ describe('the sidebar marks the current tool', () => {
 
 	it('marks the vision board and the product box on the product vision page', () => {
 		expect(currentTools(visionPage)).toEqual(['Vision board', 'Product box']);
+	});
+
+	it('marks the product backlog on the product backlog page', () => {
+		expect(currentTools(listPage)).toEqual(['Product backlog']);
 	});
 
 	it('marks the engineering map on the engineering map page', () => {
@@ -142,6 +154,7 @@ describe.each(pages)('the sidebar on the $name page', ({ html }) => {
 			'Vision board',
 			'Product box',
 			'Story map',
+			'Product backlog',
 			'Engineering map',
 			'Diagrams'
 		]);
@@ -162,6 +175,7 @@ describe.each(pages)('the sidebar on the $name page', ({ html }) => {
 			'Product box',
 			'What next:',
 			'Story map',
+			'Product backlog',
 			'Engineering map',
 			'More:',
 			'Diagrams'
@@ -176,6 +190,7 @@ const pagesWithProduct = [
 		name: 'product vision',
 		html: renderVisionPage(null, [], VISION_DIR_NAME, '1.2.3', { source: shop })
 	},
+	{ name: 'product backlog', html: renderListPage(null, '1.2.3', { source: shop }) },
 	{ name: 'engineering map', html: renderEngineeringPage(null, '1.2.3', { source: shop }) },
 	{ name: 'diagrams', html: renderDiagramsPage([], DIAGRAMS_DIR_NAME, '1.2.3', shop) }
 ];

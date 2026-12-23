@@ -6,7 +6,15 @@
 
 - A drag writes only the card's front matter. Its Conversation and Confirmation stay.
 - A drag inside one row changes the card's `rank`, and its `parent` and `slice` when it moves to another cell.
-- The map takes the whole number halfway between the neighbours. When no whole number is left, every sibling gets a new `rank` in gaps of 10.
+- An activity or a step takes the whole number halfway between its neighbours. When no whole number is left, every sibling gets a new `rank` in gaps of 10.
+
+The `rank` of a story, or a card of an extra type, orders it across its whole slice. So a drag on the map can also move the card in the [product backlog](product-backlog.md):
+
+- A card that stays in its slice keeps its `rank` when that `rank` fits the place where you drop it. An empty cell always fits.
+- A card dropped above another card goes just above it in the slice.
+- A card dropped below the last card of a cell goes just below that card, when it stays in its slice.
+- A card from another slice, dropped in an empty cell or below the last card of a cell, goes to the bottom of the slice.
+- When no whole number is left at that place, every card in the slice gets a new `rank` in gaps of 10. The order of the other cards stays.
 
 ## Moving to another layer
 
@@ -33,7 +41,7 @@ A drag onto another row of the map changes a card's `type`, `parent` and `slice`
 
 ## Undo
 
-- The story map, the engineering map and the vision page each have an Undo button. It says what it undoes, for example "Undo move of Pay by card", "Undo edit of Pay by card" or "Undo edit of the vision board". ⌘Z or Ctrl+Z does the same while no dialog is open.
+- The story map, the product backlog, the engineering map and the vision page each have an Undo button. It says what it undoes, for example "Undo move of Pay by card", "Undo edit of Pay by card" or "Undo edit of the vision board". ⌘Z or Ctrl+Z does the same while no dialog is open.
 - Undo puts back every file the last change wrote. It removes a "New step" a move created.
 - With `vision-to-product map`, the pages share one list of changes. In the web app and the demo, each page keeps its own list, from when the page opened.
 - Undo takes the changes back one at a time, the latest first.

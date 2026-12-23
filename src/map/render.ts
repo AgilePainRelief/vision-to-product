@@ -105,7 +105,12 @@ export function swatch(colour: string, label: string): string {
 	return `<span><span class="swatch" ${backgroundStyle(colour)}></span>${escapeHtml(label)}</span>`;
 }
 
-function typeLegend({ types, typeColours, statuses, statusColours }: Settings): string {
+export function typeLegend({
+	types,
+	typeColours,
+	statuses,
+	statusColours
+}: Pick<Settings, 'types' | 'typeColours' | 'statuses' | 'statusColours'>): string {
 	const typeSwatch = (type: string) => swatch(typeColours[type] ?? '', typeLabel(type));
 	const colouredStories = statuses.flatMap((status) => {
 		const colour = statusColours[status];
@@ -123,7 +128,7 @@ export function statusLegend(statuses: string[]): string {
 	return `<span>Status: ${statuses.map((status) => statusLabel(status, statuses)).join(' ')}</span>`;
 }
 
-function cardCount({ cellCards, settings }: StoryMap): string {
+export function cardCount({ cellCards, settings }: StoryMap): string {
 	const extraTypes = settings.types.filter(isExtraType);
 	const stories = cellCards.filter((card) => !extraTypes.includes(card.type)).length;
 	const extraCounts = extraTypes.flatMap((type) => {
@@ -173,8 +178,8 @@ export function goalHtml(goal: string | undefined): string {
 	return goal === undefined ? '' : `<span class="goal">${goalMarkdown.renderInline(goal)}</span>`;
 }
 
-function sliceBand(storyMap: StoryMap, slice: string | null): string {
-	const goal = slice === null ? undefined : storyMap.settings.goals[slice];
+export function sliceBand({ settings }: StoryMap, slice: string | null): string {
+	const goal = slice === null ? undefined : settings.goals[slice];
 	return `<div class="slice"><span class="slice-name">${escapeHtml(slice ?? NO_SLICE)}</span>${goalHtml(goal)}</div>`;
 }
 

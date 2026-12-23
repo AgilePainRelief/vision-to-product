@@ -45,7 +45,14 @@ import { isPhotoName, readBoxes } from '../vision/box.ts';
 import { VISION_SCRIPT_PATH, renderVisionPage } from '../vision/renderVisionPage.ts';
 import { CLIENT_SCRIPT_PATH, renderPage } from './render.ts';
 import { type PageSource, SIDEBAR_SCRIPT_PATH } from '../page/layout.ts';
-import { DIAGRAMS_PATH, ENGINEERING_PATH, MAP_PATH, VISION_PATH } from '../page/tools.ts';
+import {
+	DIAGRAMS_PATH,
+	ENGINEERING_PATH,
+	LIST_PATH,
+	MAP_PATH,
+	VISION_PATH
+} from '../page/tools.ts';
+import { LIST_SCRIPT_PATH, renderListPage } from '../list/renderListPage.ts';
 import { diagramImagesUnder, diagramsDirOf, readDiagrams } from '../diagrams/diagrams.ts';
 import { DIAGRAMS_SCRIPT_FOLDER, renderDiagramsPage } from '../diagrams/renderDiagramsPage.ts';
 import { engineeringDirOf, readEveryCard } from '../engineering/engineeringCards.ts';
@@ -62,6 +69,7 @@ import { SETTINGS_FILE, readSettings, settingsPathOf, toSettings } from '../sett
 const MAX_BODY_BYTES = 1_000_000;
 const CHANGE_DELAY_MS = 150;
 const CLIENT_SCRIPT = join(import.meta.dirname, 'client', 'mapClient.js');
+const LIST_SCRIPT = join(import.meta.dirname, '..', 'list', 'client', 'listClient.js');
 const SIDEBAR_SCRIPT = join(import.meta.dirname, '..', 'page', 'client', 'sidebar.js');
 const VISION_SCRIPT = join(import.meta.dirname, '..', 'vision', 'client', 'visionClient.js');
 const ENGINEERING_SCRIPT = join(
@@ -314,6 +322,14 @@ export function startMapServer(options: MapServerOptions): MapServer {
 		send(response, OK, 'text/html', page);
 	}
 
+	function handleList(response: ServerResponse): void {
+		product.watchFolders();
+		const { storyMap } = readStoryMap(product.backlogDir, diskFileStore);
+		const undoLabel = product.history.undoLabel();
+		const page = renderListPage(storyMap, VERSION, { undoLabel, source: pageSource() });
+		send(response, OK, 'text/html', page);
+	}
+
 	function handleEngineering(response: ServerResponse): void {
 		product.watchFolders();
 		const map = readEngineeringMap(product.backlogDir, diskFileStore);
@@ -408,6 +424,7 @@ export function startMapServer(options: MapServerOptions): MapServer {
 			if (request.method !== 'GET')
 				return send(response, METHOD_NOT_ALLOWED, 'text/plain', 'Method not allowed');
 			if (pathname === MAP_PATH) return handlePage(response);
+			if (pathname === LIST_PATH) return handleList(response);
 			if (pathname === VISION_PATH) return handleVision(response);
 			if (pathname === ENGINEERING_PATH) return handleEngineering(response);
 			if (pathname === DIAGRAMS_PATH) return handleDiagrams(response);
@@ -423,6 +440,9 @@ export function startMapServer(options: MapServerOptions): MapServer {
 			}
 			if (pathname === CLIENT_SCRIPT_PATH) {
 				return send(response, OK, 'text/javascript', readFileSync(CLIENT_SCRIPT, 'utf8'));
+			}
+			if (pathname === LIST_SCRIPT_PATH) {
+				return send(response, OK, 'text/javascript', readFileSync(LIST_SCRIPT, 'utf8'));
 			}
 			if (pathname === SIDEBAR_SCRIPT_PATH) {
 				return send(response, OK, 'text/javascript', readFileSync(SIDEBAR_SCRIPT, 'utf8'));

@@ -8,6 +8,7 @@ export function helpLinkFor(version: string): string {
 }
 export const AGILE_PAIN_RELIEF = 'https://agilepainrelief.com';
 export const PATTON_STORY_MAP = 'https://www.jpattonassociates.com/the-new-backlog/';
+export const SCRUM_GUIDE = 'https://scrumguides.org/';
 export const HURRICANE_MAP = 'https://www.qwan.eu/2022/03/29/product-hurricane-map.html';
 export const ENGINEERING_FOLDER_FORMAT =
 	'https://github.com/AgilePainRelief/vision-to-product/blob/main/docs/card-format.md#the-engineering-folder';
