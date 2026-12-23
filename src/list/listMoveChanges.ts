@@ -1,7 +1,7 @@
 // Works out which files a drag in the product backlog list writes. The move rules: docs/product-backlog.md.
 
 import { isRecord } from '../backlog/cardValues.ts';
-import type { ActiveBacklogCard } from '../backlog/cards.ts';
+import type { ActiveBacklogCard } from '../backlog/backlogCards.ts';
 import { layerOf } from '../backlog/cardTypes.ts';
 import {
 	MoveRefused,

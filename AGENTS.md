@@ -16,7 +16,7 @@ npm run build      # tsc and Vite to dist/
 
 - `src/cli.ts`: the `vision-to-product` entry point.
 - `src/index.ts`: the library entry, which `package.json` `exports` names. An app that runs the tools itself, such as a desktop wrapper, imports from it.
-- `src/backlog/`: reads cards and checks them against the card format. `cardFormat.ts` holds the format's constants, and `cardValues.ts` the helpers that test one value.
+- `src/backlog/`: reads cards and checks them against the card format. `cards.ts` holds what every card shares, and `backlogCards.ts` the active cards of the backlog folder. `cardFormat.ts` holds the format's constants, and `cardValues.ts` the helpers that test one value.
 - `src/settings/`: reads and checks `product.yml`. `stockSettings.json` holds the stock colours and types.
 - `skills/`: agent skills that ship with the tools, one folder per skill.
 - `src/vision/`: reads, checks and draws the vision files.

@@ -1,7 +1,8 @@
 // Works out which files a drag writes. The move rules: docs/story-map.md.
 
 import { isRecord, linkTo } from '../backlog/cardValues.ts';
-import { type ActiveBacklogCard, type PropertyChanges } from '../backlog/cards.ts';
+import type { ActiveBacklogCard } from '../backlog/backlogCards.ts';
+import type { PropertyChanges } from '../backlog/cards.ts';
 import { countOf, isExtraType, layerOf } from '../backlog/cardTypes.ts';
 import { folderOf, joinPath } from '../backlog/fileStore.ts';
 import type { Settings } from '../settings/settings.ts';

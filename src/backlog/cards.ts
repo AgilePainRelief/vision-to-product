@@ -32,10 +32,6 @@ export interface ActiveCard {
 	dueDate: string | null;
 }
 
-export interface ActiveBacklogCard extends ActiveCard {
-	slice: string | null;
-}
-
 export type PropertyChanges = Record<string, string | number | null>;
 
 export function idOf(path: string): string {
@@ -120,10 +116,6 @@ export function activeCardsByRank<Extra>(
 			return [{ ...activeCard, ...extraOf(frontMatter) }];
 		})
 		.sort((first, second) => first.rank - second.rank);
-}
-
-export function activeBacklogCardsByRank(cards: Card[]): ActiveBacklogCard[] {
-	return activeCardsByRank(cards, (frontMatter) => ({ slice: textOrNull(frontMatter.slice) }));
 }
 
 function withProperty(frontMatter: string, key: string, value: string | number | null): string {
