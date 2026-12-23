@@ -5,8 +5,8 @@ import {
 	MoveRefused,
 	parentWhenDroppedInOwnColumn,
 	parseMove,
-	planMove
-} from '../src/map/planMove.ts';
+	changesForMove
+} from '../src/map/moveChanges.ts';
 import { toSettings, STORY_MAP_SECTION } from '../src/settings/settings.ts';
 import { inBacklog } from './support/paths.ts';
 
@@ -40,12 +40,17 @@ const items = [
 const takenIds = new Set(items.map(({ id }) => id));
 
 function plan(move: Partial<Move> & Pick<Move, 'card' | 'type'>, taken = takenIds) {
-	return planMove(settings, items, { parent: null, slice: null, before: null, ...move }, taken);
+	return changesForMove(
+		settings,
+		items,
+		{ parent: null, slice: null, before: null, ...move },
+		taken
+	);
 }
 
 const toPay = { type: 'story', parent: 'pay', slice: 'first' } as const;
 
-describe('planMove inside one layer', () => {
+describe('changesForMove inside one layer', () => {
 	it('takes the rank halfway between the neighbours', () => {
 		expect(plan({ card: 'four', ...toPay, before: 'two' })).toEqual({
 			writes: [
@@ -90,7 +95,7 @@ describe('planMove inside one layer', () => {
 			slice: 'later',
 			before: null
 		};
-		expect(planMove(settings, [...items, loose], move, takenIds).writes[0]?.changes).toEqual({
+		expect(changesForMove(settings, [...items, loose], move, takenIds).writes[0]?.changes).toEqual({
 			slice: 'later',
 			rank: 20
 		});
@@ -117,7 +122,9 @@ describe('planMove inside one layer', () => {
 			slice: 'first',
 			before: 'late'
 		};
-		expect(planMove(settings, [...items, late], move, takenIds).writes[0]?.changes.rank).toBe(60);
+		expect(changesForMove(settings, [...items, late], move, takenIds).writes[0]?.changes.rank).toBe(
+			60
+		);
 	});
 
 	it('puts a card dropped below another just after it in the slice', () => {
@@ -133,7 +140,7 @@ describe('planMove inside one layer', () => {
 	});
 });
 
-describe('planMove to another layer', () => {
+describe('changesForMove to another layer', () => {
 	it('makes a story a step', () => {
 		const move = {
 			card: 'four',
@@ -181,7 +188,7 @@ describe('planMove to another layer', () => {
 	it('makes a step with no stories a story', () => {
 		const stepless = items.filter(({ id }) => id !== 'four');
 		const move = { card: 'confirm-email', ...toPay, before: null };
-		expect(planMove(settings, stepless, move, takenIds).writes[0]?.changes).toEqual({
+		expect(changesForMove(settings, stepless, move, takenIds).writes[0]?.changes).toEqual({
 			type: 'story',
 			parent: 'pay',
 			slice: 'first',
@@ -215,13 +222,13 @@ describe('planMove to another layer', () => {
 	});
 });
 
-describe('planMove with a defect', () => {
+describe('changesForMove with a defect', () => {
 	const bug = item('bug', 'defect', 'pay', 40, 'first');
 	const withBug = [...items, bug];
 
 	function planWithBug(move: Partial<Move> & Pick<Move, 'card' | 'type'>) {
 		const fullMove = { parent: null, slice: null, before: null, ...move };
-		return planMove(settings, withBug, fullMove, new Set([...takenIds, 'bug']));
+		return changesForMove(settings, withBug, fullMove, new Set([...takenIds, 'bug']));
 	}
 
 	it('lets a defect move to another cell', () => {
@@ -267,7 +274,7 @@ describe('planMove with a defect', () => {
 			...STORY_MAP
 		});
 		const move = { card: 'bug', type: 'spike', parent: 'pay', slice: 'first', before: null };
-		expect(() => planMove(withSpikes, withBug, move, takenIds)).toThrow(
+		expect(() => changesForMove(withSpikes, withBug, move, takenIds)).toThrow(
 			'A drag cannot make a card a spike'
 		);
 	});
@@ -288,7 +295,7 @@ describe('planMove with a defect', () => {
 	it('refuses a defect when the settings list other extra types', () => {
 		const spikesOnly = toSettings({ types: [{ spike: 'yellow' }], ...STORY_MAP });
 		const move = { card: 'bug', type: 'defect', parent: 'pay', slice: 'later', before: null };
-		expect(() => planMove(spikesOnly, withBug, move, takenIds)).toThrow(
+		expect(() => changesForMove(spikesOnly, withBug, move, takenIds)).toThrow(
 			'A move needs a type: activity, step, story, spike'
 		);
 	});
@@ -315,7 +322,7 @@ describe('parentWhenDroppedInOwnColumn', () => {
 	});
 });
 
-describe('planMove refuses', () => {
+describe('changesForMove refuses', () => {
 	it.each([
 		[{ card: 'sign-up', type: 'step', parent: 'pay' }, "Move this activity's 2 steps first"],
 		[{ card: 'confirm-email', ...toPay }, "Move this step's 1 story first"],

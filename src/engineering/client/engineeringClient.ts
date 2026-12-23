@@ -3,7 +3,7 @@
 import { type DropTarget, elements, firstPast } from '../../map/client/dragToMove.ts';
 import { startMapPage } from '../../map/client/mapPage.ts';
 import { ENGINEERING_MOVE_PATH } from '../../map/routes.ts';
-import type { EngineeringMove } from '../planEngineeringMove.ts';
+import type { EngineeringMove } from '../engineeringMoveChanges.ts';
 import { ENGINEERING_PATH } from '../../page/tools.ts';
 
 function targetAt(

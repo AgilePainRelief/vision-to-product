@@ -7,7 +7,7 @@ A TypeScript CLI (`vision-to-product`) for a product backlog kept as Markdown ca
 ```bash
 npm run verify     # The whole gate: typecheck, lint (ESLint + Prettier), tests, build
 npm test           # Vitest
-npm run test:screenshots   # Compares pages with approved screenshots, in Google Chrome. Not part of verify
+npm run test:screenshots   # Compares pages with approved screenshots, in Google Chrome. Not part of verify. CI runs it on a macOS runner
 npm run build      # tsc and Vite to dist/
 ```
 
@@ -30,7 +30,7 @@ npm run build      # tsc and Vite to dist/
 - `src/web/` and `web/`: the online site: the home page, the demo, the published pages and the web app. The home page is `web/index.html`, with its own `web/home.css`. The web build adds the site colours and sizes from `src/page/styleValues.ts` to it and to the Get started page. The site pages use Agile Pain Relief's brand colours. `src/site/` renders `docs/get-started.md` at `/get-started/`. `npm run snapshots` takes the pictures that the README and the home page show. The demo, at `/demo/`, runs the story map in the browser, with the example backlog in memory. The published pages show this repository's own vision and story map, read-only. The web app, at `/app/` (`src/web/app.ts`), opens a folder on the user's computer with the File System Access API and reads and writes it through `folderFileStore`. `src/web/` has its own `tsconfig.web.json`. `.github/workflows/web.yml` publishes the site to GitHub Pages.
 - `product/`: this repository's own product folder: its backlog, vision and settings. The published pages show it.
 - `test/fixtures/`: a small valid product folder, with a backlog and `product.yml`. Tests copy it into `tmp/` before they change it. The engineering map tests use the example product in `examples/` instead, with `copyExampleProduct`, so the examples need no copy in the fixtures. The approval tests draw the example product too, so a change to `examples/` changes their approved files. The website screenshots show the pictures in `docs/snapshots/`, so `npm run snapshots` changes them too.
-- `test/approvals/`: approval tests. Each one compares a result with a file in `test/approvals/approved/`. A text file shows what the tool works out: a map, a series of changes, a list of problems. `test/support/` holds the code that draws the text. A screenshot shows how a page looks. Playwright takes the screenshots: `screenshots.spec.ts` from the built map server, and `siteScreenshots.spec.ts` from the built website. The approved screenshots come from a Mac, and another system's fonts make them differ.
+- `test/approvals/`: approval tests. Each one compares a result with a file in `test/approvals/approved/`. A text file shows what the tool works out: a map, a series of changes, a list of problems. `test/support/` holds the code that draws the text. A screenshot shows how a page looks. Playwright takes the screenshots: `screenshots.spec.ts` from the built map server, and `siteScreenshots.spec.ts` from the built website. The approved screenshots come from a Mac, and another system's fonts make them differ. So `.github/workflows/web.yml` runs them on a macOS runner, and the site is published only when they pass.
 
 ## Rules
 

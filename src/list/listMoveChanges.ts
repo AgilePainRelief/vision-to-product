@@ -8,7 +8,7 @@ import {
 	changesFor,
 	optionalText,
 	ranksAfterInsert
-} from '../map/planMove.ts';
+} from '../map/moveChanges.ts';
 import { sliceCardsInOrder } from '../map/storyMap.ts';
 import type { Settings } from '../settings/settings.ts';
 
@@ -34,7 +34,7 @@ function isAlreadyThere(slice: Item[], moving: Item, before: string | null): boo
 	return position !== -1 && (slice[position + 1]?.id ?? null) === before;
 }
 
-export function planListMove(settings: Settings, items: Item[], move: ListMove): Write[] {
+export function changesForListMove(settings: Settings, items: Item[], move: ListMove): Write[] {
 	const moving = items.find((item) => item.id === move.card && layerOf(item.type) === 'story');
 	if (!moving) throw new MoveRefused(`No active story "${move.card}"`);
 	if (move.slice !== null && !settings.slices.includes(move.slice)) {

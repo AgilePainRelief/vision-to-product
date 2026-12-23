@@ -7,7 +7,7 @@ rank: 20
 
 ## Card
 
-`planMove.test.ts` and `render.test.ts` each build items with their own `item()` helper, and `engineeringMap.test.ts` builds an `EngineeringItem` by hand. Share one builder in `test/support/`.
+`moveChanges.test.ts` and `render.test.ts` each build items with their own `item()` helper, and `engineeringMap.test.ts` builds an `EngineeringItem` by hand. Share one builder in `test/support/`.
 
 ## Conversation
 

@@ -4,7 +4,7 @@ import { type DropTarget, firstPast } from '../../map/client/dragToMove.ts';
 import { startMapPage } from '../../map/client/mapPage.ts';
 import { LIST_MOVE_PATH } from '../../map/routes.ts';
 import { LIST_PATH } from '../../page/tools.ts';
-import type { ListMove } from '../planListMove.ts';
+import type { ListMove } from '../listMoveChanges.ts';
 
 function targetAt(
 	element: Element,

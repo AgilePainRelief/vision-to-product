@@ -29,7 +29,7 @@ export interface NewFile {
 	text: string;
 }
 
-export interface Plan {
+export interface MoveChanges {
 	writes: Write[];
 	newFiles: NewFile[];
 }
@@ -89,13 +89,16 @@ function findActive(items: Item[], id: string | null, type?: string): Item | und
 	return items.find((item) => item.id === id && (!type || item.type === type));
 }
 
-function siblingsAt(items: Item[], moving: Item, move: Move, settings: Settings): Item[] {
-	const others = items.filter((item) => item !== moving);
+function isSteplessActivity(items: Item[], parent: Item | undefined): boolean {
+	return parent?.type === 'activity' && childrenOf(items, parent.id, 'step').length === 0;
+}
+
+function refuseBadDropPlace(items: Item[], moving: Item, move: Move, settings: Settings): void {
 	if (move.type === 'activity') {
 		if (move.parent !== null || move.slice !== null) {
 			throw new MoveRefused('An activity has no parent and no slice');
 		}
-		return others.filter((item) => item.type === 'activity');
+		return;
 	}
 	if (move.parent === moving.id) throw new MoveRefused(`An item cannot be its own parent`);
 	if (move.type === 'step') {
@@ -103,17 +106,22 @@ function siblingsAt(items: Item[], moving: Item, move: Move, settings: Settings)
 			throw new MoveRefused(`No activity "${String(move.parent)}"`);
 		}
 		if (move.slice !== null) throw new MoveRefused('A step has no slice');
-		return childrenOf(others, move.parent ?? '', 'step');
+		return;
 	}
 	if (move.slice !== null && !settings.slices.includes(move.slice)) {
 		throw new MoveRefused(`Unknown slice "${move.slice}"`);
 	}
 	const parent = findActive(items, move.parent);
-	const isStepless =
-		parent?.type === 'activity' && childrenOf(others, parent.id, 'step').length === 0;
-	if (parent?.type !== 'step' && !isStepless) {
+	const others = items.filter((item) => item !== moving);
+	if (parent?.type !== 'step' && !isSteplessActivity(others, parent)) {
 		throw new MoveRefused(`A ${move.type}'s parent must be a step, or an activity with no steps`);
 	}
+}
+
+function siblingsAt(items: Item[], moving: Item, move: Move): Item[] {
+	const others = items.filter((item) => item !== moving);
+	if (move.type === 'activity') return others.filter((item) => item.type === 'activity');
+	if (move.type === 'step') return childrenOf(others, move.parent ?? '', 'step');
 	return cellCardsOf(others, move.parent ?? '').filter((card) => card.slice === move.slice);
 }
 
@@ -207,25 +215,29 @@ function newStepFile(activity: Item, id: string, rank: number): NewFile {
 	};
 }
 
-// An activity with no steps gets a "New step" for the other cards in its cells when something becomes its first step.
-function firstStepPlan(items: Item[], moving: Item, activity: Item, takenIds: Set<string>): Plan {
-	const cards = cellCardsOf(items, activity.id).filter((card) => card !== moving);
+function firstStepAndNewStepChanges(
+	items: Item[],
+	moving: Item,
+	activity: Item,
+	takenIds: Set<string>
+): MoveChanges {
+	const otherCards = cellCardsOf(items, activity.id).filter((card) => card !== moving);
 	const newStepId = unusedId(`${activity.id}-step`, takenIds);
 	return {
 		writes: [
 			...changesFor(moving, { type: 'step', parent: activity.id, slice: null, rank: RANK_GAP }),
-			...cards.flatMap((card) => changesFor(card, { parent: newStepId }))
+			...otherCards.flatMap((card) => changesFor(card, { parent: newStepId }))
 		],
 		newFiles: [newStepFile(activity, newStepId, 2 * RANK_GAP)]
 	};
 }
 
-export function planMove(
+export function changesForMove(
 	settings: Settings,
 	items: Item[],
 	move: Move,
 	takenIds: Set<string>
-): Plan {
+): MoveChanges {
 	if (!settings.types.includes(move.type)) {
 		throw new MoveRefused(`A move needs a type: ${settings.types.join(', ')}`);
 	}
@@ -233,7 +245,8 @@ export function planMove(
 	if (!moving) throw new MoveRefused(`No active item "${move.card}"`);
 	const refusal = layerRefusal(items, moving, move.type);
 	if (refusal) throw new MoveRefused(refusal);
-	const siblings = siblingsAt(items, moving, move, settings);
+	refuseBadDropPlace(items, moving, move, settings);
+	const siblings = siblingsAt(items, moving, move);
 
 	const activity = findActive(items, move.parent, 'activity');
 	const needsNewStep =
@@ -241,7 +254,8 @@ export function planMove(
 		activity !== undefined &&
 		siblings.length === 0 &&
 		cellCardsOf(items, activity.id).some((card) => card !== moving);
-	if (activity && needsNewStep) return firstStepPlan(items, moving, activity, takenIds);
+	if (activity && needsNewStep)
+		return firstStepAndNewStepChanges(items, moving, activity, takenIds);
 
 	const ranks =
 		layerOf(move.type) === 'story'

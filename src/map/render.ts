@@ -7,7 +7,7 @@ import { countOf, isExtraType, layerOf } from '../backlog/itemTypes.ts';
 import type { Settings } from '../settings/settings.ts';
 import { GET_STARTED, PATTON_STORY_MAP } from '../links.ts';
 import { dueText } from './dueDate.ts';
-import { layerRefusal, parentWhenDroppedInOwnColumn } from './planMove.ts';
+import { layerRefusal, parentWhenDroppedInOwnColumn } from './moveChanges.ts';
 import { type Column, type StoryMap, columnsOf, parentOfColumn } from './storyMap.ts';
 import {
 	type PageSource,

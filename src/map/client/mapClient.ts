@@ -3,7 +3,7 @@
 import { NO_SLICE } from '../../backlog/cardFormat.ts';
 import { isExtraType, layerOf } from '../../backlog/itemTypes.ts';
 import { MAP_PATH } from '../../page/tools.ts';
-import type { Move } from '../planMove.ts';
+import type { Move } from '../moveChanges.ts';
 import { MOVE_PATH } from '../routes.ts';
 import { type DropTarget, elements, firstPast } from './dragToMove.ts';
 import { startMapPage } from './mapPage.ts';

@@ -3,7 +3,7 @@ import { NO_SLICE } from '../src/backlog/cardFormat.ts';
 import type { Item } from '../src/backlog/cards.ts';
 import { checkBacklog } from '../src/backlog/check.ts';
 import { diskFileStore } from '../src/backlog/diskFileStore.ts';
-import { type ListMove, parseListMove, planListMove } from '../src/list/planListMove.ts';
+import { type ListMove, parseListMove, changesForListMove } from '../src/list/listMoveChanges.ts';
 import { renderListPage } from '../src/list/renderListPage.ts';
 import { changeHistory } from '../src/map/changeHistory.ts';
 import { LIST_MOVE_PATH } from '../src/map/routes.ts';
@@ -89,7 +89,7 @@ describe('renderListPage', () => {
 });
 
 function plan(move: Partial<ListMove> & Pick<ListMove, 'card'>, planned = items) {
-	return planListMove(settings, planned, { slice: 'first', before: null, ...move });
+	return changesForListMove(settings, planned, { slice: 'first', before: null, ...move });
 }
 
 function orderAfter(move: Partial<ListMove> & Pick<ListMove, 'card'>, slice = 'first'): string[] {
@@ -103,7 +103,7 @@ function orderAfter(move: Partial<ListMove> & Pick<ListMove, 'card'>, slice = 'f
 	return rowsBySlice(renderListPage(buildStoryMap(settings, moved), '1.2.3'))[slice] ?? [];
 }
 
-describe('planListMove', () => {
+describe('changesForListMove', () => {
 	it('takes the rank halfway between the neighbours', () => {
 		expect(plan({ card: 'bug', before: 'google' })).toEqual([
 			{ path: inBacklog('bug.md'), changes: { rank: 15 } }
