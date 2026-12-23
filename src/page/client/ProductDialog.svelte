@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { OPEN_ANOTHER_PRODUCT } from '../layout.ts';
-	import { PRODUCT_DIR } from '../../backlog/folderNames.ts';
+	import { PRODUCT_DIR } from '../../files/folderNames.ts';
 	import { type ProductChoice, type ProductChoices, hasLookalikes } from '../productChoice.ts';
 	import ModalDialog from './ModalDialog.svelte';
 

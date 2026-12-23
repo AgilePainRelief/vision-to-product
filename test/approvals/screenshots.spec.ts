@@ -2,7 +2,7 @@ import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { join, resolve } from 'node:path';
 import { type Locator, type Page, expect, test } from 'playwright/test';
-import { BACKLOG_DIR_NAME } from '../../src/backlog/folderNames.ts';
+import { BACKLOG_DIR_NAME } from '../../src/files/folderNames.ts';
 import { MAP_SERVER_HOST } from '../../src/links.ts';
 import { ENGINEERING_SCRIPT_PATH } from '../../src/engineering/renderEngineeringPage.ts';
 import { LIST_SCRIPT_PATH } from '../../src/list/renderListPage.ts';

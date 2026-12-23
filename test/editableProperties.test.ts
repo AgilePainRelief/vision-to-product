@@ -1,6 +1,6 @@
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
-import type { Card } from '../src/backlog/cards.ts';
+import type { Card } from '../src/cards/cards.ts';
 import { valuesOf } from '../src/map/cardEdit.ts';
 import PropertyFields from '../src/map/client/PropertyFields.svelte';
 import { editableProperties, planPropertyEdit } from '../src/map/editableProperties.ts';

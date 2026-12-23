@@ -1,7 +1,7 @@
 // Records what a page shows, and what its files hold, after each change and undo.
 
-import { type FileStore, memoryFileStore } from '../../src/backlog/fileStore.ts';
-import { BACKLOG_DIR_NAME } from '../../src/backlog/folderNames.ts';
+import { type FileStore, memoryFileStore } from '../../src/files/fileStore.ts';
+import { BACKLOG_DIR_NAME } from '../../src/files/folderNames.ts';
 import { changeHistory } from '../../src/map/changeHistory.ts';
 import { frames } from './approve.ts';
 import { changedLines } from './changedLines.ts';

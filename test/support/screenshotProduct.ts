@@ -2,7 +2,7 @@
 
 import { copyFileSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { ENGINEERING_DIR_NAME } from '../../src/backlog/folderNames.ts';
+import { ENGINEERING_DIR_NAME } from '../../src/files/folderNames.ts';
 import { EXAMPLES, type ProductCopy, scratchFolder } from './backlogCopy.ts';
 import { CHOSEN_BOX_PATH, inBacklog, inVision } from './paths.ts';
 

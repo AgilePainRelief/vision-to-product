@@ -1,9 +1,9 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { checkBacklog } from '../src/backlog/check.ts';
-import { diskFileStore } from '../src/backlog/diskFileStore.ts';
-import { BACKLOG_DIR_NAME, ENGINEERING_DIR_NAME } from '../src/backlog/folderNames.ts';
+import { checkBacklog } from '../src/cards/check.ts';
+import { diskFileStore } from '../src/files/diskFileStore.ts';
+import { BACKLOG_DIR_NAME, ENGINEERING_DIR_NAME } from '../src/files/folderNames.ts';
 import { SETTINGS_FILE } from '../src/settings/settings.ts';
 import {
 	EXAMPLES,

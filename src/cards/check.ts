@@ -21,7 +21,7 @@ import {
 	checkUniqueFilenames,
 	checkedEntries
 } from './cardRules.ts';
-import { type FileStore, joinPath } from './fileStore.ts';
+import { type FileStore, joinPath } from '../files/fileStore.ts';
 import { layerOf } from './cardTypes.ts';
 import { checkEngineeringCards } from '../engineering/checkEngineering.ts';
 import { engineeringDirOf } from '../engineering/engineeringCards.ts';

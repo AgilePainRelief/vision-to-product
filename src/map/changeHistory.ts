@@ -1,6 +1,6 @@
 // The moves and edits made since the page opened, so the last one can be undone.
 
-import { type FileChange, type FileStore, fileName } from '../backlog/fileStore.ts';
+import { type FileChange, type FileStore, fileName } from '../files/fileStore.ts';
 import { type Edited, applyBoardEdit, applyCardEdit } from './applyEdit.ts';
 import { applyMove } from './applyMove.ts';
 import { applyListMove } from '../list/applyListMove.ts';

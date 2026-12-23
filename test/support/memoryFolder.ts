@@ -1,4 +1,4 @@
-import type { FileHandle, FolderEntry, FolderHandle } from '../../src/backlog/folderFileStore.ts';
+import type { FileHandle, FolderEntry, FolderHandle } from '../../src/files/folderFileStore.ts';
 
 export interface MemoryFolder extends FolderHandle {
 	files: Map<string, string>;

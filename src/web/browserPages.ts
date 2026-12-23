@@ -1,10 +1,10 @@
 // Shows the tool pages in the browser alone, from files held in memory.
 
 import { NOT_FOUND, SERVER_ERROR } from '../map/httpStatus.ts';
-import { findCard } from '../backlog/cards.ts';
+import { findCard } from '../cards/cards.ts';
 import { errorText } from '../errorText.ts';
-import { type FileStore, memoryFileStore } from '../backlog/fileStore.ts';
-import { BACKLOG_DIR_NAME } from '../backlog/folderNames.ts';
+import { type FileStore, memoryFileStore } from '../files/fileStore.ts';
+import { BACKLOG_DIR_NAME } from '../files/folderNames.ts';
 import { changeHistory, isChangeRoute } from '../map/changeHistory.ts';
 import { statusOf } from '../map/changeRefused.ts';
 import { renderPage } from '../map/render.ts';

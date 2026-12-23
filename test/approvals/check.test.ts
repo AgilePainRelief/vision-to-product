@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
-import { checkBacklog } from '../../src/backlog/check.ts';
-import { memoryFileStore } from '../../src/backlog/fileStore.ts';
+import { checkBacklog } from '../../src/cards/check.ts';
+import { memoryFileStore } from '../../src/files/fileStore.ts';
 import {
 	BACKLOG_DIR_NAME,
 	ENGINEERING_DIR_NAME,
 	VISION_DIR_NAME
-} from '../../src/backlog/folderNames.ts';
+} from '../../src/files/folderNames.ts';
 import { SETTINGS_FILE } from '../../src/settings/settings.ts';
 import { checkVision } from '../../src/vision/board.ts';
 import { expectApproved, frames } from '../support/approve.ts';

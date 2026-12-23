@@ -1,8 +1,8 @@
 // The engineering map built from the engineering folder: components, horizons, and the improvements in each cell.
 
-import { isRecord } from '../backlog/cardValues.ts';
-import { type Card, idOf, readCards, titleOf } from '../backlog/cards.ts';
-import type { FileStore } from '../backlog/fileStore.ts';
+import { isRecord } from '../cards/cardValues.ts';
+import { type Card, idOf, readCards, titleOf } from '../cards/cards.ts';
+import type { FileStore } from '../files/fileStore.ts';
 import { type Settings, readSettings, toSettings } from '../settings/settings.ts';
 import {
 	type ActiveEngineeringCard,

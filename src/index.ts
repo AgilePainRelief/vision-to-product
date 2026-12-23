@@ -7,5 +7,5 @@ export {
 	productDirOf,
 	readRecentProducts
 } from './map/recentProducts.ts';
-export { BACKLOG_DIR_NAME, PRODUCT_DIR } from './backlog/folderNames.ts';
+export { BACKLOG_DIR_NAME, PRODUCT_DIR } from './files/folderNames.ts';
 export { MAP_SERVER_HOST } from './links.ts';

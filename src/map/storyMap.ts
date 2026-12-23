@@ -1,9 +1,9 @@
 // The story map built from the card files: activities, their steps, and the cards in the cell under each column.
 
-import { type ActiveBacklogCard, activeBacklogCardsByRank } from '../backlog/backlogCards.ts';
-import { readCards } from '../backlog/cards.ts';
-import type { FileStore } from '../backlog/fileStore.ts';
-import { layerOf } from '../backlog/cardTypes.ts';
+import { type ActiveBacklogCard, activeBacklogCardsByRank } from '../cards/backlogCards.ts';
+import { readCards } from '../cards/cards.ts';
+import type { FileStore } from '../files/fileStore.ts';
+import { layerOf } from '../cards/cardTypes.ts';
 import { improvementsByStory } from '../engineering/engineeringMap.ts';
 import { type Settings, readSettings, toSettings } from '../settings/settings.ts';
 

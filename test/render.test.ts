@@ -1,6 +1,6 @@
-import { NO_SLICE } from '../src/backlog/cardFormat.ts';
+import { NO_SLICE } from '../src/cards/cardFormat.ts';
 import { describe, expect, it } from 'vitest';
-import type { ActiveBacklogCard } from '../src/backlog/backlogCards.ts';
+import type { ActiveBacklogCard } from '../src/cards/backlogCards.ts';
 import { renderPage } from '../src/map/render.ts';
 import { buildStoryMap } from '../src/map/storyMap.ts';
 import {

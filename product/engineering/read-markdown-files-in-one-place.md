@@ -7,7 +7,7 @@ rank: 70
 
 ## Card
 
-The rules of a Markdown file are in `src/backlog/cards.ts`: front matter between `---` lines, YAML inside it, and `## ` headings that start a section. The vision board, the product boxes, the diagrams and the edit dialog need the same rules. They import them from `cards.ts` or write them again. Give the rules a folder of their own, such as `src/markdown/`, and leave in `cards.ts` only what is true of a card.
+The rules of a Markdown file are in `src/cards/cards.ts`: front matter between `---` lines, YAML inside it, and `## ` headings that start a section. The vision board, the product boxes, the diagrams and the edit dialog need the same rules. They import them from `cards.ts` or write them again. Give the rules a folder of their own, such as `src/markdown/`, and leave in `cards.ts` only what is true of a card.
 
 ## Conversation
 
@@ -24,6 +24,6 @@ The rules of a Markdown file are in `src/backlog/cards.ts`: front matter between
 
 ## Confirmation
 
-- No file outside `src/backlog/` imports a Markdown rule from `src/backlog/`.
+- No file outside `src/cards/` imports a Markdown rule from `src/cards/`.
 - The front matter lines and the section heading are each written once.
 - One function writes a new card file.

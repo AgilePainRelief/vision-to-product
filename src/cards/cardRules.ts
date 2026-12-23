@@ -3,7 +3,7 @@
 import { DATE_PROPERTIES, REQUIRED_OF_ANY_CARD, SECTIONS } from './cardFormat.ts';
 import { isDate, isRecord, isPlainWords, isSlug, linkTarget, typeOf } from './cardValues.ts';
 import { type Card, activeChildCards, idOf } from './cards.ts';
-import { fileName } from './fileStore.ts';
+import { fileName } from '../files/fileStore.ts';
 import { SETTINGS_FILE } from '../settings/settings.ts';
 
 export type Report = (message: string) => void;

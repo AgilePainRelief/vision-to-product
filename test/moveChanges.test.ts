@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ActiveBacklogCard } from '../src/backlog/backlogCards.ts';
+import type { ActiveBacklogCard } from '../src/cards/backlogCards.ts';
 import {
 	type Move,
 	MoveRefused,

@@ -1,7 +1,7 @@
 // What the card dialog shows: one card's properties, and its sections as text and as formatted Markdown.
 
-import { isRecord, linkTarget, typeOf } from '../backlog/cardValues.ts';
-import { type Card, findCard, idOf, titleOf } from '../backlog/cards.ts';
+import { isRecord, linkTarget, typeOf } from '../cards/cardValues.ts';
+import { type Card, findCard, idOf, titleOf } from '../cards/cards.ts';
 import type { Settings } from '../settings/settings.ts';
 import { safeMarkdown } from '../page/safeMarkdown.ts';
 import { type EditableProperty, editableProperties } from './editableProperties.ts';

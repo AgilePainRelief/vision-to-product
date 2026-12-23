@@ -1,7 +1,7 @@
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import CardContent from '../src/map/client/CardContent.svelte';
-import type { Card } from '../src/backlog/cards.ts';
+import type { Card } from '../src/cards/cards.ts';
 import { card, email, signUp, viewOf } from './support/cardViews.ts';
 
 function shown(shownCard: Card): string {

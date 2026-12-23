@@ -3,6 +3,7 @@ title: Rename src/backlog to src/cards
 type: improvement
 parent: "[[cards]]"
 rank: 80
+done: 2026-12-23
 ---
 
 ## Card
@@ -21,6 +22,7 @@ The folder `src/backlog/` holds the code for every card, not only the cards of t
 - `src/engineering/engineeringCards.ts` stays. It is part of the engineering map.
 - `grep -rn "backlog/" src test scripts` lists the import lines. `AGENTS.md` names the folder in its Layout and Rules sections. The `tsconfig` files and the Vite configs do not name it.
 - The change moves files and changes import lines. It changes no behaviour, and no approved file changes.
+- Done. `src/cards/` holds the files about cards, and `src/files/` the file stores and `folderNames.ts`. No file in `src/files/` imports from `src/cards/`.
 
 ## Confirmation
 

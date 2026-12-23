@@ -12,9 +12,9 @@ import { type FSWatcher, existsSync, readFileSync, readdirSync, statSync, watch 
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { basename, dirname, join, resolve } from 'node:path';
-import { findCard } from '../backlog/cards.ts';
-import { BACKLOG_DIR_NAME } from '../backlog/folderNames.ts';
-import { diskFileStore } from '../backlog/diskFileStore.ts';
+import { findCard } from '../cards/cards.ts';
+import { BACKLOG_DIR_NAME } from '../files/folderNames.ts';
+import { diskFileStore } from '../files/diskFileStore.ts';
 import { MAP_SERVER_HOST, MAP_SERVER_PORT } from '../links.ts';
 import { type ChangeHistory, changeHistory, doneLabel, isChangeRoute } from './changeHistory.ts';
 import { ChangeRefused, statusOf } from './changeRefused.ts';

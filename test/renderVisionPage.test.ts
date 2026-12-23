@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { memoryFileStore } from '../src/backlog/fileStore.ts';
+import { memoryFileStore } from '../src/files/fileStore.ts';
 import { escapeHtml } from '../src/page/layout.ts';
 import { BOARD_BOXES, readBoard } from '../src/vision/board.ts';
 import { readBoxes } from '../src/vision/box.ts';
 import { iconSvg } from '../src/page/icons.ts';
 import { VISION_SCRIPT_PATH, renderVisionPage } from '../src/vision/renderVisionPage.ts';
 import { BOARD_PATH, CHOSEN_BOX_PATH, inVision } from './support/paths.ts';
-import { VISION_DIR_NAME } from '../src/backlog/folderNames.ts';
+import { VISION_DIR_NAME } from '../src/files/folderNames.ts';
 
 function visionPage(entries: Record<string, string>): string {
 	const files = memoryFileStore(new Map(Object.entries(entries)));

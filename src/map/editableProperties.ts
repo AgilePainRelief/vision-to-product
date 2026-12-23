@@ -1,14 +1,14 @@
 // The card properties the card dialog edits: the ones that dragging does not set. Format: docs/card-format.md
 
-import { isDate, isRecord, linkTarget, textOrNull, typeOf } from '../backlog/cardValues.ts';
+import { isDate, isRecord, linkTarget, textOrNull, typeOf } from '../cards/cardValues.ts';
 import {
 	type Card,
 	type PropertyChanges,
 	activeChildCards,
 	idOf,
 	titleOf
-} from '../backlog/cards.ts';
-import { isEngineeringType, layerOf } from '../backlog/cardTypes.ts';
+} from '../cards/cards.ts';
+import { isEngineeringType, layerOf } from '../cards/cardTypes.ts';
 import type { Settings } from '../settings/settings.ts';
 
 export interface Choice {

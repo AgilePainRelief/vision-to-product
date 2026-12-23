@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { afterEach, it } from 'vitest';
-import { BACKLOG_DIR_NAME, PRODUCT_DIR, VISION_DIR_NAME } from '../../src/backlog/folderNames.ts';
+import { BACKLOG_DIR_NAME, PRODUCT_DIR, VISION_DIR_NAME } from '../../src/files/folderNames.ts';
 import { expectApproved, frames } from '../support/approve.ts';
 import { EXAMPLES, type ProductCopy, scratchFolder } from '../support/backlogCopy.ts';
 

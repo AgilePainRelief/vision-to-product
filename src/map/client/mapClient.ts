@@ -1,7 +1,7 @@
 // Browser half of the story map: where a dragged card lands, and what it becomes.
 
-import { NO_SLICE } from '../../backlog/cardFormat.ts';
-import { isExtraType, layerOf } from '../../backlog/cardTypes.ts';
+import { NO_SLICE } from '../../cards/cardFormat.ts';
+import { isExtraType, layerOf } from '../../cards/cardTypes.ts';
 import { MAP_PATH } from '../../page/tools.ts';
 import type { Move } from '../moveChanges.ts';
 import { MOVE_PATH } from '../routes.ts';

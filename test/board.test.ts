@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { memoryFileStore } from '../src/backlog/fileStore.ts';
+import { memoryFileStore } from '../src/files/fileStore.ts';
 import {
 	BOARD_TEMPLATE,
 	type Board,
@@ -19,7 +19,7 @@ import {
 	DEFAULT_BACKLOG_DIR,
 	PRODUCT_DIR,
 	VISION_DIR_NAME
-} from '../src/backlog/folderNames.ts';
+} from '../src/files/folderNames.ts';
 
 const FULL_BOARD = `# Recipe Box
 

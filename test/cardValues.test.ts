@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isDate, isPlainWords, isSlug, linkTarget } from '../src/backlog/cardValues.ts';
+import { isDate, isPlainWords, isSlug, linkTarget } from '../src/cards/cardValues.ts';
 
 describe('isPlainWords', () => {
 	it('accepts words that start with a letter or digit', () => {

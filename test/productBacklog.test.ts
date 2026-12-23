@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { NO_SLICE } from '../src/backlog/cardFormat.ts';
-import type { ActiveBacklogCard } from '../src/backlog/backlogCards.ts';
-import { checkBacklog } from '../src/backlog/check.ts';
-import { diskFileStore } from '../src/backlog/diskFileStore.ts';
+import { NO_SLICE } from '../src/cards/cardFormat.ts';
+import type { ActiveBacklogCard } from '../src/cards/backlogCards.ts';
+import { checkBacklog } from '../src/cards/check.ts';
+import { diskFileStore } from '../src/files/diskFileStore.ts';
 import { type ListMove, parseListMove, changesForListMove } from '../src/list/listMoveChanges.ts';
 import { renderListPage } from '../src/list/renderListPage.ts';
 import { changeHistory } from '../src/map/changeHistory.ts';

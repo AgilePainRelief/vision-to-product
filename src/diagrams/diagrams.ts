@@ -1,8 +1,8 @@
 // Reads the diagram files in the product folder. Format: docs/card-format.md#the-diagrams-folder
 
-import { withoutFrontMatter } from '../backlog/cards.ts';
-import { type FileStore, folderBeside, joinPath, visibleFilesUnder } from '../backlog/fileStore.ts';
-import { DIAGRAMS_DIR_NAME } from '../backlog/folderNames.ts';
+import { withoutFrontMatter } from '../cards/cards.ts';
+import { type FileStore, folderBeside, joinPath, visibleFilesUnder } from '../files/fileStore.ts';
+import { DIAGRAMS_DIR_NAME } from '../files/folderNames.ts';
 
 const MARKDOWN_TYPE = '.md';
 const MERMAID_TYPE = '.mmd';

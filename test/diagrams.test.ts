@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { memoryFileStore } from '../src/backlog/fileStore.ts';
-import { DIAGRAMS_DIR_NAME } from '../src/backlog/folderNames.ts';
+import { memoryFileStore } from '../src/files/fileStore.ts';
+import { DIAGRAMS_DIR_NAME } from '../src/files/folderNames.ts';
 import { readDiagrams } from '../src/diagrams/diagrams.ts';
 import { renderDiagramsPage } from '../src/diagrams/renderDiagramsPage.ts';
 import { inDiagrams } from './support/paths.ts';

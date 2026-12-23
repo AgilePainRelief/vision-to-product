@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BACKLOG_DIR_NAME, DIAGRAMS_DIR_NAME } from '../src/backlog/folderNames.ts';
+import { BACKLOG_DIR_NAME, DIAGRAMS_DIR_NAME } from '../src/files/folderNames.ts';
 import { EXAMPLES, scratchFolder } from './support/backlogCopy.ts';
 
 const CLI = resolve(import.meta.dirname, '../src/cli.ts');

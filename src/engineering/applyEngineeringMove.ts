@@ -1,5 +1,5 @@
-import { readCards } from '../backlog/cards.ts';
-import type { FileChange, FileStore } from '../backlog/fileStore.ts';
+import { readCards } from '../cards/cards.ts';
+import type { FileChange, FileStore } from '../files/fileStore.ts';
 import { saveAndRecord } from '../map/applyMove.ts';
 import { readSettings, toSettings } from '../settings/settings.ts';
 import { activeEngineeringCardsByRank, engineeringDirOf } from './engineeringCards.ts';

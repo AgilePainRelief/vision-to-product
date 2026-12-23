@@ -1,8 +1,8 @@
 import { render } from 'svelte/server';
 import { it } from 'vitest';
-import { idOf } from '../../src/backlog/cards.ts';
-import { memoryFileStore } from '../../src/backlog/fileStore.ts';
-import { BACKLOG_DIR_NAME } from '../../src/backlog/folderNames.ts';
+import { idOf } from '../../src/cards/cards.ts';
+import { memoryFileStore } from '../../src/files/fileStore.ts';
+import { BACKLOG_DIR_NAME } from '../../src/files/folderNames.ts';
 import { readEveryCard } from '../../src/engineering/engineeringCards.ts';
 import { editProblems, valuesOf } from '../../src/map/cardEdit.ts';
 import { type CardView, cardView } from '../../src/map/cardView.ts';

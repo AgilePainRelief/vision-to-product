@@ -1,6 +1,6 @@
-import { activeBacklogCardsByRank } from '../backlog/backlogCards.ts';
-import { idOf, readCards, writeProperties } from '../backlog/cards.ts';
-import type { FileChange, FileStore } from '../backlog/fileStore.ts';
+import { activeBacklogCardsByRank } from '../cards/backlogCards.ts';
+import { idOf, readCards, writeProperties } from '../cards/cards.ts';
+import type { FileChange, FileStore } from '../files/fileStore.ts';
 import { readSettings, toSettings } from '../settings/settings.ts';
 import { type NewFile, type Write, parseMove, changesForMove } from './moveChanges.ts';
 

@@ -1,8 +1,8 @@
 import { beforeAll, it, vi } from 'vitest';
-import { idOf } from '../../src/backlog/cards.ts';
-import type { FileStore } from '../../src/backlog/fileStore.ts';
-import { memoryFileStore } from '../../src/backlog/fileStore.ts';
-import { BACKLOG_DIR_NAME, VISION_DIR_NAME } from '../../src/backlog/folderNames.ts';
+import { idOf } from '../../src/cards/cards.ts';
+import type { FileStore } from '../../src/files/fileStore.ts';
+import { memoryFileStore } from '../../src/files/fileStore.ts';
+import { BACKLOG_DIR_NAME, VISION_DIR_NAME } from '../../src/files/folderNames.ts';
 import { readEveryCard } from '../../src/engineering/engineeringCards.ts';
 import {
 	EDIT_BOARD_PATH,

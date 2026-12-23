@@ -2,7 +2,7 @@ import {
 	BACKLOG_DIR_NAME,
 	DIAGRAMS_DIR_NAME,
 	VISION_DIR_NAME
-} from '../../src/backlog/folderNames.ts';
+} from '../../src/files/folderNames.ts';
 import { BOARD_FILE } from '../../src/vision/board.ts';
 import { CHOSEN_BOX_FILE } from '../../src/vision/box.ts';
 

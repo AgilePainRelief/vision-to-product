@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { DEFAULT_BACKLOG_DIR, PRODUCT_DIR } from '../src/backlog/folderNames.ts';
+import { DEFAULT_BACKLOG_DIR, PRODUCT_DIR } from '../src/files/folderNames.ts';
 import { checkSettings } from '../src/settings/checkSettings.ts';
 import {
 	SETTINGS_FILE,

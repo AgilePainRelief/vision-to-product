@@ -1,8 +1,8 @@
 // Reads and checks the Product Vision Board. Format: docs/vision-format.md
 
-import { type Section, splitSections, withSectionTexts } from '../backlog/cards.ts';
-import { type FileStore, folderBeside, joinPath } from '../backlog/fileStore.ts';
-import { VISION_DIR_NAME } from '../backlog/folderNames.ts';
+import { type Section, splitSections, withSectionTexts } from '../cards/cards.ts';
+import { type FileStore, folderBeside, joinPath } from '../files/fileStore.ts';
+import { VISION_DIR_NAME } from '../files/folderNames.ts';
 import { TITLE_HEADING, boxProblems, readBoxes } from './box.ts';
 
 export const BOARD_FILE = 'board.md';

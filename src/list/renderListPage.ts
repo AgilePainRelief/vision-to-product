@@ -1,7 +1,7 @@
 // Draws the product backlog: the stories of the story map as one ordered list, slice by slice.
 
-import type { ActiveBacklogCard } from '../backlog/backlogCards.ts';
-import { layerOf } from '../backlog/cardTypes.ts';
+import type { ActiveBacklogCard } from '../cards/backlogCards.ts';
+import { layerOf } from '../cards/cardTypes.ts';
 import { GET_STARTED, SCRUM_GUIDE } from '../links.ts';
 import {
 	DROP_HINT,

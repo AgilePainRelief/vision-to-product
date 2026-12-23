@@ -1,7 +1,7 @@
-import { type Section, findCard, withProperties, withTitleAndSections } from '../backlog/cards.ts';
+import { type Section, findCard, withProperties, withTitleAndSections } from '../cards/cards.ts';
 import { readEveryCard } from '../engineering/engineeringCards.ts';
-import { isRecord } from '../backlog/cardValues.ts';
-import type { FileChange, FileStore } from '../backlog/fileStore.ts';
+import { isRecord } from '../cards/cardValues.ts';
+import type { FileChange, FileStore } from '../files/fileStore.ts';
 import { type TextEdit, sectionProblems } from '../page/textEdit.ts';
 import { readSettings, toSettings } from '../settings/settings.ts';
 import { readBoard, withBoardText } from '../vision/board.ts';

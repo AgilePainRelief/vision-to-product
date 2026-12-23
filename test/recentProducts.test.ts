@@ -1,7 +1,7 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { PRODUCT_DIR } from '../src/backlog/folderNames.ts';
+import { PRODUCT_DIR } from '../src/files/folderNames.ts';
 import { productDirOf, readRecentProducts, rememberProduct } from '../src/map/recentProducts.ts';
 import { MAX_RECENT_PRODUCTS } from '../src/page/productChoice.ts';
 import { type ProductCopy, scratchFolder } from './support/backlogCopy.ts';

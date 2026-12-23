@@ -1,6 +1,6 @@
 import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { BACKLOG_DIR_NAME } from '../../src/backlog/folderNames.ts';
+import { BACKLOG_DIR_NAME } from '../../src/files/folderNames.ts';
 
 export const FIXTURES = resolve(import.meta.dirname, '../fixtures');
 export const EXAMPLES = resolve(import.meta.dirname, '../../examples');

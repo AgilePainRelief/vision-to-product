@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Page, expect, test } from 'playwright/test';
-import { ENGINEERING_DIR_NAME, VISION_DIR_NAME } from '../../src/backlog/folderNames.ts';
+import { ENGINEERING_DIR_NAME, VISION_DIR_NAME } from '../../src/files/folderNames.ts';
 import { ENGINEERING_PATH, LIST_PATH, MAP_PATH, VISION_PATH } from '../../src/page/tools.ts';
 import { drag } from '../support/drag.ts';
 import { type RunningProduct, startBuiltMapServer } from '../support/builtMapServer.ts';

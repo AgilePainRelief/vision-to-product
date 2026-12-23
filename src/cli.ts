@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { checkBacklog } from './backlog/check.ts';
-import { countOf } from './backlog/cardTypes.ts';
+import { checkBacklog } from './cards/check.ts';
+import { countOf } from './cards/cardTypes.ts';
 import { errorText } from './errorText.ts';
-import { diskFileStore } from './backlog/diskFileStore.ts';
+import { diskFileStore } from './files/diskFileStore.ts';
 import {
 	BACKLOG_DIR_NAME,
 	DIAGRAMS_DIR_NAME,
 	ENGINEERING_DIR_NAME,
 	PRODUCT_DIR,
 	VISION_DIR_NAME
-} from './backlog/folderNames.ts';
+} from './files/folderNames.ts';
 import { SETTINGS_FILE } from './settings/settings.ts';
 import { checkVision } from './vision/board.ts';
 import { MAP_SERVER_HOST, MAP_SERVER_PORT } from './links.ts';

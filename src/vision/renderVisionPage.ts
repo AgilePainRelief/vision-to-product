@@ -10,7 +10,7 @@ import {
 } from '../page/layout.ts';
 import { iconSvg } from '../page/icons.ts';
 import { PRODUCT_BOX_SECTION, VISION_BOARD_SECTION, VISION_PATH } from '../page/tools.ts';
-import { fileName, joinPath } from '../backlog/fileStore.ts';
+import { fileName, joinPath } from '../files/fileStore.ts';
 import { safeMarkdown } from '../page/safeMarkdown.ts';
 import { BOARD_FILE, BOARD_TEMPLATE, type Board, type Box, boxesOf } from './board.ts';
 import { CHOSEN_BOX_FILE, type ProductBox } from './box.ts';

@@ -1,9 +1,9 @@
 // Reads the cards of the engineering folder. Format: docs/card-format.md#the-engineering-folder
 
-import { linkTarget, textOrNull } from '../backlog/cardValues.ts';
-import { type Card, type ActiveCard, activeCardsByRank, readCards } from '../backlog/cards.ts';
-import { type FileStore, folderBeside } from '../backlog/fileStore.ts';
-import { ENGINEERING_DIR_NAME } from '../backlog/folderNames.ts';
+import { linkTarget, textOrNull } from '../cards/cardValues.ts';
+import { type Card, type ActiveCard, activeCardsByRank, readCards } from '../cards/cards.ts';
+import { type FileStore, folderBeside } from '../files/fileStore.ts';
+import { ENGINEERING_DIR_NAME } from '../files/folderNames.ts';
 
 export interface ActiveEngineeringCard extends ActiveCard {
 	horizon: string | null;

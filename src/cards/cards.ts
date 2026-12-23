@@ -3,7 +3,7 @@
 import { parse } from 'yaml';
 import { ENGINEERING_LINK_PROPERTIES, PROPERTY_ORDER } from './cardFormat.ts';
 import { isRecord, linkTarget, linkTo, textOrNull, typeOf } from './cardValues.ts';
-import { type FileStore, fileName, joinPath, visibleFilesUnder } from './fileStore.ts';
+import { type FileStore, fileName, joinPath, visibleFilesUnder } from '../files/fileStore.ts';
 
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
 const SECTION_HEADING = /^## (.+)$/gm;

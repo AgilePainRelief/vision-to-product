@@ -1,6 +1,6 @@
 // Reads and checks the product boxes: one photo each. Format: docs/vision-format.md
 
-import { type FileStore, joinPath } from '../backlog/fileStore.ts';
+import { type FileStore, joinPath } from '../files/fileStore.ts';
 
 export const CHOSEN_BOX_FILE = 'box.md';
 const BOX_FILE = /^box(-[\w-]+)?\.md$/;

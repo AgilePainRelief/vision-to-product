@@ -1,6 +1,6 @@
-import { activeBacklogCardsByRank } from '../backlog/backlogCards.ts';
-import { readCards } from '../backlog/cards.ts';
-import type { FileChange, FileStore } from '../backlog/fileStore.ts';
+import { activeBacklogCardsByRank } from '../cards/backlogCards.ts';
+import { readCards } from '../cards/cards.ts';
+import type { FileChange, FileStore } from '../files/fileStore.ts';
 import { saveAndRecord } from '../map/applyMove.ts';
 import { readSettings, toSettings } from '../settings/settings.ts';
 import { parseListMove, changesForListMove } from './listMoveChanges.ts';

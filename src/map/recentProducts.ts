@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
-import { PRODUCT_DIR } from '../backlog/folderNames.ts';
+import { PRODUCT_DIR } from '../files/folderNames.ts';
 import { MAX_RECENT_PRODUCTS } from '../page/productChoice.ts';
 
 export interface RecentProduct {

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { readCards } from '../src/backlog/cards.ts';
+import { readCards } from '../src/cards/cards.ts';
 import {
 	folderFileStore,
 	productLocation,
 	readFolder,
 	sameFiles
-} from '../src/backlog/folderFileStore.ts';
-import { BACKLOG_DIR_NAME, PRODUCT_DIR, VISION_DIR_NAME } from '../src/backlog/folderNames.ts';
+} from '../src/files/folderFileStore.ts';
+import { BACKLOG_DIR_NAME, PRODUCT_DIR, VISION_DIR_NAME } from '../src/files/folderNames.ts';
 import { memoryFolder } from './support/memoryFolder.ts';
 import { SETTINGS_FILE } from '../src/settings/settings.ts';
 import { BOARD_PATH, inBacklog, inVision } from './support/paths.ts';

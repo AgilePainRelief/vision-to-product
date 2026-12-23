@@ -1,6 +1,6 @@
-import type { ActiveBacklogCard } from '../../src/backlog/backlogCards.ts';
-import type { ActiveCard } from '../../src/backlog/cards.ts';
-import { ENGINEERING_DIR_NAME } from '../../src/backlog/folderNames.ts';
+import type { ActiveBacklogCard } from '../../src/cards/backlogCards.ts';
+import type { ActiveCard } from '../../src/cards/cards.ts';
+import { ENGINEERING_DIR_NAME } from '../../src/files/folderNames.ts';
 import type { ActiveEngineeringCard } from '../../src/engineering/engineeringCards.ts';
 import { inBacklog } from './paths.ts';
 

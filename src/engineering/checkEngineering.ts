@@ -8,9 +8,9 @@ import {
 	NOT_ALLOWED_ON_A_COMPONENT,
 	REQUIRED_WITHOUT_PARENT,
 	REQUIRED_WITH_PARENT
-} from '../backlog/cardFormat.ts';
-import { isSlug, linkTarget } from '../backlog/cardValues.ts';
-import { type Card } from '../backlog/cards.ts';
+} from '../cards/cardFormat.ts';
+import { isSlug, linkTarget } from '../cards/cardValues.ts';
+import { type Card } from '../cards/cards.ts';
 import {
 	type Entry,
 	type FolderRules,
@@ -19,8 +19,8 @@ import {
 	checkDoneParent,
 	checkRanks,
 	checkedEntries
-} from '../backlog/cardRules.ts';
-import { layerOf } from '../backlog/cardTypes.ts';
+} from '../cards/cardRules.ts';
+import { layerOf } from '../cards/cardTypes.ts';
 import type { SettingsLists } from '../settings/checkSettings.ts';
 
 const TYPES: string[] = [...ENGINEERING_TYPES];

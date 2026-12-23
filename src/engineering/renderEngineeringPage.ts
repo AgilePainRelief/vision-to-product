@@ -1,7 +1,7 @@
 // Draws the engineering map: components across the top, then one row of improvements per horizon.
 
-import { NO_HORIZON } from '../backlog/cardFormat.ts';
-import { countOf } from '../backlog/cardTypes.ts';
+import { NO_HORIZON } from '../cards/cardFormat.ts';
+import { countOf } from '../cards/cardTypes.ts';
 import { ENGINEERING_FOLDER_FORMAT, HURRICANE_MAP } from '../links.ts';
 import {
 	DROP_HINT,

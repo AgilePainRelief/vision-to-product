@@ -2,7 +2,7 @@ import { appendFileSync, readFileSync, renameSync, writeFileSync } from 'node:fs
 import { dirname, join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { describe, expect, it } from 'vitest';
-import { DIAGRAMS_DIR_NAME, ENGINEERING_DIR_NAME } from '../src/backlog/folderNames.ts';
+import { DIAGRAMS_DIR_NAME, ENGINEERING_DIR_NAME } from '../src/files/folderNames.ts';
 import { readRecentProducts, rememberProduct } from '../src/map/recentProducts.ts';
 import {
 	CARD_PATH,

@@ -1,8 +1,8 @@
 import { cpSync, mkdirSync, readFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { readCards, withTitleAndSections, writeProperties } from '../src/backlog/cards.ts';
-import { diskFileStore } from '../src/backlog/diskFileStore.ts';
+import { readCards, withTitleAndSections, writeProperties } from '../src/cards/cards.ts';
+import { diskFileStore } from '../src/files/diskFileStore.ts';
 import { copyFixtureBacklog } from './support/backlogCopy.ts';
 
 let backlog: ReturnType<typeof copyFixtureBacklog>;

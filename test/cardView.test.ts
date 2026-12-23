@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Card } from '../src/backlog/cards.ts';
+import type { Card } from '../src/cards/cards.ts';
 import type { ReadableCardView } from '../src/map/cardView.ts';
 import { cardView } from '../src/map/cardView.ts';
 import { card, email, settings, signUp, viewOf } from './support/cardViews.ts';

@@ -1,9 +1,9 @@
 // Reads product.yml, the settings for every map, over the stock settings. Format: docs/settings-format.md
 
-import { isRecord } from '../backlog/cardValues.ts';
+import { isRecord } from '../cards/cardValues.ts';
 import { parse } from 'yaml';
-import type { FileStore } from '../backlog/fileStore.ts';
-import { isEngineeringType, isExtraType } from '../backlog/cardTypes.ts';
+import type { FileStore } from '../files/fileStore.ts';
+import { isEngineeringType, isExtraType } from '../cards/cardTypes.ts';
 import stockSettings from './stockSettings.json' with { type: 'json' };
 
 export const SETTINGS_FILE = 'product.yml';

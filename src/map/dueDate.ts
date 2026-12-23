@@ -1,6 +1,6 @@
 // The text a map card shows for its due date.
 
-import { isDate } from '../backlog/cardValues.ts';
+import { isDate } from '../cards/cardValues.ts';
 
 function localDay(date: Date): string {
 	const month = String(date.getMonth() + 1).padStart(2, '0');

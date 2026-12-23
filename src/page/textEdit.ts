@@ -1,6 +1,6 @@
 // An edit to a title and its sections, as the card and board editors send it.
 
-import type { Section } from '../backlog/cards.ts';
+import type { Section } from '../cards/cards.ts';
 
 export interface TextEdit {
 	before: string;

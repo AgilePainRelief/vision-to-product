@@ -1,6 +1,6 @@
 // Draws the Diagrams page: the list of files, then each file. The browser script shows one file and draws its Mermaid.
 
-import { joinPath } from '../backlog/fileStore.ts';
+import { joinPath } from '../files/fileStore.ts';
 import { MERMAID } from '../links.ts';
 import { type PageSource, escapeHtml, learnMore, toolPageHtml } from '../page/layout.ts';
 import { safeMarkdown } from '../page/safeMarkdown.ts';

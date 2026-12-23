@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { NO_HORIZON } from '../src/backlog/cardFormat.ts';
-import { memoryFileStore } from '../src/backlog/fileStore.ts';
-import { BACKLOG_DIR_NAME, ENGINEERING_DIR_NAME } from '../src/backlog/folderNames.ts';
+import { NO_HORIZON } from '../src/cards/cardFormat.ts';
+import { memoryFileStore } from '../src/files/fileStore.ts';
+import { BACKLOG_DIR_NAME, ENGINEERING_DIR_NAME } from '../src/files/folderNames.ts';
 import {
 	buildEngineeringMap,
 	improvementsByStory,

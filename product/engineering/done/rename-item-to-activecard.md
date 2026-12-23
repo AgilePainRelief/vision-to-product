@@ -20,7 +20,7 @@ The code has two words for a card: `Card` for the file, and `Item` for an active
 - The two things differ, so the code keeps two types. Only the name changes.
 - `grep -rnE '\b(Map|Engineering)?Item\b' src test` lists the places. Functions with "Item" in their name change too, such as `activeItemsByRank`.
 - In the docs, "item" is plain English, as in "an item of work". Those uses stay.
-- Done. `ActiveCard` holds the values every active card has. `ActiveBacklogCard` adds the slice, for a card in the backlog folder. It is in `src/backlog/backlogCards.ts`. `ActiveEngineeringCard` adds the horizon and the story, for a card in the engineering folder. `itemTypes.ts` is now `cardTypes.ts`, and the test builder is `test/support/activeCards.ts`.
+- Done. `ActiveCard` holds the values every active card has. `ActiveBacklogCard` adds the slice, for a card in the backlog folder. It is in `src/cards/backlogCards.ts`. `ActiveEngineeringCard` adds the horizon and the story, for a card in the engineering folder. `itemTypes.ts` is now `cardTypes.ts`, and the test builder is `test/support/activeCards.ts`.
 - The messages on screen say "card" too, such as "Drag any card to move it". Every thing a user drags is a card.
 
 ## Confirmation

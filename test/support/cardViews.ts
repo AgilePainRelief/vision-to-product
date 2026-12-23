@@ -1,4 +1,4 @@
-import type { Card } from '../../src/backlog/cards.ts';
+import type { Card } from '../../src/cards/cards.ts';
 import { type CardView, cardView } from '../../src/map/cardView.ts';
 import { toSettings, STORY_MAP_SECTION } from '../../src/settings/settings.ts';
 

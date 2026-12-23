@@ -1,6 +1,6 @@
 // An edit to a card's title, properties and sections, and the card format rules it must keep. Format: docs/card-format.md
 
-import { isPlainWords } from '../backlog/cardValues.ts';
+import { isPlainWords } from '../cards/cardValues.ts';
 import { type TextEdit, sectionProblems } from '../page/textEdit.ts';
 import type { EditableProperty, PropertyValues } from './editableProperties.ts';
 

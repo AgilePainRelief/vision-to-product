@@ -1,9 +1,9 @@
 // Draws the story map: activities, user steps, then one row of cards per slice.
 
-import { NO_SLICE } from '../backlog/cardFormat.ts';
-import type { ActiveBacklogCard } from '../backlog/backlogCards.ts';
-import type { ActiveCard } from '../backlog/cards.ts';
-import { countOf, isExtraType, layerOf } from '../backlog/cardTypes.ts';
+import { NO_SLICE } from '../cards/cardFormat.ts';
+import type { ActiveBacklogCard } from '../cards/backlogCards.ts';
+import type { ActiveCard } from '../cards/cards.ts';
+import { countOf, isExtraType, layerOf } from '../cards/cardTypes.ts';
 import type { Settings } from '../settings/settings.ts';
 import { GET_STARTED, PATTON_STORY_MAP } from '../links.ts';
 import { dueText } from './dueDate.ts';

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { memoryFileStore } from '../src/backlog/fileStore.ts';
+import { memoryFileStore } from '../src/files/fileStore.ts';
 import { checkVision } from '../src/vision/board.ts';
 import { readBoxes } from '../src/vision/box.ts';
 import { BOARD_PATH, CHOSEN_BOX_PATH, inVision } from './support/paths.ts';
-import { VISION_DIR_NAME } from '../src/backlog/folderNames.ts';
+import { VISION_DIR_NAME } from '../src/files/folderNames.ts';
 
 function store(entries: Record<string, string>): ReturnType<typeof memoryFileStore> {
 	return memoryFileStore(new Map(Object.entries(entries)));

@@ -1,15 +1,15 @@
 // The web app: opens a project or product folder on the user's computer and edits its files in place.
 
-import { checkBacklog } from '../backlog/check.ts';
+import { checkBacklog } from '../cards/check.ts';
 import {
 	type FolderFileStore,
 	folderFileStore,
 	productLocation,
 	readFolder
-} from '../backlog/folderFileStore.ts';
-import { joinPath, visibleFilesUnder } from '../backlog/fileStore.ts';
-import { countOf } from '../backlog/cardTypes.ts';
-import { PRODUCT_DIR } from '../backlog/folderNames.ts';
+} from '../files/folderFileStore.ts';
+import { joinPath, visibleFilesUnder } from '../files/fileStore.ts';
+import { countOf } from '../cards/cardTypes.ts';
+import { PRODUCT_DIR } from '../files/folderNames.ts';
 import { errorText } from '../errorText.ts';
 import { version } from '../../package.json';
 import { BRAVE_FOLDER_ACCESS_FLAG, MAP_SERVER_URL, helpLinkFor } from '../links.ts';
