@@ -30,8 +30,24 @@ jobs:
         with:
           path: site
 
+  screenshots:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:screenshots
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshot-report
+          path: tmp/screenshots
+
   deploy:
-    needs: build
+    needs: [build, screenshots]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
