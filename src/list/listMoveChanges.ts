@@ -1,6 +1,6 @@
 // Works out which files a drag in the product backlog list writes. The move rules: docs/product-backlog.md.
 
-import { isPlainObject } from '../backlog/cardValues.ts';
+import { isRecord } from '../backlog/cardValues.ts';
 import type { Item } from '../backlog/cards.ts';
 import { layerOf } from '../backlog/itemTypes.ts';
 import {
@@ -20,7 +20,7 @@ export interface ListMove {
 }
 
 export function parseListMove(body: unknown): ListMove {
-	if (!isPlainObject(body)) throw new MoveRefused('A move must be an object');
+	if (!isRecord(body)) throw new MoveRefused('A move must be an object');
 	if (typeof body.card !== 'string') throw new MoveRefused('A move needs a card');
 	return {
 		card: body.card,

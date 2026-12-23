@@ -1,6 +1,6 @@
 // The card properties the card dialog edits: the ones that dragging does not set. Format: docs/card-format.md
 
-import { isDate, isPlainObject, linkTarget, textOrNull, typeOf } from '../backlog/cardValues.ts';
+import { isDate, isRecord, linkTarget, textOrNull, typeOf } from '../backlog/cardValues.ts';
 import {
 	type Card,
 	type PropertyChanges,
@@ -26,7 +26,7 @@ export interface EditableProperty {
 export type PropertyValues = Record<string, string>;
 
 function isActiveStory(card: Card): boolean {
-	if (card.isDone || !isPlainObject(card.frontMatter)) return false;
+	if (card.isDone || !isRecord(card.frontMatter)) return false;
 	const type = typeOf(card.frontMatter);
 	return !isEngineeringType(type) && layerOf(type) === 'story';
 }
@@ -50,7 +50,7 @@ export function editableProperties(
 	cards: Card[],
 	settings: Settings
 ): EditableProperty[] {
-	const frontMatter = isPlainObject(card.frontMatter) ? card.frontMatter : {};
+	const frontMatter = isRecord(card.frontMatter) ? card.frontMatter : {};
 	const status = textOrNull(frontMatter.status) ?? '';
 	const statuses = settings.statuses.map((name) => ({ value: name, label: name }));
 	const dateProperty = (name: string, label: string): EditableProperty => ({

@@ -2,7 +2,7 @@
 
 import { parse } from 'yaml';
 import { ENGINEERING_LINK_PROPERTIES, PROPERTY_ORDER } from './cardFormat.ts';
-import { isPlainObject, linkTarget, linkTo, textOrNull, typeOf } from './cardValues.ts';
+import { isRecord, linkTarget, linkTo, textOrNull, typeOf } from './cardValues.ts';
 import { type FileStore, fileName, joinPath, visibleFilesUnder } from './fileStore.ts';
 
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
@@ -43,7 +43,7 @@ export function idOf(path: string): string {
 }
 
 export function titleOf(card: Card): string {
-	const title = isPlainObject(card.frontMatter) ? card.frontMatter.title : undefined;
+	const title = isRecord(card.frontMatter) ? card.frontMatter.title : undefined;
 	return String(title ?? idOf(card.path));
 }
 
@@ -54,9 +54,7 @@ export function findCard(cards: Card[], id: string): Card | undefined {
 export function activeChildCards(cards: Card[], parent: string): Card[] {
 	return cards.filter(
 		(card) =>
-			!card.isDone &&
-			isPlainObject(card.frontMatter) &&
-			linkTarget(card.frontMatter.parent) === parent
+			!card.isDone && isRecord(card.frontMatter) && linkTarget(card.frontMatter.parent) === parent
 	);
 }
 
@@ -84,7 +82,7 @@ function readCard(path: string, files: FileStore): Card {
 		const frontMatter: unknown = parse(match[1] ?? '');
 		return {
 			path,
-			isDone: isPlainObject(frontMatter) && 'done' in frontMatter,
+			isDone: isRecord(frontMatter) && 'done' in frontMatter,
 			frontMatter,
 			sections: splitSections(match[2] ?? '')
 		};
@@ -106,7 +104,7 @@ export function activeMapItemsByRank<Extra>(
 ): (MapItem & Extra)[] {
 	return cards
 		.flatMap((card) => {
-			if (card.isDone || !isPlainObject(card.frontMatter)) return [];
+			if (card.isDone || !isRecord(card.frontMatter)) return [];
 			const { frontMatter } = card;
 			const id = idOf(card.path);
 			const item: MapItem = {

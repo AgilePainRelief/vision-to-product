@@ -21,7 +21,7 @@ Each function that reads a move or an edit starts with the same check that the b
 
 Finished the same day:
 
-- `isPlainObject` checks the body in `parseMove`, `parseListMove`, `parseEngineeringMove`, `parseTextEdit` and `isSection`. No `as` is left.
+- `isRecord`, then named `isPlainObject`, checks the body in `parseMove`, `parseListMove`, `parseEngineeringMove`, `parseTextEdit` and `isSection`. No `as` is left.
 - A body that is a list now gets "A move must be an object" or "An edit must be an object". Before, it got the message for a missing card or title.
 - New tests cover a body that is not an object, and each refusal of `parseCardEdit`.
 

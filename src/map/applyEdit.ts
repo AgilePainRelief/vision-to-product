@@ -1,6 +1,6 @@
 import { type Section, findCard, withProperties, withTitleAndSections } from '../backlog/cards.ts';
 import { readEveryCard } from '../engineering/engineeringCards.ts';
-import { isPlainObject } from '../backlog/cardValues.ts';
+import { isRecord } from '../backlog/cardValues.ts';
 import type { FileChange, FileStore } from '../backlog/fileStore.ts';
 import { type TextEdit, sectionProblems } from '../page/textEdit.ts';
 import { readSettings, toSettings } from '../settings/settings.ts';
@@ -18,17 +18,17 @@ export interface Edited {
 }
 
 function isSection(value: unknown): value is Section {
-	if (!isPlainObject(value)) return false;
+	if (!isRecord(value)) return false;
 	const { name, text } = value;
 	return typeof name === 'string' && typeof text === 'string';
 }
 
 function isPropertyValues(value: unknown): value is PropertyValues {
-	return isPlainObject(value) && Object.values(value).every((text) => typeof text === 'string');
+	return isRecord(value) && Object.values(value).every((text) => typeof text === 'string');
 }
 
 function editFields(body: unknown): Record<string, unknown> {
-	if (!isPlainObject(body)) throw new ChangeRefused('An edit must be an object');
+	if (!isRecord(body)) throw new ChangeRefused('An edit must be an object');
 	return body;
 }
 

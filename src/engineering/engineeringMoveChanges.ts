@@ -1,6 +1,6 @@
 // Works out which files a drag on the engineering map writes. The move rules: docs/engineering-map.md.
 
-import { isPlainObject } from '../backlog/cardValues.ts';
+import { isRecord } from '../backlog/cardValues.ts';
 import type { Write } from '../map/moveChanges.ts';
 import { MoveRefused, optionalText, ranksAfterInsert } from '../map/moveChanges.ts';
 import type { Settings } from '../settings/settings.ts';
@@ -14,7 +14,7 @@ export interface EngineeringMove {
 }
 
 export function parseEngineeringMove(body: unknown): EngineeringMove {
-	if (!isPlainObject(body)) throw new MoveRefused('A move must be an object');
+	if (!isRecord(body)) throw new MoveRefused('A move must be an object');
 	if (typeof body.card !== 'string') throw new MoveRefused('A move needs a card');
 	return {
 		card: body.card,

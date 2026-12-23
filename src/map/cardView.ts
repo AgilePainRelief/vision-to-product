@@ -1,6 +1,6 @@
 // What the card dialog shows: one card's properties, and its sections as text and as formatted Markdown.
 
-import { isPlainObject, linkTarget, typeOf } from '../backlog/cardValues.ts';
+import { isRecord, linkTarget, typeOf } from '../backlog/cardValues.ts';
 import MarkdownIt from 'markdown-it';
 import { type Card, findCard, idOf, titleOf } from '../backlog/cards.ts';
 import type { Settings } from '../settings/settings.ts';
@@ -54,7 +54,7 @@ export function cardView(
 	fileText: string
 ): CardView {
 	const id = idOf(card.path);
-	if (!isPlainObject(card.frontMatter)) return { readable: false, id };
+	if (!isRecord(card.frontMatter)) return { readable: false, id };
 	const { frontMatter } = card;
 	const type = typeOf(frontMatter);
 	const status = frontMatter.status == null ? null : String(frontMatter.status);

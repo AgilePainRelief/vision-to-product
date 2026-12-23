@@ -1,7 +1,7 @@
 // The rules that every card folder shares: the backlog folder and the engineering folder. Format: docs/card-format.md
 
 import { DATE_PROPERTIES, REQUIRED_OF_ANY_CARD, SECTIONS } from './cardFormat.ts';
-import { isDate, isPlainObject, isPlainWords, isSlug, linkTarget, typeOf } from './cardValues.ts';
+import { isDate, isRecord, isPlainWords, isSlug, linkTarget, typeOf } from './cardValues.ts';
 import { type Card, activeChildCards, idOf } from './cards.ts';
 import { fileName } from './fileStore.ts';
 import { SETTINGS_FILE } from '../settings/settings.ts';
@@ -86,7 +86,7 @@ export function checkedEntries(cards: Card[], rules: FolderRules, problems: stri
 		const report: Report = (message) => problems.push(`${card.path}: ${message}`);
 		if (!isSlug(idOf(card.path))) report('filename must be a lowercase slug');
 		if (card.parseError) report(`front matter is not valid YAML: ${card.parseError}`);
-		if (!isPlainObject(card.frontMatter)) {
+		if (!isRecord(card.frontMatter)) {
 			if (!card.parseError) report('front matter is missing or is not a set of properties');
 			continue;
 		}

@@ -1,6 +1,6 @@
 // Lists every way product.yml breaks the settings format in docs/settings-format.md.
 
-import { isPlainObject, isPlainWords } from '../backlog/cardValues.ts';
+import { isRecord, isPlainWords } from '../backlog/cardValues.ts';
 import { isEngineeringType } from '../backlog/itemTypes.ts';
 import type { FileStore } from '../backlog/fileStore.ts';
 import {
@@ -53,7 +53,7 @@ function listOf(raw: unknown, words: ListWords, report: Report): NamedEntry[] | 
 		return undefined;
 	}
 	const entries = list.map(splitEntry);
-	const named = entries.filter(({ name }) => !isPlainObject(name));
+	const named = entries.filter(({ name }) => !isRecord(name));
 	if (named.length < entries.length) {
 		report(`each ${words.entry} is a name, or a name and one ${words.value}`);
 	}
@@ -83,7 +83,7 @@ function checkColourNames(entries: NamedEntry[], palette: string[], report: Repo
 
 function checkRows(raw: unknown, section: string, words: ListWords, report: Report): string[] {
 	const map = sectionOf(raw, section);
-	for (const key of isPlainObject(map) ? Object.keys(map) : []) {
+	for (const key of isRecord(map) ? Object.keys(map) : []) {
 		if (key !== words.list) report(`"${section}" holds only "${words.list}", not "${key}"`);
 	}
 	const rows = sectionOf(map, words.list);
@@ -111,7 +111,7 @@ function checkHorizons(raw: unknown, report: Report): string[] {
 
 export function checkSettings(raw: unknown, problems: string[]): SettingsLists {
 	const report: Report = (message) => problems.push(`${SETTINGS_FILE}: ${message}`);
-	for (const key of isPlainObject(raw) ? Object.keys(raw) : []) {
+	for (const key of isRecord(raw) ? Object.keys(raw) : []) {
 		if (!SETTINGS_SECTIONS.includes(key)) {
 			report(`"${key}" is not a section. The sections are ${SETTINGS_SECTIONS.join(', ')}`);
 		}

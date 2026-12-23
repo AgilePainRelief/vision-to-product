@@ -1,6 +1,6 @@
 // Reads product.yml, the settings for every map, over the stock settings. Format: docs/settings-format.md
 
-import { isPlainObject } from '../backlog/cardValues.ts';
+import { isRecord } from '../backlog/cardValues.ts';
 import { parse } from 'yaml';
 import type { FileStore } from '../backlog/fileStore.ts';
 import { isEngineeringType, isExtraType } from '../backlog/itemTypes.ts';
@@ -74,7 +74,7 @@ export function readSettings(backlogDir: string, files: FileStore): unknown {
 }
 
 export function sectionOf(raw: unknown, name: string): unknown {
-	return isPlainObject(raw) ? raw[name] : undefined;
+	return isRecord(raw) ? raw[name] : undefined;
 }
 
 export function isColourCode(value: unknown): value is string {
@@ -92,7 +92,7 @@ export interface NamedEntry {
 }
 
 export function splitEntry(entry: unknown): NamedEntry {
-	if (!isPlainObject(entry)) return { name: entry, value: undefined };
+	if (!isRecord(entry)) return { name: entry, value: undefined };
 	const [first, ...rest] = Object.entries(entry);
 	if (first === undefined || rest.length > 0) return { name: entry, value: undefined };
 	return { name: first[0], value: first[1] };
