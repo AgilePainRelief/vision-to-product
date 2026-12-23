@@ -1,7 +1,7 @@
 // Draws the engineering map: components across the top, then one row of improvements per horizon.
 
 import { NO_HORIZON } from '../backlog/cardFormat.ts';
-import { countOf } from '../backlog/itemTypes.ts';
+import { countOf } from '../backlog/cardTypes.ts';
 import { ENGINEERING_FOLDER_FORMAT, HURRICANE_MAP } from '../links.ts';
 import {
 	DROP_HINT,
@@ -23,7 +23,7 @@ import {
 	undoButton
 } from '../page/layout.ts';
 import { ENGINEERING_PATH } from '../page/tools.ts';
-import type { EngineeringItem } from './engineeringCards.ts';
+import type { ActiveEngineeringCard } from './engineeringCards.ts';
 import type { EngineeringMap } from './engineeringMap.ts';
 import {
 	CELL_CLASS,
@@ -39,22 +39,25 @@ export const ENGINEERING_SCRIPT_PATH = '/engineering.js';
 const BLANK_MAP = `<p class="no-map">There is no engineering folder yet. Add an <code>engineering</code> folder to the product folder, with a card for each component and each improvement. <a href="${ENGINEERING_FOLDER_FORMAT}">The card format</a> says how.</p>`;
 const NO_COMPONENTS = `<p class="no-map">The engineering folder has no components yet. Each component is a column of the map. <a href="${ENGINEERING_FOLDER_FORMAT}">The card format</a> says how to add one.</p>`;
 
-function note(item: EngineeringItem, map: EngineeringMap, detail: string): string {
-	const id = escapeHtml(item.id);
-	const background = backgroundStyle(cardColour(item.type, item.status, map.settings));
-	return `<a class="${NOTE_CLASS} ${escapeHtml(item.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(item.type)}" href="${escapeHtml(cardHref(item.id))}"><span>${escapeHtml(item.title)}</span>${detail}${stackedProperties(item, map.settings.statuses)}</a>`;
+function note(card: ActiveEngineeringCard, map: EngineeringMap, detail: string): string {
+	const id = escapeHtml(card.id);
+	const background = backgroundStyle(cardColour(card.type, card.status, map.settings));
+	return `<a class="${NOTE_CLASS} ${escapeHtml(card.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(card.type)}" href="${escapeHtml(cardHref(card.id))}"><span>${escapeHtml(card.title)}</span>${detail}${stackedProperties(card, map.settings.statuses)}</a>`;
 }
 
-function improvementsOf(map: EngineeringMap, component: EngineeringItem): EngineeringItem[] {
+function improvementsOf(
+	map: EngineeringMap,
+	component: ActiveEngineeringCard
+): ActiveEngineeringCard[] {
 	return map.improvements.filter((improvement) => improvement.parent === component.id);
 }
 
-function componentNote(map: EngineeringMap, component: EngineeringItem): string {
+function componentNote(map: EngineeringMap, component: ActiveEngineeringCard): string {
 	const count = countOf(improvementsOf(map, component).length, 'improvement');
 	return note(component, map, `<span class="improvement-count">${count}</span>`);
 }
 
-function improvementNote(map: EngineeringMap, improvement: EngineeringItem): string {
+function improvementNote(map: EngineeringMap, improvement: ActiveEngineeringCard): string {
 	const storyTitle = improvement.story === null ? undefined : map.storyTitles[improvement.story];
 	const story =
 		storyTitle === undefined
@@ -71,7 +74,11 @@ function backbone(map: EngineeringMap): string {
 	return `<div class="backbone">${lanes.join('')}</div>`;
 }
 
-function cell(map: EngineeringMap, horizon: string | null, component: EngineeringItem): string {
+function cell(
+	map: EngineeringMap,
+	horizon: string | null,
+	component: ActiveEngineeringCard
+): string {
 	const horizonAttribute = horizon === null ? '' : ` data-horizon="${escapeHtml(horizon)}"`;
 	const improvements = improvementsOf(map, component).filter(
 		(improvement) => improvement.horizon === horizon
@@ -91,7 +98,7 @@ function legend(map: EngineeringMap, undoLabel: string | null): string {
 		.map((type) => swatch(typeColours[type] ?? '', typeLabel(type)))
 		.join('');
 	const undo = undoLabel === null ? '' : undoButton(undoLabel);
-	return `<p class="${LEGEND_CLASS}"><span>${counts}<span class="${DRAG_TIP_CLASS}"> Drag any item to move it.</span></span>${undo}${swatches}${statusLegend(statuses)}</p>`;
+	return `<p class="${LEGEND_CLASS}"><span>${counts}<span class="${DRAG_TIP_CLASS}"> Drag any card to move it.</span></span>${undo}${swatches}${statusLegend(statuses)}</p>`;
 }
 
 function mapContent(map: EngineeringMap, undoLabel: string | null): string {

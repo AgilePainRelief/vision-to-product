@@ -20,7 +20,7 @@ import {
 	checkRanks,
 	checkedEntries
 } from '../backlog/cardRules.ts';
-import { layerOf } from '../backlog/itemTypes.ts';
+import { layerOf } from '../backlog/cardTypes.ts';
 import type { SettingsLists } from '../settings/checkSettings.ts';
 
 const TYPES: string[] = [...ENGINEERING_TYPES];

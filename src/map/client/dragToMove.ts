@@ -95,7 +95,7 @@ export function dragToMove<Move extends { before: string | null }>({
 		if (!target || target.refusal) return;
 		event.preventDefault();
 		dropped = true;
-		void postChange(movePath, target.move, 'The item did not move').then(redraw);
+		void postChange(movePath, target.move, 'The card did not move').then(redraw);
 	});
 
 	document.addEventListener('dragend', (event) => {

@@ -3,7 +3,7 @@
 import { isRecord } from '../backlog/cardValues.ts';
 import { parse } from 'yaml';
 import type { FileStore } from '../backlog/fileStore.ts';
-import { isEngineeringType, isExtraType } from '../backlog/itemTypes.ts';
+import { isEngineeringType, isExtraType } from '../backlog/cardTypes.ts';
 import stockSettings from './stockSettings.json' with { type: 'json' };
 
 export const SETTINGS_FILE = 'product.yml';

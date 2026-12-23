@@ -1,8 +1,8 @@
 // Draws the story map: activities, user steps, then one row of cards per slice.
 
 import { NO_SLICE } from '../backlog/cardFormat.ts';
-import type { Item, MapItem } from '../backlog/cards.ts';
-import { countOf, isExtraType, layerOf } from '../backlog/itemTypes.ts';
+import type { ActiveBacklogCard, ActiveCard } from '../backlog/cards.ts';
+import { countOf, isExtraType, layerOf } from '../backlog/cardTypes.ts';
 import type { Settings } from '../settings/settings.ts';
 import { GET_STARTED, PATTON_STORY_MAP } from '../links.ts';
 import { dueText } from './dueDate.ts';
@@ -48,7 +48,7 @@ export function statusLabel(status: string, statuses: string[]): string {
 }
 
 export function stackedProperties(
-	{ dueDate, status }: MapItem,
+	{ dueDate, status }: ActiveCard,
 	statuses: string[],
 	marker = ''
 ): string {
@@ -83,24 +83,24 @@ export function backgroundStyle(colour: string): string {
 	return `style="background: ${escapeHtml(colour)}"`;
 }
 
-function ownColumnAttributes(items: Item[], step: Item): string {
-	const parent = parentWhenDroppedInOwnColumn(items, step);
+function ownColumnAttributes(activeCards: ActiveBacklogCard[], step: ActiveBacklogCard): string {
+	const parent = parentWhenDroppedInOwnColumn(activeCards, step);
 	if (!parent) return '';
 	return ` data-own-column-parent="${escapeHtml(parent.id)}" data-own-column-title="${escapeHtml(parent.title)}"`;
 }
 
-function dragAttributes(items: Item[], item: Item): string {
-	const cellType = layerOf(item.type) === 'story' ? item.type : 'story';
+function dragAttributes(activeCards: ActiveBacklogCard[], card: ActiveBacklogCard): string {
+	const cellType = layerOf(card.type) === 'story' ? card.type : 'story';
 	const refusals = {
-		activity: layerRefusal(items, item, 'activity'),
-		step: layerRefusal(items, item, 'step'),
-		cell: layerRefusal(items, item, cellType)
+		activity: layerRefusal(activeCards, card, 'activity'),
+		step: layerRefusal(activeCards, card, 'step'),
+		cell: layerRefusal(activeCards, card, cellType)
 	};
 	const refusalText = Object.entries(refusals)
 		.map(([target, refusal]) => (refusal ? ` data-refuse-${target}="${escapeHtml(refusal)}"` : ''))
 		.join('');
-	const canBecomeStory = item.type === 'step' && refusals.cell === null;
-	return refusalText + (canBecomeStory ? ownColumnAttributes(items, item) : '');
+	const canBecomeStory = card.type === 'step' && refusals.cell === null;
+	return refusalText + (canBecomeStory ? ownColumnAttributes(activeCards, card) : '');
 }
 
 function improvementMarker(improvements: string[]): string {
@@ -110,10 +110,15 @@ function improvementMarker(improvements: string[]): string {
 	return `<span class="needs-improvement" title="${title}">${iconSvg('engineeringMap', 12)}${count}</span>`;
 }
 
-function note(item: Item, items: Item[], settings: Settings, improvements: string[] = []): string {
-	const id = escapeHtml(item.id);
-	const background = backgroundStyle(cardColour(item.type, item.status, settings));
-	return `<a class="${NOTE_CLASS} ${layerOf(item.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(item.type)}"${dragAttributes(items, item)} href="${escapeHtml(cardHref(item.id))}"><span>${extraTypeName(item.type)}${escapeHtml(item.title)}</span>${stackedProperties(item, settings.statuses, improvementMarker(improvements))}</a>`;
+function note(
+	card: ActiveBacklogCard,
+	activeCards: ActiveBacklogCard[],
+	settings: Settings,
+	improvements: string[] = []
+): string {
+	const id = escapeHtml(card.id);
+	const background = backgroundStyle(cardColour(card.type, card.status, settings));
+	return `<a class="${NOTE_CLASS} ${layerOf(card.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(card.type)}"${dragAttributes(activeCards, card)} href="${escapeHtml(cardHref(card.id))}"><span>${extraTypeName(card.type)}${escapeHtml(card.title)}</span>${stackedProperties(card, settings.statuses, improvementMarker(improvements))}</a>`;
 }
 
 export function swatch(colour: string, label: string): string {
@@ -153,11 +158,11 @@ export function cardCount({ cellCards, settings }: StoryMap): string {
 	return `${[countOf(stories, 'story'), ...extraCounts].join(', ')}.`;
 }
 
-function backbone(storyMap: StoryMap, items: Item[]): string {
+function backbone(storyMap: StoryMap, activeCards: ActiveBacklogCard[]): string {
 	const activities = storyMap.activities
 		.map(
 			({ activity, steps }) =>
-				`<div class="lane ${ACTIVITY_LANE_CLASS}" data-card="${escapeHtml(activity.id)}" style="grid-column: span ${Math.max(steps.length, 1)}">${note(activity, items, storyMap.settings)}</div>`
+				`<div class="lane ${ACTIVITY_LANE_CLASS}" data-card="${escapeHtml(activity.id)}" style="grid-column: span ${Math.max(steps.length, 1)}">${note(activity, activeCards, storyMap.settings)}</div>`
 		)
 		.join('');
 	const steps = columnsOf(storyMap)
@@ -165,20 +170,25 @@ function backbone(storyMap: StoryMap, items: Item[]): string {
 			const target = `class="lane ${STEP_LANE_CLASS}" data-activity="${escapeHtml(activity.id)}" data-activity-title="${escapeHtml(activity.title)}"`;
 			return step === null
 				? `<div ${target}></div>`
-				: `<div ${target} data-card="${escapeHtml(step.id)}">${note(step, items, storyMap.settings)}</div>`;
+				: `<div ${target} data-card="${escapeHtml(step.id)}">${note(step, activeCards, storyMap.settings)}</div>`;
 		})
 		.join('');
 	return `<div class="backbone">${activities}${steps}</div>`;
 }
 
-function cell(storyMap: StoryMap, items: Item[], slice: string | null, column: Column): string {
+function cell(
+	storyMap: StoryMap,
+	activeCards: ActiveBacklogCard[],
+	slice: string | null,
+	column: Column
+): string {
 	const parent = parentOfColumn(column);
 	const sliceAttribute = slice === null ? '' : ` data-slice="${escapeHtml(slice)}"`;
 	const cards = storyMap.cellCards.filter(
 		(card) => card.parent === parent.id && card.slice === slice
 	);
 	const notes = cards.map((card) =>
-		note(card, items, storyMap.settings, storyMap.improvementsByStory[card.id])
+		note(card, activeCards, storyMap.settings, storyMap.improvementsByStory[card.id])
 	);
 	return `<div class="${CELL_CLASS}" data-parent="${escapeHtml(parent.id)}"${sliceAttribute}>${notes.join('')}</div>`;
 }
@@ -207,16 +217,20 @@ function visionStatement(vision: string): string {
 
 const BLANK_MAP = `<p class="no-map">This map is blank: there is no backlog folder yet. <a href="${GET_STARTED}">Get started</a> shows how to make your first story map.</p>`;
 
-function mapContent(storyMap: StoryMap, items: Item[], undoLabel: string | null): string {
+function mapContent(
+	storyMap: StoryMap,
+	activeCards: ActiveBacklogCard[],
+	undoLabel: string | null
+): string {
 	const columns = columnsOf(storyMap);
 	const sliceRows = storyMap.slices
 		.map(
 			(slice) =>
-				`${sliceBand(storyMap, slice)}${columns.map((column) => cell(storyMap, items, slice, column)).join('')}`
+				`${sliceBand(storyMap, slice)}${columns.map((column) => cell(storyMap, activeCards, slice, column)).join('')}`
 		)
 		.join('');
-	return `<p class="${LEGEND_CLASS}"><span>${cardCount(storyMap)}<span class="${DRAG_TIP_CLASS}"> Drag any item to move it.</span></span>${undoLabel === null ? '' : undoButton(undoLabel)}${typeLegend(storyMap.settings)}${statusLegend(storyMap.settings.statuses)}</p>
-<div class="${MAP_CLASS}" style="--columns: ${columns.length}">${backbone(storyMap, items)}${sliceRows}</div>`;
+	return `<p class="${LEGEND_CLASS}"><span>${cardCount(storyMap)}<span class="${DRAG_TIP_CLASS}"> Drag any card to move it.</span></span>${undoLabel === null ? '' : undoButton(undoLabel)}${typeLegend(storyMap.settings)}${statusLegend(storyMap.settings.statuses)}</p>
+<div class="${MAP_CLASS}" style="--columns: ${columns.length}">${backbone(storyMap, activeCards)}${sliceRows}</div>`;
 }
 
 export const DROP_HINT = `<p class="${DROP_HINT_CLASS}" hidden></p>`;
@@ -290,13 +304,13 @@ export interface PageState {
 
 export function renderPage(
 	storyMap: StoryMap | null,
-	items: Item[],
+	activeCards: ActiveBacklogCard[],
 	version: string,
 	{ vision = '', undoLabel = null, source }: PageState = {}
 ): string {
 	const content = `<h1>Story map</h1>
 ${visionStatement(vision)}
-${storyMap ? mapContent(storyMap, items, undoLabel) : BLANK_MAP}
+${storyMap ? mapContent(storyMap, activeCards, undoLabel) : BLANK_MAP}
 ${DROP_HINT}`;
 	return toolPageHtml(
 		{

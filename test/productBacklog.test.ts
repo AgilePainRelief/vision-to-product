@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NO_SLICE } from '../src/backlog/cardFormat.ts';
-import type { Item } from '../src/backlog/cards.ts';
+import type { ActiveBacklogCard } from '../src/backlog/cards.ts';
 import { checkBacklog } from '../src/backlog/check.ts';
 import { diskFileStore } from '../src/backlog/diskFileStore.ts';
 import { type ListMove, parseListMove, changesForListMove } from '../src/list/listMoveChanges.ts';
@@ -17,32 +17,36 @@ const settings = toSettings({
 	[STORY_MAP_SECTION]: { slices: [{ first: 'Take a payment' }, 'later'] }
 });
 
-function item(
+function activeBacklogCard(
 	id: string,
 	type: string,
 	parent: string | null,
 	rank: number,
-	overrides: Partial<Item> = {}
-): Item {
+	overrides: Partial<ActiveBacklogCard> = {}
+): ActiveBacklogCard {
 	const unset = { slice: null, status: null, dueDate: null };
 	return { id, path: inBacklog(`${id}.md`), type, title: id, parent, rank, ...unset, ...overrides };
 }
 
 const first = { slice: 'first' };
-const items = [
-	item('sign-up', 'activity', null, 10),
-	item('pay', 'activity', null, 20),
-	item('plan', 'activity', null, 30),
-	item('create-an-account', 'step', 'sign-up', 10),
-	item('pay-by-card', 'story', 'pay', 10, { ...first, dueDate: '2020-01-15', status: 'blocked' }),
-	item('email', 'story', 'create-an-account', 10, first),
-	item('google', 'story', 'create-an-account', 20, first),
-	item('bug', 'defect', 'pay', 30, first),
-	item('invoice', 'story', 'pay', 10, { slice: 'later' }),
-	item('loose', 'story', 'pay', 10)
+const activeCards = [
+	activeBacklogCard('sign-up', 'activity', null, 10),
+	activeBacklogCard('pay', 'activity', null, 20),
+	activeBacklogCard('plan', 'activity', null, 30),
+	activeBacklogCard('create-an-account', 'step', 'sign-up', 10),
+	activeBacklogCard('pay-by-card', 'story', 'pay', 10, {
+		...first,
+		dueDate: '2020-01-15',
+		status: 'blocked'
+	}),
+	activeBacklogCard('email', 'story', 'create-an-account', 10, first),
+	activeBacklogCard('google', 'story', 'create-an-account', 20, first),
+	activeBacklogCard('bug', 'defect', 'pay', 30, first),
+	activeBacklogCard('invoice', 'story', 'pay', 10, { slice: 'later' }),
+	activeBacklogCard('loose', 'story', 'pay', 10)
 ];
 
-const html = renderListPage(buildStoryMap(settings, items), '1.2.3');
+const html = renderListPage(buildStoryMap(settings, activeCards), '1.2.3');
 
 function rowsBySlice(page: string): Record<string, string[]> {
 	const sections = [...page.matchAll(/<section class="slice-list"[^>]*>(.*?)<\/section>/gs)];
@@ -88,23 +92,23 @@ describe('renderListPage', () => {
 
 	it('says when there is no backlog folder, and when there are no stories', () => {
 		expect(renderListPage(null, '1.2.3')).toContain('This list is blank');
-		const noStories = buildStoryMap(settings, items.slice(0, 1));
+		const noStories = buildStoryMap(settings, activeCards.slice(0, 1));
 		expect(renderListPage(noStories, '1.2.3')).toContain('There are no stories yet');
 	});
 });
 
-function plan(move: Partial<ListMove> & Pick<ListMove, 'card'>, planned = items) {
+function plan(move: Partial<ListMove> & Pick<ListMove, 'card'>, planned = activeCards) {
 	return changesForListMove(settings, planned, { slice: 'first', before: null, ...move });
 }
 
 function orderAfter(move: Partial<ListMove> & Pick<ListMove, 'card'>, slice = 'first'): string[] {
 	const writes = plan(move);
-	const moved = items
+	const moved = activeCards
 		.map((before) => ({
 			...before,
 			...writes.find(({ path }) => path === before.path)?.changes
 		}))
-		.sort((one, other) => one.rank - other.rank) as Item[];
+		.sort((one, other) => one.rank - other.rank) as ActiveBacklogCard[];
 	return rowsBySlice(renderListPage(buildStoryMap(settings, moved), '1.2.3'))[slice] ?? [];
 }
 
@@ -146,7 +150,7 @@ describe('changesForListMove', () => {
 	it.each([
 		[{ card: 'pay' }, /No active story "pay"/],
 		[{ card: 'bug', slice: 'never' }, /Unknown slice/],
-		[{ card: 'bug', before: 'invoice' }, /No item "invoice"/]
+		[{ card: 'bug', before: 'invoice' }, /No card "invoice"/]
 	])('refuses %o', (move, message) => {
 		expect(() => plan(move)).toThrow(message);
 	});

@@ -314,10 +314,14 @@ export function startMapServer(options: MapServerOptions): MapServer {
 
 	function handlePage(response: ServerResponse): void {
 		product.watchFolders();
-		const { storyMap, items } = readStoryMap(product.backlogDir, diskFileStore);
+		const { storyMap, activeCards } = readStoryMap(product.backlogDir, diskFileStore);
 		const vision = visionStatement(readBoard(product.visionDir, diskFileStore));
 		const undoLabel = product.history.undoLabel();
-		const page = renderPage(storyMap, items, VERSION, { vision, undoLabel, source: pageSource() });
+		const page = renderPage(storyMap, activeCards, VERSION, {
+			vision,
+			undoLabel,
+			source: pageSource()
+		});
 		send(response, OK, 'text/html', page);
 	}
 

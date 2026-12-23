@@ -2,7 +2,7 @@
 
 # Engineering map
 
-3 components, 5 improvements. Drag any item to move it. · ■ #fdba74 Component · ■ #fde68a Improvement · Status: (waiting) (committed) (blocked)
+3 components, 5 improvements. Drag any card to move it. · ■ #fdba74 Component · ■ #fde68a Improvement · Status: (waiting) (committed) (blocked)
 
 ▪ Recipe import    │ ▪ Recipe search    │ ▪ Mobile app
   2 improvements   │   1 improvement    │   2 improvements

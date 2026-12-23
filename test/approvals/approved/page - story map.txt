@@ -6,7 +6,7 @@ Vision → /vision
 
 Every household cooks a good meal at home on a busy weeknight, without stress.
 
-9 stories. Drag any item to move it. · ■ #a9ed92 Activity · ■ #86e6d9 User step · ■ #9edcfa Story · ■ #f28b82 Defect · Status: (waiting) (committed) (blocked)
+9 stories. Drag any card to move it. · ■ #a9ed92 Activity · ■ #86e6d9 User step · ■ #9edcfa Story · ■ #f28b82 Defect · Status: (waiting) (committed) (blocked)
 
 ▪ Collect recipes                       │ ▪ Find a recipe                                              │ ▪ Cook                                  │ ▪ Plan meals
 ───────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼───────────────────
@@ -40,7 +40,7 @@ Every household cooks a good meal at home on a busy weeknight, without stress.
 
 No vision statement yet. Create a vision → /vision so everyone works toward the same goal.
 
-4 stories. Drag any item to move it. · ■ #a9ed92 Activity · ■ #86e6d9 User step · ■ #9edcfa Story · ■ #f28b82 Defect · Status: (committed) (waiting)
+4 stories. Drag any card to move it. · ■ #a9ed92 Activity · ■ #86e6d9 User step · ■ #9edcfa Story · ■ #f28b82 Defect · Status: (committed) (waiting)
 
 ▪ Sign up                               │ ▪ Pay
 ───────────────────┼────────────────────┼───────────────────

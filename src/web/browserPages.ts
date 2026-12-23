@@ -152,9 +152,9 @@ export function editableHost(files: FileStore, saved: () => void | Promise<void>
 }
 
 function storyMapPage({ files }: Site, undoLabel: string | null = null): string {
-	const { storyMap, items } = readStoryMap(BACKLOG_DIR, files);
+	const { storyMap, activeCards } = readStoryMap(BACKLOG_DIR, files);
 	const vision = visionStatement(readBoard(VISION_DIR, files));
-	return renderPage(storyMap, items, version, { vision, undoLabel });
+	return renderPage(storyMap, activeCards, version, { vision, undoLabel });
 }
 
 function listPage({ files }: Site, undoLabel: string | null = null): string {

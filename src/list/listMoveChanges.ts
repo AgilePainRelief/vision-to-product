@@ -1,8 +1,8 @@
 // Works out which files a drag in the product backlog list writes. The move rules: docs/product-backlog.md.
 
 import { isRecord } from '../backlog/cardValues.ts';
-import type { Item } from '../backlog/cards.ts';
-import { layerOf } from '../backlog/itemTypes.ts';
+import type { ActiveBacklogCard } from '../backlog/cards.ts';
+import { layerOf } from '../backlog/cardTypes.ts';
 import {
 	MoveRefused,
 	type Write,
@@ -29,18 +29,28 @@ export function parseListMove(body: unknown): ListMove {
 	};
 }
 
-function isAlreadyThere(slice: Item[], moving: Item, before: string | null): boolean {
+function isAlreadyThere(
+	slice: ActiveBacklogCard[],
+	moving: ActiveBacklogCard,
+	before: string | null
+): boolean {
 	const position = slice.indexOf(moving);
 	return position !== -1 && (slice[position + 1]?.id ?? null) === before;
 }
 
-export function changesForListMove(settings: Settings, items: Item[], move: ListMove): Write[] {
-	const moving = items.find((item) => item.id === move.card && layerOf(item.type) === 'story');
+export function changesForListMove(
+	settings: Settings,
+	activeCards: ActiveBacklogCard[],
+	move: ListMove
+): Write[] {
+	const moving = activeCards.find(
+		(card) => card.id === move.card && layerOf(card.type) === 'story'
+	);
 	if (!moving) throw new MoveRefused(`No active story "${move.card}"`);
 	if (move.slice !== null && !settings.slices.includes(move.slice)) {
 		throw new MoveRefused(`Unknown slice "${move.slice}"`);
 	}
-	const slice = sliceCardsInOrder(items, move.slice);
+	const slice = sliceCardsInOrder(activeCards, move.slice);
 	if (isAlreadyThere(slice, moving, move.before)) return [];
 	const others = slice.filter((card) => card !== moving);
 	return [...ranksAfterInsert(others, moving, move.before)].flatMap(([card, rank]) =>

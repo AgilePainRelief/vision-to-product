@@ -8,7 +8,7 @@ import {
 	idOf,
 	titleOf
 } from '../backlog/cards.ts';
-import { isEngineeringType, layerOf } from '../backlog/itemTypes.ts';
+import { isEngineeringType, layerOf } from '../backlog/cardTypes.ts';
 import type { Settings } from '../settings/settings.ts';
 
 export interface Choice {

@@ -4,7 +4,7 @@ import { isRecord } from '../backlog/cardValues.ts';
 import type { Write } from '../map/moveChanges.ts';
 import { MoveRefused, optionalText, ranksAfterInsert } from '../map/moveChanges.ts';
 import type { Settings } from '../settings/settings.ts';
-import type { EngineeringItem } from './engineeringCards.ts';
+import type { ActiveEngineeringCard } from './engineeringCards.ts';
 
 export interface EngineeringMove {
 	card: string;
@@ -26,8 +26,8 @@ export function parseEngineeringMove(body: unknown): EngineeringMove {
 
 function refuseBadDropTarget(
 	settings: Settings,
-	items: EngineeringItem[],
-	moving: EngineeringItem,
+	activeCards: ActiveEngineeringCard[],
+	moving: ActiveEngineeringCard,
 	move: EngineeringMove
 ): void {
 	if (moving.type === 'component') {
@@ -36,9 +36,9 @@ function refuseBadDropTarget(
 		}
 		return;
 	}
-	const isOtherComponent = (item: EngineeringItem) =>
-		item !== moving && item.id === move.parent && item.type === 'component';
-	if (!items.some(isOtherComponent)) {
+	const isOtherComponent = (card: ActiveEngineeringCard) =>
+		card !== moving && card.id === move.parent && card.type === 'component';
+	if (!activeCards.some(isOtherComponent)) {
 		throw new MoveRefused('An improvement must go under a component');
 	}
 	if (move.horizon !== null && !settings.horizons.includes(move.horizon)) {
@@ -47,38 +47,40 @@ function refuseBadDropTarget(
 }
 
 function siblingsAt(
-	items: EngineeringItem[],
-	moving: EngineeringItem,
+	activeCards: ActiveEngineeringCard[],
+	moving: ActiveEngineeringCard,
 	move: EngineeringMove
-): EngineeringItem[] {
-	const others = items.filter((item) => item !== moving);
-	if (moving.type === 'component') return others.filter((item) => item.type === 'component');
+): ActiveEngineeringCard[] {
+	const others = activeCards.filter((card) => card !== moving);
+	if (moving.type === 'component') return others.filter((card) => card.type === 'component');
 	return others.filter(
-		(item) =>
-			item.type === 'improvement' && item.parent === move.parent && item.horizon === move.horizon
+		(card) =>
+			card.type === 'improvement' && card.parent === move.parent && card.horizon === move.horizon
 	);
 }
 
-function changesFor(item: EngineeringItem, wanted: Partial<EngineeringItem>): Write[] {
+function changesFor(card: ActiveEngineeringCard, wanted: Partial<ActiveEngineeringCard>): Write[] {
 	const changes = Object.fromEntries(
-		Object.entries(wanted).filter(([key, value]) => item[key as keyof EngineeringItem] !== value)
+		Object.entries(wanted).filter(
+			([key, value]) => card[key as keyof ActiveEngineeringCard] !== value
+		)
 	);
-	return Object.keys(changes).length === 0 ? [] : [{ path: item.path, changes }];
+	return Object.keys(changes).length === 0 ? [] : [{ path: card.path, changes }];
 }
 
 export function changesForEngineeringMove(
 	settings: Settings,
-	items: EngineeringItem[],
+	activeCards: ActiveEngineeringCard[],
 	move: EngineeringMove
 ): Write[] {
-	const moving = items.find((item) => item.id === move.card);
-	if (!moving) throw new MoveRefused(`No active item "${move.card}"`);
-	refuseBadDropTarget(settings, items, moving, move);
-	const siblings = siblingsAt(items, moving, move);
+	const moving = activeCards.find((card) => card.id === move.card);
+	if (!moving) throw new MoveRefused(`No active card "${move.card}"`);
+	refuseBadDropTarget(settings, activeCards, moving, move);
+	const siblings = siblingsAt(activeCards, moving, move);
 	const ranks = ranksAfterInsert(siblings, moving, move.before);
-	return [...ranks].flatMap(([item, rank]) =>
-		item === moving && moving.type === 'improvement'
-			? changesFor(item, { parent: move.parent, horizon: move.horizon, rank })
-			: changesFor(item, { rank })
+	return [...ranks].flatMap(([card, rank]) =>
+		card === moving && moving.type === 'improvement'
+			? changesFor(card, { parent: move.parent, horizon: move.horizon, rank })
+			: changesFor(card, { rank })
 	);
 }

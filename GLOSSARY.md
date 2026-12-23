@@ -72,7 +72,6 @@ The number that orders a **card** among its **siblings**.
 
 **Active card**:
 A **card** with no done date. The pages draw only active cards, and a **move** changes only active cards.
-_Avoid_: Item
 
 **Finished card**:
 A **card** with a done date. The pages do not show it.

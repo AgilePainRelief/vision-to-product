@@ -1,8 +1,8 @@
 // Works out which files a drag writes. The move rules: docs/story-map.md.
 
 import { isRecord, linkTo } from '../backlog/cardValues.ts';
-import { type Item, type PropertyChanges } from '../backlog/cards.ts';
-import { countOf, isExtraType, layerOf } from '../backlog/itemTypes.ts';
+import { type ActiveBacklogCard, type PropertyChanges } from '../backlog/cards.ts';
+import { countOf, isExtraType, layerOf } from '../backlog/cardTypes.ts';
 import { folderOf, joinPath } from '../backlog/fileStore.ts';
 import type { Settings } from '../settings/settings.ts';
 import { ChangeRefused } from './changeRefused.ts';
@@ -36,17 +36,21 @@ export interface MoveChanges {
 
 export class MoveRefused extends ChangeRefused {}
 
-function countedByType(cards: Item[]): string {
+function countedByType(cards: ActiveBacklogCard[]): string {
 	const types = [...new Set(cards.map((card) => card.type))];
 	return types
 		.map((type) => countOf(cards.filter((card) => card.type === type).length, type))
 		.join(' and ');
 }
 
-export function layerRefusal(items: Item[], moving: Item, type: string): string | null {
+export function layerRefusal(
+	activeCards: ActiveBacklogCard[],
+	moving: ActiveBacklogCard,
+	type: string
+): string | null {
 	if (isExtraType(type) && type !== moving.type) return `A drag cannot make a card a ${type}`;
-	const steps = childrenOf(items, moving.id, 'step');
-	const cards = cellCardsOf(items, moving.id);
+	const steps = childrenOf(activeCards, moving.id, 'step');
+	const cards = cellCardsOf(activeCards, moving.id);
 	if (type === 'step' && steps.length > 0) {
 		return `Move this ${moving.type}'s ${countOf(steps.length, 'step')} first`;
 	}
@@ -57,10 +61,13 @@ export function layerRefusal(items: Item[], moving: Item, type: string): string 
 	return null;
 }
 
-export function parentWhenDroppedInOwnColumn(items: Item[], step: Item): Item | undefined {
-	const steps = childrenOf(items, step.parent ?? '', 'step');
+export function parentWhenDroppedInOwnColumn(
+	activeCards: ActiveBacklogCard[],
+	step: ActiveBacklogCard
+): ActiveBacklogCard | undefined {
+	const steps = childrenOf(activeCards, step.parent ?? '', 'step');
 	const index = steps.indexOf(step);
-	return steps[index - 1] ?? steps[index + 1] ?? findActive(items, step.parent, 'activity');
+	return steps[index - 1] ?? steps[index + 1] ?? findActive(activeCards, step.parent, 'activity');
 }
 
 export function optionalText(body: Record<string, unknown>, name: string): string | null {
@@ -84,24 +91,36 @@ export function parseMove(body: unknown): Move {
 	};
 }
 
-function findActive(items: Item[], id: string | null, type?: string): Item | undefined {
-	return items.find((item) => item.id === id && (!type || item.type === type));
+function findActive(
+	activeCards: ActiveBacklogCard[],
+	id: string | null,
+	type?: string
+): ActiveBacklogCard | undefined {
+	return activeCards.find((card) => card.id === id && (!type || card.type === type));
 }
 
-function isSteplessActivity(items: Item[], parent: Item | undefined): boolean {
-	return parent?.type === 'activity' && childrenOf(items, parent.id, 'step').length === 0;
+function isSteplessActivity(
+	activeCards: ActiveBacklogCard[],
+	parent: ActiveBacklogCard | undefined
+): boolean {
+	return parent?.type === 'activity' && childrenOf(activeCards, parent.id, 'step').length === 0;
 }
 
-function refuseBadDropTarget(items: Item[], moving: Item, move: Move, settings: Settings): void {
+function refuseBadDropTarget(
+	activeCards: ActiveBacklogCard[],
+	moving: ActiveBacklogCard,
+	move: Move,
+	settings: Settings
+): void {
 	if (move.type === 'activity') {
 		if (move.parent !== null || move.slice !== null) {
 			throw new MoveRefused('An activity has no parent and no slice');
 		}
 		return;
 	}
-	if (move.parent === moving.id) throw new MoveRefused(`An item cannot be its own parent`);
+	if (move.parent === moving.id) throw new MoveRefused(`A card cannot be its own parent`);
 	if (move.type === 'step') {
-		if (!findActive(items, move.parent, 'activity')) {
+		if (!findActive(activeCards, move.parent, 'activity')) {
 			throw new MoveRefused(`No activity "${String(move.parent)}"`);
 		}
 		if (move.slice !== null) throw new MoveRefused('A step has no slice');
@@ -110,16 +129,20 @@ function refuseBadDropTarget(items: Item[], moving: Item, move: Move, settings: 
 	if (move.slice !== null && !settings.slices.includes(move.slice)) {
 		throw new MoveRefused(`Unknown slice "${move.slice}"`);
 	}
-	const parent = findActive(items, move.parent);
-	const others = items.filter((item) => item !== moving);
+	const parent = findActive(activeCards, move.parent);
+	const others = activeCards.filter((card) => card !== moving);
 	if (parent?.type !== 'step' && !isSteplessActivity(others, parent)) {
 		throw new MoveRefused(`A ${move.type}'s parent must be a step, or an activity with no steps`);
 	}
 }
 
-function siblingsAt(items: Item[], moving: Item, move: Move): Item[] {
-	const others = items.filter((item) => item !== moving);
-	if (move.type === 'activity') return others.filter((item) => item.type === 'activity');
+function siblingsAt(
+	activeCards: ActiveBacklogCard[],
+	moving: ActiveBacklogCard,
+	move: Move
+): ActiveBacklogCard[] {
+	const others = activeCards.filter((card) => card !== moving);
+	if (move.type === 'activity') return others.filter((card) => card.type === 'activity');
 	if (move.type === 'step') return childrenOf(others, move.parent ?? '', 'step');
 	return cellCardsOf(others, move.parent ?? '').filter((card) => card.slice === move.slice);
 }
@@ -131,7 +154,7 @@ interface Ranked {
 
 function placeBefore(cards: Ranked[], before: string | null): number {
 	const index = before ? cards.findIndex((card) => card.id === before) : cards.length;
-	if (index === -1) throw new MoveRefused(`No item "${before}" at that place`);
+	if (index === -1) throw new MoveRefused(`No card "${before}" at that place`);
 	return index;
 }
 
@@ -155,9 +178,13 @@ export function ranksAfterInsert<Card extends Ranked>(
 	return rank === null ? renumbered(siblings, moving, index) : new Map([[moving, rank]]);
 }
 
-function ranksInCell(items: Item[], moving: Item, move: Move): Map<Item, number> {
+function ranksInCell(
+	activeCards: ActiveBacklogCard[],
+	moving: ActiveBacklogCard,
+	move: Move
+): Map<ActiveBacklogCard, number> {
 	const slice = sliceCardsInOrder(
-		items.filter((item) => item !== moving),
+		activeCards.filter((card) => card !== moving),
 		move.slice
 	);
 	const cell = slice.filter((card) => card.parent === move.parent);
@@ -187,17 +214,17 @@ function ranksInCell(items: Item[], moving: Item, move: Move): Map<Item, number>
 	return ranksAfterInsert(slice, moving, null);
 }
 
-export function changesFor(item: Item, wanted: PropertyChanges): Write[] {
+export function changesFor(card: ActiveBacklogCard, wanted: PropertyChanges): Write[] {
 	const current: PropertyChanges = {
-		type: item.type,
-		parent: item.parent,
-		slice: item.slice,
-		rank: item.rank
+		type: card.type,
+		parent: card.parent,
+		slice: card.slice,
+		rank: card.rank
 	};
 	const changes = Object.fromEntries(
 		Object.entries(wanted).filter(([key, value]) => current[key] !== value)
 	);
-	return Object.keys(changes).length === 0 ? [] : [{ path: item.path, changes }];
+	return Object.keys(changes).length === 0 ? [] : [{ path: card.path, changes }];
 }
 
 function unusedId(base: string, takenIds: Set<string>): string {
@@ -207,7 +234,7 @@ function unusedId(base: string, takenIds: Set<string>): string {
 	return `${base}-${number}`;
 }
 
-function newStepFile(activity: Item, id: string, rank: number): NewFile {
+function newStepFile(activity: ActiveBacklogCard, id: string, rank: number): NewFile {
 	return {
 		path: joinPath(folderOf(activity.path), `${id}.md`),
 		text: `---\ntitle: ${NEW_STEP_TITLE}\ntype: step\nparent: ${linkTo(activity.id)}\nrank: ${rank}\n---\n\n## Card\n\nRename this step and say what the user does in it.\n\n## Conversation\n\n## Confirmation\n`
@@ -215,12 +242,12 @@ function newStepFile(activity: Item, id: string, rank: number): NewFile {
 }
 
 function firstStepAndNewStepChanges(
-	items: Item[],
-	moving: Item,
-	activity: Item,
+	activeCards: ActiveBacklogCard[],
+	moving: ActiveBacklogCard,
+	activity: ActiveBacklogCard,
 	takenIds: Set<string>
 ): MoveChanges {
-	const otherCards = cellCardsOf(items, activity.id).filter((card) => card !== moving);
+	const otherCards = cellCardsOf(activeCards, activity.id).filter((card) => card !== moving);
 	const newStepId = unusedId(`${activity.id}-step`, takenIds);
 	return {
 		writes: [
@@ -233,42 +260,42 @@ function firstStepAndNewStepChanges(
 
 export function changesForMove(
 	settings: Settings,
-	items: Item[],
+	activeCards: ActiveBacklogCard[],
 	move: Move,
 	takenIds: Set<string>
 ): MoveChanges {
 	if (!settings.types.includes(move.type)) {
 		throw new MoveRefused(`A move needs a type: ${settings.types.join(', ')}`);
 	}
-	const moving = findActive(items, move.card);
-	if (!moving) throw new MoveRefused(`No active item "${move.card}"`);
-	const refusal = layerRefusal(items, moving, move.type);
+	const moving = findActive(activeCards, move.card);
+	if (!moving) throw new MoveRefused(`No active card "${move.card}"`);
+	const refusal = layerRefusal(activeCards, moving, move.type);
 	if (refusal) throw new MoveRefused(refusal);
-	refuseBadDropTarget(items, moving, move, settings);
-	const siblings = siblingsAt(items, moving, move);
+	refuseBadDropTarget(activeCards, moving, move, settings);
+	const siblings = siblingsAt(activeCards, moving, move);
 
-	const activity = findActive(items, move.parent, 'activity');
+	const activity = findActive(activeCards, move.parent, 'activity');
 	const needsNewStep =
 		move.type === 'step' &&
 		activity !== undefined &&
 		siblings.length === 0 &&
-		cellCardsOf(items, activity.id).some((card) => card !== moving);
+		cellCardsOf(activeCards, activity.id).some((card) => card !== moving);
 	if (activity && needsNewStep)
-		return firstStepAndNewStepChanges(items, moving, activity, takenIds);
+		return firstStepAndNewStepChanges(activeCards, moving, activity, takenIds);
 
 	const ranks =
 		layerOf(move.type) === 'story'
-			? ranksInCell(items, moving, move)
+			? ranksInCell(activeCards, moving, move)
 			: ranksAfterInsert(siblings, moving, move.before);
-	const writes = [...ranks].flatMap(([item, rank]) =>
-		item === moving
-			? changesFor(item, {
+	const writes = [...ranks].flatMap(([card, rank]) =>
+		card === moving
+			? changesFor(card, {
 					type: move.type,
 					parent: move.parent,
 					slice: move.slice,
 					rank
 				})
-			: changesFor(item, { rank })
+			: changesFor(card, { rank })
 	);
 	return { writes, newFiles: [] };
 }

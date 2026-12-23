@@ -1,7 +1,7 @@
 // Draws the product backlog: the stories of the story map as one ordered list, slice by slice.
 
-import type { Item } from '../backlog/cards.ts';
-import { layerOf } from '../backlog/itemTypes.ts';
+import type { ActiveBacklogCard } from '../backlog/cards.ts';
+import { layerOf } from '../backlog/cardTypes.ts';
 import { GET_STARTED, SCRUM_GUIDE } from '../links.ts';
 import {
 	DROP_HINT,
@@ -51,7 +51,7 @@ function placeOf({ activity, step }: Column): string {
 	return step === null ? activity.title : `${activity.title} › ${step.title}`;
 }
 
-function row(card: Item, place: string, { settings }: StoryMap): string {
+function row(card: ActiveBacklogCard, place: string, { settings }: StoryMap): string {
 	const id = escapeHtml(card.id);
 	const href = escapeHtml(cardHref(card.id));
 	const colour = escapeHtml(cardColour(card.type, card.status, settings));

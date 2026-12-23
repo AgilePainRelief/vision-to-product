@@ -1,7 +1,7 @@
-// Browser half of the story map: where a dragged item lands, and what it becomes.
+// Browser half of the story map: where a dragged card lands, and what it becomes.
 
 import { NO_SLICE } from '../../backlog/cardFormat.ts';
-import { isExtraType, layerOf } from '../../backlog/itemTypes.ts';
+import { isExtraType, layerOf } from '../../backlog/cardTypes.ts';
 import { MAP_PATH } from '../../page/tools.ts';
 import type { Move } from '../moveChanges.ts';
 import { MOVE_PATH } from '../routes.ts';
@@ -23,7 +23,7 @@ function becomes(type: string, result: string): string {
 }
 
 interface Dragged {
-	item: HTMLElement;
+	draggedCard: HTMLElement;
 	id: string;
 	type: string;
 	event: DragEvent;
@@ -31,7 +31,7 @@ interface Dragged {
 
 function activityLaneTarget(
 	activityLane: HTMLElement,
-	{ item, id, type, event }: Dragged
+	{ draggedCard, id, type, event }: Dragged
 ): DropTarget<Move> {
 	const lanes = elements(byClass(ACTIVITY_LANE_CLASS)).filter((lane) => lane.dataset.card !== id);
 	return {
@@ -44,14 +44,14 @@ function activityLaneTarget(
 			before: firstPast(lanes, leftOfMiddle(event))
 		},
 		hint: type === 'activity' ? null : becomes(type, 'an activity'),
-		refusal: item.dataset.refuseActivity ?? null,
+		refusal: draggedCard.dataset.refuseActivity ?? null,
 		previewInPlace: false
 	};
 }
 
 function stepLaneTarget(
 	stepLane: HTMLElement,
-	{ item, id, type, event }: Dragged
+	{ draggedCard, id, type, event }: Dragged
 ): DropTarget<Move> {
 	const activity = stepLane.dataset.activity ?? '';
 	const lanes = elements(`${byClass(STEP_LANE_CLASS)}[data-card]`).filter(
@@ -71,21 +71,26 @@ function stepLaneTarget(
 				? null
 				: becomes(type, `a step of ${stepLane.dataset.activityTitle ?? activity}`),
 		refusal:
-			activity === id ? 'An activity cannot be its own step' : (item.dataset.refuseStep ?? null),
+			activity === id
+				? 'An activity cannot be its own step'
+				: (draggedCard.dataset.refuseStep ?? null),
 		previewInPlace: false
 	};
 }
 
-function cellTarget(cell: HTMLElement, { item, id, type, event }: Dragged): DropTarget<Move> {
+function cellTarget(
+	cell: HTMLElement,
+	{ draggedCard, id, type, event }: Dragged
+): DropTarget<Move> {
 	const isOwnColumn = cell.dataset.parent === id;
-	const parent = isOwnColumn ? item.dataset.ownColumnParent : cell.dataset.parent;
+	const parent = isOwnColumn ? draggedCard.dataset.ownColumnParent : cell.dataset.parent;
 	const cards = [...cell.querySelectorAll<HTMLElement>(byClass(NOTE_CLASS))].filter(
-		(card) => card !== item
+		(card) => card !== draggedCard
 	);
 	const cellType = layerOf(type) === 'story' ? type : 'story';
 	const sliceName = cell.dataset.slice ?? NO_SLICE;
 	const story = isOwnColumn
-		? `a story of ${item.dataset.ownColumnTitle ?? ''} in ${sliceName}`
+		? `a story of ${draggedCard.dataset.ownColumnTitle ?? ''} in ${sliceName}`
 		: `a story in ${sliceName}`;
 	return {
 		element: cell,
@@ -97,13 +102,22 @@ function cellTarget(cell: HTMLElement, { item, id, type, event }: Dragged): Drop
 			before: firstPast(cards, aboveMiddle(event))
 		},
 		hint: type === cellType ? null : becomes(type, story),
-		refusal: item.dataset.refuseCell ?? (parent ? null : 'Drop it in another column'),
+		refusal: draggedCard.dataset.refuseCell ?? (parent ? null : 'Drop it in another column'),
 		previewInPlace: type === cellType
 	};
 }
 
-function targetAt(element: Element, event: DragEvent, item: HTMLElement): DropTarget<Move> | null {
-	const dragged = { item, event, id: item.dataset.card ?? '', type: item.dataset.type ?? 'story' };
+function targetAt(
+	element: Element,
+	event: DragEvent,
+	draggedCard: HTMLElement
+): DropTarget<Move> | null {
+	const dragged = {
+		draggedCard,
+		event,
+		id: draggedCard.dataset.card ?? '',
+		type: draggedCard.dataset.type ?? 'story'
+	};
 	const activityLane = element.closest<HTMLElement>(byClass(ACTIVITY_LANE_CLASS));
 	if (activityLane) return activityLaneTarget(activityLane, dragged);
 	const stepLane = element.closest<HTMLElement>(byClass(STEP_LANE_CLASS));

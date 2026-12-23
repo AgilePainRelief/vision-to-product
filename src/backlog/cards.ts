@@ -21,7 +21,7 @@ export interface Card {
 	sections: Section[];
 }
 
-export interface MapItem {
+export interface ActiveCard {
 	id: string;
 	path: string;
 	type: string;
@@ -32,7 +32,7 @@ export interface MapItem {
 	dueDate: string | null;
 }
 
-export interface Item extends MapItem {
+export interface ActiveBacklogCard extends ActiveCard {
 	slice: string | null;
 }
 
@@ -98,16 +98,16 @@ export function readCards(backlogDir: string, files: FileStore): Card[] {
 }
 
 // Trusts the card format; vision-to-product check reports what breaks it.
-export function activeMapItemsByRank<Extra>(
+export function activeCardsByRank<Extra>(
 	cards: Card[],
 	extraOf: (frontMatter: Record<string, unknown>) => Extra
-): (MapItem & Extra)[] {
+): (ActiveCard & Extra)[] {
 	return cards
 		.flatMap((card) => {
 			if (card.isDone || !isRecord(card.frontMatter)) return [];
 			const { frontMatter } = card;
 			const id = idOf(card.path);
-			const item: MapItem = {
+			const activeCard: ActiveCard = {
 				id,
 				path: card.path,
 				type: typeOf(frontMatter),
@@ -117,13 +117,13 @@ export function activeMapItemsByRank<Extra>(
 				status: textOrNull(frontMatter.status),
 				dueDate: textOrNull(frontMatter.due_date)
 			};
-			return [{ ...item, ...extraOf(frontMatter) }];
+			return [{ ...activeCard, ...extraOf(frontMatter) }];
 		})
 		.sort((first, second) => first.rank - second.rank);
 }
 
-export function activeItemsByRank(cards: Card[]): Item[] {
-	return activeMapItemsByRank(cards, (frontMatter) => ({ slice: textOrNull(frontMatter.slice) }));
+export function activeBacklogCardsByRank(cards: Card[]): ActiveBacklogCard[] {
+	return activeCardsByRank(cards, (frontMatter) => ({ slice: textOrNull(frontMatter.slice) }));
 }
 
 function withProperty(frontMatter: string, key: string, value: string | number | null): string {

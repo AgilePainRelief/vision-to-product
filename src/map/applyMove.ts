@@ -1,4 +1,4 @@
-import { activeItemsByRank, idOf, readCards, writeProperties } from '../backlog/cards.ts';
+import { activeBacklogCardsByRank, idOf, readCards, writeProperties } from '../backlog/cards.ts';
 import type { FileChange, FileStore } from '../backlog/fileStore.ts';
 import { readSettings, toSettings } from '../settings/settings.ts';
 import { type NewFile, type Write, parseMove, changesForMove } from './moveChanges.ts';
@@ -26,9 +26,9 @@ export function applyMove(
 	const move = parseMove(body);
 	const settings = toSettings(readSettings(backlogDir, files));
 	const cards = readCards(backlogDir, files);
-	const items = activeItemsByRank(cards);
+	const activeCards = activeBacklogCardsByRank(cards);
 	const takenIds = new Set(cards.map((card) => idOf(card.path)));
-	const { writes, newFiles } = changesForMove(settings, items, move, takenIds);
-	const title = items.find(({ id }) => id === move.card)?.title ?? move.card;
+	const { writes, newFiles } = changesForMove(settings, activeCards, move, takenIds);
+	const title = activeCards.find(({ id }) => id === move.card)?.title ?? move.card;
 	return { title, changes: saveAndRecord(files, writes, newFiles) };
 }

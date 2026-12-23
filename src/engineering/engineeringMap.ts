@@ -5,15 +5,15 @@ import { type Card, idOf, readCards, titleOf } from '../backlog/cards.ts';
 import type { FileStore } from '../backlog/fileStore.ts';
 import { type Settings, readSettings, toSettings } from '../settings/settings.ts';
 import {
-	type EngineeringItem,
-	activeEngineeringItemsByRank,
+	type ActiveEngineeringCard,
+	activeEngineeringCardsByRank,
 	engineeringDirOf
 } from './engineeringCards.ts';
 
 export interface EngineeringMap {
-	components: EngineeringItem[];
+	components: ActiveEngineeringCard[];
 	horizons: (string | null)[];
-	improvements: EngineeringItem[];
+	improvements: ActiveEngineeringCard[];
 	storyTitles: Record<string, string>;
 	settings: Settings;
 }
@@ -30,15 +30,15 @@ function titlesOf(cards: Card[], ids: Set<string>): Record<string, string> {
 
 export function buildEngineeringMap(
 	settings: Settings,
-	items: EngineeringItem[],
+	activeCards: ActiveEngineeringCard[],
 	storyTitles: Record<string, string> = {}
 ): EngineeringMap {
-	const components = items.filter((item) => item.type === 'component');
+	const components = activeCards.filter((card) => card.type === 'component');
 	const componentIds = new Set(components.map((component) => component.id));
-	const improvements = items.filter(
-		(item) => item.type === 'improvement' && item.parent !== null && componentIds.has(item.parent)
+	const improvements = activeCards.filter(
+		(card) => card.type === 'improvement' && card.parent !== null && componentIds.has(card.parent)
 	);
-	const hasImprovementWithNoHorizon = improvements.some((item) => item.horizon === null);
+	const hasImprovementWithNoHorizon = improvements.some((card) => card.horizon === null);
 	return {
 		components,
 		horizons: hasImprovementWithNoHorizon ? [...settings.horizons, null] : settings.horizons,
@@ -48,19 +48,19 @@ export function buildEngineeringMap(
 	};
 }
 
-function activeImprovements(backlogDir: string, files: FileStore): EngineeringItem[] {
-	const items = activeEngineeringItemsByRank(readCards(engineeringDirOf(backlogDir), files));
-	return items.filter((item) => item.type === 'improvement');
+function activeImprovements(backlogDir: string, files: FileStore): ActiveEngineeringCard[] {
+	const activeCards = activeEngineeringCardsByRank(readCards(engineeringDirOf(backlogDir), files));
+	return activeCards.filter((card) => card.type === 'improvement');
 }
 
 export function readEngineeringMap(backlogDir: string, files: FileStore): EngineeringMap | null {
 	const engineeringDir = engineeringDirOf(backlogDir);
 	if (!files.exists(engineeringDir)) return null;
-	const items = activeEngineeringItemsByRank(readCards(engineeringDir, files));
+	const activeCards = activeEngineeringCardsByRank(readCards(engineeringDir, files));
 	const settings = toSettings(readSettings(backlogDir, files));
-	const linkedStories = new Set(items.flatMap((item) => (item.story ? [item.story] : [])));
+	const linkedStories = new Set(activeCards.flatMap((card) => (card.story ? [card.story] : [])));
 	const storyTitles = titlesOf(readCards(backlogDir, files), linkedStories);
-	return buildEngineeringMap(settings, items, storyTitles);
+	return buildEngineeringMap(settings, activeCards, storyTitles);
 }
 
 export function improvementsByStory(

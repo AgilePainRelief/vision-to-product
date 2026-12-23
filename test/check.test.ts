@@ -238,7 +238,7 @@ describe('checkBacklog', () => {
 		expect(problemsAfter(SETTINGS, 'statuses:\n  - committed\n', ownColour)).toEqual([]);
 	});
 
-	it('reports a done item that still has active children', () => {
+	it('reports a done card that still has active children', () => {
 		expect(problemsAfter('pay.md', 'rank: 20', 'rank: 20\ndone: 2026-12-01')).toContainEqual(
 			expect.stringMatching(/pay\.md: is done but has active children: pay-by-card, pay-by-invoice/)
 		);

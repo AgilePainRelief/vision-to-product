@@ -8,7 +8,7 @@ import {
 	readFolder
 } from '../backlog/folderFileStore.ts';
 import { joinPath, visibleFilesUnder } from '../backlog/fileStore.ts';
-import { countOf } from '../backlog/itemTypes.ts';
+import { countOf } from '../backlog/cardTypes.ts';
 import { PRODUCT_DIR } from '../backlog/folderNames.ts';
 import { errorText } from '../errorText.ts';
 import { version } from '../../package.json';

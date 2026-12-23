@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Item } from '../src/backlog/cards.ts';
+import type { ActiveBacklogCard } from '../src/backlog/cards.ts';
 import {
 	type Move,
 	MoveRefused,
@@ -8,41 +8,41 @@ import {
 	changesForMove
 } from '../src/map/moveChanges.ts';
 import { toSettings, STORY_MAP_SECTION } from '../src/settings/settings.ts';
-import { item as builtItem } from './support/items.ts';
+import { activeBacklogCard as builtCard } from './support/activeCards.ts';
 import { inBacklog } from './support/paths.ts';
 
 const STORY_MAP = { [STORY_MAP_SECTION]: { slices: ['first', 'later'] } };
 const settings = toSettings(STORY_MAP);
 
-function item(
+function activeBacklogCard(
 	id: string,
 	type: string,
 	parent: string | null,
 	rank: number,
 	slice: string | null = null
-): Item {
-	return builtItem(id, { type, parent, rank, slice });
+): ActiveBacklogCard {
+	return builtCard(id, { type, parent, rank, slice });
 }
 
-const items = [
-	item('sign-up', 'activity', null, 10),
-	item('pay', 'activity', null, 20),
-	item('plan', 'activity', null, 30),
-	item('create-an-account', 'step', 'sign-up', 10),
-	item('confirm-email', 'step', 'sign-up', 20),
-	item('one', 'story', 'pay', 10, 'first'),
-	item('two', 'story', 'pay', 20, 'first'),
-	item('three', 'story', 'pay', 21, 'first'),
-	item('four', 'story', 'confirm-email', 10, 'later'),
-	item('five', 'story', 'create-an-account', 10, 'first')
+const activeCards = [
+	activeBacklogCard('sign-up', 'activity', null, 10),
+	activeBacklogCard('pay', 'activity', null, 20),
+	activeBacklogCard('plan', 'activity', null, 30),
+	activeBacklogCard('create-an-account', 'step', 'sign-up', 10),
+	activeBacklogCard('confirm-email', 'step', 'sign-up', 20),
+	activeBacklogCard('one', 'story', 'pay', 10, 'first'),
+	activeBacklogCard('two', 'story', 'pay', 20, 'first'),
+	activeBacklogCard('three', 'story', 'pay', 21, 'first'),
+	activeBacklogCard('four', 'story', 'confirm-email', 10, 'later'),
+	activeBacklogCard('five', 'story', 'create-an-account', 10, 'first')
 ];
 
-const takenIds = new Set(items.map(({ id }) => id));
+const takenIds = new Set(activeCards.map(({ id }) => id));
 
 function plan(move: Partial<Move> & Pick<Move, 'card' | 'type'>, taken = takenIds) {
 	return changesForMove(
 		settings,
-		items,
+		activeCards,
 		{ parent: null, slice: null, before: null, ...move },
 		taken
 	);
@@ -60,7 +60,7 @@ describe('changesForMove inside one layer', () => {
 		});
 	});
 
-	it('puts an item dropped at the end one gap after the last one', () => {
+	it('puts a card dropped at the end one gap after the last one', () => {
 		expect(plan({ card: 'four', ...toPay }).writes[0]?.changes.rank).toBe(31);
 	});
 
@@ -76,7 +76,7 @@ describe('changesForMove inside one layer', () => {
 		]);
 	});
 
-	it('writes nothing when an item is dropped where it already is', () => {
+	it('writes nothing when a card is dropped where it already is', () => {
 		expect(plan({ card: 'one', ...toPay, before: 'two' }).writes).toEqual([]);
 	});
 
@@ -87,7 +87,7 @@ describe('changesForMove inside one layer', () => {
 	});
 
 	it('writes a slice for a story dragged out of the No slice row', () => {
-		const loose = item('loose', 'story', 'pay', 40);
+		const loose = activeBacklogCard('loose', 'story', 'pay', 40);
 		const move: Move = {
 			card: 'loose',
 			type: 'story',
@@ -95,7 +95,9 @@ describe('changesForMove inside one layer', () => {
 			slice: 'later',
 			before: null
 		};
-		expect(changesForMove(settings, [...items, loose], move, takenIds).writes[0]?.changes).toEqual({
+		expect(
+			changesForMove(settings, [...activeCards, loose], move, takenIds).writes[0]?.changes
+		).toEqual({
 			slice: 'later',
 			rank: 20
 		});
@@ -114,7 +116,7 @@ describe('changesForMove inside one layer', () => {
 	});
 
 	it('puts a card just above the one it is dropped on, not above the rest of the slice', () => {
-		const late = item('late', 'story', 'plan', 100, 'first');
+		const late = activeBacklogCard('late', 'story', 'plan', 100, 'first');
 		const move: Move = {
 			card: 'four',
 			type: 'story',
@@ -122,9 +124,9 @@ describe('changesForMove inside one layer', () => {
 			slice: 'first',
 			before: 'late'
 		};
-		expect(changesForMove(settings, [...items, late], move, takenIds).writes[0]?.changes.rank).toBe(
-			60
-		);
+		expect(
+			changesForMove(settings, [...activeCards, late], move, takenIds).writes[0]?.changes.rank
+		).toBe(60);
 	});
 
 	it('puts a card dropped below another just after it in the slice', () => {
@@ -186,7 +188,7 @@ describe('changesForMove to another layer', () => {
 	});
 
 	it('makes a step with no stories a story', () => {
-		const stepless = items.filter(({ id }) => id !== 'four');
+		const stepless = activeCards.filter(({ id }) => id !== 'four');
 		const move = { card: 'confirm-email', ...toPay, before: null };
 		expect(changesForMove(settings, stepless, move, takenIds).writes[0]?.changes).toEqual({
 			type: 'story',
@@ -196,7 +198,7 @@ describe('changesForMove to another layer', () => {
 		});
 	});
 
-	it('creates a New step for the other stories when an item becomes the first step of a story-only activity', () => {
+	it('creates a New step for the other stories when a card becomes the first step of a story-only activity', () => {
 		expect(plan({ card: 'five', type: 'step', parent: 'pay' })).toEqual({
 			writes: [
 				{ path: inBacklog('five.md'), changes: { type: 'step', parent: 'pay', slice: null } },
@@ -223,8 +225,8 @@ describe('changesForMove to another layer', () => {
 });
 
 describe('changesForMove with a defect', () => {
-	const bug = item('bug', 'defect', 'pay', 40, 'first');
-	const withBug = [...items, bug];
+	const bug = activeBacklogCard('bug', 'defect', 'pay', 40, 'first');
+	const withBug = [...activeCards, bug];
 
 	function planWithBug(move: Partial<Move> & Pick<Move, 'card' | 'type'>) {
 		const fullMove = { parent: null, slice: null, before: null, ...move };
@@ -302,23 +304,24 @@ describe('changesForMove with a defect', () => {
 });
 
 describe('parentWhenDroppedInOwnColumn', () => {
-	const byId = (id: string) => items.find((candidate) => candidate.id === id) as Item;
+	const byId = (id: string) =>
+		activeCards.find((candidate) => candidate.id === id) as ActiveBacklogCard;
 
 	it('gives the step before it', () => {
-		expect(parentWhenDroppedInOwnColumn(items, byId('confirm-email'))?.id).toBe(
+		expect(parentWhenDroppedInOwnColumn(activeCards, byId('confirm-email'))?.id).toBe(
 			'create-an-account'
 		);
 	});
 
 	it('gives the step after it when it is the first step', () => {
-		expect(parentWhenDroppedInOwnColumn(items, byId('create-an-account'))?.id).toBe(
+		expect(parentWhenDroppedInOwnColumn(activeCards, byId('create-an-account'))?.id).toBe(
 			'confirm-email'
 		);
 	});
 
 	it('gives the activity when it is the only step', () => {
-		const only = item('choose', 'step', 'plan', 10);
-		expect(parentWhenDroppedInOwnColumn([...items, only], only)?.id).toBe('plan');
+		const only = activeBacklogCard('choose', 'step', 'plan', 10);
+		expect(parentWhenDroppedInOwnColumn([...activeCards, only], only)?.id).toBe('plan');
 	});
 });
 
@@ -340,8 +343,8 @@ describe('changesForMove refuses', () => {
 		],
 		[{ card: 'one', ...toPay, slice: 'never' }, /Unknown slice/],
 		[{ card: 'one', type: 'step', parent: 'ship' }, /No activity "ship"/],
-		[{ card: 'gone', ...toPay }, /No active item/],
-		[{ card: 'one', ...toPay, before: 'gone' }, /No item "gone"/]
+		[{ card: 'gone', ...toPay }, /No active card/],
+		[{ card: 'one', ...toPay, before: 'gone' }, /No card "gone"/]
 	] as const)('%o', (move, message) => {
 		expect(() => plan(move)).toThrow(message);
 	});

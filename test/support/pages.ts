@@ -15,9 +15,9 @@ export const VERSION = '1.2.3';
 export const SOURCE = { name: 'recipe-box', canOpenAnother: true };
 
 export function storyMapPage(files: FileStore, undoLabel: string | null = null): string {
-	const { storyMap, items } = readStoryMap(BACKLOG_DIR_NAME, files);
+	const { storyMap, activeCards } = readStoryMap(BACKLOG_DIR_NAME, files);
 	const vision = visionStatement(readBoard(VISION_DIR_NAME, files));
-	return renderPage(storyMap, items, VERSION, { vision, undoLabel, source: SOURCE });
+	return renderPage(storyMap, activeCards, VERSION, { vision, undoLabel, source: SOURCE });
 }
 
 export function backlogPage(files: FileStore, undoLabel: string | null = null): string {

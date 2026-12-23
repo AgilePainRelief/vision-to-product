@@ -19,7 +19,7 @@ import {
 	STORY_MAP_SECTION,
 	toSettings
 } from '../src/settings/settings.ts';
-import { engineeringItem } from './support/items.ts';
+import { activeEngineeringCard } from './support/activeCards.ts';
 import { EXAMPLES } from './support/backlogCopy.ts';
 
 const READ_RECIPE_DATA = `${ENGINEERING_DIR_NAME}/read-recipe-data.md`;
@@ -138,8 +138,8 @@ describe('renderEngineeringPage', () => {
 			[STORY_MAP_SECTION]: { slices: [] },
 			[ENGINEERING_MAP_SECTION]: { horizons: ['now'] }
 		});
-		const component = engineeringItem('recipe-import');
-		const improvement = engineeringItem('tidy', {
+		const component = activeEngineeringCard('recipe-import');
+		const improvement = activeEngineeringCard('tidy', {
 			type: 'improvement',
 			parent: 'recipe-import',
 			horizon: 'now'
@@ -159,7 +159,7 @@ describe('renderEngineeringPage', () => {
 
 	it('lets every card be dragged, and says so', () => {
 		expect(page).not.toContain('draggable="false"');
-		expect(page).toContain('<span class="drag-tip"> Drag any item to move it.</span>');
+		expect(page).toContain('<span class="drag-tip"> Drag any card to move it.</span>');
 	});
 
 	it('says how to start when there is no engineering folder', () => {
@@ -273,7 +273,7 @@ describe('a drag on the engineering map', () => {
 			drag({ card: 'test-ingredient-parsing', parent: 'recipe-import', horizon: 'soon' })
 		).toThrow('Unknown horizon "soon"');
 		expect(() => drag({ card: 'retry-a-failed-import', parent: 'recipe-import' })).toThrow(
-			'No active item "retry-a-failed-import"'
+			'No active card "retry-a-failed-import"'
 		);
 	});
 

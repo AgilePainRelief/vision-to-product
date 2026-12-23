@@ -2,7 +2,7 @@
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkBacklog } from './backlog/check.ts';
-import { countOf } from './backlog/itemTypes.ts';
+import { countOf } from './backlog/cardTypes.ts';
 import { errorText } from './errorText.ts';
 import { diskFileStore } from './backlog/diskFileStore.ts';
 import {
