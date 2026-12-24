@@ -11,6 +11,7 @@ import { buildStoryMap, readStoryMap } from '../src/map/storyMap.ts';
 import { STORY_MAP_SECTION, toSettings } from '../src/settings/settings.ts';
 import { copyExampleProduct } from './support/backlogCopy.ts';
 import { inBacklog } from './support/paths.ts';
+import { ANY_VERSION } from './support/pageValues.ts';
 
 const settings = toSettings({
 	statuses: ['blocked'],
@@ -46,7 +47,7 @@ const activeCards = [
 	activeBacklogCard('loose', 'story', 'pay', 10)
 ];
 
-const html = renderListPage(buildStoryMap(settings, activeCards), '1.2.3');
+const html = renderListPage(buildStoryMap(settings, activeCards), ANY_VERSION);
 
 function rowsBySlice(page: string): Record<string, string[]> {
 	const sections = [...page.matchAll(/<section class="slice-list"[^>]*>(.*?)<\/section>/gs)];
@@ -91,9 +92,9 @@ describe('renderListPage', () => {
 	});
 
 	it('says when there is no backlog folder, and when there are no stories', () => {
-		expect(renderListPage(null, '1.2.3')).toContain('This list is blank');
+		expect(renderListPage(null, ANY_VERSION)).toContain('This list is blank');
 		const noStories = buildStoryMap(settings, activeCards.slice(0, 1));
-		expect(renderListPage(noStories, '1.2.3')).toContain('There are no stories yet');
+		expect(renderListPage(noStories, ANY_VERSION)).toContain('There are no stories yet');
 	});
 });
 
@@ -109,7 +110,7 @@ function orderAfter(move: Partial<ListMove> & Pick<ListMove, 'card'>, slice = 'f
 			...writes.find(({ path }) => path === before.path)?.changes
 		}))
 		.sort((one, other) => one.rank - other.rank) as ActiveBacklogCard[];
-	return rowsBySlice(renderListPage(buildStoryMap(settings, moved), '1.2.3'))[slice] ?? [];
+	return rowsBySlice(renderListPage(buildStoryMap(settings, moved), ANY_VERSION))[slice] ?? [];
 }
 
 describe('changesForListMove', () => {

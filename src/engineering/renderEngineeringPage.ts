@@ -15,13 +15,7 @@ import {
 	swatch,
 	typeLabel
 } from '../map/render.ts';
-import {
-	type PageSource,
-	escapeHtml,
-	learnMore,
-	toolPageHtml,
-	undoButton
-} from '../page/layout.ts';
+import { type PageState, escapeHtml, learnMore, toolPageHtml, undoButton } from '../page/layout.ts';
 import { ENGINEERING_PATH } from '../page/tools.ts';
 import type { ActiveEngineeringCard } from './engineeringCards.ts';
 import type { EngineeringMap } from './engineeringMap.ts';
@@ -116,7 +110,7 @@ function mapContent(map: EngineeringMap, undoLabel: string | null): string {
 export function renderEngineeringPage(
 	map: EngineeringMap | null,
 	version: string,
-	{ undoLabel = null, source }: { undoLabel?: string | null; source?: PageSource | undefined } = {}
+	{ undoLabel = null, source }: PageState = {}
 ): string {
 	const content = `<h1>Engineering map</h1>
 ${map ? mapContent(map, undoLabel) : BLANK_MAP}

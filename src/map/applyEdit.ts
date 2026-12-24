@@ -1,4 +1,5 @@
-import { type Section, findCard, withProperties, withTitleAndSections } from '../cards/cards.ts';
+import { findCard, withProperties, withTitleAndSections } from '../cards/cards.ts';
+import type { Section } from '../markdown/sections.ts';
 import { readEveryCard } from '../engineering/engineeringCards.ts';
 import { isRecord } from '../cards/cardValues.ts';
 import type { FileChange, FileStore } from '../files/fileStore.ts';

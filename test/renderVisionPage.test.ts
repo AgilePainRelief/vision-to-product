@@ -7,6 +7,7 @@ import { iconSvg } from '../src/page/icons.ts';
 import { VISION_SCRIPT_PATH, renderVisionPage } from '../src/vision/renderVisionPage.ts';
 import { BOARD_PATH, CHOSEN_BOX_PATH, inVision } from './support/paths.ts';
 import { VISION_DIR_NAME } from '../src/files/folderNames.ts';
+import { ANY_VERSION } from './support/pageValues.ts';
 
 function visionPage(entries: Record<string, string>): string {
 	const files = memoryFileStore(new Map(Object.entries(entries)));
@@ -14,7 +15,7 @@ function visionPage(entries: Record<string, string>): string {
 		readBoard(VISION_DIR_NAME, files),
 		readBoxes(VISION_DIR_NAME, files),
 		VISION_DIR_NAME,
-		'1.2.3'
+		ANY_VERSION
 	);
 }
 
@@ -34,7 +35,7 @@ describe('renderVisionPage', () => {
 	it('shows Edit beside the board heading, and Undo when there is a change to undo', () => {
 		const files = { [BOARD_PATH]: '## Vision\n' };
 		const undoLabel = 'Undo edit of the vision board';
-		const withUndo = renderVisionPage(null, [], VISION_DIR_NAME, '1.2.3', { undoLabel });
+		const withUndo = renderVisionPage(null, [], VISION_DIR_NAME, ANY_VERSION, { undoLabel });
 		expect(visionPage(files)).toContain(
 			`Vision board</h2><span class="board-buttons"><button type="button" class="edit edit-board">${iconSvg('edit', 14)}Edit</button></span></div>`
 		);

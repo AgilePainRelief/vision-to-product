@@ -4,6 +4,7 @@ import { DIAGRAMS_DIR_NAME } from '../src/files/folderNames.ts';
 import { readDiagrams } from '../src/diagrams/diagrams.ts';
 import { renderDiagramsPage } from '../src/diagrams/renderDiagramsPage.ts';
 import { inDiagrams } from './support/paths.ts';
+import { ANY_VERSION } from './support/pageValues.ts';
 
 function diagramsIn(entries: Record<string, string>) {
 	const files = memoryFileStore(
@@ -13,7 +14,7 @@ function diagramsIn(entries: Record<string, string>) {
 }
 
 function pageOf(entries: Record<string, string>): string {
-	return renderDiagramsPage(diagramsIn(entries), DIAGRAMS_DIR_NAME, '1.2.3');
+	return renderDiagramsPage(diagramsIn(entries), DIAGRAMS_DIR_NAME, ANY_VERSION);
 }
 
 const LOOP = '```mermaid\nflowchart LR\n  a --> b\n```\n';

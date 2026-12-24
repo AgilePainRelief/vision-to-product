@@ -6,12 +6,14 @@ import { renderListPage } from '../src/list/renderListPage.ts';
 import { renderPage } from '../src/map/render.ts';
 import { CONTENT_ID, MAP_SERVER_OPEN_PRODUCT_CLASS, SKIP_TO_CONTENT } from '../src/page/layout.ts';
 import { renderVisionPage } from '../src/vision/renderVisionPage.ts';
+import { ANY_VERSION, NO_VISION } from './support/pageValues.ts';
 
-const storyMapPage = renderPage(null, [], '1.2.3');
-const visionPage = renderVisionPage(null, [], VISION_DIR_NAME, '1.2.3');
-const listPage = renderListPage(null, '1.2.3');
-const engineeringPage = renderEngineeringPage(null, '1.2.3');
-const diagramsPage = renderDiagramsPage([], DIAGRAMS_DIR_NAME, '1.2.3');
+const SHOWN_VERSION = '1.2.3';
+const storyMapPage = renderPage(null, [], NO_VISION, SHOWN_VERSION);
+const visionPage = renderVisionPage(null, [], VISION_DIR_NAME, SHOWN_VERSION);
+const listPage = renderListPage(null, SHOWN_VERSION);
+const engineeringPage = renderEngineeringPage(null, SHOWN_VERSION);
+const diagramsPage = renderDiagramsPage([], DIAGRAMS_DIR_NAME, SHOWN_VERSION);
 const pages = [
 	{ name: 'story map', html: storyMapPage },
 	{ name: 'product vision', html: visionPage },
@@ -186,14 +188,17 @@ describe.each(pages)('the sidebar on the $name page', ({ html }) => {
 
 const shop = { name: 'shop/product', canOpenAnother: true };
 const pagesWithProduct = [
-	{ name: 'story map', html: renderPage(null, [], '1.2.3', { source: shop }) },
+	{ name: 'story map', html: renderPage(null, [], NO_VISION, ANY_VERSION, { source: shop }) },
 	{
 		name: 'product vision',
-		html: renderVisionPage(null, [], VISION_DIR_NAME, '1.2.3', { source: shop })
+		html: renderVisionPage(null, [], VISION_DIR_NAME, ANY_VERSION, { source: shop })
 	},
-	{ name: 'product backlog', html: renderListPage(null, '1.2.3', { source: shop }) },
-	{ name: 'engineering map', html: renderEngineeringPage(null, '1.2.3', { source: shop }) },
-	{ name: 'diagrams', html: renderDiagramsPage([], DIAGRAMS_DIR_NAME, '1.2.3', shop) }
+	{ name: 'product backlog', html: renderListPage(null, ANY_VERSION, { source: shop }) },
+	{ name: 'engineering map', html: renderEngineeringPage(null, ANY_VERSION, { source: shop }) },
+	{
+		name: 'diagrams',
+		html: renderDiagramsPage([], DIAGRAMS_DIR_NAME, ANY_VERSION, { source: shop })
+	}
 ];
 
 describe.each(pagesWithProduct)('the top of the sidebar on the $name page', ({ html }) => {
@@ -208,7 +213,9 @@ describe.each(pagesWithProduct)('the top of the sidebar on the $name page', ({ h
 
 describe('the top of the sidebar', () => {
 	it('names the product with no button when there is no list of recent products', () => {
-		const html = renderPage(null, [], '1.2.3', { source: { ...shop, canOpenAnother: false } });
+		const html = renderPage(null, [], NO_VISION, ANY_VERSION, {
+			source: { ...shop, canOpenAnother: false }
+		});
 		expect(sidebarOf(html)).toContain('<strong>shop/product</strong>');
 		expect(sidebarOf(html)).not.toContain('Open another product');
 	});

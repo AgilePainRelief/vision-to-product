@@ -3,6 +3,7 @@
 import { DATE_PROPERTIES, REQUIRED_OF_ANY_CARD, SECTIONS } from './cardFormat.ts';
 import { isDate, isRecord, isPlainWords, isSlug, linkTarget, typeOf } from './cardValues.ts';
 import { type Card, activeChildCards, idOf } from './cards.ts';
+import { sectionHeading } from '../markdown/sections.ts';
 import { fileName } from '../files/fileStore.ts';
 import { SETTINGS_FILE } from '../settings/settings.ts';
 
@@ -74,10 +75,10 @@ function checkAllowedPropertyValues(
 function checkSections(card: Card, report: Report): void {
 	const names = card.sections.map((section) => section.name);
 	if (names.join('|') !== SECTIONS.join('|')) {
-		report(`sections must be exactly ## ${SECTIONS.join(', ## ')} in that order`);
+		report(`sections must be exactly ${SECTIONS.map(sectionHeading).join(', ')} in that order`);
 		return;
 	}
-	if (!card.sections[0]?.text) report('## Card is empty');
+	if (!card.sections[0]?.text) report(`${sectionHeading(SECTIONS[0])} is empty`);
 }
 
 export function checkedEntries(cards: Card[], rules: FolderRules, problems: string[]): Entry[] {

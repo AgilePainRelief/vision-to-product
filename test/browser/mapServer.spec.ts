@@ -1,6 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Page, expect, test } from 'playwright/test';
+import {
+	DIAGRAMS_SCRIPT_FILE,
+	DIAGRAMS_SCRIPT_FOLDER
+} from '../../src/diagrams/renderDiagramsPage.ts';
 import { ENGINEERING_DIR_NAME, VISION_DIR_NAME } from '../../src/files/folderNames.ts';
 import { ENGINEERING_PATH, LIST_PATH, MAP_PATH, VISION_PATH } from '../../src/page/tools.ts';
 import { drag } from '../support/drag.ts';
@@ -140,4 +144,11 @@ test('Save in the vision board dialog writes the box to the board file', async (
 	await expect(dialog).toBeHidden();
 	await expect(page.locator('.board')).toContainText('Sell a meal kit each week.');
 	expect(productFile(VISION_DIR_NAME, 'board.md')).toContain('Sell a meal kit each week.');
+});
+
+test('the server sends the diagrams script', async ({ request }) => {
+	const address = product.addressOf(`${DIAGRAMS_SCRIPT_FOLDER}${DIAGRAMS_SCRIPT_FILE}`);
+	const script = await request.get(address);
+	expect(script.headers()['content-type']).toContain('text/javascript');
+	expect(await script.text()).not.toBe('');
 });

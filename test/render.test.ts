@@ -10,6 +10,7 @@ import {
 	STORY_MAP_SECTION
 } from '../src/settings/settings.ts';
 import { activeBacklogCard as builtCard } from './support/activeCards.ts';
+import { ANY_VERSION, NO_VISION } from './support/pageValues.ts';
 
 const STORY_MAP = { [STORY_MAP_SECTION]: { slices: ['first'] } };
 const settings = toSettings({ statuses: ['blocked', 'committed'], ...STORY_MAP });
@@ -30,7 +31,7 @@ function activeBacklogCard(
 const pay = activeBacklogCard('pay', { type: 'activity', parent: null, slice: null });
 
 function page(activeCards: ActiveBacklogCard[], pageSettings: Settings = settings): string {
-	return renderPage(buildStoryMap(pageSettings, activeCards), activeCards, '1.2.3');
+	return renderPage(buildStoryMap(pageSettings, activeCards), activeCards, NO_VISION, ANY_VERSION);
 }
 
 function noteTag(html: string, id: string): string {
@@ -39,7 +40,7 @@ function noteTag(html: string, id: string): string {
 
 describe('renderPage', () => {
 	it('shows a blank map that points to Get started when there is no backlog yet', () => {
-		const html = renderPage(null, [], '1.2.3');
+		const html = renderPage(null, [], NO_VISION, ANY_VERSION);
 		expect(html).toContain('This map is blank');
 		expect(html).toContain('href="https://visiontoproduct.ca/get-started/"');
 		expect(html).not.toContain('class="map"');
@@ -81,7 +82,8 @@ describe('renderPage', () => {
 		const html = renderPage(
 			buildStoryMap(settings, activeCards, { one: ['Split the card gateway'] }),
 			activeCards,
-			'1.2.3'
+			NO_VISION,
+			ANY_VERSION
 		);
 		expect(html).toMatch(
 			/data-card="one".*<span class="needs-improvement" title="Needs Split the card gateway"><svg .*<\/svg>1 improvement<\/span>/
@@ -95,7 +97,8 @@ describe('renderPage', () => {
 		const html = renderPage(
 			buildStoryMap(settings, activeCards, { one: ['Split the gateway', 'Test refunds'] }),
 			activeCards,
-			'1.2.3'
+			NO_VISION,
+			ANY_VERSION
 		);
 		expect(html).toContain('title="Needs Split the gateway, Test refunds"');
 		expect(html).toContain('</svg>2 improvements</span>');
@@ -188,8 +191,10 @@ describe('renderPage', () => {
 
 	it('shows the Undo button, with what it undoes, only when there is a change to undo', () => {
 		const storyMap = buildStoryMap(settings, [pay]);
-		expect(renderPage(storyMap, [pay], '1.2.3')).not.toContain('class="undo"');
-		expect(renderPage(storyMap, [pay], '1.2.3', { undoLabel: 'Undo edit of <Pay>' })).toContain(
+		expect(renderPage(storyMap, [pay], NO_VISION, ANY_VERSION)).not.toContain('class="undo"');
+		expect(
+			renderPage(storyMap, [pay], NO_VISION, ANY_VERSION, { undoLabel: 'Undo edit of <Pay>' })
+		).toContain(
 			'title="Undo edit of &lt;Pay&gt; (⌘Z or Ctrl+Z)">Undo edit of &lt;Pay&gt;</button>'
 		);
 	});
@@ -256,9 +261,8 @@ describe('renderPage', () => {
 	});
 
 	it('shows the vision statement above the map', () => {
-		const html = renderPage(buildStoryMap(settings, [pay]), [pay], '1.2.3', {
-			vision: 'Cooking at **home** is easy.'
-		});
+		const vision = 'Cooking at **home** is easy.';
+		const html = renderPage(buildStoryMap(settings, [pay]), [pay], vision, ANY_VERSION);
 		expect(html).toMatch(
 			/<div class="vision-statement">.*<p>Cooking at <strong>home<\/strong> is easy.<\/p>/s
 		);

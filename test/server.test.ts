@@ -2,6 +2,7 @@ import { appendFileSync, readFileSync, renameSync, writeFileSync } from 'node:fs
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { describe, expect, it } from 'vitest';
+import { DIAGRAMS_SCRIPT_FOLDER } from '../src/diagrams/renderDiagramsPage.ts';
 import { readRecentProducts, rememberProduct } from '../src/map/recentProducts.ts';
 import {
 	CARD_PATH,
@@ -12,8 +13,9 @@ import {
 	RECENT_PRODUCTS_PATH,
 	UNDO_PATH
 } from '../src/map/routes.ts';
-import { DIAGRAMS_PATH, LIST_PATH } from '../src/page/tools.ts';
+import { DIAGRAMS_PATH, LIST_PATH, VISION_PATH } from '../src/page/tools.ts';
 import { SETTINGS_FILE } from '../src/settings/settings.ts';
+import { BOARD_FILE } from '../src/vision/board.ts';
 import { copyExampleProduct, copyFixtureBacklog, scratchFolder } from './support/backlogCopy.ts';
 import { withMapServer } from './support/mapServer.ts';
 
@@ -146,6 +148,38 @@ describe('startMapServer with diagrams', () => {
 		await withDiagrams(async (_origin, port, diagramsDir) => {
 			const event = await nextEventAfterAppend(port, join(diagramsDir, EXAMPLE_DIAGRAM));
 			expect(event).toBe('data: changed\n\n');
+		});
+	});
+});
+
+describe('startMapServer with files in folders', () => {
+	const PHOTO = 'our box.png';
+
+	it('serves a photo beside the vision board, with its scripts stopped', () => {
+		const product = copyExampleProduct();
+		writeFileSync(join(product.folders.visionDir, PHOTO), 'photo');
+		return withMapServer(product, async (port) => {
+			const address = `http://127.0.0.1:${port}${VISION_PATH}/${encodeURIComponent(PHOTO)}`;
+			const photo = await fetch(address);
+			expect(await photo.text()).toBe('photo');
+			expect(photo.headers.get('content-type')).toBe('image/png');
+			expect(photo.headers.get('content-security-policy')).toBe('sandbox');
+		});
+	});
+
+	it.each([
+		`${VISION_PATH}/missing.png`,
+		`${VISION_PATH}/${BOARD_FILE}`,
+		`${VISION_PATH}/${encodeURIComponent('../photo.png')}`,
+		`${DIAGRAMS_SCRIPT_FOLDER}missing.js`,
+		`${DIAGRAMS_SCRIPT_FOLDER}diagramsClient.ts`,
+		`${DIAGRAMS_SCRIPT_FOLDER}${encodeURIComponent('../../map/client/mapClient.js')}`
+	])('does not serve %s', (path) => {
+		const product = copyExampleProduct();
+		writeFileSync(join(product.folders.productDir, 'photo.png'), 'photo');
+		return withMapServer(product, async (port) => {
+			const missing = await fetch(`http://127.0.0.1:${port}${path}`);
+			expect(missing.status).toBe(404);
 		});
 	});
 });

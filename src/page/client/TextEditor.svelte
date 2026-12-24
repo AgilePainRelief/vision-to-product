@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { type Snippet, onMount } from 'svelte';
-	import type { Section } from '../../cards/cards.ts';
+	import type { Section } from '../../markdown/sections.ts';
 	import type { TextEdit } from '../textEdit.ts';
 
 	let {

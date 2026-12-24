@@ -6,7 +6,6 @@ import { GET_STARTED, SCRUM_GUIDE } from '../links.ts';
 import {
 	DROP_HINT,
 	MAP_STYLE,
-	type PageState,
 	cardColour,
 	cardCount,
 	cardHref,
@@ -17,7 +16,7 @@ import {
 	typeLegend
 } from '../map/render.ts';
 import { type Column, type StoryMap, columnsOf, parentOfColumn } from '../map/storyMap.ts';
-import { escapeHtml, learnMore, toolPageHtml, undoButton } from '../page/layout.ts';
+import { type PageState, escapeHtml, learnMore, toolPageHtml, undoButton } from '../page/layout.ts';
 import { LIST_PATH, MAP_PATH } from '../page/tools.ts';
 import {
 	BACKLOG_LIST_CLASS,
@@ -87,7 +86,7 @@ function listContent(storyMap: StoryMap, undoLabel: string | null): string {
 export function renderListPage(
 	storyMap: StoryMap | null,
 	version: string,
-	{ undoLabel = null, source }: Omit<PageState, 'vision'> = {}
+	{ undoLabel = null, source }: PageState = {}
 ): string {
 	const content = `<h1>Product backlog</h1>
 ${storyMap ? listContent(storyMap, undoLabel) : BLANK_LIST}

@@ -9,13 +9,7 @@ import { GET_STARTED, PATTON_STORY_MAP } from '../links.ts';
 import { dueText } from './dueDate.ts';
 import { layerRefusal, parentWhenDroppedInOwnColumn } from './moveChanges.ts';
 import { type Column, type StoryMap, columnsOf, parentOfColumn } from './storyMap.ts';
-import {
-	type PageSource,
-	escapeHtml,
-	learnMore,
-	toolPageHtml,
-	undoButton
-} from '../page/layout.ts';
+import { type PageState, escapeHtml, learnMore, toolPageHtml, undoButton } from '../page/layout.ts';
 import { iconSvg } from '../page/icons.ts';
 import { safeMarkdown } from '../page/safeMarkdown.ts';
 import { MAP_PATH, VISION_PATH } from '../page/tools.ts';
@@ -297,17 +291,12 @@ export const MAP_STYLE = `
 	dialog.card .empty { color: var(--ink-muted); font-style: italic; }
 `;
 
-export interface PageState {
-	vision?: string;
-	undoLabel?: string | null;
-	source?: PageSource | undefined;
-}
-
 export function renderPage(
 	storyMap: StoryMap | null,
 	activeCards: ActiveBacklogCard[],
+	vision: string,
 	version: string,
-	{ vision = '', undoLabel = null, source }: PageState = {}
+	{ undoLabel = null, source }: PageState = {}
 ): string {
 	const content = `<h1>Story map</h1>
 ${visionStatement(vision)}

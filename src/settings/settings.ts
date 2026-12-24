@@ -1,7 +1,7 @@
 // Reads product.yml, the settings for every map, over the stock settings. Format: docs/settings-format.md
 
 import { isRecord } from '../cards/cardValues.ts';
-import { parse } from 'yaml';
+import { parseYaml } from '../markdown/frontMatter.ts';
 import type { FileStore } from '../files/fileStore.ts';
 import { type ProductFolders, inProduct } from '../files/productFolders.ts';
 import { isEngineeringType, isExtraType } from '../cards/cardTypes.ts';
@@ -56,7 +56,7 @@ function quoteHints(text: string): string[] {
 
 export function parseSettings(text: string): unknown {
 	try {
-		return parse(text);
+		return parseYaml(text);
 	} catch (error) {
 		const hints = quoteHints(text);
 		throw new Error(

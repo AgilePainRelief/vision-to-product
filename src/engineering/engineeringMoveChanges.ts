@@ -1,7 +1,7 @@
 // Works out which files a drag on the engineering map writes. The move rules: docs/engineering-map.md.
 
 import { isRecord } from '../cards/cardValues.ts';
-import type { Write } from '../map/moveChanges.ts';
+import { type Write, changesFor } from '../cards/cards.ts';
 import { MoveRefused, optionalText, ranksAfterInsert } from '../map/moveChanges.ts';
 import type { Settings } from '../settings/settings.ts';
 import type { ActiveEngineeringCard } from './engineeringCards.ts';
@@ -57,15 +57,6 @@ function siblingsAt(
 		(card) =>
 			card.type === 'improvement' && card.parent === move.parent && card.horizon === move.horizon
 	);
-}
-
-function changesFor(card: ActiveEngineeringCard, wanted: Partial<ActiveEngineeringCard>): Write[] {
-	const changes = Object.fromEntries(
-		Object.entries(wanted).filter(
-			([key, value]) => card[key as keyof ActiveEngineeringCard] !== value
-		)
-	);
-	return Object.keys(changes).length === 0 ? [] : [{ path: card.path, changes }];
 }
 
 export function changesForEngineeringMove(

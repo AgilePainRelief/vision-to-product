@@ -1,12 +1,19 @@
 // Reads and checks the Product Vision Board. Format: docs/vision-format.md
 
-import { type Section, splitSections, withSectionTexts } from '../cards/cards.ts';
 import { type FileStore, joinPath } from '../files/fileStore.ts';
-import { TITLE_HEADING, boxProblems, readBoxes } from './box.ts';
+import {
+	type Section,
+	beforeSections,
+	headingsText,
+	sectionHeading,
+	splitSections,
+	titleLineOf,
+	withSectionTexts,
+	withTitleLine
+} from '../markdown/sections.ts';
+import { boxProblems, readBoxes } from './box.ts';
 
 export const BOARD_FILE = 'board.md';
-const TITLE_LINE = /^# .+\n*/m;
-const FIRST_SECTION = /^## /m;
 
 // Prompts adapt Roman Pichler's Product Vision Board template (01/2023), CC BY-SA 4.0.
 export const BOARD_BOXES = [
@@ -50,31 +57,13 @@ export function readBoard(visionDir: string, files: FileStore): Board | null {
 	const path = joinPath(visionDir, BOARD_FILE);
 	if (!files.exists(path)) return null;
 	const text = files.read(path);
-	return { path, title: titleOf(beforeSections(text)), sections: splitSections(text) };
-}
-
-function beforeSections(text: string): string {
-	const firstSection = text.search(FIRST_SECTION);
-	return firstSection === -1 ? text : text.slice(0, firstSection);
-}
-
-function titleOf(textBeforeSections: string): string | null {
-	return TITLE_HEADING.exec(textBeforeSections)?.[1]?.trim() ?? null;
-}
-
-function withTitle(textBeforeSections: string, title: string): string {
-	const trimmed = title.trim();
-	if (trimmed === (titleOf(textBeforeSections) ?? '')) return textBeforeSections;
-	if (!trimmed) return textBeforeSections.replace(TITLE_LINE, '');
-	if (TITLE_HEADING.test(textBeforeSections))
-		return textBeforeSections.replace(TITLE_HEADING, () => `# ${trimmed}`);
-	return `# ${trimmed}\n\n${textBeforeSections}`;
+	return { path, title: titleLineOf(beforeSections(text)), sections: splitSections(text) };
 }
 
 // Changes only the title line and the boxes whose text changed, so the rest stays byte for byte.
 export function withBoardText(text: string, title: string, sections: Section[]): string {
 	const start = beforeSections(text);
-	return withTitle(start, title) + withSectionTexts(text.slice(start.length), sections);
+	return withTitleLine(start, title) + withSectionTexts(text.slice(start.length), sections);
 }
 
 export interface BoardForEditing {
@@ -106,13 +95,16 @@ export function boardProblems(board: Board): string[] {
 	const boxNames: string[] = BOARD_BOXES.map((box) => box.name);
 	const unknown = names
 		.filter((name) => !boxNames.includes(name))
-		.map((name) => `heading "## ${name}" is not a box; the boxes are ${boxNames.join(', ')}`);
+		.map(
+			(name) =>
+				`heading "${sectionHeading(name)}" is not a box; the boxes are ${boxNames.join(', ')}`
+		);
 	const missing = boxNames
 		.filter((name) => !names.includes(name))
-		.map((name) => `heading "## ${name}" is missing`);
+		.map((name) => `heading "${sectionHeading(name)}" is missing`);
 	const twice = boxNames
 		.filter((name) => names.filter((candidate) => candidate === name).length > 1)
-		.map((name) => `heading "## ${name}" is used twice`);
+		.map((name) => `heading "${sectionHeading(name)}" is used twice`);
 	return [...unknown, ...missing, ...twice];
 }
 
@@ -142,7 +134,10 @@ export function productNameOn(board: Board | null): string | null {
 	return board?.title === TITLE_PLACEHOLDER ? null : (board?.title ?? null);
 }
 
-export const BOARD_TEMPLATE = `${[`# ${TITLE_PLACEHOLDER}`, ...BOARD_BOXES.map(({ name }) => `## ${name}`)].join('\n\n')}\n`;
+export const BOARD_TEMPLATE = headingsText(
+	BOARD_BOXES.map(({ name }) => name),
+	TITLE_PLACEHOLDER
+);
 
 export function createBoard(visionDir: string, files: FileStore): void {
 	const path = joinPath(visionDir, BOARD_FILE);

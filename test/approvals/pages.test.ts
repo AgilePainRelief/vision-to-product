@@ -1,14 +1,10 @@
 import { beforeAll, it, vi } from 'vitest';
-import { type FileStore, memoryFileStore } from '../../src/files/fileStore.ts';
-import { DIAGRAMS_DIR_NAME } from '../../src/files/folderNames.ts';
-import { readDiagrams } from '../../src/diagrams/diagrams.ts';
-import { renderDiagramsPage } from '../../src/diagrams/renderDiagramsPage.ts';
+import { memoryFileStore } from '../../src/files/fileStore.ts';
 import { expectApproved, frames } from '../support/approve.ts';
 import {
-	SOURCE,
 	TODAY,
-	VERSION,
 	backlogPage,
+	diagramsPage,
 	engineeringPage,
 	storyMapPage,
 	visionPage
@@ -21,11 +17,6 @@ beforeAll(() => {
 	vi.setSystemTime(TODAY);
 	return () => vi.useRealTimers();
 });
-
-function diagramsPage(files: FileStore): string {
-	const diagrams = readDiagrams(DIAGRAMS_DIR_NAME, files, (name) => `/diagrams/${name}`);
-	return renderDiagramsPage(diagrams, DIAGRAMS_DIR_NAME, VERSION, SOURCE);
-}
 
 const PAGES = {
 	'story map': storyMapPage,

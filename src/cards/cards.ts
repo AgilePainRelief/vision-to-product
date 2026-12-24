@@ -1,17 +1,25 @@
 // Reads and writes cards. Format: docs/card-format.md
 
-import { parse } from 'yaml';
-import { ENGINEERING_LINK_PROPERTIES, PROPERTY_ORDER } from './cardFormat.ts';
+import { ENGINEERING_LINK_PROPERTIES, PROPERTY_ORDER, SECTIONS } from './cardFormat.ts';
 import { isRecord, linkTarget, linkTo, textOrNull, typeOf } from './cardValues.ts';
 import { type FileStore, fileName, joinPath, visibleFilesUnder } from '../files/fileStore.ts';
+import type { ProductFolders } from '../files/productFolders.ts';
+import {
+	parseYaml,
+	propertyLines,
+	splitFrontMatter,
+	withFrontMatter,
+	withProperty
+} from '../markdown/frontMatter.ts';
+import {
+	type Section,
+	headingsText,
+	sectionHeading,
+	splitSections,
+	withSectionTexts
+} from '../markdown/sections.ts';
 
-const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
-const SECTION_HEADING = /^## (.+)$/gm;
-
-export interface Section {
-	name: string;
-	text: string;
-}
+const NO_FRONT_MATTER = 'The card has no front matter';
 
 export interface Card {
 	path: string;
@@ -32,7 +40,29 @@ export interface ActiveCard {
 	dueDate: string | null;
 }
 
+export interface CardSource<Active extends ActiveCard> {
+	dirOf: (product: ProductFolders) => string;
+	activeByRank: (cards: Card[]) => Active[];
+}
+
 export type PropertyChanges = Record<string, string | number | null>;
+
+export interface Write {
+	path: string;
+	changes: PropertyChanges;
+}
+
+export function changesFor<Active extends ActiveCard>(
+	card: Active,
+	wanted: Partial<Record<keyof Active & string, string | number | null>>
+): Write[] {
+	const current = new Map<string, unknown>(Object.entries(card));
+	const changes: PropertyChanges = {};
+	for (const [key, value] of Object.entries<string | number | null | undefined>(wanted)) {
+		if (value !== undefined && current.get(key) !== value) changes[key] = value;
+	}
+	return Object.keys(changes).length === 0 ? [] : [{ path: card.path, changes }];
+}
 
 export function idOf(path: string): string {
 	return fileName(path).replace(/\.md$/, '');
@@ -58,29 +88,16 @@ function cardFilesUnder(dir: string, files: FileStore): string[] {
 	return visibleFilesUnder(dir, files).filter((path) => path.endsWith('.md'));
 }
 
-export function withoutFrontMatter(text: string): string {
-	return FRONT_MATTER.exec(text)?.[2] ?? text;
-}
-
-export function splitSections(body: string): Section[] {
-	const headings = [...body.matchAll(SECTION_HEADING)];
-	return headings.map((heading, position) => {
-		const start = heading.index + heading[0].length;
-		const end = headings[position + 1]?.index ?? body.length;
-		return { name: (heading[1] ?? '').trim(), text: body.slice(start, end).trim() };
-	});
-}
-
 function readCard(path: string, files: FileStore): Card {
-	const match = FRONT_MATTER.exec(files.read(path));
-	if (!match) return { path, isDone: false, frontMatter: null, sections: [] };
+	const file = splitFrontMatter(files.read(path));
+	if (!file) return { path, isDone: false, frontMatter: null, sections: [] };
 	try {
-		const frontMatter: unknown = parse(match[1] ?? '');
+		const frontMatter = parseYaml(file.frontMatter);
 		return {
 			path,
 			isDone: isRecord(frontMatter) && 'done' in frontMatter,
 			frontMatter,
-			sections: splitSections(match[2] ?? '')
+			sections: splitSections(file.body)
 		};
 	} catch (error) {
 		return { path, isDone: false, frontMatter: null, parseError: String(error), sections: [] };
@@ -116,67 +133,37 @@ export function activeCardsByRank<Extra>(
 		.sort((first, second) => first.rank - second.rank);
 }
 
-function withProperty(frontMatter: string, key: string, value: string | number | null): string {
-	const line = new RegExp(`^${key}:.*$`, 'm');
-	if (line.test(frontMatter)) {
-		return value === null
-			? frontMatter.replace(new RegExp(`^${key}:.*\\n?`, 'm'), '').replace(/\n$/, '')
-			: frontMatter.replace(line, () => `${key}: ${value}`);
-	}
-	if (value === null) return frontMatter;
-	const lines = frontMatter.split('\n');
-	const earlierKeys = PROPERTY_ORDER.slice(0, PROPERTY_ORDER.indexOf(key));
-	const after = lines.findLastIndex((text) =>
-		earlierKeys.some((earlier) => text.startsWith(`${earlier}:`))
-	);
-	lines.splice(after + 1, 0, `${key}: ${value}`);
-	return lines.join('\n');
-}
-
 export function withProperties(text: string, changes: PropertyChanges): string {
-	const match = FRONT_MATTER.exec(text);
-	if (!match) throw new Error('The card has no front matter');
-	let frontMatter = match[1] ?? '';
+	const file = splitFrontMatter(text);
+	if (!file) throw new Error(NO_FRONT_MATTER);
+	let { frontMatter } = file;
 	for (const [key, value] of Object.entries(changes)) {
 		const isLink = ENGINEERING_LINK_PROPERTIES.includes(key);
 		const written = isLink && typeof value === 'string' ? linkTo(value) : value;
-		frontMatter = withProperty(frontMatter, key, written);
+		frontMatter = withProperty(frontMatter, key, written, PROPERTY_ORDER);
 	}
-	return `---\n${frontMatter}\n---\n${match[2] ?? ''}`;
+	return withFrontMatter(frontMatter, file.body);
 }
 
 export function writeProperties(path: string, changes: PropertyChanges, files: FileStore): void {
 	files.write(path, withProperties(files.read(path), changes));
 }
 
-function sectionBody(text: string, isLast: boolean): string {
-	const trimmed = text.trim();
-	const gap = isLast ? '\n' : '\n\n';
-	return trimmed ? `\n\n${trimmed}${gap}` : gap;
-}
-
-export function withSectionTexts(body: string, sections: Section[]): string {
-	const headings = [...body.matchAll(SECTION_HEADING)];
-	let written = '';
-	let copiedTo = 0;
-	headings.forEach((heading, position) => {
-		const start = heading.index + heading[0].length;
-		const end = headings[position + 1]?.index ?? body.length;
-		const text = sections[position]?.text ?? '';
-		if (body.slice(start, end).trim() === text.trim()) return;
-		written += body.slice(copiedTo, start) + sectionBody(text, position === headings.length - 1);
-		copiedTo = end;
-	});
-	return written + body.slice(copiedTo);
-}
-
 // Changes only the title line and the sections whose text changed, so the rest stays byte for byte.
 export function withTitleAndSections(text: string, title: string, sections: Section[]): string {
-	const match = FRONT_MATTER.exec(text);
-	if (!match) throw new Error('The card has no front matter');
-	const oldFrontMatter = match[1] ?? '';
-	const oldTitle: unknown = (parse(oldFrontMatter) as Record<string, unknown> | null)?.title;
+	const file = splitFrontMatter(text);
+	if (!file) throw new Error(NO_FRONT_MATTER);
+	const properties = parseYaml(file.frontMatter);
+	const oldTitle: unknown = isRecord(properties) ? properties.title : undefined;
 	const frontMatter =
-		oldTitle === title ? oldFrontMatter : withProperty(oldFrontMatter, 'title', title);
-	return `---\n${frontMatter}\n---\n${withSectionTexts(match[2] ?? '', sections)}`;
+		oldTitle === title
+			? file.frontMatter
+			: withProperty(file.frontMatter, 'title', title, PROPERTY_ORDER);
+	return withFrontMatter(frontMatter, withSectionTexts(file.body, sections));
+}
+
+export function newCardText(properties: Record<string, string | number>, cardText: string): string {
+	const [cardSection, ...otherSections] = SECTIONS;
+	const sections = `${sectionHeading(cardSection)}\n\n${cardText}\n\n${headingsText(otherSections)}`;
+	return withFrontMatter(propertyLines(properties), `\n${sections}`);
 }

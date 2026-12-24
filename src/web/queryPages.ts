@@ -12,11 +12,7 @@ import {
 	type Redraw,
 	type Site,
 	serveFromMemory,
-	showBacklogList,
-	showDiagrams,
-	showEngineeringMap,
-	showStoryMap,
-	showVisionPage
+	showPageAt
 } from './browserPages.ts';
 
 export const VISION_QUERY = 'vision';
@@ -24,14 +20,12 @@ export const VISION_QUERY = 'vision';
 export interface QueryPage {
 	path: string;
 	query: string;
-	show(site: Site): void;
 	startScript(): Promise<unknown>;
 }
 
 const STORY_MAP: QueryPage = {
 	path: MAP_PATH,
 	query: '',
-	show: showStoryMap,
 	startScript: () => import('../map/client/mapClient.ts')
 };
 
@@ -40,25 +34,21 @@ const QUERY_PAGES: QueryPage[] = [
 	{
 		path: LIST_PATH,
 		query: 'backlog',
-		show: showBacklogList,
 		startScript: () => import('../list/client/listClient.ts')
 	},
 	{
 		path: VISION_PATH,
 		query: VISION_QUERY,
-		show: showVisionPage,
 		startScript: () => import('../vision/client/visionClient.ts')
 	},
 	{
 		path: ENGINEERING_PATH,
 		query: 'engineering',
-		show: showEngineeringMap,
 		startScript: () => import('../engineering/client/engineeringClient.ts')
 	},
 	{
 		path: DIAGRAMS_PATH,
 		query: 'diagrams',
-		show: showDiagrams,
 		startScript: () => import('../diagrams/client/diagramsClient.ts')
 	}
 ];
@@ -74,7 +64,7 @@ export function pageNamed(isAsked: (name: string) => boolean): QueryPage {
 export function showPageInQuery(site: Site, host: PageHost): Redraw {
 	const asked = new URLSearchParams(location.search);
 	const page = pageNamed((name) => asked.has(name));
-	page.show(site);
+	showPageAt(page.path, site);
 	const redraw = serveFromMemory(site, host);
 	void page.startScript();
 	return redraw;

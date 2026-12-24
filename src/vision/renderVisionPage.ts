@@ -1,13 +1,7 @@
 // Draws the Product vision page: the Product Vision Board, then the product boxes.
 
 import { CC_BY_SA_4, INNOVATION_GAMES, PICHLER_BOARD } from '../links.ts';
-import {
-	type PageSource,
-	escapeHtml,
-	learnMore,
-	toolPageHtml,
-	undoButton
-} from '../page/layout.ts';
+import { type PageState, escapeHtml, learnMore, toolPageHtml, undoButton } from '../page/layout.ts';
 import { iconSvg } from '../page/icons.ts';
 import { PRODUCT_BOX_SECTION, VISION_BOARD_SECTION, VISION_PATH } from '../page/tools.ts';
 import { fileName, joinPath } from '../files/fileStore.ts';
@@ -106,7 +100,7 @@ export function renderVisionPage(
 	productBoxes: ProductBox[],
 	visionDir: string,
 	version: string,
-	{ undoLabel = null, source }: { undoLabel?: string | null; source?: PageSource | undefined } = {}
+	{ undoLabel = null, source }: PageState = {}
 ): string {
 	const boardContent = board === null ? blankBoard(joinPath(visionDir, BOARD_FILE)) : boxes(board);
 	const content = `<h1>${escapeHtml(board?.title ?? PAGE_TITLE)}</h1>

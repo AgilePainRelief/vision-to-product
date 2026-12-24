@@ -1,10 +1,10 @@
 // Reads and checks the product boxes: one photo each. Format: docs/vision-format.md
 
 import { type FileStore, joinPath } from '../files/fileStore.ts';
+import { titleLineOf } from '../markdown/sections.ts';
 
 export const CHOSEN_BOX_FILE = 'box.md';
 const BOX_FILE = /^box(-[\w-]+)?\.md$/;
-export const TITLE_HEADING = /^# (.+)$/m;
 const IMAGE = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
 export const PHOTO_TYPES = ['.png', '.jpg', '.jpeg', '.gif', '.webp'];
 
@@ -30,7 +30,7 @@ function readBox(visionDir: string, name: string, files: FileStore): ProductBox 
 	const [, alt = '', image = null] = images[0] ?? [];
 	return {
 		path,
-		title: TITLE_HEADING.exec(text)?.[1]?.trim() ?? null,
+		title: titleLineOf(text),
 		image,
 		alt,
 		hasImage: image !== null && isPhotoName(image) && files.exists(joinPath(visionDir, image)),

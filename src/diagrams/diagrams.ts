@@ -1,6 +1,6 @@
 // Reads the diagram files in the product folder. Format: docs/card-format.md#the-diagrams-folder
 
-import { withoutFrontMatter } from '../cards/cards.ts';
+import { withoutFrontMatter } from '../markdown/frontMatter.ts';
 import { type FileStore, joinPath, visibleFilesUnder } from '../files/fileStore.ts';
 
 const MARKDOWN_TYPE = '.md';

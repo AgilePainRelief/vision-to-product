@@ -22,6 +22,7 @@ import {
 import { activeEngineeringCard } from './support/activeCards.ts';
 import { EXAMPLES } from './support/backlogCopy.ts';
 import { PRODUCT } from './support/paths.ts';
+import { ANY_VERSION } from './support/pageValues.ts';
 
 const READ_RECIPE_DATA = `${ENGINEERING_DIR_NAME}/read-recipe-data.md`;
 const TEST_PARSING = `${ENGINEERING_DIR_NAME}/test-ingredient-parsing.md`;
@@ -110,7 +111,7 @@ describe('improvementsByStory', () => {
 });
 
 describe('renderEngineeringPage', () => {
-	const page = renderEngineeringPage(exampleMap(), '1.2.3');
+	const page = renderEngineeringPage(exampleMap(), ANY_VERSION);
 
 	it('draws a column for each component, with its number of improvements', () => {
 		expect(noteOf(page, 'recipe-import')).toContain(
@@ -149,7 +150,7 @@ describe('renderEngineeringPage', () => {
 		});
 		const html = renderEngineeringPage(
 			buildEngineeringMap(settings, [component, improvement]),
-			'1.2.3'
+			ANY_VERSION
 		);
 		expect(html).not.toContain(NO_HORIZON);
 	});
@@ -166,12 +167,14 @@ describe('renderEngineeringPage', () => {
 	});
 
 	it('says how to start when there is no engineering folder', () => {
-		expect(renderEngineeringPage(null, '1.2.3')).toContain('There is no engineering folder yet.');
+		expect(renderEngineeringPage(null, ANY_VERSION)).toContain(
+			'There is no engineering folder yet.'
+		);
 	});
 
 	it('says how to add a component when there is none', () => {
 		const map = buildEngineeringMap(exampleMap().settings, []);
-		expect(renderEngineeringPage(map, '1.2.3')).toContain('has no components yet');
+		expect(renderEngineeringPage(map, ANY_VERSION)).toContain('has no components yet');
 	});
 });
 

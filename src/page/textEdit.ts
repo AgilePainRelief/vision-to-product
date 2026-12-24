@@ -1,6 +1,6 @@
 // An edit to a title and its sections, as the card and board editors send it.
 
-import type { Section } from '../cards/cards.ts';
+import { SECTION_MARK, type Section, hasSectionHeading } from '../markdown/sections.ts';
 
 export interface TextEdit {
 	before: string;
@@ -8,12 +8,11 @@ export interface TextEdit {
 	sections: Section[];
 }
 
-const HEADING_LINE = /^## ./m;
-
 export function sectionProblems(sections: Section[]): string[] {
 	return sections
-		.filter(({ text }) => HEADING_LINE.test(text))
+		.filter(({ text }) => hasSectionHeading(text))
 		.map(
-			({ name }) => `${name} has a line that starts with "## ", which would start a new section.`
+			({ name }) =>
+				`${name} has a line that starts with "${SECTION_MARK}", which would start a new section.`
 		);
 }

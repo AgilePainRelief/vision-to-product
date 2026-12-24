@@ -2,7 +2,8 @@
 
 import { isRecord, linkTo } from '../cards/cardValues.ts';
 import type { ActiveBacklogCard } from '../cards/backlogCards.ts';
-import type { PropertyChanges } from '../cards/cards.ts';
+import { changesFor, newCardText } from '../cards/cards.ts';
+import type { MoveChanges, NewFile } from './applyMove.ts';
 import { countOf, isExtraType, layerOf } from '../cards/cardTypes.ts';
 import { folderOf, joinPath } from '../files/fileStore.ts';
 import type { Settings } from '../settings/settings.ts';
@@ -18,21 +19,6 @@ export interface Move {
 	parent: string | null;
 	slice: string | null;
 	before: string | null;
-}
-
-export interface Write {
-	path: string;
-	changes: PropertyChanges;
-}
-
-export interface NewFile {
-	path: string;
-	text: string;
-}
-
-export interface MoveChanges {
-	writes: Write[];
-	newFiles: NewFile[];
 }
 
 export class MoveRefused extends ChangeRefused {}
@@ -216,19 +202,6 @@ function ranksInCell(
 	return ranksAfterInsert(slice, moving, null);
 }
 
-export function changesFor(card: ActiveBacklogCard, wanted: PropertyChanges): Write[] {
-	const current: PropertyChanges = {
-		type: card.type,
-		parent: card.parent,
-		slice: card.slice,
-		rank: card.rank
-	};
-	const changes = Object.fromEntries(
-		Object.entries(wanted).filter(([key, value]) => current[key] !== value)
-	);
-	return Object.keys(changes).length === 0 ? [] : [{ path: card.path, changes }];
-}
-
 function unusedId(base: string, takenIds: Set<string>): string {
 	if (!takenIds.has(base)) return base;
 	let number = 2;
@@ -239,7 +212,10 @@ function unusedId(base: string, takenIds: Set<string>): string {
 function newStepFile(activity: ActiveBacklogCard, id: string, rank: number): NewFile {
 	return {
 		path: joinPath(folderOf(activity.path), `${id}.md`),
-		text: `---\ntitle: ${NEW_STEP_TITLE}\ntype: step\nparent: ${linkTo(activity.id)}\nrank: ${rank}\n---\n\n## Card\n\nRename this step and say what the user does in it.\n\n## Conversation\n\n## Confirmation\n`
+		text: newCardText(
+			{ title: NEW_STEP_TITLE, type: 'step', parent: linkTo(activity.id), rank },
+			'Rename this step and say what the user does in it.'
+		)
 	};
 }
 

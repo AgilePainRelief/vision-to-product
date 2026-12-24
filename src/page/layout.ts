@@ -121,6 +121,11 @@ export interface PageSource {
 	canOpenAnother: boolean;
 }
 
+export interface PageState {
+	undoLabel?: string | null;
+	source?: PageSource | undefined;
+}
+
 export function sourceHtml(name: string, note: string, actionHtml = ''): string {
 	const badge = `<span class="source-badge" aria-hidden="true">${escapeHtml(name.charAt(0).toUpperCase())}</span>`;
 	const text = `<strong>${escapeHtml(name)}</strong><span class="source-note">${escapeHtml(note)}</span>${actionHtml}`;

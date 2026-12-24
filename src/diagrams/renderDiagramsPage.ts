@@ -2,7 +2,7 @@
 
 import { joinPath } from '../files/fileStore.ts';
 import { MERMAID } from '../links.ts';
-import { type PageSource, escapeHtml, learnMore, toolPageHtml } from '../page/layout.ts';
+import { type PageState, escapeHtml, learnMore, toolPageHtml } from '../page/layout.ts';
 import { safeMarkdown } from '../page/safeMarkdown.ts';
 import { DIAGRAMS_PATH } from '../page/tools.ts';
 import type { Diagram } from './diagrams.ts';
@@ -66,7 +66,7 @@ export function renderDiagramsPage(
 	diagrams: Diagram[],
 	diagramsDir: string,
 	version: string,
-	source?: PageSource
+	{ source }: PageState = {}
 ): string {
 	const list = `<nav class="diagram-list" aria-label="Diagram files"><ul>${diagrams.map(listEntry).join('')}</ul></nav>`;
 	const files = `${list}<div>${diagrams.map(article).join('')}</div>`;

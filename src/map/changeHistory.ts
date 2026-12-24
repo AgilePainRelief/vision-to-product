@@ -3,9 +3,15 @@
 import { type FileChange, type FileStore, fileName } from '../files/fileStore.ts';
 import type { ProductFolders } from '../files/productFolders.ts';
 import { type Edited, applyBoardEdit, applyCardEdit } from './applyEdit.ts';
-import { applyMove } from './applyMove.ts';
-import { applyListMove } from '../list/applyListMove.ts';
-import { applyEngineeringMove } from '../engineering/applyEngineeringMove.ts';
+import { BACKLOG_CARDS } from '../cards/backlogCards.ts';
+import { ENGINEERING_CARDS } from '../engineering/engineeringCards.ts';
+import {
+	changesForEngineeringMove,
+	parseEngineeringMove
+} from '../engineering/engineeringMoveChanges.ts';
+import { changesForListMove, parseListMove } from '../list/listMoveChanges.ts';
+import { createMoveHandler } from './applyMove.ts';
+import { changesForMove, parseMove } from './moveChanges.ts';
 import { ChangeRefused } from './changeRefused.ts';
 import { NOT_FOUND } from './httpStatus.ts';
 import {
@@ -24,9 +30,15 @@ interface ChangeRoute {
 }
 
 const CHANGE_ROUTES: Record<string, ChangeRoute> = {
-	[MOVE_PATH]: { kind: 'move', apply: applyMove },
-	[LIST_MOVE_PATH]: { kind: 'move', apply: applyListMove },
-	[ENGINEERING_MOVE_PATH]: { kind: 'move', apply: applyEngineeringMove },
+	[MOVE_PATH]: { kind: 'move', apply: createMoveHandler(BACKLOG_CARDS, parseMove, changesForMove) },
+	[LIST_MOVE_PATH]: {
+		kind: 'move',
+		apply: createMoveHandler(BACKLOG_CARDS, parseListMove, changesForListMove)
+	},
+	[ENGINEERING_MOVE_PATH]: {
+		kind: 'move',
+		apply: createMoveHandler(ENGINEERING_CARDS, parseEngineeringMove, changesForEngineeringMove)
+	},
 	[EDIT_CARD_PATH]: { kind: 'edit', apply: applyCardEdit },
 	[EDIT_BOARD_PATH]: {
 		kind: 'edit',

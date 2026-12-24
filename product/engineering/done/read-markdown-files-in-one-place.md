@@ -3,6 +3,7 @@ title: Read Markdown files in one place
 type: improvement
 parent: "[[cards]]"
 rank: 70
+done: 2026-12-23
 ---
 
 ## Card
@@ -21,6 +22,10 @@ The rules of a Markdown file are in `src/cards/cards.ts`: front matter between `
 - The `---` lines are read by `FRONT_MATTER` and written again as text in `withProperties` and `withTitleAndSections`. `newStepFile` in `moveChanges.ts` writes a whole card by hand, with the three section headings that `SECTIONS` already names.
 - `cards.ts` does three jobs: it reads the text of a file, it builds the items the pages show, and it writes changed text back. The first and the last move out.
 - Open question: `cards.ts` reads property names as bare text, such as `frontMatter.due_date`. `cardFormat.ts` lists the names but has no constant for one name. Choose one constant per name or a typed front matter.
+- Done. `src/markdown/frontMatter.ts` holds the front matter rules and the one call to the YAML parser. `src/markdown/sections.ts` holds the title line and the sections.
+- `newCardText` in `src/cards/cards.ts` writes a new card file. The new step of a move uses it.
+- The board's title rules moved to `sections.ts` too, so the vision board and the product boxes read a title the same way.
+- The open question about property names is not answered here.
 
 ## Confirmation
 
