@@ -5,7 +5,7 @@ import { countOf } from '../cards/cardTypes.ts';
 import { ENGINEERING_FOLDER_FORMAT, HURRICANE_MAP } from '../links.ts';
 import {
 	DROP_HINT,
-	backgroundStyle,
+	cardColourValue,
 	cardColour,
 	cardHref,
 	goalHtml,
@@ -27,22 +27,14 @@ import {
 	NOTE_CLASS
 } from '../cardPages/pageClasses.ts';
 
-import { CARD_PAGE_STYLE } from '../cardPages/cardPageStyle.ts';
-
 export const ENGINEERING_SCRIPT_PATH = '/engineering.js';
 
-const ENGINEERING_STYLE = `
-	.improvement-count { font-size: 11px; font-weight: 400; }
-	.improvement { justify-content: space-between; gap: 8px; }
-	.story-link { font-size: 11px; color: var(--ink-muted); }
-`;
-
-const BLANK_MAP = `<p class="no-map">There is no engineering folder yet. Add an <code>engineering</code> folder to the product folder, with a card for each component and each improvement. <a href="${ENGINEERING_FOLDER_FORMAT}">The card format</a> says how.</p>`;
-const NO_COMPONENTS = `<p class="no-map">The engineering folder has no components yet. Each component is a column of the map. <a href="${ENGINEERING_FOLDER_FORMAT}">The card format</a> says how to add one.</p>`;
+const BLANK_MAP = `<p class="blank-message">There is no engineering folder yet. Add an <code>engineering</code> folder to the product folder, with a card for each component and each improvement. <a class="link" href="${ENGINEERING_FOLDER_FORMAT}">The card format</a> says how.</p>`;
+const NO_COMPONENTS = `<p class="blank-message">The engineering folder has no components yet. Each component is a column of the map. <a class="link" href="${ENGINEERING_FOLDER_FORMAT}">The card format</a> says how to add one.</p>`;
 
 function note(card: ActiveEngineeringCard, map: EngineeringMap, detail: string): string {
 	const id = escapeHtml(card.id);
-	const background = backgroundStyle(cardColour(card.type, card.status, map.settings));
+	const background = cardColourValue(cardColour(card.type, card.status, map.settings));
 	return `<a class="${NOTE_CLASS} ${escapeHtml(card.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(card.type)}" href="${escapeHtml(cardHref(card.id))}"><span>${escapeHtml(card.title)}</span>${detail}${stackedProperties(card, map.settings.statuses)}</a>`;
 }
 
@@ -119,16 +111,15 @@ export function renderEngineeringPage(
 	version: string,
 	{ undoLabel = null, source }: PageState = {}
 ): string {
-	const content = `<h1>Engineering map</h1>
+	const content = `<h1 class="page-title">Engineering map</h1>
 ${map ? mapContent(map, undoLabel) : BLANK_MAP}
 ${DROP_HINT}`;
 	return toolPageHtml(
 		{
 			path: ENGINEERING_PATH,
 			title: 'Engineering map',
-			style: CARD_PAGE_STYLE + ENGINEERING_STYLE,
 			content,
-			credit: `The engineering map follows the <a href="${HURRICANE_MAP}">Product Hurricane Map</a> by Steve Freeman. ${learnMore('technical debt', 'technical-debt')}`,
+			credit: `The engineering map follows the <a class="link" href="${HURRICANE_MAP}">Product Hurricane Map</a> by Steve Freeman. ${learnMore('technical debt', 'technical-debt')}`,
 			scriptPath: ENGINEERING_SCRIPT_PATH,
 			source
 		},

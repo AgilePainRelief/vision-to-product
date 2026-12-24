@@ -11,7 +11,9 @@ function shown(shownCard: Card): string {
 
 describe('CardContent', () => {
 	it('shows the formatted Markdown of each section', () => {
-		expect(shown(email)).toContain('<h2>Card</h2><p>Sign up with <strong>email</strong>.</p>');
+		expect(shown(email)).toContain(
+			'<h2 class="section-name">Card</h2><p>Sign up with <strong>email</strong>.</p>'
+		);
 	});
 
 	it('shows raw HTML in a card as text', () => {
@@ -20,22 +22,26 @@ describe('CardContent', () => {
 	});
 
 	it('marks an empty section', () => {
-		expect(shown(email)).toContain('<h2>Conversation</h2><p class="empty">Nothing yet.</p>');
+		expect(shown(email)).toContain(
+			'<h2 class="section-name">Conversation</h2><p class="empty">Nothing yet.</p>'
+		);
 	});
 
 	it('shows the title, type and coloured status', () => {
 		expect(shown(email)).toContain(
-			'<header style="background: #9edcfa"><span class="type">Story</span><h1>Sign up with email</h1><span class="status colour-0">blocked</span></header>'
+			'<header class="card-header" style="--card-colour: #9edcfa"><span class="small-label">Story</span><h1 class="page-title">Sign up with email</h1><span class="status colour-0">blocked</span></header>'
 		);
 	});
 
 	it('links the parent by its title', () => {
-		expect(shown(email)).toContain('<dt>Parent</dt><dd><a href="#card=sign-up">Sign up</a></dd>');
+		expect(shown(email)).toContain(
+			'<dt class="property-name">Parent</dt><dd class="property-value"><a href="#card=sign-up">Sign up</a></dd>'
+		);
 	});
 
 	it('leaves out the properties a card does not have', () => {
-		expect(shown(signUp)).not.toContain('<dt>Parent</dt>');
-		expect(shown(signUp)).not.toContain('<dt>Slice</dt>');
+		expect(shown(signUp)).not.toContain('>Parent</dt>');
+		expect(shown(signUp)).not.toContain('>Slice</dt>');
 	});
 
 	it('says so when it cannot read the front matter', () => {

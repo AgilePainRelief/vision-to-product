@@ -31,8 +31,12 @@
 	{#if session.changedOnDisk}
 		<div class="edit-notice" role="alert">
 			This {session.noun} changed on disk.
-			<button type="button" onclick={() => void session.loadNewText()}>Load the new text</button>
-			<button type="button" onclick={() => void session.keepMine()}>Keep mine</button>
+			<button type="button" class="button" onclick={() => void session.loadNewText()}>
+				Load the new text
+			</button>
+			<button type="button" class="button" onclick={() => void session.keepMine()}>
+				Keep mine
+			</button>
 		</div>
 	{/if}
 	{#if session.saveError}<p class="edit-notice" role="alert">{session.saveError}</p>{/if}

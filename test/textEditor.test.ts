@@ -23,15 +23,19 @@ function shown(title: string, card: string, placeholders: Record<string, string>
 describe('TextEditor', () => {
 	it('shows the title and one text box per section', () => {
 		const html = shown('Pay by card', 'Pay by card.');
-		expect(html).toContain('<label>Title <input value="Pay by card"/></label>');
-		expect(html).toContain('Conversation <textarea rows="4">Stripe.</textarea></label>');
+		expect(html).toContain(
+			'<label class="field">Title <input class="field-input" value="Pay by card"/></label>'
+		);
+		expect(html).toContain(
+			'Conversation <textarea class="field-input section-text" rows="4">Stripe.</textarea></label>'
+		);
 		expect(html).toContain('<div class="problem-status" role="status"></div>');
-		expect(html).toContain('<button type="submit" class="save">Save</button>');
+		expect(html).toContain('<button type="submit" class="button save">Save</button>');
 	});
 
 	it('shows a section prompt in its empty text box', () => {
 		expect(shown('Pay by card', '', { Card: 'What is it?' })).toContain(
-			'<textarea rows="4" placeholder="What is it?"></textarea>'
+			'<textarea class="field-input section-text" rows="4" placeholder="What is it?"></textarea>'
 		);
 	});
 
@@ -41,6 +45,6 @@ describe('TextEditor', () => {
 			'<div class="problem-status" role="status"><ul class="problems"><li>The title must start'
 		);
 		expect(html).toContain('<li>Card must not be empty.</li>');
-		expect(html).toContain('<button type="submit" class="save" disabled="">Save</button>');
+		expect(html).toContain('<button type="submit" class="button save" disabled="">Save</button>');
 	});
 });

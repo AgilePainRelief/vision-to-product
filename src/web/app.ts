@@ -1,5 +1,6 @@
 // The web app: opens a project or product folder on the user's computer and edits its files in place.
 
+import '../styles/web-app.css';
 import { checkBacklog } from '../cards/check.ts';
 import {
 	type FolderFileStore,
@@ -51,15 +52,15 @@ function element<Tag extends keyof HTMLElementTagNameMap>(
 	return created;
 }
 
-function button(text: string, onClick: () => void): HTMLButtonElement {
-	const created = element('button', text);
+function button(text: string, onClick: () => void, className = 'start-button'): HTMLButtonElement {
+	const created = element('button', text, className);
 	created.type = 'button';
 	created.addEventListener('click', onClick);
 	return created;
 }
 
 function link(text: string, href: string): HTMLAnchorElement {
-	const created = element('a', text);
+	const created = element('a', text, 'start-link');
 	created.href = href;
 	return created;
 }
@@ -251,6 +252,7 @@ async function openFolder(selected: FileSystemDirectoryHandle): Promise<void> {
 		location.reload();
 	};
 	try {
+		await import('../styles/tools.css');
 		const redraw = showPageInQuery(
 			site,
 			editableHost(store, () => store.saved())
@@ -334,10 +336,6 @@ function watchForProduct(selected: FileSystemDirectoryHandle): void {
 	});
 }
 
-const NOTICE_STYLE = `
-	.notice { max-width: 72rem; margin: 8px 0 16px; padding: 4px 12px; border-left: 4px solid #a4161a; color: #a4161a; }
-	.notice ul { margin: 4px 0 0; padding-left: 1.2em; }`;
-
 function showNotice(...content: Node[]): void {
 	const notice = element('section', '', 'notice');
 	notice.append(...content);
@@ -353,7 +351,7 @@ function showCheck(name: string, store: FolderFileStore): void {
 	const backlog = checkBacklog(PRODUCT, store);
 	const problems = [...backlog.problems, ...checkVision(VISION_DIR, store).problems];
 	if (problems.length > 0) {
-		const list = document.createElement('ul');
+		const list = element('ul', '', 'notice-list');
 		list.append(...problems.map((problem) => element('li', problem)));
 		showNotice(element('strong', `${countOf(problems.length, 'problem')} in ${name}:`), list);
 		return;
@@ -364,7 +362,7 @@ function showCheck(name: string, store: FolderFileStore): void {
 			element(
 				'span',
 				allFollowText(store, backlog.cardCount + backlog.engineeringCardCount),
-				'check'
+				'check footer-note'
 			)
 		);
 }
@@ -415,9 +413,13 @@ function showProduct(
 	showSource({
 		name,
 		note: SAVED_TO_FILES,
-		action: button(OPEN_ANOTHER_PRODUCT, () => {
-			showIfFails(showRecentFolders(selected));
-		})
+		action: button(
+			OPEN_ANOTHER_PRODUCT,
+			() => {
+				showIfFails(showRecentFolders(selected));
+			},
+			''
+		)
 	});
 	showCheck(name, store);
 }
@@ -440,7 +442,6 @@ function showFileChanges(
 }
 
 async function start(): Promise<void> {
-	document.head.append(element('style', NOTICE_STYLE));
 	if (!window.showDirectoryPicker) {
 		showUnsupported();
 		return;

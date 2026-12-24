@@ -110,7 +110,7 @@
 			<button
 				bind:this={editButton}
 				type="button"
-				class="edit"
+				class="button edit"
 				onclick={() => {
 					if (view?.readable) session.start(editOf(view));
 				}}

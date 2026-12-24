@@ -1,0 +1,247 @@
+/* What the story map, the product backlog and the engineering map share. */
+
+.stacked-properties {
+	align-self: flex-end;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 4px;
+}
+
+.due {
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.type-name {
+	display: block;
+}
+
+.status {
+	padding: 1px 8px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+	background: rgb(255 255 255 / 70%);
+	color: var(--ink-muted);
+	box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.status.colour-0 {
+	background: hsl(36deg 84% 93%);
+	color: hsl(28deg 78% 24%);
+}
+
+.status.colour-1 {
+	background: hsl(120deg 17% 90%);
+	color: hsl(120deg 17% 15%);
+}
+
+.status.colour-2 {
+	background: hsl(350deg 70% 94%);
+	color: hsl(350deg 60% 30%);
+}
+
+.status.colour-3 {
+	background: hsl(265deg 50% 94%);
+	color: hsl(265deg 40% 30%);
+}
+
+.legend {
+	margin: 0 0 20px;
+	color: var(--ink-muted);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 14px;
+}
+
+.swatch {
+	background: var(--card-colour);
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	margin-right: 6px;
+	vertical-align: -3px;
+	border-radius: 3px;
+	box-shadow: 0 1px 2px rgb(0 0 0 / 15%);
+}
+
+.map {
+	display: grid;
+	grid-template-columns: repeat(var(--columns), var(--column));
+	align-items: start;
+	width: max-content;
+}
+
+.backbone {
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: subgrid;
+	grid-template-rows: auto auto;
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: #fff;
+}
+
+.lane,
+.cell {
+	box-sizing: border-box;
+	padding: 12px var(--gutter) 12px 0;
+	border-bottom: 1px solid var(--hairline);
+}
+
+.map + .about {
+	border-top: 0;
+}
+
+.note {
+	background: var(--card-colour);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	min-height: 64px;
+	box-sizing: border-box;
+	padding: 10px 12px;
+	border-radius: var(--radius);
+	color: var(--ink);
+	box-shadow:
+		0 1px 3px rgb(0 0 0 / 12%),
+		0 1px 2px rgb(0 0 0 / 8%);
+	overflow-wrap: anywhere;
+	text-decoration: none;
+	cursor: grab;
+}
+
+.note.dragging {
+	opacity: 0.4;
+}
+
+.activity,
+.component {
+	width: calc(var(--column) - var(--gutter));
+	font-weight: 600;
+	text-align: center;
+}
+
+.drop-target {
+	background: hsl(210deg 60% 96%);
+}
+
+.drop-hint {
+	position: fixed;
+	top: calc(var(--pointer-y) + 14px);
+	left: calc(var(--pointer-x) + 14px);
+	z-index: 2;
+	margin: 0;
+	padding: 4px 8px;
+	border-radius: var(--radius);
+	background: var(--ink);
+	color: #fff;
+	pointer-events: none;
+}
+
+.drop-hint.refused {
+	background: var(--accent);
+}
+
+.slice,
+.horizon {
+	grid-column: 1 / -1;
+	display: flex;
+	align-items: baseline;
+	gap: 12px;
+	min-width: 0;
+	padding: 16px var(--gutter) 0 0;
+	white-space: nowrap;
+}
+
+.slice-name,
+.horizon-name {
+	flex: none;
+	margin: 0;
+	font: 600 18px/1.2 var(--serif);
+}
+
+:is(.slice-name, .horizon-name)::first-letter {
+	text-transform: uppercase;
+}
+
+.goal {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font: 13px/1.4 var(--sans);
+	color: var(--ink-muted);
+}
+
+.goal strong {
+	color: var(--ink);
+}
+
+.cell {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	align-self: stretch;
+	min-height: 64px;
+}
+
+.card-header {
+	background: var(--card-colour);
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-right: 88px;
+	padding: 16px 20px;
+	border-radius: var(--radius);
+}
+
+.card-header .status {
+	align-self: flex-start;
+}
+
+.card-properties {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 4px 16px;
+	margin: 16px 0;
+}
+
+.property-name {
+	color: var(--ink-muted);
+}
+
+.property-value {
+	margin: 0;
+}
+
+.property-name.needs {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.property-value.improvements {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.section-name {
+	font: 600 18px/1.2 var(--serif);
+	margin: 24px 0 8px;
+	padding-bottom: 4px;
+	border-bottom: 1px solid var(--hairline);
+}
+
+.card-section {
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.empty {
+	color: var(--ink-muted);
+	font-style: italic;
+}

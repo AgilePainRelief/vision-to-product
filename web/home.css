@@ -1,67 +1,43 @@
+@import url('./base.css');
+
 :root {
 	--page: 72rem;
-	--serif: 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif;
 }
+
 body {
 	margin: 0;
-	font:
-		17px/1.6 'Noto Sans Variable',
-		'Noto Sans',
-		system-ui,
-		sans-serif;
+	font: 17px/1.6 var(--sans);
 	color: var(--ink);
 	background: var(--page-background);
 }
-a {
-	color: var(--accent);
-}
-a:hover {
-	color: var(--accent-hover);
-}
+
 h1,
 h2,
 h3 {
 	font-family: var(--serif);
 	line-height: 1.15;
 }
+
 h2 {
 	margin: 0 0 2rem;
 	font-size: 2.25rem;
 }
+
 h3 {
 	margin: 0 0 0.75rem;
 	font-size: 1.6rem;
 }
-code,
-pre {
-	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-	font-size: 0.85em;
-}
-code {
-	padding: 0.1em 0.3em;
-	border-radius: 4px;
-	background: var(--code-background);
-}
-pre {
-	overflow-x: auto;
-	padding: 1rem 1.25rem;
-	border: 1px solid var(--hairline);
-	border-radius: var(--radius);
-	background: var(--code-background);
-	line-height: 1.5;
-}
-pre code {
-	padding: 0;
-	background: none;
-}
+
 img {
 	display: block;
 	max-width: 100%;
 	height: auto;
 }
+
 figure {
 	margin: 0;
 }
+
 figcaption {
 	margin-top: 0.75rem;
 	color: var(--ink-muted);
@@ -76,6 +52,7 @@ footer {
 	margin: 0 auto;
 	padding: 0 1.5rem;
 }
+
 .topbar {
 	display: flex;
 	flex-wrap: wrap;
@@ -85,28 +62,69 @@ footer {
 	padding-top: 1.25rem;
 	padding-bottom: 1.25rem;
 }
+
 .brand {
 	color: var(--ink);
 	font: 600 1.35rem var(--serif);
 	text-decoration: none;
 }
+
 nav {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.5rem 1.5rem;
 }
+
 nav a {
 	color: var(--ink);
 	font-size: 0.95rem;
 	text-decoration: none;
 }
+
+footer a {
+	color: var(--ink-muted);
+}
+
 nav a:hover {
 	text-decoration: underline;
 }
+
+.button {
+	padding: 0.65rem 1.25rem;
+	border: 1px solid var(--accent);
+	border-radius: 0.5rem;
+	background: var(--accent-tint);
+	color: var(--accent);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.button:hover {
+	border-color: var(--accent-hover);
+	background: var(--accent-tint-hover);
+	color: var(--accent-hover);
+}
+
+.button.primary {
+	background: var(--accent);
+	color: #fff;
+}
+
+.button.primary:hover {
+	border-color: var(--accent-hover);
+	background: var(--accent-hover);
+}
+
+.path .button {
+	place-self: start start;
+	margin: 0.5rem 0 2rem;
+}
+
 .topbar .button {
 	padding: 0.4rem 1rem;
 }
+
 .topbar .button:hover {
 	text-decoration: none;
 }
@@ -114,13 +132,16 @@ nav a:hover {
 .hero {
 	max-width: 50rem;
 	margin: 0 auto;
+	padding-top: 3rem;
 	padding-bottom: 3rem;
 	text-align: center;
 }
+
 .hero h1 {
 	margin: 0 0 1.25rem;
 	font-size: clamp(2.5rem, 6vw, 3.75rem);
 }
+
 .lede {
 	margin: 0 0 1.5rem;
 	font-size: 1.15rem;
@@ -132,6 +153,7 @@ nav a:hover {
 	gap: 0 1.5rem;
 	padding-top: 0;
 }
+
 .path {
 	display: grid;
 	grid-row: span 5;
@@ -143,36 +165,37 @@ nav a:hover {
 	border-radius: var(--radius);
 	background: var(--panel);
 }
+
 .who {
 	margin: 0 0 0.75rem;
 	color: var(--accent);
 	font-size: 0.9rem;
 	font-weight: 600;
 }
+
 .path h2 {
 	margin: 0 0 0.75rem;
 	font-size: 2rem;
 }
-.path .button {
-	align-self: start;
-	justify-self: start;
-	margin: 0.5rem 0 2rem;
-}
+
 .path .picture {
 	display: block;
 	align-self: end;
 }
+
 .path img {
 	aspect-ratio: 16 / 10;
 	object-fit: cover;
 	object-position: top left;
 	border-radius: 0.5rem 0.5rem 0 0;
 }
+
 .after-paths {
 	max-width: 46rem;
 	margin: 2.5rem auto 0;
 	text-align: center;
 }
+
 .after-paths p {
 	margin: 0;
 	font-size: 1.15rem;
@@ -183,12 +206,11 @@ nav a:hover {
 	color: var(--ink-muted);
 	font-weight: 600;
 }
+
 .journey h2 {
 	max-width: 40rem;
 }
-.journey .row {
-	align-items: start;
-}
+
 .steps {
 	display: grid;
 	gap: 1.75rem;
@@ -197,11 +219,13 @@ nav a:hover {
 	list-style: none;
 	counter-reset: step;
 }
+
 .steps li {
 	position: relative;
 	padding-left: 3.5rem;
 	counter-increment: step;
 }
+
 .steps li::before {
 	position: absolute;
 	top: 0;
@@ -210,13 +234,16 @@ nav a:hover {
 	font: 600 1.5rem/1.15 var(--serif);
 	content: counter(step, decimal-leading-zero);
 }
+
 .steps h3 {
 	margin-bottom: 0.25rem;
 	font-size: 1.3rem;
 }
+
 .steps p {
 	margin: 0;
 }
+
 .success {
 	margin: 2.5rem 0 1.5rem;
 	padding: 1rem 1.25rem;
@@ -229,38 +256,19 @@ nav a:hover {
 .next {
 	text-align: center;
 }
-.hero .actions,
-.next .actions {
-	justify-content: center;
-}
+
 .actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.75rem;
 	margin: 0 0 1.25rem;
 }
-.button {
-	padding: 0.65rem 1.25rem;
-	border: 1px solid var(--accent);
-	border-radius: 0.5rem;
-	background: var(--accent-tint);
-	color: var(--accent);
-	font-weight: 600;
-	text-decoration: none;
+
+.hero .actions,
+.next .actions {
+	justify-content: center;
 }
-.button:hover {
-	border-color: var(--accent-hover);
-	background: var(--accent-tint-hover);
-	color: var(--accent-hover);
-}
-.button.primary {
-	background: var(--accent);
-	color: #fff;
-}
-.button.primary:hover {
-	border-color: var(--accent-hover);
-	background: var(--accent-hover);
-}
+
 .fine {
 	margin: 0;
 	color: var(--ink-muted);
@@ -270,40 +278,42 @@ nav a:hover {
 section {
 	padding-top: 6rem;
 }
-.hero {
-	padding-top: 3rem;
-}
+
 .row {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 3rem;
 	align-items: center;
 }
+
 .row + .row {
 	margin-top: 5rem;
 }
+
 .row.reverse > figure {
 	order: 2;
 }
-.row figure img {
-	border: 1px solid var(--hairline);
-	border-radius: var(--radius);
-}
-.row .text p:last-child {
-	margin-bottom: 0;
-}
+
 .crop img {
 	aspect-ratio: 4 / 3;
 	object-fit: cover;
 	object-position: top;
 }
+
+.row figure img {
+	border: 1px solid var(--hairline);
+	border-radius: var(--radius);
+}
+
 .tree {
 	margin: 0;
 	font-size: 1.05rem;
 }
+
 .row.pair {
 	align-items: start;
 }
+
 .coming {
 	margin: 1.5rem 0 0;
 	color: var(--ink-muted);
@@ -317,6 +327,7 @@ section {
 	padding: 0;
 	list-style: none;
 }
+
 .features li {
 	padding: 1.25rem 1.5rem;
 	border: 1px solid var(--hairline);
@@ -324,20 +335,32 @@ section {
 	border-radius: var(--radius);
 	background: var(--panel);
 }
+
 .features h3 {
 	font-size: 1.3rem;
 }
+
 .features li p {
 	margin: 0;
 	font-size: 0.95rem;
 }
 
+.row .text p:last-child {
+	margin-bottom: 0;
+}
+
+.journey .row {
+	align-items: start;
+}
+
 .story .row {
 	align-items: start;
 }
+
 .story figure img {
 	border: 0;
 }
+
 .yours,
 .install {
 	max-width: 46rem;
@@ -349,19 +372,18 @@ footer {
 	padding-bottom: 3rem;
 	border-top: 1px solid var(--hairline);
 }
-footer a {
-	color: var(--ink-muted);
-}
 
-@media (max-width: 48rem) {
+@media (width <= 48rem) {
 	.paths,
 	.row {
 		grid-template-columns: 1fr;
 		gap: 1.5rem;
 	}
+
 	.row.reverse > figure {
 		order: 0;
 	}
+
 	section {
 		padding-top: 4rem;
 	}

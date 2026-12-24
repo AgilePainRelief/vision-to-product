@@ -146,6 +146,28 @@ test('Save in the vision board dialog writes the box to the board file', async (
 	expect(productFile(VISION_DIR_NAME, 'board.md')).toContain('Sell a meal kit each week.');
 });
 
+async function focusOutline(page: Page, selector: string): Promise<string> {
+	const control = page.locator(selector).first();
+	await control.focus();
+	return control.evaluate((element) =>
+		element.matches(':focus-visible') ? getComputedStyle(element).outline : 'no keyboard focus'
+	);
+}
+
+test('keyboard focus looks the same on a card, a sidebar link, a button and a product backlog link', async ({
+	page
+}) => {
+	await open(page, MAP_PATH);
+	await page.keyboard.press('Tab');
+	const onCard = await focusOutline(page, '.note');
+	expect(onCard).toContain('solid');
+	expect(await focusOutline(page, '.sidebar-link')).toBe(onCard);
+	expect(await focusOutline(page, '.button')).toBe(onCard);
+	await open(page, LIST_PATH);
+	await page.keyboard.press('Tab');
+	expect(await focusOutline(page, '.row-link')).toBe(onCard);
+});
+
 test('the server sends the diagrams script', async ({ request }) => {
 	const address = product.addressOf(`${DIAGRAMS_SCRIPT_FOLDER}${DIAGRAMS_SCRIPT_FILE}`);
 	const script = await request.get(address);

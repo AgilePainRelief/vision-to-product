@@ -52,11 +52,13 @@ describe('renderDiagramsPage', () => {
 	it('lists each file, and shows the first', () => {
 		const html = pageOf({ 'a & b.md': 'One', 'tree.svg': '' });
 		expect(html).toContain(
-			'<a href="#diagram=a%20%26%20b.md" aria-current="true">a &amp; b.md</a>'
+			'<a class="diagram-link" href="#diagram=a%20%26%20b.md" aria-current="true">a &amp; b.md</a>'
 		);
-		expect(html).toContain('<a href="#diagram=tree.svg">tree.svg</a>');
-		expect(html).toContain('<article class="diagram" aria-label="a &amp; b.md"><p>One</p>');
-		expect(html).toContain('<article class="diagram" aria-label="tree.svg" hidden>');
+		expect(html).toContain('<a class="diagram-link" href="#diagram=tree.svg">tree.svg</a>');
+		expect(html).toContain(
+			'<article class="diagram markdown" aria-label="a &amp; b.md"><p>One</p>'
+		);
+		expect(html).toContain('<article class="diagram markdown" aria-label="tree.svg" hidden>');
 	});
 
 	it('shows the text of a Markdown file, and gives the source of each Mermaid diagram to the script', () => {

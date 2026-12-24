@@ -27,7 +27,7 @@ describe('renderVisionPage', () => {
 	it('puts the board and the product boxes in the part the page script redraws', () => {
 		const html = page('# Home cooking\n\n## Vision\n\nEasy.\n');
 		expect(html).toMatch(
-			/<h1>Home cooking<\/h1>\s*<div class="vision-content">\s*<div class="board-heading"><h2 class="tool" id="vision-board">[\s\S]*<h2 class="tool" id="product-box">[\s\S]*<\/div>\s*<\/main>\s*<footer/
+			/<h1 class="page-title">Home cooking<\/h1>\s*<div class="vision-content">\s*<div class="board-heading"><h2 class="tool" id="vision-board">[\s\S]*<h2 class="tool" id="product-box">[\s\S]*<\/div>\s*<\/main>\s*<footer/
 		);
 		expect(html).toContain(`<script type="module" src="${VISION_SCRIPT_PATH}"></script>`);
 	});
@@ -37,35 +37,37 @@ describe('renderVisionPage', () => {
 		const undoLabel = 'Undo edit of the vision board';
 		const withUndo = renderVisionPage(null, [], VISION_DIR_NAME, ANY_VERSION, { undoLabel });
 		expect(visionPage(files)).toContain(
-			`Vision board</h2><span class="board-buttons"><button type="button" class="edit edit-board">${iconSvg('edit', 14)}Edit</button></span></div>`
+			`Vision board</h2><span class="board-buttons"><button type="button" class="button edit edit-board">${iconSvg('edit', 14)}Edit</button></span></div>`
 		);
 		expect(withUndo).toContain(`>${undoLabel}</button></span></div>`);
-		expect(withUndo).not.toContain('class="edit edit-board"');
+		expect(withUndo).not.toContain('class="button edit edit-board"');
 		expect(page(null)).not.toContain('class="board-buttons"');
 	});
 
 	it('shows each box with its text as formatted Markdown', () => {
 		const html = page('## Vision\n\nCooking at **home** is easy.\n');
-		expect(html).toMatch(/<section class="box vision">\s*<h2>Vision<\/h2>/);
+		expect(html).toMatch(
+			/<section class="box vision markdown">\s*<h2 class="box-name">Vision<\/h2>/
+		);
 		expect(html).toContain('<p>Cooking at <strong>home</strong> is easy.</p>');
 	});
 
 	it('shows the prompt of an empty box', () => {
 		expect(page('## Vision\n')).toMatch(
-			/<section class="box product">\s*<h2>Product<\/h2>\s*<p class="prompt">/
+			/<section class="box product markdown">\s*<h2 class="box-name">Product<\/h2>\s*<p class="prompt">/
 		);
 	});
 
 	it('shows no prompt in a box with text', () => {
 		expect(page('## Vision\n\nEasy.\n')).not.toMatch(
-			/<section class="box vision">\s*<h2>Vision<\/h2>\s*<p class="prompt">/
+			/<section class="box vision markdown">\s*<h2 class="box-name">Vision<\/h2>\s*<p class="prompt">/
 		);
 	});
 
 	it('is called Product vision', () => {
 		const html = page(null);
 		expect(html).toContain('<title>Product vision</title>');
-		expect(html).toContain('<h1>Product vision</h1>');
+		expect(html).toContain('<h1 class="page-title">Product vision</h1>');
 	});
 
 	it('heads the board section Vision board', () => {
@@ -74,7 +76,7 @@ describe('renderVisionPage', () => {
 	});
 
 	it('uses the title of the board', () => {
-		expect(page('# Recipe Box\n\n## Vision\n')).toContain('<h1>Recipe Box</h1>');
+		expect(page('# Recipe Box\n\n## Vision\n')).toContain('<h1 class="page-title">Recipe Box</h1>');
 	});
 
 	it('escapes HTML in the text', () => {
@@ -86,7 +88,7 @@ describe('renderVisionPage', () => {
 	it('shows a blank board with every prompt when there is no board file', () => {
 		const html = page(null);
 		for (const { name, prompt } of BOARD_BOXES) {
-			expect(html).toContain(`<h2>${name}</h2>`);
+			expect(html).toContain(`<h2 class="box-name">${name}</h2>`);
 			expect(html).toContain(escapeHtml(prompt));
 		}
 	});
@@ -109,8 +111,8 @@ describe('renderVisionPage with product boxes', () => {
 			[CHOSEN_BOX_PATH]: '# Recipe Box\n\n![Our box](box.png)\n',
 			[inVision('box.png')]: ''
 		});
-		expect(html).toContain(`<img src="/${inVision('box.png')}" alt="Our box">`);
-		expect(html).toContain('<figcaption>Recipe Box</figcaption>');
+		expect(html).toContain(`<img class="box-photo" src="/${inVision('box.png')}" alt="Our box">`);
+		expect(html).toContain('<figcaption class="box-caption">Recipe Box</figcaption>');
 	});
 
 	it('shows an empty frame with a prompt when the photo is missing', () => {
@@ -129,7 +131,7 @@ describe('renderVisionPage with product boxes', () => {
 
 	it('shows a box with no board', () => {
 		const html = visionPage({ [CHOSEN_BOX_PATH]: '![](box.png)\n', [inVision('box.png')]: '' });
-		expect(html).toContain(`<img src="/${inVision('box.png')}"`);
+		expect(html).toContain(`<img class="box-photo" src="/${inVision('box.png')}"`);
 		expect(html).toContain('class="create-board"');
 	});
 
@@ -141,7 +143,9 @@ describe('renderVisionPage with product boxes', () => {
 		expect(html).toMatch(
 			/<figure class="product-box chosen">[\s\S]*Team A <span class="chosen-label">Chosen<\/span>/
 		);
-		expect(html).toMatch(/<figure class="product-box">[\s\S]*<figcaption>Team B<\/figcaption>/);
+		expect(html).toMatch(
+			/<figure class="product-box">[\s\S]*<figcaption class="box-caption">Team B<\/figcaption>/
+		);
 	});
 
 	it('marks no box as chosen when there is only one', () => {
@@ -150,7 +154,7 @@ describe('renderVisionPage with product boxes', () => {
 
 	it('names a box by its file when it has no title', () => {
 		expect(visionPage({ [inVision('box-team-b.md')]: '' })).toContain(
-			'<figcaption>box-team-b.md</figcaption>'
+			'<figcaption class="box-caption">box-team-b.md</figcaption>'
 		);
 	});
 
@@ -160,6 +164,8 @@ describe('renderVisionPage with product boxes', () => {
 			[inVision('a"b.png')]: ''
 		});
 		expect(html).toContain('&lt;b&gt;Box&lt;/b&gt;');
-		expect(html).toContain(`<img src="/${inVision('a%22b.png')}" alt="&lt;i&gt;">`);
+		expect(html).toContain(
+			`<img class="box-photo" src="/${inVision('a%22b.png')}" alt="&lt;i&gt;">`
+		);
 	});
 });

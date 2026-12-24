@@ -24,27 +24,10 @@ import {
 	SLICE_LIST_CLASS
 } from '../cardPages/pageClasses.ts';
 
-import { CARD_PAGE_STYLE } from '../cardPages/cardPageStyle.ts';
-
 export const LIST_SCRIPT_PATH = '/list.js';
 
-const BLANK_LIST = `<p class="no-map">This list is blank: there is no backlog folder yet. <a href="${GET_STARTED}">Get started</a> shows how to make your first story map. Its stories appear here.</p>`;
-const NO_STORIES = `<p class="no-map">There are no stories yet. Each story on the <a href="${MAP_PATH}">story map</a> appears here.</p>`;
-
-const LIST_STYLE = `
-	.backlog-list { max-width: 60rem; counter-reset: position; }
-	.backlog-list ol { display: flex; flex-direction: column; gap: 6px; min-height: 44px; margin: 0; padding: 8px 0; list-style: none; }
-	.row { display: flex; align-items: center; gap: 12px; min-height: 44px; box-sizing: border-box; padding: 6px 12px; border: 1px solid var(--hairline); border-left: 14px solid var(--card-colour); border-radius: var(--radius); background: color-mix(in srgb, var(--card-colour) 18%, #fff); counter-increment: position; }
-	.row[draggable='true'] { cursor: grab; }
-	.row.dragging { opacity: 0.4; }
-	.row::before { content: counter(position); flex: none; width: 1.5em; text-align: right; font-variant-numeric: tabular-nums; }
-	.row-text { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
-	.row-text a { align-self: flex-start; color: var(--ink); text-decoration: none; }
-	.row-text a:is(:hover, :focus-visible) { text-decoration: underline; }
-	.row-text .title { font-size: 14px; font-weight: 600; }
-	.row-text .place { font-size: 12px; }
-	.row .stacked-properties { flex: none; flex-direction: row; align-items: center; align-self: center; gap: 10px; }
-`;
+const BLANK_LIST = `<p class="blank-message">This list is blank: there is no backlog folder yet. <a class="link" href="${GET_STARTED}">Get started</a> shows how to make your first story map. Its stories appear here.</p>`;
+const NO_STORIES = `<p class="blank-message">There are no stories yet. Each story on the <a class="link" href="${MAP_PATH}">story map</a> appears here.</p>`;
 
 function placeOf({ activity, step }: Column): string {
 	return step === null ? activity.title : `${activity.title} › ${step.title}`;
@@ -54,8 +37,8 @@ function row(card: ActiveBacklogCard, place: string, { settings }: StoryMap): st
 	const id = escapeHtml(card.id);
 	const href = escapeHtml(cardHref(card.id));
 	const colour = escapeHtml(cardColour(card.type, card.status, settings));
-	const title = `<a class="title" draggable="false" href="${href}">${escapeHtml(card.title)}</a>`;
-	const mapLink = `<a class="place" draggable="false" href="${MAP_PATH}${href}" title="Show on the story map">${escapeHtml(place)}</a>`;
+	const title = `<a class="row-link title" draggable="false" href="${href}">${escapeHtml(card.title)}</a>`;
+	const mapLink = `<a class="row-link place" draggable="false" href="${MAP_PATH}${href}" title="Show on the story map">${escapeHtml(place)}</a>`;
 	return `<li class="${ROW_CLASS}" draggable="true" data-card="${id}" style="--card-colour: ${colour}"><div class="row-text">${title}${mapLink}</div>${stackedProperties(card, settings.statuses, extraTypeName(card.type))}</li>`;
 }
 
@@ -68,7 +51,7 @@ function sliceList(
 	const rows = storyMap.cellCards
 		.filter((card) => card.slice === slice)
 		.map((card) => row(card, placeByParent.get(card.parent) ?? '', storyMap));
-	return `<section class="${SLICE_LIST_CLASS}"${sliceAttribute}>${sliceBand(storyMap, slice)}<ol>${rows.join('')}</ol></section>`;
+	return `<section class="${SLICE_LIST_CLASS}"${sliceAttribute}>${sliceBand(storyMap, slice)}<ol class="slice-rows">${rows.join('')}</ol></section>`;
 }
 
 function listContent(storyMap: StoryMap, undoLabel: string | null): string {
@@ -88,16 +71,15 @@ export function renderListPage(
 	version: string,
 	{ undoLabel = null, source }: PageState = {}
 ): string {
-	const content = `<h1>Product backlog</h1>
+	const content = `<h1 class="page-title">Product backlog</h1>
 ${storyMap ? listContent(storyMap, undoLabel) : BLANK_LIST}
 ${DROP_HINT}`;
 	return toolPageHtml(
 		{
 			path: LIST_PATH,
 			title: 'Product backlog',
-			style: CARD_PAGE_STYLE + LIST_STYLE,
 			content,
-			credit: `The product backlog comes from the <a href="${SCRUM_GUIDE}">Scrum Guide</a> by Ken Schwaber and Jeff Sutherland. ${learnMore('the product backlog', 'product-backlog')}`,
+			credit: `The product backlog comes from the <a class="link" href="${SCRUM_GUIDE}">Scrum Guide</a> by Ken Schwaber and Jeff Sutherland. ${learnMore('the product backlog', 'product-backlog')}`,
 			scriptPath: LIST_SCRIPT_PATH,
 			source
 		},

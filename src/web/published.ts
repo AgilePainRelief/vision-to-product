@@ -1,5 +1,6 @@
 // This repository's own tool pages, read-only, as published from main.
 
+import '../styles/tools.css';
 import { FORBIDDEN } from '../page/httpStatus.ts';
 import {
 	DIAGRAMS_PATH,
@@ -78,7 +79,7 @@ function serveReadOnly(): void {
 const page = pageNamed((name) => name === document.body.dataset.page);
 showPageAt(page.path, site);
 if (page.query === VISION_QUERY) {
-	document.querySelectorAll('.no-board button, .board-buttons').forEach((shown) => {
+	document.querySelectorAll('.create-board, .board-buttons').forEach((shown) => {
 		shown.remove();
 	});
 } else {

@@ -5,10 +5,9 @@ import type { ActiveBacklogCard } from '../cards/backlogCards.ts';
 import { countOf, isExtraType, layerOf } from '../cards/cardTypes.ts';
 import type { Settings } from '../settings/settings.ts';
 import { GET_STARTED, PATTON_STORY_MAP } from '../links.ts';
-import { CARD_PAGE_STYLE } from '../cardPages/cardPageStyle.ts';
 import {
 	DROP_HINT,
-	backgroundStyle,
+	cardColourValue,
 	cardColour,
 	cardHref,
 	extraTypeName,
@@ -69,7 +68,7 @@ function note(
 	improvements: string[] = []
 ): string {
 	const id = escapeHtml(card.id);
-	const background = backgroundStyle(cardColour(card.type, card.status, settings));
+	const background = cardColourValue(cardColour(card.type, card.status, settings));
 	return `<a class="${NOTE_CLASS} ${layerOf(card.type)}" ${background} draggable="true" data-card="${id}" data-type="${escapeHtml(card.type)}"${dragAttributes(activeCards, card)} href="${escapeHtml(cardHref(card.id))}"><span>${extraTypeName(card.type)}${escapeHtml(card.title)}</span>${stackedProperties(card, settings.statuses, improvementMarker(improvements))}</a>`;
 }
 
@@ -87,7 +86,7 @@ function backbone(storyMap: StoryMap, activeCards: ActiveBacklogCard[]): string 
 	const activities = storyMap.activities
 		.map(
 			({ activity, steps }) =>
-				`<div class="lane ${ACTIVITY_LANE_CLASS}" data-card="${escapeHtml(activity.id)}" style="grid-column: span ${Math.max(steps.length, 1)}">${note(activity, activeCards, storyMap.settings)}</div>`
+				`<div class="lane ${ACTIVITY_LANE_CLASS}" data-card="${escapeHtml(activity.id)}" style="--steps: ${Math.max(steps.length, 1)}">${note(activity, activeCards, storyMap.settings)}</div>`
 		)
 		.join('');
 	const steps = columnsOf(storyMap)
@@ -127,12 +126,12 @@ const markdown = safeMarkdown();
 
 function visionStatement(vision: string): string {
 	if (vision === '') {
-		return `<p class="${VISION_STATEMENT_CLASS} empty">No vision statement yet. <a href="${VISION_PATH}">Create a vision</a> so everyone works toward the same goal.</p>`;
+		return `<p class="${VISION_STATEMENT_CLASS} empty">No vision statement yet. <a class="link" href="${VISION_PATH}">Create a vision</a> so everyone works toward the same goal.</p>`;
 	}
-	return `<div class="${VISION_STATEMENT_CLASS}"><a class="label" href="${VISION_PATH}">Vision</a>${markdown.render(vision)}</div>`;
+	return `<div class="${VISION_STATEMENT_CLASS} markdown"><a class="vision-label small-label" href="${VISION_PATH}">Vision</a>${markdown.render(vision)}</div>`;
 }
 
-const BLANK_MAP = `<p class="no-map">This map is blank: there is no backlog folder yet. <a href="${GET_STARTED}">Get started</a> shows how to make your first story map.</p>`;
+const BLANK_MAP = `<p class="blank-message">This map is blank: there is no backlog folder yet. <a class="link" href="${GET_STARTED}">Get started</a> shows how to make your first story map.</p>`;
 
 function mapContent(
 	storyMap: StoryMap,
@@ -150,18 +149,6 @@ function mapContent(
 <div class="${MAP_CLASS}" style="--columns: ${columns.length}">${backbone(storyMap, activeCards)}${sliceRows}</div>`;
 }
 
-const MAP_STYLE = `
-	.activity-lane { border-bottom: 0; }
-	.needs-improvement { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; }
-	.step { text-align: center; }
-	.vision-statement { max-width: 48rem; margin: 8px 0 16px; padding: 8px 16px; border-left: 4px solid var(--activity); font-size: 15px; }
-	.vision-statement p { margin: 4px 0; }
-	.vision-statement .label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); text-decoration: none; }
-	.vision-statement.empty { color: var(--ink-muted); font-size: 13px; }
-	.vision-statement a { color: var(--accent); }
-	.story { justify-content: space-between; gap: 8px; }
-`;
-
 export function renderPage(
 	storyMap: StoryMap | null,
 	activeCards: ActiveBacklogCard[],
@@ -169,7 +156,7 @@ export function renderPage(
 	version: string,
 	{ undoLabel = null, source }: PageState = {}
 ): string {
-	const content = `<h1>Story map</h1>
+	const content = `<h1 class="page-title">Story map</h1>
 ${visionStatement(vision)}
 ${storyMap ? mapContent(storyMap, activeCards, undoLabel) : BLANK_MAP}
 ${DROP_HINT}`;
@@ -177,9 +164,8 @@ ${DROP_HINT}`;
 		{
 			path: MAP_PATH,
 			title: 'Story map',
-			style: CARD_PAGE_STYLE + MAP_STYLE,
 			content,
-			credit: `Story mapping comes from <a href="${PATTON_STORY_MAP}">Jeff Patton</a>. ${learnMore('story mapping', 'story-mapping')}`,
+			credit: `Story mapping comes from <a class="link" href="${PATTON_STORY_MAP}">Jeff Patton</a>. ${learnMore('story mapping', 'story-mapping')}`,
 			scriptPath: CLIENT_SCRIPT_PATH,
 			source
 		},

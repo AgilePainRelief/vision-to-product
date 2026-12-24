@@ -25,7 +25,7 @@ function buttonText(button: Element, text: string): string {
 }
 
 function swatchText(swatch: Element): string {
-	return `■ ${(attributeOf(swatch, 'style') ?? '').replace('background: ', '')} `;
+	return `■ ${(attributeOf(swatch, 'style') ?? '').replace('--card-colour: ', '')} `;
 }
 
 function elementText(element: Element): string {

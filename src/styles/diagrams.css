@@ -1,0 +1,81 @@
+/* The Diagrams page. */
+
+.diagrams {
+	display: grid;
+	grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
+	gap: 24px;
+	align-items: start;
+	margin-top: 16px;
+}
+
+.diagram-links {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.diagram-link {
+	display: block;
+	padding: 6px 8px;
+	border-radius: var(--control-radius);
+	color: var(--ink);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+
+.diagram-link:hover {
+	background: var(--panel-hover);
+}
+
+.diagram-link[aria-current] {
+	background: hsl(210deg 30% 88%);
+	font-weight: 600;
+}
+
+.diagram {
+	font-size: 14px;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+.diagram > :first-child {
+	margin-top: 0;
+}
+
+.diagram > :is(p, ul, ol, blockquote) {
+	max-width: 48rem;
+}
+
+.diagram :is(h1, h2, h3) {
+	font-family: var(--serif);
+}
+
+.diagram h1 {
+	font-size: 24px;
+}
+
+.diagram img {
+	max-width: 100%;
+}
+
+.mermaid-drawing {
+	margin: 16px 0;
+	overflow-x: auto;
+}
+
+.mermaid-error {
+	padding: 4px 12px;
+	border-left: 4px solid var(--accent);
+	color: var(--accent);
+	white-space: pre-wrap;
+}
+
+.diagrams .blank-message {
+	grid-column: 1 / -1;
+}
+
+@media (width <= 48rem) {
+	.diagrams {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

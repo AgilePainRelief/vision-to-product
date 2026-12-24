@@ -33,7 +33,7 @@ function noteLines(note: Element): string[] {
 }
 
 function gridCell(element: Element): GridCell {
-	const span = Number(/span (\d+)/.exec(attributeOf(element, 'style') ?? '')?.[1] ?? 1);
+	const span = Number(/--steps: (\d+)/.exec(attributeOf(element, 'style') ?? '')?.[1] ?? 1);
 	return { span, lines: elementsIn(element).flatMap(noteLines) };
 }
 

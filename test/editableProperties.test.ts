@@ -59,6 +59,8 @@ describe('PropertyFields', () => {
 			props: { properties, values: { ...valuesOf(properties), due_date: '2027-01-15' } }
 		});
 		expect(body).toMatch(/Status\s*(?:<!--.*?-->)*\s*<select/);
-		expect(body).toContain('<input type="date" value="2027-01-15"/>');
+		expect(body).toContain(
+			'<input class="field-input property-input" type="date" value="2027-01-15"/>'
+		);
 	});
 });

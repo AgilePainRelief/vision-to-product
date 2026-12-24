@@ -73,7 +73,7 @@ describe('renderListPage', () => {
 	});
 
 	it('shows the goal of a slice', () => {
-		expect(html).toContain('<span class="goal">Take a payment</span>');
+		expect(html).toContain('<span class="goal markdown">Take a payment</span>');
 	});
 
 	it('shows the activity and step of a story, linked to its card on the story map', () => {
@@ -87,7 +87,7 @@ describe('renderListPage', () => {
 	});
 
 	it('names the type on a defect, and not on a story', () => {
-		expect(rowOf('bug')).toContain('<span class="type-name">Defect</span>');
+		expect(rowOf('bug')).toContain('<span class="type-name small-label">Defect</span>');
 		expect(rowOf('email')).not.toContain('type-name');
 	});
 

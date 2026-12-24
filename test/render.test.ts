@@ -110,14 +110,14 @@ describe('renderPage', () => {
 
 	it('draws a defect in a cell, in the defect colour', () => {
 		expect(page([pay, activeBacklogCard('bug', { type: 'defect' })])).toMatch(
-			new RegExp(`class="note story" style="background: ${RED}"[^>]*data-card="bug"`)
+			new RegExp(`class="note story" style="--card-colour: ${RED}"[^>]*data-card="bug"`)
 		);
 	});
 
 	it('colours a story with the colour of its status', () => {
 		expect(
 			page([pay, activeBacklogCard('one', { status: 'committed' })], committedInDarkBlue)
-		).toMatch(new RegExp(`style="background: ${DARK_BLUE}"[^>]*data-card="one"`));
+		).toMatch(new RegExp(`style="--card-colour: ${DARK_BLUE}"[^>]*data-card="one"`));
 	});
 
 	it('names the type on a defect, and not on a story', () => {
@@ -126,7 +126,7 @@ describe('renderPage', () => {
 			activeBacklogCard('bug', { type: 'defect' }),
 			activeBacklogCard('one')
 		]);
-		expect(html).toContain('<span><span class="type-name">Defect</span>bug</span>');
+		expect(html).toContain('<span><span class="type-name small-label">Defect</span>bug</span>');
 		expect(html).toContain('<span>one</span>');
 	});
 
@@ -136,26 +136,26 @@ describe('renderPage', () => {
 				[pay, activeBacklogCard('bug', { type: 'defect', status: 'committed' })],
 				committedInDarkBlue
 			)
-		).toMatch(new RegExp(`style="background: ${RED}"[^>]*data-card="bug"`));
+		).toMatch(new RegExp(`style="--card-colour: ${RED}"[^>]*data-card="bug"`));
 	});
 
 	it('shows each status colour and the defect colour in the legend', () => {
 		const html = page([pay], committedInDarkBlue);
-		expect(html).toContain(`style="background: ${DARK_BLUE}"></span>Story, committed</span>`);
-		expect(html).toContain(`style="background: ${RED}"></span>Defect</span>`);
+		expect(html).toContain(`style="--card-colour: ${DARK_BLUE}"></span>Story, committed</span>`);
+		expect(html).toContain(`style="--card-colour: ${RED}"></span>Defect</span>`);
 	});
 
 	it(`colours a built-in type with the colour ${SETTINGS_FILE} gives it`, () => {
 		const greyStories = toSettings({ types: [{ story: 'grey' }], ...STORY_MAP });
 		expect(page([pay, activeBacklogCard('one')], greyStories)).toMatch(
-			/style="background: #d9d9d9"[^>]*data-card="one"/
+			/style="--card-colour: #d9d9d9"[^>]*data-card="one"/
 		);
 	});
 
 	it(`shows only the extra types ${SETTINGS_FILE} lists`, () => {
 		const spikes = toSettings({ types: [{ spike: 'yellow' }], ...STORY_MAP });
 		const html = page([pay, activeBacklogCard('one', { type: 'spike' })], spikes);
-		expect(html).toMatch(/style="background: #fde68a"[^>]*data-card="one"/);
+		expect(html).toMatch(/style="--card-colour: #fde68a"[^>]*data-card="one"/);
 		expect(html).toContain('</span>Spike</span>');
 		expect(html).not.toContain('Defect');
 	});
@@ -208,21 +208,21 @@ describe('renderPage', () => {
 
 	it('shows the goal of a slice beside its name, in the band above the slice', () => {
 		expect(page([pay], { ...settings, goals: { first: 'Take a payment' } })).toContain(
-			'<div class="slice"><h2 class="slice-name">first</h2><span class="goal">Take a payment</span></div><div class="cell"'
+			'<div class="slice"><h2 class="slice-name">first</h2><span class="goal markdown">Take a payment</span></div><div class="cell"'
 		);
 	});
 
 	it('shows bold, italics and code in a goal', () => {
 		const goals = { first: '**Take** a *card* payment with `pay()`' };
 		expect(page([pay], { ...settings, goals })).toContain(
-			'<span class="goal"><strong>Take</strong> a <em>card</em> payment with <code>pay()</code></span>'
+			'<span class="goal markdown"><strong>Take</strong> a <em>card</em> payment with <code>pay()</code></span>'
 		);
 	});
 
 	it('shows a link, an image or HTML in a goal as plain text', () => {
 		const goals = { first: '[Pay](https://example.com) ![logo](logo.png) <b>now</b>' };
 		expect(page([pay], { ...settings, goals })).toContain(
-			'<span class="goal">[Pay](https://example.com) ![logo](logo.png) &lt;b&gt;now&lt;/b&gt;</span>'
+			'<span class="goal markdown">[Pay](https://example.com) ![logo](logo.png) &lt;b&gt;now&lt;/b&gt;</span>'
 		);
 	});
 
@@ -264,12 +264,12 @@ describe('renderPage', () => {
 		const vision = 'Cooking at **home** is easy.';
 		const html = renderPage(buildStoryMap(settings, [pay]), [pay], vision, ANY_VERSION);
 		expect(html).toMatch(
-			/<div class="vision-statement">.*<p>Cooking at <strong>home<\/strong> is easy.<\/p>/s
+			/<div class="vision-statement markdown">.*<p>Cooking at <strong>home<\/strong> is easy.<\/p>/s
 		);
 		expect(html).not.toContain('Create a vision');
 	});
 
 	it('invites the reader to create a vision when there is none', () => {
-		expect(page([pay])).toContain('<a href="/vision">Create a vision</a>');
+		expect(page([pay])).toContain('<a class="link" href="/vision">Create a vision</a>');
 	});
 });

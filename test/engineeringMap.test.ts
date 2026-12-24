@@ -134,7 +134,7 @@ describe('renderEngineeringPage', () => {
 			([, name]) => name
 		);
 		expect(horizons).toEqual(['now', 'next', 'later', NO_HORIZON]);
-		expect(page).toContain('<span class="goal">Imports safe to change</span>');
+		expect(page).toContain('<span class="goal markdown">Imports safe to change</span>');
 	});
 
 	it('leaves out No horizon when every improvement has a horizon', () => {

@@ -1,5 +1,6 @@
 // The editable demo: the example files live in this tab's sessionStorage.
 
+import '../styles/tools.css';
 import { type Site, byProductPath, editableHost, showSource, siteFiles } from './browserPages.ts';
 import { QUERY_HREFS, showPageInQuery } from './queryPages.ts';
 

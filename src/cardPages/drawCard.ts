@@ -47,7 +47,9 @@ export function typeLabel(type: string): string {
 }
 
 export function extraTypeName(type: string): string {
-	return isExtraType(type) ? `<span class="type-name">${escapeHtml(typeLabel(type))}</span>` : '';
+	return isExtraType(type)
+		? `<span class="type-name small-label">${escapeHtml(typeLabel(type))}</span>`
+		: '';
 }
 
 export function cardColour(type: string, status: string | null, settings: Settings): string {
@@ -55,12 +57,12 @@ export function cardColour(type: string, status: string | null, settings: Settin
 	return statusColour ?? settings.typeColours[type] ?? settings.typeColours.story ?? '';
 }
 
-export function backgroundStyle(colour: string): string {
-	return `style="background: ${escapeHtml(colour)}"`;
+export function cardColourValue(colour: string): string {
+	return `style="--card-colour: ${escapeHtml(colour)}"`;
 }
 
 export function swatch(colour: string, label: string): string {
-	return `<span><span class="swatch" ${backgroundStyle(colour)}></span>${escapeHtml(label)}</span>`;
+	return `<span><span class="swatch" ${cardColourValue(colour)}></span>${escapeHtml(label)}</span>`;
 }
 
 export function typeLegend({
@@ -91,7 +93,7 @@ const goalMarkdown = safeMarkdown().disable(['link', 'image', 'autolink']);
 export function goalHtml(goal: string | undefined): string {
 	return goal === undefined
 		? ''
-		: `<span class="${GOAL_CLASS}">${goalMarkdown.renderInline(goal)}</span>`;
+		: `<span class="${GOAL_CLASS} markdown">${goalMarkdown.renderInline(goal)}</span>`;
 }
 
 export const DROP_HINT = `<p class="${DROP_HINT_CLASS}" hidden></p>`;

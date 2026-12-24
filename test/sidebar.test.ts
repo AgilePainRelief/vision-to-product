@@ -43,7 +43,7 @@ function toolHrefs(html: string): Record<string, string> {
 describe.each(pages)('the bottom of the sidebar on the $name page', ({ html }) => {
 	it('links to the Vision to Product website and to help with the version, and shows the version', () => {
 		expect(sidebarOf(html)).toMatch(
-			/<div class="sidebar-footer"><a href="https:\/\/visiontoproduct\.ca\/">About Vision to Product<\/a><a href="https:\/\/github\.com\/AgilePainRelief\/vision-to-product\/issues\/new\/choose\?version=v1\.2\.3">Get help: open a GitHub issue<\/a><span class="version">v1\.2\.3<\/span><\/div>$/
+			/<div class="sidebar-footer small-note"><a href="https:\/\/visiontoproduct\.ca\/" class="sidebar-link footer-link">About Vision to Product<\/a><a href="https:\/\/github\.com\/AgilePainRelief\/vision-to-product\/issues\/new\/choose\?version=v1\.2\.3" class="sidebar-link footer-link">Get help: open a GitHub issue<\/a><span class="version footer-note">v1\.2\.3<\/span><\/div>$/
 		);
 	});
 });
@@ -123,7 +123,7 @@ describe('the sidebar marks the current tool', () => {
 
 function explanations(html: string): Record<string, string> {
 	return Object.fromEntries(
-		[...sidebarOf(html).matchAll(/<li>(.*?)<\/li>/g)].map(([, item = '']) => {
+		[...sidebarOf(html).matchAll(/<li class="tool-item">(.*?)<\/li>/g)].map(([, item = '']) => {
 			const label = /<span class="label">(.*?)</.exec(item)?.[1] ?? '';
 			const id = /aria-describedby="([^"]+)"/.exec(item)?.[1];
 			const tooltip =
@@ -138,12 +138,12 @@ function explanations(html: string): Record<string, string> {
 describe.each(pages)('the sidebar on the $name page', ({ html }) => {
 	it('offers a labelled button that closes it', () => {
 		expect(sidebarOf(html)).toMatch(
-			/<button type="button" class="sidebar-toggle" aria-expanded="true">.*Close sidebar.*<\/button>/
+			/<button type="button" class="sidebar-link sidebar-toggle" aria-expanded="true">.*Close sidebar.*<\/button>/
 		);
 	});
 
 	it('shows a hidden-from-screen-readers icon before each tool label', () => {
-		const links = [...sidebarOf(html).matchAll(/<li><a [^>]*>(.*?)<\/a>/g)].map(
+		const links = [...sidebarOf(html).matchAll(/<li class="tool-item"><a [^>]*>(.*?)<\/a>/g)].map(
 			([, inside]) => inside
 		);
 		expect(links).not.toEqual([]);
@@ -169,7 +169,7 @@ describe.each(pages)('the sidebar on the $name page', ({ html }) => {
 	it('lists every tool under its group, with a text label', () => {
 		const shown = [
 			...sidebarOf(html).matchAll(
-				/<p class="group"[^>]*>(.*?)<\/p>|<span class="label">(.*?)<\/span>/g
+				/<p class="group small-label"[^>]*>(.*?)<\/p>|<span class="label">(.*?)<\/span>/g
 			)
 		].map(([, group, label]) => (group ? `${group}:` : label));
 		expect(shown).toEqual([
@@ -205,7 +205,7 @@ describe.each(pagesWithProduct)('the top of the sidebar on the $name page', ({ h
 	it('names the open product and offers to open another', () => {
 		expect(sidebarOf(html)).toMatch(
 			new RegExp(
-				`^<div class="sidebar-source"><span class="source-badge" aria-hidden="true">S</span><div class="source-text"><strong>shop/product</strong><span class="source-note">Changes are saved to its files\\.</span><button type="button" class="source-action ${MAP_SERVER_OPEN_PRODUCT_CLASS}">Open another product</button></div></div><button type="button" class="sidebar-toggle"`
+				`^<div class="sidebar-source"><span class="source-badge" aria-hidden="true">S</span><div class="source-text"><strong>shop/product</strong><span class="small-note">Changes are saved to its files\\.</span><button type="button" class="button source-action ${MAP_SERVER_OPEN_PRODUCT_CLASS}">Open another product</button></div></div><button type="button" class="sidebar-link sidebar-toggle"`
 			)
 		);
 	});
@@ -233,6 +233,8 @@ describe.each(pages)('the frame of the $name page', ({ html }) => {
 	});
 
 	it('holds the heading in the main part, which the skip link points to', () => {
-		expect(html).toMatch(new RegExp(`<main id="${CONTENT_ID}">\\s*<h1>.*</main>`, 's'));
+		expect(html).toMatch(
+			new RegExp(`<main id="${CONTENT_ID}">\\s*<h1 class="page-title">.*</main>`, 's')
+		);
 	});
 });

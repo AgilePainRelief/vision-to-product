@@ -2,8 +2,8 @@
 title: Keep every style in a style sheet, under a name
 type: improvement
 parent: "[[pages]]"
-horizon: later
-rank: 20
+done: 2026-12-23
+rank: 10
 ---
 
 ## Card
@@ -66,9 +66,21 @@ Questions to settle:
 
 - Values that come from data. A card's colour comes from `product.yml`, the number of columns from the map, and the place of the drop hint from the pointer. A fixed style sheet cannot hold them. Claude sees two ways: the page writes one named rule for each colour in the settings, or an element sets a value such as `--card-colour` and a named rule uses it. Does the second way keep to the rule?
 - How each host gets the style sheets: the map server, the demo, the web app, the published pages and the desktop dashboard. Today a page needs no extra file for its styles.
-- The names. Claude suggests names for what a thing is, such as `button`, `small-label` and `card`, in [GLOSSARY.md](../../GLOSSARY.md) words.
+- The names. Claude suggests names for what a thing is, such as `button`, `small-label` and `card`, in [GLOSSARY.md](../../../GLOSSARY.md) words.
 - Whether a style checker, such as Stylelint, joins `npm run verify` at the same time.
 - This is hard to reverse, so it gets a record in `docs/adr/`.
+
+### 2026-12-23, done
+
+Done. Mark, with Claude.
+
+- Values from data: Mark chose the second way. An element sets a value such as `--card-colour`, and a named rule uses it.
+- Every rule of the tool pages is in `src/styles/`. Every tool page links `tools.css`. The map server sends the sheets, and the pages that run in the browser alone import them through Vite.
+- The shared rules are in `src/styles/page.css`. The website sheets share `web/base.css`.
+- Stylelint runs in `npm run lint`, with no rule turned off.
+- A rule selects by element only inside rendered Markdown, under a named container.
+- Mark approved the one changed screenshot, of the Get started page.
+- [docs/adr/0002-styles-live-in-style-sheets-under-names.md](../../../docs/adr/0002-styles-live-in-style-sheets-under-names.md) holds the decisions.
 
 ## Confirmation
 

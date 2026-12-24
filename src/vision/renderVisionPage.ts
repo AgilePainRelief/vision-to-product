@@ -9,7 +9,7 @@ import { safeMarkdown } from '../page/safeMarkdown.ts';
 import { BOARD_FILE, BOARD_TEMPLATE, type Board, type Box, boxesOf } from './board.ts';
 import { CHOSEN_BOX_FILE, type ProductBox } from './box.ts';
 
-const CREDIT = `The board follows Roman Pichler's <a href="${PICHLER_BOARD}">Product Vision Board</a>. The questions in the empty boxes adapt his, under <a href="${CC_BY_SA_4}">CC BY-SA 4.0</a>. The product box comes from Luke Hohmann's <a href="${INNOVATION_GAMES}">Innovation Games</a>. ${learnMore('product vision', 'vision')}`;
+const CREDIT = `The board follows Roman Pichler's <a class="link" href="${PICHLER_BOARD}">Product Vision Board</a>. The questions in the empty boxes adapt his, under <a class="link" href="${CC_BY_SA_4}">CC BY-SA 4.0</a>. The product box comes from Luke Hohmann's <a class="link" href="${INNOVATION_GAMES}">Innovation Games</a>. ${learnMore('product vision', 'vision')}`;
 const PAGE_TITLE = 'Product vision';
 export const VISION_SCRIPT_PATH = '/vision.js';
 const ADD_PHOTO = '<div class="frame"><p class="prompt">Add a photo of your box</p></div>';
@@ -21,8 +21,8 @@ function boxClass(name: string): string {
 
 function box({ name, prompt, text }: Box): string {
 	const body = text ? markdown.render(text) : `<p class="prompt">${escapeHtml(prompt)}</p>`;
-	return `<section class="box ${boxClass(name)}">
-<h2>${escapeHtml(name)}</h2>
+	return `<section class="box ${boxClass(name)} markdown">
+<h2 class="box-name">${escapeHtml(name)}</h2>
 ${body}</section>`;
 }
 
@@ -32,7 +32,7 @@ function boxes(board: Board): string {
 
 function boardHeading(hasBoard: boolean, undoLabel: string | null): string {
 	const edit = hasBoard
-		? `<button type="button" class="edit edit-board">${iconSvg('edit', 14)}Edit</button>`
+		? `<button type="button" class="button edit edit-board">${iconSvg('edit', 14)}Edit</button>`
 		: '';
 	const undo = undoLabel === null ? '' : undoButton(undoLabel);
 	const buttons = edit || undo ? `<span class="board-buttons">${edit}${undo}</span>` : '';
@@ -41,20 +41,20 @@ function boardHeading(hasBoard: boolean, undoLabel: string | null): string {
 
 function blankBoard(expectedPath: string): string {
 	const blank: Board = { path: expectedPath, title: null, sections: [] };
-	return `<div class="no-board"><p>This board is blank: there is no <code>${escapeHtml(expectedPath)}</code> yet. A vision board is optional. Choose the vision tools that suit your team.</p>
+	return `<div class="blank-message"><p>This board is blank: there is no <code>${escapeHtml(expectedPath)}</code> yet. A vision board is optional. Choose the vision tools that suit your team.</p>
 <p><button type="button" class="create-board">Create ${escapeHtml(expectedPath)}</button></p></div>
 ${boxes(blank)}
-<details><summary>Or write the file yourself, with these headings</summary><pre>${escapeHtml(BOARD_TEMPLATE)}</pre></details>`;
+<details class="write-it-yourself"><summary>Or write the file yourself, with these headings</summary><pre class="heading-template">${escapeHtml(BOARD_TEMPLATE)}</pre></details>`;
 }
 
 function productBox(box: ProductBox, isMarked: boolean): string {
 	const name = escapeHtml(box.title ?? fileName(box.path));
 	const photo =
 		box.hasImage && box.image !== null
-			? `<img src="${VISION_PATH}/${encodeURIComponent(box.image)}" alt="${escapeHtml(box.alt || box.title || 'Product box')}">`
+			? `<img class="box-photo" src="${VISION_PATH}/${encodeURIComponent(box.image)}" alt="${escapeHtml(box.alt || box.title || 'Product box')}">`
 			: ADD_PHOTO;
 	const label = isMarked ? ' <span class="chosen-label">Chosen</span>' : '';
-	return `<figure class="product-box${isMarked ? ' chosen' : ''}">${photo}<figcaption>${name}${label}</figcaption></figure>`;
+	return `<figure class="product-box${isMarked ? ' chosen' : ''}">${photo}<figcaption class="box-caption">${name}${label}</figcaption></figure>`;
 }
 
 function productBoxSection(productBoxes: ProductBox[], visionDir: string): string {
@@ -62,38 +62,13 @@ function productBoxSection(productBoxes: ProductBox[], visionDir: string): strin
 	if (productBoxes.length === 0) {
 		const path = escapeHtml(joinPath(visionDir, CHOSEN_BOX_FILE));
 		return `${heading}
-<p class="no-board">Draw the box on paper or in Miro or Mural. Link a photo of it from <code>${path}</code>.</p>
+<p class="blank-message">Draw the box on paper or in Miro or Mural. Link a photo of it from <code>${path}</code>.</p>
 <div class="product-boxes"><figure class="product-box">${ADD_PHOTO}</figure></div>`;
 	}
 	const isMarked = (box: ProductBox): boolean => box.chosen && productBoxes.length > 1;
 	const figures = productBoxes.map((box) => productBox(box, isMarked(box))).join('');
 	return `${heading}\n<div class="product-boxes">${figures}</div>`;
 }
-
-const VISION_STYLE = `
-	.board-heading { display: flex; align-items: center; gap: 16px; margin: 32px 0 0; }
-	.board-heading h2.tool { margin: 0; }
-	.board-buttons { display: flex; gap: 8px; }
-	dialog.board-dialog { width: min(56rem, calc(100vw - 64px)); }
-	.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 72rem; margin-top: 16px; }
-	.box { min-height: 12rem; padding: 12px 16px; border-radius: var(--radius); background: var(--panel); box-shadow: inset 0 0 0 1px var(--hairline); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
-	.box.vision { grid-column: 1 / -1; min-height: 6rem; background: var(--activity); box-shadow: none; }
-	.box h2 { font: 600 18px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; margin: 0 0 8px; }
-	.prompt { color: var(--ink-muted); font-style: italic; }
-	.no-board { max-width: 72rem; color: var(--ink-muted); }
-	details { max-width: 72rem; margin-top: 16px; color: var(--ink-muted); }
-	pre { padding: 8px 12px; background: var(--code-background); border-radius: 4px; }
-	h2.tool { font: 600 22px/1.2 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif; margin: 32px 0 0; }
-	.product-boxes { display: flex; flex-wrap: wrap; gap: 16px; max-width: 72rem; margin-top: 16px; align-items: flex-start; }
-	.product-box { margin: 0; width: 24rem; }
-	.product-box:only-child { width: min(100%, 48rem); }
-	.product-box img { display: block; width: 100%; border-radius: var(--radius); box-shadow: 0 0 0 1px var(--hairline); }
-	.product-box.chosen img, .product-box.chosen .frame { outline: 3px solid var(--accent); outline-offset: 2px; }
-	.frame { display: grid; place-items: center; aspect-ratio: 3 / 4; border: 2px dashed var(--hairline); border-radius: var(--radius); }
-	figcaption { margin-top: 6px; font-weight: 600; }
-	.chosen-label { margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: var(--accent); color: #fff; font-size: 12px; }
-	@media (max-width: 48rem) { .board { grid-template-columns: 1fr; } }
-`;
 
 export function renderVisionPage(
 	board: Board | null,
@@ -103,7 +78,7 @@ export function renderVisionPage(
 	{ undoLabel = null, source }: PageState = {}
 ): string {
 	const boardContent = board === null ? blankBoard(joinPath(visionDir, BOARD_FILE)) : boxes(board);
-	const content = `<h1>${escapeHtml(board?.title ?? PAGE_TITLE)}</h1>
+	const content = `<h1 class="page-title">${escapeHtml(board?.title ?? PAGE_TITLE)}</h1>
 <div class="vision-content">
 ${boardHeading(board !== null, undoLabel)}
 ${boardContent}
@@ -113,7 +88,6 @@ ${productBoxSection(productBoxes, visionDir)}
 		{
 			path: VISION_PATH,
 			title: PAGE_TITLE,
-			style: VISION_STYLE,
 			content,
 			credit: CREDIT,
 			scriptPath: VISION_SCRIPT_PATH,

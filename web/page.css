@@ -1,40 +1,21 @@
+@import url('./base.css');
+
 body {
 	max-width: 46rem;
 	margin: 0 auto;
 	padding: 2rem 1.25rem 4rem;
-	font-family: system-ui, sans-serif;
+	font-family: var(--sans);
 	line-height: 1.55;
 	color: var(--ink);
 	background: var(--page-background);
 }
+
 img {
 	max-width: 100%;
 	height: auto;
 	border: 1px solid var(--hairline);
 }
-code,
-pre {
-	font-family: ui-monospace, monospace;
-	background: var(--code-background);
-	border-radius: 4px;
-}
-code {
-	padding: 0.1em 0.3em;
-}
-pre {
-	padding: 0.75rem 1rem;
-	border: 1px solid var(--hairline);
-	overflow-x: auto;
-}
-pre code {
-	padding: 0;
-}
-a {
-	color: var(--accent);
-}
-a:hover {
-	color: var(--accent-hover);
-}
+
 .version {
 	position: absolute;
 	top: 1rem;
@@ -42,20 +23,24 @@ a:hover {
 	font-size: 0.75rem;
 	color: var(--ink-muted);
 }
+
 blockquote {
 	margin: 1rem 0;
 	padding: 0.5rem 1rem;
 	border-left: 4px solid var(--note-edge);
 	background: var(--note-tint);
 }
+
 blockquote p {
 	margin: 0;
 }
+
 img[align='right'] {
 	margin: 0 0 1rem 1.5rem;
 	border: 0;
 }
-@media (max-width: 40rem) {
+
+@media (width <= 40rem) {
 	img[align='right'] {
 		float: none;
 		display: block;
@@ -63,9 +48,11 @@ img[align='right'] {
 		margin: 0 0 1rem;
 	}
 }
+
 summary {
 	cursor: pointer;
 }
+
 summary h2 {
 	display: inline-block;
 }

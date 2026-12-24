@@ -30,7 +30,7 @@ import { BOARD_FILE, createBoard } from '../vision/board.ts';
 import { isPhotoName } from '../vision/box.ts';
 import { VISION_SCRIPT_PATH } from '../vision/renderVisionPage.ts';
 import { CLIENT_SCRIPT_PATH } from '../map/render.ts';
-import { SIDEBAR_SCRIPT_PATH } from '../page/layout.ts';
+import { SIDEBAR_SCRIPT_PATH, STYLES_FOLDER_PATH } from '../page/layout.ts';
 import { DIAGRAMS_PATH, VISION_PATH } from '../page/tools.ts';
 import { LIST_SCRIPT_PATH } from '../list/renderListPage.ts';
 import { diagramImagesUnder } from '../diagrams/diagrams.ts';
@@ -54,6 +54,8 @@ const SCRIPT_FILES = new Map([
 // Mermaid is in this folder too, in files of its own that the script loads when it needs them.
 const DIAGRAMS_SCRIPTS = join(import.meta.dirname, '..', 'diagrams', 'client');
 const SCRIPT_TYPE = '.js';
+const STYLE_SHEETS = join(import.meta.dirname, '..', 'styles');
+const STYLE_SHEET_TYPE = '.css';
 const IMAGE_CONTENT_TYPES: Record<string, string> = {
 	svg: 'image/svg+xml',
 	png: 'image/png',
@@ -99,6 +101,8 @@ function sendImage(response: ServerResponse, path: string): void {
 function sendFile(response: ServerResponse, path: string): void {
 	if (path.endsWith(SCRIPT_TYPE)) {
 		send(response, OK, 'text/javascript', readFileSync(path, 'utf8'));
+	} else if (path.endsWith(STYLE_SHEET_TYPE)) {
+		send(response, OK, 'text/css', readFileSync(path, 'utf8'));
 	} else {
 		sendImage(response, path);
 	}
@@ -251,7 +255,13 @@ function findDiagramsScript(name: string): string | null {
 	return isScript ? join(DIAGRAMS_SCRIPTS, name) : null;
 }
 
+function findStyleSheet(name: string): string | null {
+	const isSheet = name.endsWith(STYLE_SHEET_TYPE) && readdirSync(STYLE_SHEETS).includes(name);
+	return isSheet ? join(STYLE_SHEETS, name) : null;
+}
+
 const FILE_FOLDERS: [prefix: string, findFile: FindFile][] = [
+	[STYLES_FOLDER_PATH, findStyleSheet],
 	[`${VISION_PATH}/`, findPhoto],
 	[`${DIAGRAMS_PATH}/`, findDiagramImage],
 	[DIAGRAMS_SCRIPT_FOLDER, findDiagramsScript]

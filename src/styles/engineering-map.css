@@ -1,0 +1,16 @@
+/* The engineering map. */
+
+.improvement-count {
+	font-size: 11px;
+	font-weight: 400;
+}
+
+.improvement {
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.story-link {
+	font-size: 11px;
+	color: var(--ink-muted);
+}

@@ -9,17 +9,17 @@
 
 <div class="property-fields">
 	{#each properties as { name, label, choices } (name)}
-		<label>
+		<label class="field">
 			{label}
 			{#if choices}
-				<select bind:value={values[name]}>
+				<select class="field-input property-input" bind:value={values[name]}>
 					<option value="">None</option>
 					{#each choices as choice (choice.value)}
 						<option value={choice.value}>{choice.label}</option>
 					{/each}
 				</select>
 			{:else}
-				<input type="date" bind:value={values[name]} />
+				<input class="field-input property-input" type="date" bind:value={values[name]} />
 			{/if}
 		</label>
 	{/each}

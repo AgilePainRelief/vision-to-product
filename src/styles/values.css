@@ -1,0 +1,14 @@
+/* The colours and sizes that the site pages and the tool pages share. */
+
+:root {
+	--ink: hsl(210deg 68% 15%);
+	--ink-muted: hsl(210deg 14% 40%);
+	--hairline: #d4d4d4;
+	--panel: hsl(210deg 20% 97%);
+	--code-background: hsl(210deg 20% 96%);
+	--activity: #a9ed92;
+	--radius: 0.5rem;
+	--sans: 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif;
+	--serif: 'Crimson Pro Variable', 'Crimson Pro', georgia, serif;
+	--mono: ui-monospace, sfmono-regular, menlo, monospace;
+}

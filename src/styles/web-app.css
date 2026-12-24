@@ -1,0 +1,48 @@
+/* The web app: its start page and the notice above a page. */
+
+@import url('./values.css');
+
+.start {
+	max-width: 40rem;
+	margin: 0 auto;
+	padding: 3rem 1.25rem;
+	font-family: var(--sans);
+	line-height: 1.55;
+	color: #0b2540;
+}
+
+.start-button {
+	font: inherit;
+	padding: 0.5rem 1rem;
+	margin: 0 0.5rem 0.5rem 0;
+	cursor: pointer;
+}
+
+.start .error {
+	color: #a4161a;
+}
+
+.start-link {
+	color: #0a58ca;
+}
+
+.start-version {
+	position: absolute;
+	top: 1rem;
+	right: 1.25rem;
+	font: 0.75rem var(--sans);
+	color: #57606a;
+}
+
+.notice {
+	max-width: 72rem;
+	margin: 8px 0 16px;
+	padding: 4px 12px;
+	border-left: 4px solid #a4161a;
+	color: #a4161a;
+}
+
+.notice-list {
+	margin: 4px 0 0;
+	padding-left: 1.2em;
+}

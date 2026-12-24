@@ -1,0 +1,14 @@
+/* Agile Pain Relief brand colours, from the src/styles/global.css of agile-pain-relief-astro. */
+
+:root {
+	--hairline: hsl(210deg 68% 85%);
+	--panel: #fff;
+	--code-background: #fff;
+	--page-background: hsl(210deg 100% 97%);
+	--accent: hsl(5deg 86% 45%);
+	--accent-hover: hsl(5deg 86% 38%);
+	--accent-tint: hsl(5deg 86% 95.5%);
+	--accent-tint-hover: hsl(5deg 86% 90%);
+	--note-tint: hsl(210deg 68% 93%);
+	--note-edge: hsl(210deg 68% 82%);
+}

@@ -1,0 +1,43 @@
+/* The story map. */
+
+.activity-lane {
+	grid-column: span var(--steps);
+	border-bottom: 0;
+}
+
+.needs-improvement {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 11px;
+}
+
+.step {
+	text-align: center;
+}
+
+.vision-statement {
+	max-width: 48rem;
+	margin: 8px 0 16px;
+	padding: 8px 16px;
+	border-left: 4px solid var(--activity);
+	font-size: 15px;
+}
+
+.vision-statement p {
+	margin: 4px 0;
+}
+
+.vision-statement .vision-label {
+	color: var(--ink-muted);
+	text-decoration: none;
+}
+
+.vision-statement.empty {
+	font-size: 13px;
+}
+
+.story {
+	justify-content: space-between;
+	gap: 8px;
+}

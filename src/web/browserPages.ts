@@ -45,7 +45,7 @@ export interface Source {
 export function showSource({ name, note, action }: Source): void {
 	const sidebar = document.querySelector('.sidebar');
 	sidebar?.insertAdjacentHTML('afterbegin', sourceHtml(name, note));
-	action.classList.add('source-action');
+	action.classList.add('button', 'source-action');
 	sidebar?.querySelector('.source-text')?.append(action);
 }
 
@@ -89,7 +89,6 @@ function showPage(html: string, site: Site): void {
 	page.querySelectorAll('script').forEach((script) => {
 		script.remove();
 	});
-	document.head.append(...page.head.querySelectorAll('style'));
 	document.body.replaceChildren(...page.body.childNodes);
 	startSidebar();
 }

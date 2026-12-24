@@ -57,8 +57,8 @@ export function dragToMove<Move extends { before: string | null }>({
 		hintBox.hidden = !text;
 		hintBox.textContent = text ?? '';
 		hintBox.classList.toggle('refused', Boolean(target?.refusal));
-		hintBox.style.left = `${event.clientX + 14}px`;
-		hintBox.style.top = `${event.clientY + 14}px`;
+		hintBox.style.setProperty('--pointer-x', `${event.clientX}px`);
+		hintBox.style.setProperty('--pointer-y', `${event.clientY}px`);
 	}
 
 	function preview({ element, move }: DropTarget<Move>, note: HTMLElement): void {
