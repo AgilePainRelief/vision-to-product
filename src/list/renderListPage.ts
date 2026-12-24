@@ -3,18 +3,16 @@
 import type { ActiveBacklogCard } from '../cards/backlogCards.ts';
 import { layerOf } from '../cards/cardTypes.ts';
 import { GET_STARTED, SCRUM_GUIDE } from '../links.ts';
+import { cardCount, sliceBand } from '../map/render.ts';
 import {
 	DROP_HINT,
-	MAP_STYLE,
 	cardColour,
-	cardCount,
 	cardHref,
 	extraTypeName,
-	sliceBand,
 	stackedProperties,
 	statusLegend,
 	typeLegend
-} from '../map/render.ts';
+} from '../cardPages/drawCard.ts';
 import { type Column, type StoryMap, columnsOf, parentOfColumn } from '../map/storyMap.ts';
 import { type PageState, escapeHtml, learnMore, toolPageHtml, undoButton } from '../page/layout.ts';
 import { LIST_PATH, MAP_PATH } from '../page/tools.ts';
@@ -24,7 +22,9 @@ import {
 	LEGEND_CLASS,
 	ROW_CLASS,
 	SLICE_LIST_CLASS
-} from '../map/pageClasses.ts';
+} from '../cardPages/pageClasses.ts';
+
+import { CARD_PAGE_STYLE } from '../cardPages/cardPageStyle.ts';
 
 export const LIST_SCRIPT_PATH = '/list.js';
 
@@ -95,7 +95,7 @@ ${DROP_HINT}`;
 		{
 			path: LIST_PATH,
 			title: 'Product backlog',
-			style: MAP_STYLE + LIST_STYLE,
+			style: CARD_PAGE_STYLE + LIST_STYLE,
 			content,
 			credit: `The product backlog comes from the <a href="${SCRUM_GUIDE}">Scrum Guide</a> by Ken Schwaber and Jeff Sutherland. ${learnMore('the product backlog', 'product-backlog')}`,
 			scriptPath: LIST_SCRIPT_PATH,

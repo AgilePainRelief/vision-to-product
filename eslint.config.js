@@ -10,7 +10,7 @@ const TYPESCRIPT_PROJECTS = [
 ];
 
 const FILES_THAT_MOUNT_A_COMPONENT = [
-	'src/map/client/mapPage.ts',
+	'src/cardPages/client/cardPage.ts',
 	'src/page/client/mapServerProductSwitch.ts',
 	'src/vision/client/visionClient.ts',
 	'src/web/app.ts'

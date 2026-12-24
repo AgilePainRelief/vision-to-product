@@ -7,7 +7,7 @@ import {
 	OK,
 	SERVER_ERROR,
 	TOO_LARGE
-} from './httpStatus.ts';
+} from '../page/httpStatus.ts';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { diskFileStore } from '../files/diskFileStore.ts';
 import { MAP_SERVER_HOST, MAP_SERVER_PORT } from '../links.ts';
 import { doneLabel, isChangeRoute } from './changeHistory.ts';
-import { ChangeRefused, statusOf } from './changeRefused.ts';
+import { ChangeRefused, statusOf } from '../page/changeRefused.ts';
 import { type OpenProduct, type ProductSwitch, productSwitch } from './openProduct.ts';
 import { type HostState, answerTo, isPageRoute } from './readRoutes.ts';
 import {
@@ -24,12 +24,12 @@ import {
 	OPEN_PRODUCT_PATH,
 	RECENT_PRODUCTS_PATH,
 	UNDO_PATH
-} from './routes.ts';
+} from '../page/routes.ts';
 import { productNameOf } from './recentProducts.ts';
 import { BOARD_FILE, createBoard } from '../vision/board.ts';
 import { isPhotoName } from '../vision/box.ts';
 import { VISION_SCRIPT_PATH } from '../vision/renderVisionPage.ts';
-import { CLIENT_SCRIPT_PATH } from './render.ts';
+import { CLIENT_SCRIPT_PATH } from '../map/render.ts';
 import { SIDEBAR_SCRIPT_PATH } from '../page/layout.ts';
 import { DIAGRAMS_PATH, VISION_PATH } from '../page/tools.ts';
 import { LIST_SCRIPT_PATH } from '../list/renderListPage.ts';
@@ -42,7 +42,7 @@ import { errorText } from '../errorText.ts';
 const MAX_BODY_BYTES = 1_000_000;
 const CHANGE_DELAY_MS = 150;
 const SCRIPT_FILES = new Map([
-	[CLIENT_SCRIPT_PATH, join(import.meta.dirname, 'client', 'mapClient.js')],
+	[CLIENT_SCRIPT_PATH, join(import.meta.dirname, '..', 'map', 'client', 'mapClient.js')],
 	[LIST_SCRIPT_PATH, join(import.meta.dirname, '..', 'list', 'client', 'listClient.js')],
 	[SIDEBAR_SCRIPT_PATH, join(import.meta.dirname, '..', 'page', 'client', 'sidebar.js')],
 	[VISION_SCRIPT_PATH, join(import.meta.dirname, '..', 'vision', 'client', 'visionClient.js')],

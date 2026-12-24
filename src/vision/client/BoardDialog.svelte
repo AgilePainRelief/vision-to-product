@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { BOARD_PATH, EDIT_BOARD_PATH } from '../../map/routes.ts';
+	import { BOARD_PATH, EDIT_BOARD_PATH } from '../../page/routes.ts';
 	import EditPanel from '../../page/client/EditPanel.svelte';
 	import ModalDialog from '../../page/client/ModalDialog.svelte';
 	import { EditSession } from '../../page/client/editSession.svelte.ts';

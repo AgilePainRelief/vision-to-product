@@ -13,6 +13,7 @@
 	},
 	"include": [
 		"src/map/client",
+		"src/cardPages/client",
 		"src/list/client",
 		"src/page/client",
 		"src/vision/client",

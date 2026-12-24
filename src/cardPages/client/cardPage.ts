@@ -7,7 +7,7 @@ import CardDialog from './CardDialog.svelte';
 import { showCutGoalsOnHover } from './cutGoals.ts';
 import { type MapDragging, dragToMove } from './dragToMove.ts';
 
-export interface MapPage<Move extends { before: string | null }> extends Omit<
+export interface CardPage<Move extends { before: string | null }> extends Omit<
 	MapDragging<Move>,
 	'redraw'
 > {
@@ -15,12 +15,12 @@ export interface MapPage<Move extends { before: string | null }> extends Omit<
 	parts: string[];
 }
 
-export function startMapPage<Move extends { before: string | null }>({
+export function startCardPage<Move extends { before: string | null }>({
 	path,
 	parts,
 	movePath,
 	targetAt
-}: MapPage<Move>): void {
+}: CardPage<Move>): void {
 	const isDragging = dragToMove({ movePath, targetAt, redraw });
 	const redrawParts = pageRedrawer(path, parts, isDragging);
 	const cardDialog = mount(CardDialog, { target: document.body, props: { onsaved: redraw } });

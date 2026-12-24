@@ -2,7 +2,7 @@
 
 import { type FileChange, type FileStore, fileName } from '../files/fileStore.ts';
 import type { ProductFolders } from '../files/productFolders.ts';
-import { type Edited, applyBoardEdit, applyCardEdit } from './applyEdit.ts';
+import { type Edited, applyBoardEdit, applyCardEdit } from '../cardPages/applyEdit.ts';
 import { BACKLOG_CARDS } from '../cards/backlogCards.ts';
 import { ENGINEERING_CARDS } from '../engineering/engineeringCards.ts';
 import {
@@ -10,17 +10,17 @@ import {
 	parseEngineeringMove
 } from '../engineering/engineeringMoveChanges.ts';
 import { changesForListMove, parseListMove } from '../list/listMoveChanges.ts';
-import { createMoveHandler } from './applyMove.ts';
-import { changesForMove, parseMove } from './moveChanges.ts';
-import { ChangeRefused } from './changeRefused.ts';
-import { NOT_FOUND } from './httpStatus.ts';
+import { createMoveHandler } from '../cardPages/applyMove.ts';
+import { changesForMove, parseMove } from '../map/moveChanges.ts';
+import { ChangeRefused } from '../page/changeRefused.ts';
+import { NOT_FOUND } from '../page/httpStatus.ts';
 import {
 	EDIT_BOARD_PATH,
 	EDIT_CARD_PATH,
 	ENGINEERING_MOVE_PATH,
 	LIST_MOVE_PATH,
 	MOVE_PATH
-} from './routes.ts';
+} from '../page/routes.ts';
 
 type Kind = 'move' | 'edit';
 

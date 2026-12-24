@@ -1,6 +1,6 @@
 // This repository's own tool pages, read-only, as published from main.
 
-import { FORBIDDEN } from '../map/httpStatus.ts';
+import { FORBIDDEN } from '../page/httpStatus.ts';
 import {
 	DIAGRAMS_PATH,
 	ENGINEERING_PATH,
@@ -18,7 +18,7 @@ import {
 } from './browserPages.ts';
 import { VISION_QUERY, pageNamed } from './queryPages.ts';
 import { SITE_DEMO } from './sitePaths.ts';
-import { DRAG_TIP_CLASS, byClass } from '../map/pageClasses.ts';
+import { DRAG_TIP_CLASS, byClass } from '../cardPages/pageClasses.ts';
 
 const PRODUCT = '../../product/';
 const ownFiles: Record<string, string> = import.meta.glob(

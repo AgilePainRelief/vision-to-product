@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import type { ProductFolders } from '../../src/files/productFolders.ts';
 import { MAP_SERVER_HOST } from '../../src/links.ts';
-import { EVENTS_PATH } from '../../src/map/routes.ts';
+import { EVENTS_PATH } from '../../src/page/routes.ts';
 import { type ProductCopy, copyExampleProduct } from './backlogCopy.ts';
 
 const BUILT_LIBRARY = '../../dist/index.js';

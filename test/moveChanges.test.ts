@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { ActiveBacklogCard } from '../src/cards/backlogCards.ts';
+import { MoveRefused } from '../src/cardPages/applyMove.ts';
 import {
 	type Move,
-	MoveRefused,
 	parentWhenDroppedInOwnColumn,
 	parseMove,
 	changesForMove

@@ -2,7 +2,8 @@
 
 import { isRecord } from '../cards/cardValues.ts';
 import { type Write, changesFor } from '../cards/cards.ts';
-import { MoveRefused, optionalText, ranksAfterInsert } from '../map/moveChanges.ts';
+import { MoveRefused, optionalText } from '../cardPages/applyMove.ts';
+import { ranksAfterInsert } from '../cardPages/ranks.ts';
 import type { Settings } from '../settings/settings.ts';
 import type { ActiveEngineeringCard } from './engineeringCards.ts';
 

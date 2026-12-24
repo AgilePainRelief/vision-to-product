@@ -1,7 +1,7 @@
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import TextEditor from '../src/page/client/TextEditor.svelte';
-import { editProblems } from '../src/map/cardEdit.ts';
+import { editProblems } from '../src/cardPages/cardEdit.ts';
 
 function shown(title: string, card: string, placeholders: Record<string, string> = {}): string {
 	const sections = [

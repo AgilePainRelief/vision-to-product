@@ -11,8 +11,8 @@ import {
 } from '../src/engineering/engineeringMap.ts';
 import { parseEngineeringMove } from '../src/engineering/engineeringMoveChanges.ts';
 import { renderEngineeringPage } from '../src/engineering/renderEngineeringPage.ts';
-import { changeHistory } from '../src/map/changeHistory.ts';
-import { EDIT_CARD_PATH, ENGINEERING_MOVE_PATH } from '../src/map/routes.ts';
+import { changeHistory } from '../src/hosts/changeHistory.ts';
+import { EDIT_CARD_PATH, ENGINEERING_MOVE_PATH } from '../src/page/routes.ts';
 import {
 	ENGINEERING_MAP_SECTION,
 	SETTINGS_FILE,

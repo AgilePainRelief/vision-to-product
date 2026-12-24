@@ -5,7 +5,7 @@ import { type Card, findCard, idOf, titleOf } from '../cards/cards.ts';
 import type { Settings } from '../settings/settings.ts';
 import { safeMarkdown } from '../page/safeMarkdown.ts';
 import { type EditableProperty, editableProperties } from './editableProperties.ts';
-import { cardColour, cardHref, statusClass, typeLabel } from './render.ts';
+import { cardColour, cardHref, statusClass, typeLabel } from './drawCard.ts';
 
 export interface CardProperty {
 	name: string;

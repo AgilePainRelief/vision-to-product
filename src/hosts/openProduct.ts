@@ -6,7 +6,7 @@ import { diskFileStore } from '../files/diskFileStore.ts';
 import { type ProductFolders, productFoldersOf } from '../files/productFolders.ts';
 import { SETTINGS_FILE } from '../settings/settings.ts';
 import { type ChangeHistory, changeHistory } from './changeHistory.ts';
-import { ChangeRefused } from './changeRefused.ts';
+import { ChangeRefused } from '../page/changeRefused.ts';
 import {
 	type RecentProduct,
 	productDirOf,

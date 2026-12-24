@@ -1,6 +1,6 @@
 // Sends a change to the page's host, and undoes the last change on request.
 
-import { UNDO_PATH } from '../../map/routes.ts';
+import { UNDO_PATH } from '../routes.ts';
 import { postJson } from './postJson.ts';
 
 export async function postChange(path: string, body: unknown, failure: string): Promise<void> {

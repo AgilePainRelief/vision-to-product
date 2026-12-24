@@ -10,7 +10,7 @@ import {
 	ENGINEERING_MOVE_PATH,
 	LIST_MOVE_PATH,
 	MOVE_PATH
-} from '../../src/map/routes.ts';
+} from '../../src/page/routes.ts';
 import { boardForEditing, readBoard } from '../../src/vision/board.ts';
 import { expectApproved } from '../support/approve.ts';
 import { TODAY, backlogPage, engineeringPage, storyMapPage, visionPage } from '../support/pages.ts';

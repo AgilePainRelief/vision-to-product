@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { readCards } from '../src/cards/cards.ts';
 import { memoryFileStore } from '../src/files/fileStore.ts';
-import { changeHistory } from '../src/map/changeHistory.ts';
-import { ChangeRefused } from '../src/map/changeRefused.ts';
-import { CONFLICT } from '../src/map/httpStatus.ts';
-import { EDIT_BOARD_PATH, EDIT_CARD_PATH, MOVE_PATH } from '../src/map/routes.ts';
-import { MoveRefused } from '../src/map/moveChanges.ts';
+import { changeHistory } from '../src/hosts/changeHistory.ts';
+import { ChangeRefused } from '../src/page/changeRefused.ts';
+import { CONFLICT } from '../src/page/httpStatus.ts';
+import { EDIT_BOARD_PATH, EDIT_CARD_PATH, MOVE_PATH } from '../src/page/routes.ts';
+import { MoveRefused } from '../src/cardPages/applyMove.ts';
 import { BACKLOG_DIR_NAME } from '../src/files/folderNames.ts';
 import { fixtureInMemory } from './support/productInMemory.ts';
 import { BOARD_PATH, inBacklog } from './support/paths.ts';

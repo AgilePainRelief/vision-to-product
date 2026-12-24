@@ -5,7 +5,6 @@ import { countOf } from '../cards/cardTypes.ts';
 import { ENGINEERING_FOLDER_FORMAT, HURRICANE_MAP } from '../links.ts';
 import {
 	DROP_HINT,
-	MAP_STYLE,
 	backgroundStyle,
 	cardColour,
 	cardHref,
@@ -14,7 +13,7 @@ import {
 	statusLegend,
 	swatch,
 	typeLabel
-} from '../map/render.ts';
+} from '../cardPages/drawCard.ts';
 import { type PageState, escapeHtml, learnMore, toolPageHtml, undoButton } from '../page/layout.ts';
 import { ENGINEERING_PATH } from '../page/tools.ts';
 import type { ActiveEngineeringCard } from './engineeringCards.ts';
@@ -26,9 +25,17 @@ import {
 	LEGEND_CLASS,
 	MAP_CLASS,
 	NOTE_CLASS
-} from '../map/pageClasses.ts';
+} from '../cardPages/pageClasses.ts';
+
+import { CARD_PAGE_STYLE } from '../cardPages/cardPageStyle.ts';
 
 export const ENGINEERING_SCRIPT_PATH = '/engineering.js';
+
+const ENGINEERING_STYLE = `
+	.improvement-count { font-size: 11px; font-weight: 400; }
+	.improvement { justify-content: space-between; gap: 8px; }
+	.story-link { font-size: 11px; color: var(--ink-muted); }
+`;
 
 const BLANK_MAP = `<p class="no-map">There is no engineering folder yet. Add an <code>engineering</code> folder to the product folder, with a card for each component and each improvement. <a href="${ENGINEERING_FOLDER_FORMAT}">The card format</a> says how.</p>`;
 const NO_COMPONENTS = `<p class="no-map">The engineering folder has no components yet. Each component is a column of the map. <a href="${ENGINEERING_FOLDER_FORMAT}">The card format</a> says how to add one.</p>`;
@@ -119,7 +126,7 @@ ${DROP_HINT}`;
 		{
 			path: ENGINEERING_PATH,
 			title: 'Engineering map',
-			style: MAP_STYLE,
+			style: CARD_PAGE_STYLE + ENGINEERING_STYLE,
 			content,
 			credit: `The engineering map follows the <a href="${HURRICANE_MAP}">Product Hurricane Map</a> by Steve Freeman. ${learnMore('technical debt', 'technical-debt')}`,
 			scriptPath: ENGINEERING_SCRIPT_PATH,

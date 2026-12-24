@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dueText } from '../src/map/dueDate.ts';
+import { dueText } from '../src/cardPages/dueDate.ts';
 
 const TODAY = '2026-12-23';
 

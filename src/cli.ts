@@ -16,8 +16,8 @@ import { productFoldersOf } from './files/productFolders.ts';
 import { SETTINGS_FILE } from './settings/settings.ts';
 import { checkVision } from './vision/board.ts';
 import { MAP_SERVER_HOST, MAP_SERVER_PORT } from './links.ts';
-import { defaultRecentProductsFile } from './map/recentProducts.ts';
-import { startMapServer } from './map/server.ts';
+import { defaultRecentProductsFile } from './hosts/recentProducts.ts';
+import { startMapServer } from './hosts/server.ts';
 
 const USAGE = `Usage: vision-to-product <command> [--dir <product folder>] [--port <number>]
 

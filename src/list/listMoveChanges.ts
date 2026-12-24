@@ -4,7 +4,8 @@ import { isRecord } from '../cards/cardValues.ts';
 import type { ActiveBacklogCard } from '../cards/backlogCards.ts';
 import { layerOf } from '../cards/cardTypes.ts';
 import { type Write, changesFor } from '../cards/cards.ts';
-import { MoveRefused, optionalText, ranksAfterInsert } from '../map/moveChanges.ts';
+import { MoveRefused, optionalText } from '../cardPages/applyMove.ts';
+import { ranksAfterInsert } from '../cardPages/ranks.ts';
 import { sliceCardsInOrder } from '../map/storyMap.ts';
 import type { Settings } from '../settings/settings.ts';
 

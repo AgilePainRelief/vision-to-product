@@ -2,7 +2,7 @@
 // Only pages that `vision-to-product map` serves have its button, so it does nothing elsewhere.
 
 import { mount } from 'svelte';
-import { CHOOSE_PRODUCT_PATH, OPEN_PRODUCT_PATH, RECENT_PRODUCTS_PATH } from '../../map/routes.ts';
+import { CHOOSE_PRODUCT_PATH, OPEN_PRODUCT_PATH, RECENT_PRODUCTS_PATH } from '../routes.ts';
 import { MAP_SERVER_OPEN_PRODUCT_CLASS } from '../layout.ts';
 import { postJson } from './postJson.ts';
 import ProductDialog from './ProductDialog.svelte';

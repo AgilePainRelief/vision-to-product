@@ -4,9 +4,15 @@ import { NO_SLICE } from '../../cards/cardFormat.ts';
 import { isExtraType, layerOf } from '../../cards/cardTypes.ts';
 import { MAP_PATH } from '../../page/tools.ts';
 import type { Move } from '../moveChanges.ts';
-import { MOVE_PATH } from '../routes.ts';
-import { type DropTarget, aboveMiddle, elements, firstPast, leftOfMiddle } from './dragToMove.ts';
-import { startMapPage } from './mapPage.ts';
+import { MOVE_PATH } from '../../page/routes.ts';
+import {
+	type DropTarget,
+	aboveMiddle,
+	elements,
+	firstPast,
+	leftOfMiddle
+} from '../../cardPages/client/dragToMove.ts';
+import { startCardPage } from '../../cardPages/client/cardPage.ts';
 import {
 	ACTIVITY_LANE_CLASS,
 	CELL_CLASS,
@@ -16,7 +22,7 @@ import {
 	STEP_LANE_CLASS,
 	VISION_STATEMENT_CLASS,
 	byClass
-} from '../pageClasses.ts';
+} from '../../cardPages/pageClasses.ts';
 
 function becomes(type: string, result: string): string {
 	return isExtraType(type) ? `Becomes ${result}, no longer a ${type}` : `Becomes ${result}`;
@@ -126,7 +132,7 @@ function targetAt(
 	return cell ? cellTarget(cell, dragged) : null;
 }
 
-startMapPage({
+startCardPage({
 	path: MAP_PATH,
 	parts: [VISION_STATEMENT_CLASS, LEGEND_CLASS, MAP_CLASS].map(byClass),
 	movePath: MOVE_PATH,

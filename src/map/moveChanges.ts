@@ -3,14 +3,24 @@
 import { isRecord, linkTo } from '../cards/cardValues.ts';
 import type { ActiveBacklogCard } from '../cards/backlogCards.ts';
 import { changesFor, newCardText } from '../cards/cards.ts';
-import type { MoveChanges, NewFile } from './applyMove.ts';
+import {
+	type MoveChanges,
+	MoveRefused,
+	type NewFile,
+	optionalText
+} from '../cardPages/applyMove.ts';
+import {
+	RANK_GAP,
+	placeBefore,
+	rankBetween,
+	ranksAfterInsert,
+	renumbered
+} from '../cardPages/ranks.ts';
 import { countOf, isExtraType, layerOf } from '../cards/cardTypes.ts';
 import { folderOf, joinPath } from '../files/fileStore.ts';
 import type { Settings } from '../settings/settings.ts';
-import { ChangeRefused } from './changeRefused.ts';
 import { cellCardsOf, childrenOf, sliceCardsInOrder } from './storyMap.ts';
 
-export const RANK_GAP = 10;
 export const NEW_STEP_TITLE = 'New step';
 
 export interface Move {
@@ -20,8 +30,6 @@ export interface Move {
 	slice: string | null;
 	before: string | null;
 }
-
-export class MoveRefused extends ChangeRefused {}
 
 function countedByType(cards: ActiveBacklogCard[]): string {
 	const types = [...new Set(cards.map((card) => card.type))];
@@ -55,13 +63,6 @@ export function parentWhenDroppedInOwnColumn(
 	const steps = childrenOf(activeCards, step.parent ?? '', 'step');
 	const index = steps.indexOf(step);
 	return steps[index - 1] ?? steps[index + 1] ?? findActive(activeCards, step.parent, 'activity');
-}
-
-export function optionalText(body: Record<string, unknown>, name: string): string | null {
-	const value = body[name];
-	if (value === null || value === undefined) return null;
-	if (typeof value !== 'string') throw new MoveRefused(`"${name}" must be text or null`);
-	return value;
 }
 
 export function parseMove(body: unknown): Move {
@@ -132,38 +133,6 @@ function siblingsAt(
 	if (move.type === 'activity') return others.filter((card) => card.type === 'activity');
 	if (move.type === 'step') return childrenOf(others, move.parent ?? '', 'step');
 	return cellCardsOf(others, move.parent ?? '').filter((card) => card.slice === move.slice);
-}
-
-interface Ranked {
-	id: string;
-	rank: number;
-}
-
-function placeBefore(cards: Ranked[], before: string | null): number {
-	if (!before) return cards.length;
-	const index = cards.findIndex((card) => card.id === before);
-	if (index === -1) throw new MoveRefused(`No card "${before}" at that place`);
-	return index;
-}
-
-function rankBetween(lower = 0, upper = lower + 2 * RANK_GAP): number | null {
-	const rank = Math.floor((lower + upper) / 2);
-	return rank > lower && rank < upper ? rank : null;
-}
-
-function renumbered<Card>(cards: Card[], moving: Card, index: number): Map<Card, number> {
-	const reordered = cards.toSpliced(index, 0, moving);
-	return new Map(reordered.map((card, position) => [card, (position + 1) * RANK_GAP]));
-}
-
-export function ranksAfterInsert<Card extends Ranked>(
-	siblings: Card[],
-	moving: Card,
-	before: string | null
-): Map<Card, number> {
-	const index = placeBefore(siblings, before);
-	const rank = rankBetween(siblings[index - 1]?.rank, siblings[index]?.rank);
-	return rank === null ? renumbered(siblings, moving, index) : new Map([[moving, rank]]);
 }
 
 function ranksInCell(

@@ -1,13 +1,13 @@
 // Shows the tool pages in the browser alone, from files held in memory.
 
-import { SERVER_ERROR } from '../map/httpStatus.ts';
+import { SERVER_ERROR } from '../page/httpStatus.ts';
 import { errorText } from '../errorText.ts';
 import { type FileStore, memoryFileStore } from '../files/fileStore.ts';
 import { productFoldersOf } from '../files/productFolders.ts';
-import { changeHistory, isChangeRoute } from '../map/changeHistory.ts';
-import { statusOf } from '../map/changeRefused.ts';
-import { HTML, type HostState, answerTo, drawPage } from '../map/readRoutes.ts';
-import { UNDO_PATH } from '../map/routes.ts';
+import { changeHistory, isChangeRoute } from '../hosts/changeHistory.ts';
+import { statusOf } from '../page/changeRefused.ts';
+import { HTML, type HostState, answerTo, drawPage } from '../hosts/readRoutes.ts';
+import { UNDO_PATH } from '../page/routes.ts';
 import { startSidebar } from '../page/client/sidebar.ts';
 import { sourceHtml } from '../page/layout.ts';
 import { VISION_PATH } from '../page/tools.ts';

@@ -1,5 +1,5 @@
 import type { FileStore } from '../../src/files/fileStore.ts';
-import { drawPage } from '../../src/map/readRoutes.ts';
+import { drawPage } from '../../src/hosts/readRoutes.ts';
 import {
 	DIAGRAMS_PATH,
 	ENGINEERING_PATH,

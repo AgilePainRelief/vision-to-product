@@ -21,11 +21,11 @@ import { readSettings, toSettings } from '../settings/settings.ts';
 import { boardForEditing, readBoard, visionStatement } from '../vision/board.ts';
 import { readBoxes } from '../vision/box.ts';
 import { renderVisionPage } from '../vision/renderVisionPage.ts';
-import { cardView } from './cardView.ts';
-import { NOT_FOUND, OK } from './httpStatus.ts';
-import { renderPage } from './render.ts';
-import { BOARD_PATH, CARD_PATH } from './routes.ts';
-import { readStoryMap } from './storyMap.ts';
+import { cardView } from '../cardPages/cardView.ts';
+import { NOT_FOUND, OK } from '../page/httpStatus.ts';
+import { renderPage } from '../map/render.ts';
+import { BOARD_PATH, CARD_PATH } from '../page/routes.ts';
+import { readStoryMap } from '../map/storyMap.ts';
 
 export interface HostState extends PageState {
 	version: string;

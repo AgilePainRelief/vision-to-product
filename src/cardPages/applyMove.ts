@@ -11,7 +11,17 @@ import {
 import type { FileChange, FileStore } from '../files/fileStore.ts';
 import type { ProductFolders } from '../files/productFolders.ts';
 import { type Settings, readSettings, toSettings } from '../settings/settings.ts';
+import { ChangeRefused } from '../page/changeRefused.ts';
 import type { Edited } from './applyEdit.ts';
+
+export class MoveRefused extends ChangeRefused {}
+
+export function optionalText(body: Record<string, unknown>, name: string): string | null {
+	const value = body[name];
+	if (value === null || value === undefined) return null;
+	if (typeof value !== 'string') throw new MoveRefused(`"${name}" must be text or null`);
+	return value;
+}
 
 export interface NewFile {
 	path: string;

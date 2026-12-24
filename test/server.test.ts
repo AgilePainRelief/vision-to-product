@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { describe, expect, it } from 'vitest';
 import { DIAGRAMS_SCRIPT_FOLDER } from '../src/diagrams/renderDiagramsPage.ts';
-import { readRecentProducts, rememberProduct } from '../src/map/recentProducts.ts';
+import { readRecentProducts, rememberProduct } from '../src/hosts/recentProducts.ts';
 import {
 	CARD_PATH,
 	CHOOSE_PRODUCT_PATH,
@@ -12,7 +12,7 @@ import {
 	OPEN_PRODUCT_PATH,
 	RECENT_PRODUCTS_PATH,
 	UNDO_PATH
-} from '../src/map/routes.ts';
+} from '../src/page/routes.ts';
 import { DIAGRAMS_PATH, LIST_PATH, VISION_PATH } from '../src/page/tools.ts';
 import { SETTINGS_FILE } from '../src/settings/settings.ts';
 import { BOARD_FILE } from '../src/vision/board.ts';

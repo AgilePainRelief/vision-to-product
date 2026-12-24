@@ -6,8 +6,8 @@ import { MAP_SERVER_HOST } from '../../src/links.ts';
 import { ENGINEERING_SCRIPT_PATH } from '../../src/engineering/renderEngineeringPage.ts';
 import { LIST_SCRIPT_PATH } from '../../src/list/renderListPage.ts';
 import { CLIENT_SCRIPT_PATH } from '../../src/map/render.ts';
-import { RECENT_PRODUCTS_PATH } from '../../src/map/routes.ts';
-import type { MapServer } from '../../src/map/server.ts';
+import { RECENT_PRODUCTS_PATH } from '../../src/page/routes.ts';
+import type { MapServer } from '../../src/hosts/server.ts';
 import { OPEN_ANOTHER_PRODUCT, SIDEBAR_SCRIPT_PATH } from '../../src/page/layout.ts';
 import {
 	DIAGRAMS_PATH,

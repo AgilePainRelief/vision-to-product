@@ -1,8 +1,8 @@
 // Browser half of the product backlog list: where a dragged story lands.
 
-import { type DropTarget, aboveMiddle, firstPast } from '../../map/client/dragToMove.ts';
-import { startMapPage } from '../../map/client/mapPage.ts';
-import { LIST_MOVE_PATH } from '../../map/routes.ts';
+import { type DropTarget, aboveMiddle, firstPast } from '../../cardPages/client/dragToMove.ts';
+import { startCardPage } from '../../cardPages/client/cardPage.ts';
+import { LIST_MOVE_PATH } from '../../page/routes.ts';
 import { LIST_PATH } from '../../page/tools.ts';
 import type { ListMove } from '../listMoveChanges.ts';
 import {
@@ -11,7 +11,7 @@ import {
 	ROW_CLASS,
 	SLICE_LIST_CLASS,
 	byClass
-} from '../../map/pageClasses.ts';
+} from '../../cardPages/pageClasses.ts';
 
 function targetAt(
 	element: Element,
@@ -37,7 +37,7 @@ function targetAt(
 	};
 }
 
-startMapPage({
+startCardPage({
 	path: LIST_PATH,
 	parts: [LEGEND_CLASS, BACKLOG_LIST_CLASS].map(byClass),
 	movePath: LIST_MOVE_PATH,

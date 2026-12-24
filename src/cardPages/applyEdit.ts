@@ -8,9 +8,9 @@ import { type TextEdit, sectionProblems } from '../page/textEdit.ts';
 import { readSettings, toSettings } from '../settings/settings.ts';
 import { readBoard, withBoardText } from '../vision/board.ts';
 import { type CardEdit, editProblems } from './cardEdit.ts';
-import { ChangeRefused } from './changeRefused.ts';
+import { ChangeRefused } from '../page/changeRefused.ts';
 import { type PropertyValues, planPropertyEdit } from './editableProperties.ts';
-import { CONFLICT, NOT_FOUND } from './httpStatus.ts';
+import { CONFLICT, NOT_FOUND } from '../page/httpStatus.ts';
 
 export const BOARD_TITLE = 'the vision board';
 

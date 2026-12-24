@@ -1,6 +1,6 @@
 // Redraws parts of the page from a fresh copy, so focus and scrolling stay.
 
-import { EVENTS_PATH } from '../../map/routes.ts';
+import { EVENTS_PATH } from '../routes.ts';
 
 export function pageRedrawer(
 	path: string,

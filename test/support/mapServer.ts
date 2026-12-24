@@ -1,6 +1,6 @@
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
-import { type MapServerOptions, startMapServer } from '../../src/map/server.ts';
+import { type MapServerOptions, startMapServer } from '../../src/hosts/server.ts';
 import type { ProductCopy } from './backlogCopy.ts';
 
 export async function withMapServer(

@@ -6,7 +6,7 @@
 	import { EditSession } from '../../page/client/editSession.svelte.ts';
 	import { type CardEdit, editProblems, valuesOf } from '../cardEdit.ts';
 	import type { CardView, ReadableCardView } from '../cardView.ts';
-	import { CARD_PATH, EDIT_CARD_PATH } from '../routes.ts';
+	import { CARD_PATH, EDIT_CARD_PATH } from '../../page/routes.ts';
 	import CardContent from './CardContent.svelte';
 	import PropertyFields from './PropertyFields.svelte';
 

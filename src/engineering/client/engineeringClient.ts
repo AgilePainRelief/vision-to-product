@@ -6,9 +6,9 @@ import {
 	elements,
 	firstPast,
 	leftOfMiddle
-} from '../../map/client/dragToMove.ts';
-import { startMapPage } from '../../map/client/mapPage.ts';
-import { ENGINEERING_MOVE_PATH } from '../../map/routes.ts';
+} from '../../cardPages/client/dragToMove.ts';
+import { startCardPage } from '../../cardPages/client/cardPage.ts';
+import { ENGINEERING_MOVE_PATH } from '../../page/routes.ts';
 import type { EngineeringMove } from '../engineeringMoveChanges.ts';
 import { ENGINEERING_PATH } from '../../page/tools.ts';
 import {
@@ -18,7 +18,7 @@ import {
 	MAP_CLASS,
 	NOTE_CLASS,
 	byClass
-} from '../../map/pageClasses.ts';
+} from '../../cardPages/pageClasses.ts';
 
 interface Dragged {
 	note: HTMLElement;
@@ -86,7 +86,7 @@ function targetAt(
 	return cell ? cellTarget(cell, dragged) : null;
 }
 
-startMapPage({
+startCardPage({
 	path: ENGINEERING_PATH,
 	parts: [LEGEND_CLASS, MAP_CLASS].map(byClass),
 	movePath: ENGINEERING_MOVE_PATH,

@@ -1,6 +1,6 @@
 // One edit in a dialog: the draft, whether its file changed on disk, and saving it.
 
-import { CONFLICT } from '../../map/httpStatus.ts';
+import { CONFLICT } from '../httpStatus.ts';
 import type { TextEdit } from '../textEdit.ts';
 import { postJson } from './postJson.ts';
 

@@ -1,9 +1,9 @@
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import type { Card } from '../src/cards/cards.ts';
-import { valuesOf } from '../src/map/cardEdit.ts';
-import PropertyFields from '../src/map/client/PropertyFields.svelte';
-import { editableProperties, planPropertyEdit } from '../src/map/editableProperties.ts';
+import { valuesOf } from '../src/cardPages/cardEdit.ts';
+import PropertyFields from '../src/cardPages/client/PropertyFields.svelte';
+import { editableProperties, planPropertyEdit } from '../src/cardPages/editableProperties.ts';
 import { card, email, settings, signUp } from './support/cardViews.ts';
 
 const improvement = card('split-the-gateway', {
