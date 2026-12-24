@@ -135,7 +135,7 @@ test('Save in the card dialog writes the new title to the card file', async ({ p
 	expect(cardFile('cooking-timers')).toContain('title: Kitchen timers');
 });
 
-test('Save in the vision board dialog writes the box to the board file', async ({ page }) => {
+test('Save in the vision board dialog writes the section to the board file', async ({ page }) => {
 	await open(page, VISION_PATH);
 	await page.locator('.edit-board').click();
 	const dialog = page.locator('dialog.board-dialog');

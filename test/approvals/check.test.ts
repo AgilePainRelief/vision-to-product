@@ -6,7 +6,7 @@ import { SETTINGS_FILE } from '../../src/settings/settings.ts';
 import { checkVision } from '../../src/vision/board.ts';
 import { expectApproved, frames } from '../support/approve.ts';
 import { changedLines } from '../support/changedLines.ts';
-import { BOARD_PATH, CHOSEN_BOX_PATH, inBacklog, inVision } from '../support/paths.ts';
+import { BOARD_PATH, CHOSEN_PRODUCT_BOX_PATH, inBacklog, inVision } from '../support/paths.ts';
 import { exampleInMemory } from '../support/productInMemory.ts';
 import { PRODUCT } from '../support/paths.ts';
 
@@ -124,16 +124,16 @@ const SETTINGS_FAULTS: Fault[] = [
 ];
 
 const VISION_FAULTS: Fault[] = [
-	['A box that is missing', BOARD_PATH, '## Needs', 'Needs'],
-	['A heading that is not a box', BOARD_PATH, '## Needs', '## Wants'],
-	['A box used twice', BOARD_PATH, '## Needs', '## Vision\n\n## Needs']
+	['A section that is missing', BOARD_PATH, '## Needs', 'Needs'],
+	['A heading that is not a section', BOARD_PATH, '## Needs', '## Wants'],
+	['A section used twice', BOARD_PATH, '## Needs', '## Vision\n\n## Needs']
 ];
 
 const VISION_FILES: NewFile[] = [
-	['A photo that is missing', CHOSEN_BOX_PATH, '![The box](box.png)'],
-	['A photo in another folder', CHOSEN_BOX_PATH, '![The box](../photos/box.png)'],
-	['An image that is not a photo', CHOSEN_BOX_PATH, '![The box](box.pdf)'],
-	['Two images', inVision('box-blue.md'), '![Front](front.png) ![Back](back.png)']
+	['A photo that is missing', CHOSEN_PRODUCT_BOX_PATH, '![The box](box.png)'],
+	['A photo in another folder', CHOSEN_PRODUCT_BOX_PATH, '![The box](../photos/box.png)'],
+	['An image that is not a photo', CHOSEN_PRODUCT_BOX_PATH, '![The box](box.pdf)'],
+	['Two images', inVision('product-box-blue.md'), '![Front](front.png) ![Back](back.png)']
 ];
 
 function problemsIn(files: Map<string, string>): string {

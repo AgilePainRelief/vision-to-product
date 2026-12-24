@@ -30,7 +30,7 @@ The block of **properties** at the top of a **card**.
 One named value in the **front matter** of a **card**, such as its rank.
 
 **Section**:
-One part of the body of a **card**, under its own heading: Card, Conversation or Confirmation.
+One part of the body of a **card**, under its own heading: Card, Conversation or Confirmation. Also one part of the **vision board**, under its own heading, such as Vision or Needs. Not a **product box**.
 
 **Link**:
 A **property** value that names another **card** by its filename.
@@ -110,10 +110,7 @@ A named row of the **engineering map** that says when the team plans to make an 
 One place on a map where cards sit: one **parent** and one **slice**, or one **component** and one **horizon**.
 
 **Vision board**:
-The page of five boxes that says where the product is going.
-
-**Box**:
-One part of the **vision board**, under its own heading. Not a **product box**.
+The page of five **sections** that says where the product is going.
 
 **Product box**:
 A vision file that describes the box that would sell the product.
@@ -136,7 +133,7 @@ A place on a page where a person can drop a dragged **card**: a **cell**, or a p
 A **change** that gives a **card** a new place. It writes only **front matter**.
 
 **Edit**:
-A **change** to the title, the **sections** or the **properties** of a **card**, or to the **boxes** of the **vision board**, made in a dialog.
+A **change** to the title, the **sections** or the **properties** of a **card**, or to the **sections** of the **vision board**, made in a dialog.
 _Avoid_: Update
 
 **Refuse**:

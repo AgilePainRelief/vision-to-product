@@ -11,12 +11,12 @@ import {
 	withSectionTexts,
 	withTitleLine
 } from '../markdown/sections.ts';
-import { boxProblems, readBoxes } from './box.ts';
+import { oldProductBoxFileProblems, productBoxProblems, readProductBoxes } from './productBox.ts';
 
 export const BOARD_FILE = 'board.md';
 
 // Prompts adapt Roman Pichler's Product Vision Board template (01/2023), CC BY-SA 4.0.
-export const BOARD_BOXES = [
+export const BOARD_SECTIONS = [
 	{
 		name: 'Vision',
 		prompt: 'What is the reason for creating the product? What positive change should it create?'
@@ -47,7 +47,7 @@ export interface Board {
 	sections: Section[];
 }
 
-export interface Box {
+export interface BoardSection {
 	name: string;
 	prompt: string;
 	text: string;
@@ -60,7 +60,7 @@ export function readBoard(visionDir: string, files: FileStore): Board | null {
 	return { path, title: titleLineOf(beforeSections(text)), sections: splitSections(text) };
 }
 
-// Changes only the title line and the boxes whose text changed, so the rest stays byte for byte.
+// Changes only the title line and the sections whose text changed, so the rest stays byte for byte.
 export function withBoardText(text: string, title: string, sections: Section[]): string {
 	const start = beforeSections(text);
 	return withTitleLine(start, title) + withSectionTexts(text.slice(start.length), sections);
@@ -77,13 +77,13 @@ export function boardForEditing(board: Board, fileText: string): BoardForEditing
 	return {
 		title: board.title ?? '',
 		sections: board.sections,
-		prompts: Object.fromEntries(BOARD_BOXES.map(({ name, prompt }) => [name, prompt])),
+		prompts: Object.fromEntries(BOARD_SECTIONS.map(({ name, prompt }) => [name, prompt])),
 		fileText
 	};
 }
 
-export function boxesOf(board: Board): Box[] {
-	return BOARD_BOXES.map(({ name, prompt }) => ({
+export function boardSectionsOf(board: Board): BoardSection[] {
+	return BOARD_SECTIONS.map(({ name, prompt }) => ({
 		name,
 		prompt,
 		text: board.sections.find((section) => section.name === name)?.text ?? ''
@@ -92,17 +92,17 @@ export function boxesOf(board: Board): Box[] {
 
 export function boardProblems(board: Board): string[] {
 	const names = board.sections.map((section) => section.name);
-	const boxNames: string[] = BOARD_BOXES.map((box) => box.name);
+	const sectionNames: string[] = BOARD_SECTIONS.map((section) => section.name);
 	const unknown = names
-		.filter((name) => !boxNames.includes(name))
+		.filter((name) => !sectionNames.includes(name))
 		.map(
 			(name) =>
-				`heading "${sectionHeading(name)}" is not a box; the boxes are ${boxNames.join(', ')}`
+				`heading "${sectionHeading(name)}" is not a section; the sections are ${sectionNames.join(', ')}`
 		);
-	const missing = boxNames
+	const missing = sectionNames
 		.filter((name) => !names.includes(name))
 		.map((name) => `heading "${sectionHeading(name)}" is missing`);
-	const twice = boxNames
+	const twice = sectionNames
 		.filter((name) => names.filter((candidate) => candidate === name).length > 1)
 		.map((name) => `heading "${sectionHeading(name)}" is used twice`);
 	return [...unknown, ...missing, ...twice];
@@ -110,20 +110,23 @@ export function boardProblems(board: Board): string[] {
 
 export interface VisionCheckResult {
 	hasBoard: boolean;
-	boxCount: number;
+	productBoxCount: number;
 	problems: string[];
 }
 
 export function checkVision(visionDir: string, files: FileStore): VisionCheckResult {
 	const board = readBoard(visionDir, files);
-	const boxes = readBoxes(visionDir, files);
+	const productBoxes = readProductBoxes(visionDir, files);
 	const located = (path: string) => (message: string) => `${path}: ${message}`;
 	return {
 		hasBoard: board !== null,
-		boxCount: boxes.length,
+		productBoxCount: productBoxes.length,
 		problems: [
 			...(board === null ? [] : boardProblems(board).map(located(board.path))),
-			...boxes.flatMap((box) => boxProblems(box).map(located(box.path)))
+			...oldProductBoxFileProblems(visionDir, files),
+			...productBoxes.flatMap((productBox) =>
+				productBoxProblems(productBox).map(located(productBox.path))
+			)
 		]
 	};
 }
@@ -135,7 +138,7 @@ export function productNameOn(board: Board | null): string | null {
 }
 
 export const BOARD_TEMPLATE = headingsText(
-	BOARD_BOXES.map(({ name }) => name),
+	BOARD_SECTIONS.map(({ name }) => name),
 	TITLE_PLACEHOLDER
 );
 
@@ -145,5 +148,7 @@ export function createBoard(visionDir: string, files: FileStore): void {
 }
 
 export function visionStatement(board: Board | null): string {
-	return board === null ? '' : (boxesOf(board).find(({ name }) => name === 'Vision')?.text ?? '');
+	return board === null
+		? ''
+		: (boardSectionsOf(board).find(({ name }) => name === 'Vision')?.text ?? '');
 }

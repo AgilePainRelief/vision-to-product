@@ -10,7 +10,7 @@ import PropertyFields from '../../src/cardPages/client/PropertyFields.svelte';
 import TextEditor from '../../src/page/client/TextEditor.svelte';
 import { readSettings, toSettings } from '../../src/settings/settings.ts';
 import { type TextEdit, sectionProblems } from '../../src/page/textEdit.ts';
-import { BOARD_BOXES, boardForEditing } from '../../src/vision/board.ts';
+import { BOARD_SECTIONS, boardForEditing } from '../../src/vision/board.ts';
 import { expectApproved, frames } from '../support/approve.ts';
 import { fragmentText, propertyListText } from '../support/pageText.ts';
 import { BOARD_PATH, inBacklog } from '../support/paths.ts';
@@ -88,7 +88,7 @@ it('edits an empty vision board', async () => {
 		{
 			path: BOARD_PATH,
 			title: null,
-			sections: BOARD_BOXES.map(({ name }) => ({ name, text: '' }))
+			sections: BOARD_SECTIONS.map(({ name }) => ({ name, text: '' }))
 		},
 		''
 	);

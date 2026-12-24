@@ -16,7 +16,7 @@ import { expectApproved } from '../support/approve.ts';
 import { TODAY, backlogPage, engineeringPage, storyMapPage, visionPage } from '../support/pages.ts';
 import { inBacklog } from '../support/paths.ts';
 import { exampleInMemory, fixtureInMemory } from '../support/productInMemory.ts';
-import { changedBoxesText } from '../support/pageText.ts';
+import { changedSectionsText } from '../support/pageText.ts';
 import { storyboard } from '../support/storyboard.ts';
 import { PRODUCT } from '../support/paths.ts';
 
@@ -162,7 +162,7 @@ it('edits and finishes a card', async () => {
 it('edits the vision board', async () => {
 	const product = exampleInMemory();
 	const files = memoryFileStore(product);
-	const storyboardOfBoard = storyboard(product, visionPage, changedBoxesText);
+	const storyboardOfBoard = storyboard(product, visionPage, changedSectionsText);
 	const boardNow = readBoard(VISION_DIR_NAME, files);
 	if (!boardNow) throw new Error('The example has no vision board');
 	const { title, sections, fileText } = boardForEditing(boardNow, files.read(boardNow.path));

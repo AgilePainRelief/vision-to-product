@@ -79,11 +79,11 @@ it.each(Object.entries(PAGES))('shows the %s page', async (name, drawPage) => {
 
 it('shows product boxes, with and without a photo', async () => {
 	const product = productOf({
-		[inVision('box.md')]: '# Dinner in a box\n\n![The front of the box](box.png)\n',
+		[inVision('product-box.md')]: '# Dinner in a box\n\n![The front of the box](box.png)\n',
 		[inVision('box.png')]: '',
-		[inVision('box-blue.md')]: '# The blue box\n\n![](blue.jpg)\n',
+		[inVision('product-box-blue.md')]: '# The blue box\n\n![](blue.jpg)\n',
 		[inVision('blue.jpg')]: '',
-		[inVision('box-sketch.md')]: '# The first sketch\n'
+		[inVision('product-box-sketch.md')]: '# The first sketch\n'
 	});
 	const page = visionPage(memoryFileStore(product));
 	await expectApproved(`${partText(page, 'product-boxes')}\n`, 'product boxes');

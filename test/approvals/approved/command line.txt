@@ -100,5 +100,5 @@ $ vision-to-product check
 Backlog: 1 problem
 product/backlog/print.md: front matter is missing or is not a set of properties
 Vision: 1 problem
-product/vision/box.md: image "box.png" is missing
+product/vision/product-box.md: image "box.png" is missing
 (exit code 1)

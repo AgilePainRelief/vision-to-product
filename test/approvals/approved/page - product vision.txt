@@ -44,6 +44,6 @@ Or write the file yourself, with these headings
 
 ## Product box
 
-Draw the box on paper or in Miro or Mural. Link a photo of it from `vision/box.md`.
+Draw the product box on paper or in Miro or Mural. Link a photo of it from `vision/product-box.md`.
 
-Add a photo of your box
+Add a photo of your product box

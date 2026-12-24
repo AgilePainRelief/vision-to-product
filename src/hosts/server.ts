@@ -27,7 +27,7 @@ import {
 } from '../page/routes.ts';
 import { productNameOf } from './recentProducts.ts';
 import { BOARD_FILE, createBoard } from '../vision/board.ts';
-import { isPhotoName } from '../vision/box.ts';
+import { isPhotoName } from '../vision/productBox.ts';
 import { VISION_SCRIPT_PATH } from '../vision/renderVisionPage.ts';
 import { CLIENT_SCRIPT_PATH } from '../map/render.ts';
 import { SIDEBAR_SCRIPT_PATH, STYLES_FOLDER_PATH } from '../page/layout.ts';

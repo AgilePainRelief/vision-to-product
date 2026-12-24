@@ -89,7 +89,8 @@ if (values.help || !command) {
 		);
 	} else {
 		if (vision.hasBoard) console.log('Vision board: follows the rules.');
-		if (vision.boxCount > 0) console.log(`Product boxes (${vision.boxCount}): follow the rules.`);
+		if (vision.productBoxCount > 0)
+			console.log(`Product boxes (${vision.productBoxCount}): follow the rules.`);
 	}
 	if (backlog.problems.length > 0 || vision.problems.length > 0) process.exit(1);
 } else if (command === 'map') {

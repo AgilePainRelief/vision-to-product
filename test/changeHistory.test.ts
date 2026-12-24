@@ -265,7 +265,7 @@ describe('board edits', () => {
 		return new Map([...fixtureInMemory(), [BOARD_PATH, BOARD]]);
 	}
 
-	it('writes the changed box, and undo puts the board back', () => {
+	it('writes the changed section, and undo puts the board back', () => {
 		const files = filesWithBoard();
 		const history = historyOver(files);
 		history.change(EDIT_BOARD_PATH, boardEdit(files, 'Cook at home, fast.'));
@@ -284,7 +284,7 @@ describe('board edits', () => {
 		);
 	});
 
-	it('refuses a box with a line that would start a new section', () => {
+	it('refuses a section with a line that would start a new section', () => {
 		const files = filesWithBoard();
 		expect(() =>
 			historyOver(files).change(EDIT_BOARD_PATH, boardEdit(files, 'Cook.\n## Extra'))

@@ -1,6 +1,6 @@
 ---
 name: vision-board
-description: Guide the user through Roman Pichler's Product Vision Board, one box at a time, and write the result to `product/vision/board.md`. Use when the user says "vision board", "product vision", "create a vision", "what is our vision", or wants to start or revisit the vision for a product kept with Vision to Product.
+description: Guide the user through Roman Pichler's Product Vision Board, one section at a time, and write the result to `product/vision/board.md`. Use when the user says "vision board", "product vision", "create a vision", "what is our vision", or wants to start or revisit the vision for a product kept with Vision to Product.
 license: Apache-2.0
 metadata:
   author: agilepainrelief.com
@@ -8,7 +8,7 @@ metadata:
 
 # Vision Board
 
-Guide the user through the five boxes of the Product Vision Board: Vision, Target Group, Needs, Product, Business Goals.
+Guide the user through the five sections of the Product Vision Board: Vision, Target Group, Needs, Product, Business Goals.
 
 The file format is in `docs/vision-format.md` of the Vision to Product repository (https://github.com/AgilePainRelief/vision-to-product/blob/main/docs/vision-format.md). `vision-to-product check` enforces it.
 
@@ -26,22 +26,22 @@ The file format is in `docs/vision-format.md` of the Vision to Product repositor
    Ask for the context the user already holds: notes from talks with users, anything already written about them, the backlog. Read `product/vision/board.md` and the backlog if they exist.
 
 2. **Open the vision page.**
-   Create the `product/vision` folder if it is missing. If the map is not running yet, start `vision-to-product map` in the background, or point the user to the website as in [Running the tools](#running-the-tools). Ask the user to keep its Product vision page open beside the conversation. It redraws each time a box is written.
+   Create the `product/vision` folder if it is missing. If the map is not running yet, start `vision-to-product map` in the background, or point the user to the website as in [Running the tools](#running-the-tools). Ask the user to keep its Product vision page open beside the conversation. It redraws each time a section is written.
 
-3. **Work through the boxes in order, one box at a time.**
-   For each box, first ask the questions listed under it in [Boxes](#boxes), word for word and one at a time. Where the answers leave a gap, ask follow-up questions from the box's notes. Then offer two or three drafts built from the user's own words. Each draft has a different emphasis; say in one line what each one puts first and what it gives up. The drafts are material to choose from and rewrite, not answers.
+3. **Work through the sections in order, one section at a time.**
+   For each section, first ask the questions listed under it in [Sections](#sections), word for word and one at a time. Where the answers leave a gap, ask follow-up questions from the section's notes. Then offer two or three drafts built from the user's own words. Each draft has a different emphasis; say in one line what each one puts first and what it gives up. The drafts are material to choose from and rewrite, not answers.
 
-4. **Write a box only when the user agrees.**
-   Write the agreed wording into `product/vision/board.md` exactly as agreed. What the user cannot settle yet goes in the box as a line starting "Open:", to test later. A box is done when it holds agreed wording or an "Open:" line.
+4. **Write a section only when the user agrees.**
+   Write the agreed wording into `product/vision/board.md` exactly as agreed. What the user cannot settle yet goes in the section as a line starting "Open:", to test later. A section is done when it holds agreed wording or an "Open:" line.
 
 5. **Close on the whole board.**
    Run `vision-to-product check`. End with the open questions and a reminder to revisit the board at least every six months. Not a summary of the conversation.
 
-## Boxes
+## Sections
 
-Each box lists the questions to ask, then notes for the follow-up questions and the drafts. The questions adapt Pichler's Product Vision Board template into plain words, without business jargon.
+Each section lists the questions to ask, then notes for the follow-up questions and the drafts. The questions adapt Pichler's Product Vision Board template into plain words, without business jargon.
 
-Write the Vision as a short statement. In the other boxes, prefer bullet points to organise the text: one item, group or goal per bullet. Keep each box to a few bullets. When a box seems to need a `###` subheading, it probably holds too much: ask the user which items matter most, and cut or merge the rest.
+Write the Vision as a short statement. In the other sections, prefer bullet points to organise the text: one item, group or goal per bullet. Keep each section to a few bullets. When a section seems to need a `###` subheading, it probably holds too much: ask the user which items matter most, and cut or merge the rest.
 
 ### Vision
 
@@ -95,4 +95,4 @@ When there are several goals, ask which matters most, and put it first. Each goa
 
 ## Attribution
 
-The Product Vision Board is Roman Pichler's, published under CC BY-SA: <https://www.romanpichler.com/blog/the-product-vision-board/>. The questions in [Boxes](#boxes) are adapted from his Product Vision Board template, version 01/2023, licensed under CC BY-SA 4.0. They put his questions in plain words. Learn more about product vision at Agile Pain Relief: <https://agilepainrelief.com/glossary/vision/>.
+The Product Vision Board is Roman Pichler's, published under CC BY-SA: <https://www.romanpichler.com/blog/the-product-vision-board/>. The questions in [Sections](#sections) are adapted from his Product Vision Board template, version 01/2023, licensed under CC BY-SA 4.0. They put his questions in plain words. Learn more about product vision at Agile Pain Relief: <https://agilepainrelief.com/glossary/vision/>.

@@ -41,7 +41,7 @@ it('answers each command', async () => {
 
 	const inProduct = (...path: string[]) => join(project.dir, PRODUCT_DIR, ...path);
 	writeFileSync(inProduct(BACKLOG_DIR_NAME, 'print.md'), 'Print a recipe.\n');
-	writeFileSync(inProduct(VISION_DIR_NAME, 'box.md'), '![The box](box.png)\n');
+	writeFileSync(inProduct(VISION_DIR_NAME, 'product-box.md'), '![The box](box.png)\n');
 	pictures.add('A product with problems', run('check'));
 
 	await expectApproved(pictures.text(), 'command line');

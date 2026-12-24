@@ -146,13 +146,14 @@ export function boardText(html: string): string {
 	return `${textOf(findAll(bodyOf(html), isBoard))}\n\n${undoText(html)}`;
 }
 
-function titleAndBoxes(html: string): string[] {
-	const isPart = (element: Element) => element.tagName === 'h1' || hasClass(element, 'box');
+function titleAndSections(html: string): string[] {
+	const isPart = (element: Element) =>
+		element.tagName === 'h1' || hasClass(element, 'board-section');
 	return findAll(bodyOf(html), isPart).map((part) => textOf([part]));
 }
 
-export function changedBoxesText(html: string, htmlBefore: string): string {
-	const before = titleAndBoxes(htmlBefore);
-	const changed = titleAndBoxes(html).filter((part) => !before.includes(part));
+export function changedSectionsText(html: string, htmlBefore: string): string {
+	const before = titleAndSections(htmlBefore);
+	const changed = titleAndSections(html).filter((part) => !before.includes(part));
 	return [...changed, undoText(html)].join('\n\n');
 }

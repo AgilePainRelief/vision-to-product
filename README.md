@@ -155,7 +155,7 @@ Options:
 
 A skill is a file of instructions that teaches your GenAI agent to do one job. The `skills/` folder holds the skills that work with these tools:
 
-- [`vision-board`](skills/vision-board/SKILL.md) helps a Product Owner take a group through the Product Vision Board, one box at a time, and writes the result to `product/vision/board.md`.
+- [`vision-board`](skills/vision-board/SKILL.md) helps a Product Owner take a group through the Product Vision Board, one section at a time, and writes the result to `product/vision/board.md`.
 - [`story-map`](skills/story-map/SKILL.md) helps a Product Owner take a group through building a story map, one question at a time, and writes the result as card files.
 
 [Get started](https://visiontoproduct.ca/get-started/#2-get-the-skills) shows how to get them for Claude Code, Claude Cowork, Codex, Cursor and other agents, or to copy and paste them.

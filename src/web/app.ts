@@ -19,7 +19,7 @@ import ProductDialog from '../page/client/ProductDialog.svelte';
 import { GET_HELP_LABEL, OPEN_ANOTHER_PRODUCT, SAVED_TO_FILES } from '../page/layout.ts';
 import { isDiagramImage } from '../diagrams/diagrams.ts';
 import { checkVision, productNameOn, readBoard } from '../vision/board.ts';
-import { isPhotoName } from '../vision/box.ts';
+import { isPhotoName } from '../vision/productBox.ts';
 import { SETTINGS_FILE } from '../settings/settings.ts';
 import {
 	BACKLOG_DIR,

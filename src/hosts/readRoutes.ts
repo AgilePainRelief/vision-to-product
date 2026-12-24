@@ -19,7 +19,7 @@ import {
 } from '../page/tools.ts';
 import { readSettings, toSettings } from '../settings/settings.ts';
 import { boardForEditing, readBoard, visionStatement } from '../vision/board.ts';
-import { readBoxes } from '../vision/box.ts';
+import { readProductBoxes } from '../vision/productBox.ts';
 import { renderVisionPage } from '../vision/renderVisionPage.ts';
 import { cardView } from '../cardPages/cardView.ts';
 import { NOT_FOUND, OK } from '../page/httpStatus.ts';
@@ -56,7 +56,7 @@ const PAGE_ROUTES: Record<string, DrawPage> = {
 		renderEngineeringPage(readEngineeringMap(product, files), version, state),
 	[VISION_PATH]: ({ visionDir }, files, { version, ...state }) => {
 		const board = readBoard(visionDir, files);
-		return renderVisionPage(board, readBoxes(visionDir, files), visionDir, version, state);
+		return renderVisionPage(board, readProductBoxes(visionDir, files), visionDir, version, state);
 	},
 	[DIAGRAMS_PATH]: ({ diagramsDir }, files, { version, diagramImageHref, ...state }) => {
 		const diagrams = readDiagrams(diagramsDir, files, diagramImageHref);

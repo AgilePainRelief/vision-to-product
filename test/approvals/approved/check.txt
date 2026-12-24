@@ -380,40 +380,40 @@ The old story map file
 
 ===== Vision =====
 
-A box that is missing
+A section that is missing
   vision/board.md
   - ## Needs
   + Needs
   ✗ vision/board.md: heading "## Needs" is missing
 
-A heading that is not a box
+A heading that is not a section
   vision/board.md
   - ## Needs
   + ## Wants
-  ✗ vision/board.md: heading "## Wants" is not a box; the boxes are Vision, Target Group, Needs, Product, Business Goals
+  ✗ vision/board.md: heading "## Wants" is not a section; the sections are Vision, Target Group, Needs, Product, Business Goals
   ✗ vision/board.md: heading "## Needs" is missing
 
-A box used twice
+A section used twice
   vision/board.md
   + ## Vision
   ✗ vision/board.md: heading "## Vision" is used twice
 
 A photo that is missing
-  vision/box.md (new)
+  vision/product-box.md (new)
   + ![The box](box.png)
-  ✗ vision/box.md: image "box.png" is missing
+  ✗ vision/product-box.md: image "box.png" is missing
 
 A photo in another folder
-  vision/box.md (new)
+  vision/product-box.md (new)
   + ![The box](../photos/box.png)
-  ✗ vision/box.md: image "../photos/box.png" must sit next to the box file
+  ✗ vision/product-box.md: image "../photos/box.png" must sit next to the product box file
 
 An image that is not a photo
-  vision/box.md (new)
+  vision/product-box.md (new)
   + ![The box](box.pdf)
-  ✗ vision/box.md: image "box.pdf" is not a photo; use .png, .jpg, .jpeg, .gif or .webp
+  ✗ vision/product-box.md: image "box.pdf" is not a photo; use .png, .jpg, .jpeg, .gif or .webp
 
 Two images
-  vision/box-blue.md (new)
+  vision/product-box-blue.md (new)
   + ![Front](front.png) ![Back](back.png)
-  ✗ vision/box-blue.md: has more than one image; a box shows one image
+  ✗ vision/product-box-blue.md: has more than one image; a product box shows one image
