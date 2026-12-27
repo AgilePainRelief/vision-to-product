@@ -11,7 +11,6 @@ import { UNDO_PATH } from '../page/routes.ts';
 import { startSidebar } from '../page/client/sidebar.ts';
 import { sourceHtml } from '../page/layout.ts';
 import { VISION_PATH } from '../page/tools.ts';
-import { BOARD_FILE, createBoard } from '../vision/board.ts';
 import { version } from '../../package.json';
 
 export const PRODUCT = productFoldersOf('');
@@ -33,7 +32,6 @@ export interface PageHost {
 	change(route: string, body: string): Response | Promise<Response>;
 	undo(): Response | Promise<Response>;
 	undoLabel(): string | null;
-	createBoard(): Response | Promise<Response>;
 }
 
 export interface Source {
@@ -107,12 +105,7 @@ export function editableHost(files: FileStore, saved: () => void | Promise<void>
 	return {
 		change: (route, body) => respond(() => history.change(route, JSON.parse(body))),
 		undo: () => respond(() => history.undo()),
-		undoLabel: () => history.undoLabel(),
-		createBoard: () =>
-			respond(() => {
-				createBoard(VISION_DIR, files);
-				return [BOARD_FILE];
-			})
+		undoLabel: () => history.undoLabel()
 	};
 }
 
@@ -142,7 +135,6 @@ export function serveFromMemory(site: Site, host: PageHost): Redraw {
 			const body = typeof init.body === 'string' ? init.body : '';
 			if (isChangeRoute(input)) return host.change(input, body);
 			if (input === UNDO_PATH) return host.undo();
-			if (input === VISION_PATH) return host.createBoard();
 		}
 		const response = typeof input === 'string' ? readResponse(input, site, host) : null;
 		return response ?? networkFetch(input, init);

@@ -3,6 +3,7 @@
 import { mount } from 'svelte';
 import { postChange, undoOnRequest } from '../../page/client/changes.ts';
 import { pageRedrawer, redrawOnChange } from '../../page/client/redraw.ts';
+import { CREATE_BOARD_PATH } from '../../page/routes.ts';
 import { VISION_PATH } from '../../page/tools.ts';
 import BoardDialog from './BoardDialog.svelte';
 
@@ -19,7 +20,7 @@ undoOnRequest(redraw);
 document.addEventListener('click', (event) => {
 	if (!(event.target instanceof Element)) return;
 	if (event.target.closest('.create-board')) {
-		void postChange(VISION_PATH, {}, 'The board was not created').then(redraw);
+		void postChange(CREATE_BOARD_PATH, {}, 'The board was not created').then(redraw);
 	}
 	if (event.target.closest('.edit-board')) void boardDialog.open();
 });

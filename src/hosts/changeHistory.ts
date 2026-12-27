@@ -2,7 +2,7 @@
 
 import { type FileChange, type FileStore, fileName } from '../files/fileStore.ts';
 import type { ProductFolders } from '../files/productFolders.ts';
-import { type Edited, applyBoardEdit, applyCardEdit } from '../cardPages/applyEdit.ts';
+import { BOARD_TITLE, type Edited, applyBoardEdit, applyCardEdit } from '../cardPages/applyEdit.ts';
 import { BACKLOG_CARDS } from '../cards/backlogCards.ts';
 import { ENGINEERING_CARDS } from '../engineering/engineeringCards.ts';
 import {
@@ -14,7 +14,9 @@ import { createMoveHandler } from '../cardPages/applyMove.ts';
 import { changesForMove, parseMove } from '../map/moveChanges.ts';
 import { ChangeRefused } from '../page/changeRefused.ts';
 import { NOT_FOUND } from '../page/httpStatus.ts';
+import { createBoard } from '../vision/board.ts';
 import {
+	CREATE_BOARD_PATH,
 	EDIT_BOARD_PATH,
 	EDIT_CARD_PATH,
 	ENGINEERING_MOVE_PATH,
@@ -22,7 +24,7 @@ import {
 	MOVE_PATH
 } from '../page/routes.ts';
 
-type Kind = 'move' | 'edit';
+type Kind = 'move' | 'edit' | 'creation';
 
 interface ChangeRoute {
 	kind: Kind;
@@ -43,10 +45,21 @@ const CHANGE_ROUTES: Record<string, ChangeRoute> = {
 	[EDIT_BOARD_PATH]: {
 		kind: 'edit',
 		apply: ({ visionDir }, files, body) => applyBoardEdit(visionDir, files, body)
+	},
+	[CREATE_BOARD_PATH]: {
+		kind: 'creation',
+		apply: ({ visionDir }, files) => ({
+			title: BOARD_TITLE,
+			changes: createBoard(visionDir, files)
+		})
 	}
 };
 
-const DONE_LABELS: Record<Kind, string> = { move: 'Moved', edit: 'Edited' };
+const DONE_LABELS: Record<Kind, string> = {
+	move: 'Moved',
+	edit: 'Edited',
+	creation: 'Created'
+};
 
 export function isChangeRoute(path: string): boolean {
 	return Object.hasOwn(CHANGE_ROUTES, path);

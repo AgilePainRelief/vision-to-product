@@ -6,7 +6,7 @@ GenAI builds whatever you ask. That's the problem. Products are turning into a p
 
 Vision to Product puts your vision on a board and your strategy on a map, from plain text files in your project. Mental models for the humans. Context for GenAI.
 
-**[Website](https://visiontoproduct.ca/)** · **[Get started](https://visiontoproduct.ca/get-started/)** · **[Try the demo](https://visiontoproduct.ca/demo/)** · **[Open your product folder](https://visiontoproduct.ca/app/)**
+**[Website](https://visiontoproduct.ca/)** · **[Get started](https://visiontoproduct.ca/get-started/)** · **[Try the demo](https://visiontoproduct.ca/demo/)** · **[Open your product folder](https://visiontoproduct.ca/app/)** · **[Get help](https://github.com/AgilePainRelief/vision-to-product/issues/new/choose)**
 
 [![A snapshot of the Vision to Product story map: activities and steps across the top, the Next and Later slices down the side](docs/snapshots/story-map.png)](https://visiontoproduct.ca/map/)
 

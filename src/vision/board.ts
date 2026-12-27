@@ -1,6 +1,6 @@
 // Reads and checks the Product Vision Board. Format: docs/vision-format.md
 
-import { type FileStore, joinPath } from '../files/fileStore.ts';
+import { type FileChange, type FileStore, joinPath } from '../files/fileStore.ts';
 import {
 	type Section,
 	beforeSections,
@@ -142,9 +142,11 @@ export const BOARD_TEMPLATE = headingsText(
 	TITLE_PLACEHOLDER
 );
 
-export function createBoard(visionDir: string, files: FileStore): void {
+export function createBoard(visionDir: string, files: FileStore): FileChange[] {
 	const path = joinPath(visionDir, BOARD_FILE);
-	if (!files.exists(path)) files.write(path, BOARD_TEMPLATE);
+	if (files.exists(path)) return [];
+	files.write(path, BOARD_TEMPLATE);
+	return [{ path, before: null, after: BOARD_TEMPLATE }];
 }
 
 export function visionStatement(board: Board | null): string {

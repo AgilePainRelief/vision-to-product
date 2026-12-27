@@ -70,8 +70,7 @@ function serveReadOnly(): void {
 	serveFromMemory(site, {
 		change: readOnly,
 		undo: readOnly,
-		undoLabel: () => null,
-		createBoard: readOnly
+		undoLabel: () => null
 	});
 	document.body.dataset.readOnly = '';
 }

@@ -5,6 +5,7 @@ parent: "[[change-a-card]]"
 slice: next
 rank: 19
 status: raw
+done: 2026-12-24
 ---
 
 ## Card

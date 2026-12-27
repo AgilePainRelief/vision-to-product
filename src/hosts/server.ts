@@ -26,7 +26,6 @@ import {
 	UNDO_PATH
 } from '../page/routes.ts';
 import { productNameOf } from './recentProducts.ts';
-import { BOARD_FILE, createBoard } from '../vision/board.ts';
 import { isPhotoName } from '../vision/productBox.ts';
 import { VISION_SCRIPT_PATH } from '../vision/renderVisionPage.ts';
 import { CLIENT_SCRIPT_PATH } from '../map/render.ts';
@@ -164,16 +163,14 @@ function changeAt(
 ): Change | undefined {
 	const product = products.current();
 	if (isChangeRoute(pathname)) {
-		return changeFiles(doneLabel(pathname), (body) => product.history.change(pathname, body));
+		return changeFiles(doneLabel(pathname), (body) => {
+			const written = product.history.change(pathname, body);
+			product.watchFolders();
+			return written;
+		});
 	}
 	const changes: Record<string, Change> = {
 		[UNDO_PATH]: changeFiles('Undone', () => product.history.undo()),
-		[VISION_PATH]: () => {
-			createBoard(product.visionDir, diskFileStore);
-			product.watchFolders();
-			console.log(`Created: ${join(product.visionDir, BOARD_FILE)}`);
-			return {};
-		},
 		[OPEN_PRODUCT_PATH]: (body) => {
 			products.openRecent((body as { folder?: unknown }).folder);
 			return { opened: true };

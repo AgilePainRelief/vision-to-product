@@ -5,6 +5,7 @@ parent: "[[view-the-work]]"
 slice: next
 rank: 20
 status: raw
+done: 2026-12-24
 ---
 
 ## Card

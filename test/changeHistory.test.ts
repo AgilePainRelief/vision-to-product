@@ -4,13 +4,20 @@ import { memoryFileStore } from '../src/files/fileStore.ts';
 import { changeHistory } from '../src/hosts/changeHistory.ts';
 import { ChangeRefused } from '../src/page/changeRefused.ts';
 import { CONFLICT } from '../src/page/httpStatus.ts';
-import { EDIT_BOARD_PATH, EDIT_CARD_PATH, MOVE_PATH } from '../src/page/routes.ts';
+import {
+	CREATE_BOARD_PATH,
+	EDIT_BOARD_PATH,
+	EDIT_CARD_PATH,
+	MOVE_PATH
+} from '../src/page/routes.ts';
+import { BOARD_TEMPLATE } from '../src/vision/board.ts';
 import { MoveRefused } from '../src/cardPages/applyMove.ts';
 import { BACKLOG_DIR_NAME } from '../src/files/folderNames.ts';
 import { fixtureInMemory } from './support/productInMemory.ts';
 import { BOARD_PATH, inBacklog } from './support/paths.ts';
 import { PRODUCT } from './support/paths.ts';
 
+const NO_BODY = undefined;
 const TO_FIRST_STEP = { card: 'pay-by-card', type: 'step', parent: 'pay' };
 const TO_LATER = { card: 'pay-by-card', type: 'story', parent: 'pay', slice: 'later' };
 
@@ -273,6 +280,25 @@ describe('board edits', () => {
 		expect(history.undoLabel()).toBe('Undo edit of the vision board');
 		history.undo();
 		expect(files.get(BOARD_PATH)).toBe(BOARD);
+	});
+
+	it('creates the board from the template, and undo removes it', () => {
+		const files = fixtureInMemory();
+		files.delete(BOARD_PATH);
+		const history = historyOver(files);
+		history.change(CREATE_BOARD_PATH, NO_BODY);
+		expect(files.get(BOARD_PATH)).toBe(BOARD_TEMPLATE);
+		expect(history.undoLabel()).toBe('Undo creation of the vision board');
+		history.undo();
+		expect(files.has(BOARD_PATH)).toBe(false);
+	});
+
+	it('leaves an existing board alone, with nothing to undo', () => {
+		const files = filesWithBoard();
+		const history = historyOver(files);
+		history.change(CREATE_BOARD_PATH, NO_BODY);
+		expect(files.get(BOARD_PATH)).toBe(BOARD);
+		expect(history.undoLabel()).toBeNull();
 	});
 
 	it('refuses with a conflict when the board changed after the page read it', () => {

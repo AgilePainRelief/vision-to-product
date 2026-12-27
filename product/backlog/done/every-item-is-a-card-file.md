@@ -5,6 +5,7 @@ parent: "[[map-the-work]]"
 slice: next
 rank: 20
 status: refined
+done: 2026-12-24
 ---
 
 ## Card
