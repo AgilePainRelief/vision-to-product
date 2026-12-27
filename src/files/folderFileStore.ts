@@ -29,23 +29,28 @@ export interface FolderFileStore extends FileStore {
 	replaceFiles(fresh: Map<string, string>): boolean;
 }
 
+interface FolderReading {
+	isImage: (name: string) => boolean;
+	files: Map<string, string>;
+}
+
 async function readEntry(
 	folder: FolderHandle,
 	entry: FolderEntry,
 	path: string,
-	isImage: (name: string) => boolean,
-	files: Map<string, string>
+	reading: FolderReading
 ): Promise<void> {
 	if (entry.kind === 'directory') {
 		const subfolder = await folder.getDirectoryHandle(entry.name);
 		for await (const child of subfolder.values()) {
 			if (!child.name.startsWith('.')) {
-				await readEntry(subfolder, child, `${path}/${child.name}`, isImage, files);
+				await readEntry(subfolder, child, `${path}/${child.name}`, reading);
 			}
 		}
 	} else {
 		const file = await (await folder.getFileHandle(entry.name)).getFile();
-		files.set(path, isImage(entry.name) ? String(file.lastModified) : await file.text());
+		const text = reading.isImage(entry.name) ? String(file.lastModified) : await file.text();
+		reading.files.set(path, text);
 	}
 }
 
@@ -55,13 +60,11 @@ export async function readFolder(
 	names: string[],
 	isImage: (name: string) => boolean
 ): Promise<Map<string, string>> {
-	const files = new Map<string, string>();
+	const reading = { isImage, files: new Map<string, string>() };
 	for await (const entry of folder.values()) {
-		if (names.includes(entry.name)) {
-			await readEntry(folder, entry, entry.name, isImage, files);
-		}
+		if (names.includes(entry.name)) await readEntry(folder, entry, entry.name, reading);
 	}
-	return files;
+	return reading.files;
 }
 
 export type ProductLocation =
@@ -135,49 +138,63 @@ async function removeFile(folder: FolderHandle, path: string): Promise<void> {
 	await (await folderOfPath(folder, path)).removeEntry(fileName(path));
 }
 
-export function folderFileStore(
-	folder: FolderHandle,
-	files: Map<string, string>,
-	selected: string
-): FolderFileStore {
-	const memory = memoryFileStore(files);
+interface WriteQueue {
+	add: (change: () => Promise<void>) => void;
+	isSaving: () => boolean;
+	saved: () => Promise<void>;
+}
+
+function writeQueue(): WriteQueue {
 	let writes = Promise.resolve();
 	let pending = 0;
 	let failure: Error | null = null;
-	const queue = (change: () => Promise<void>): void => {
-		pending += 1;
-		writes = writes
-			.then(change)
-			.catch((error: unknown) => {
-				failure ??= error instanceof Error ? error : new Error(errorText(error));
-			})
-			.finally(() => {
-				pending -= 1;
-			});
-	};
 	return {
-		...memory,
-		locate: (path) => `${selected}/${path}`,
-		write(path, text) {
-			memory.write(path, text);
-			queue(() => writeFile(folder, path, text));
-		},
-		remove(path) {
-			memory.remove(path);
-			queue(() => removeFile(folder, path));
+		add(change) {
+			pending += 1;
+			writes = writes
+				.then(change)
+				.catch((error: unknown) => {
+					failure ??= error instanceof Error ? error : new Error(errorText(error));
+				})
+				.finally(() => {
+					pending -= 1;
+				});
 		},
 		isSaving: () => pending > 0,
-		replaceFiles(fresh) {
-			if (sameFiles(fresh, files)) return false;
-			files.clear();
-			fresh.forEach((text, path) => files.set(path, text));
-			return true;
-		},
 		async saved() {
 			await writes;
 			const error = failure;
 			failure = null;
 			if (error !== null) throw error;
 		}
+	};
+}
+
+export function folderFileStore(
+	folder: FolderHandle,
+	files: Map<string, string>,
+	selected: string
+): FolderFileStore {
+	const memory = memoryFileStore(files);
+	const queue = writeQueue();
+	return {
+		...memory,
+		locate: (path) => `${selected}/${path}`,
+		write(path, text) {
+			memory.write(path, text);
+			queue.add(() => writeFile(folder, path, text));
+		},
+		remove(path) {
+			memory.remove(path);
+			queue.add(() => removeFile(folder, path));
+		},
+		isSaving: queue.isSaving,
+		replaceFiles(fresh) {
+			if (sameFiles(fresh, files)) return false;
+			files.clear();
+			fresh.forEach((text, path) => files.set(path, text));
+			return true;
+		},
+		saved: queue.saved
 	};
 }

@@ -2,7 +2,7 @@
 
 export const VISION_TO_PRODUCT = 'https://visiontoproduct.ca/';
 export const GET_STARTED = `${VISION_TO_PRODUCT}get-started/`;
-export const GET_HELP = 'https://github.com/AgilePainRelief/vision-to-product/issues/new/choose';
+const GET_HELP = 'https://github.com/AgilePainRelief/vision-to-product/issues/new/choose';
 export function helpLinkFor(version: string): string {
 	return `${GET_HELP}?${new URLSearchParams({ version: `v${version}` }).toString()}`;
 }

@@ -8,7 +8,7 @@ import { layerOf } from '../cards/cardTypes.ts';
 import { improvementsByStory } from '../engineering/engineeringMap.ts';
 import { type Settings, readSettings, toSettings } from '../settings/settings.ts';
 
-export interface ActivityColumns {
+interface ActivityColumns {
 	activity: ActiveBacklogCard;
 	steps: ActiveBacklogCard[];
 }

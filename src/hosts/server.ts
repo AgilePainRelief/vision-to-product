@@ -1,14 +1,7 @@
 // Serves the tool pages on localhost, and tells them when a file changes.
 
-import {
-	FORBIDDEN,
-	METHOD_NOT_ALLOWED,
-	NOT_FOUND,
-	OK,
-	SERVER_ERROR,
-	TOO_LARGE
-} from '../page/httpStatus.ts';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { FORBIDDEN, METHOD_NOT_ALLOWED, OK, SERVER_ERROR, TOO_LARGE } from '../page/httpStatus.ts';
+import { statSync } from 'node:fs';
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
@@ -26,44 +19,13 @@ import {
 	UNDO_PATH
 } from '../page/routes.ts';
 import { productNameOf } from './recentProducts.ts';
-import { isPhotoName } from '../vision/productBox.ts';
-import { VISION_SCRIPT_PATH } from '../vision/renderVisionPage.ts';
-import { CLIENT_SCRIPT_PATH } from '../map/render.ts';
-import { SIDEBAR_SCRIPT_PATH, STYLES_FOLDER_PATH } from '../page/layout.ts';
-import { DIAGRAMS_PATH, VISION_PATH } from '../page/tools.ts';
-import { LIST_SCRIPT_PATH } from '../list/renderListPage.ts';
-import { diagramImagesUnder } from '../diagrams/diagrams.ts';
-import { DIAGRAMS_SCRIPT_FOLDER } from '../diagrams/renderDiagramsPage.ts';
-import { ENGINEERING_SCRIPT_PATH } from '../engineering/renderEngineeringPage.ts';
+import { handleFile, send, sendNotFound } from './serveFiles.ts';
+import { DIAGRAMS_PATH } from '../page/tools.ts';
 import { VERSION } from '../version.ts';
 import { errorText } from '../errorText.ts';
 
 const MAX_BODY_BYTES = 1_000_000;
 const CHANGE_DELAY_MS = 150;
-const SCRIPT_FILES = new Map([
-	[CLIENT_SCRIPT_PATH, join(import.meta.dirname, '..', 'map', 'client', 'mapClient.js')],
-	[LIST_SCRIPT_PATH, join(import.meta.dirname, '..', 'list', 'client', 'listClient.js')],
-	[SIDEBAR_SCRIPT_PATH, join(import.meta.dirname, '..', 'page', 'client', 'sidebar.js')],
-	[VISION_SCRIPT_PATH, join(import.meta.dirname, '..', 'vision', 'client', 'visionClient.js')],
-	[
-		ENGINEERING_SCRIPT_PATH,
-		join(import.meta.dirname, '..', 'engineering', 'client', 'engineeringClient.js')
-	]
-]);
-// Mermaid is in this folder too, in files of its own that the script loads when it needs them.
-const DIAGRAMS_SCRIPTS = join(import.meta.dirname, '..', 'diagrams', 'client');
-const SCRIPT_TYPE = '.js';
-const STYLE_SHEETS = join(import.meta.dirname, '..', 'styles');
-const STYLE_SHEET_TYPE = '.css';
-const IMAGE_CONTENT_TYPES: Record<string, string> = {
-	svg: 'image/svg+xml',
-	png: 'image/png',
-	jpg: 'image/jpeg',
-	jpeg: 'image/jpeg',
-	gif: 'image/gif',
-	webp: 'image/webp'
-};
-
 export interface MapServerOptions {
 	productDir: string;
 	host?: string;
@@ -75,36 +37,6 @@ export interface MapServerOptions {
 
 export interface MapServer extends Server {
 	openProduct(folder: string): void;
-}
-
-function send(response: ServerResponse, status: number, contentType: string, body: string): void {
-	response.writeHead(status, { 'content-type': `${contentType}; charset=utf-8` });
-	response.end(body);
-}
-
-function sendNotFound(response: ServerResponse): void {
-	send(response, NOT_FOUND, 'text/plain', 'Not found');
-}
-
-function sendImage(response: ServerResponse, path: string): void {
-	const extension = path.slice(path.lastIndexOf('.') + 1).toLowerCase();
-	response.writeHead(OK, {
-		'content-type': IMAGE_CONTENT_TYPES[extension] ?? 'application/octet-stream',
-		'x-content-type-options': 'nosniff',
-		// Stops a script inside an SVG, which could otherwise change cards from this origin.
-		'content-security-policy': 'sandbox'
-	});
-	response.end(readFileSync(path));
-}
-
-function sendFile(response: ServerResponse, path: string): void {
-	if (path.endsWith(SCRIPT_TYPE)) {
-		send(response, OK, 'text/javascript', readFileSync(path, 'utf8'));
-	} else if (path.endsWith(STYLE_SHEET_TYPE)) {
-		send(response, OK, 'text/css', readFileSync(path, 'utf8'));
-	} else {
-		sendImage(response, path);
-	}
 }
 
 function readBody(request: IncomingMessage): Promise<string> {
@@ -235,48 +167,30 @@ function handleRead(
 	return answer !== null;
 }
 
-type FindFile = (name: string, product: OpenProduct) => string | null;
-
-function findPhoto(name: string, { visionDir }: OpenProduct): string | null {
-	const path = join(visionDir, name);
-	return isPhotoName(name) && existsSync(path) ? path : null;
+interface GetState {
+	products: ProductSwitch;
+	events: ChangeEvents;
+	canOpenAnother: boolean;
+	canChoose: boolean;
 }
 
-function findDiagramImage(name: string, { diagramsDir }: OpenProduct): string | null {
-	const isInFolder = diagramImagesUnder(diagramsDir, diskFileStore).includes(name);
-	return isInFolder ? join(diagramsDir, name) : null;
-}
-
-function findDiagramsScript(name: string): string | null {
-	const isScript = name.endsWith(SCRIPT_TYPE) && readdirSync(DIAGRAMS_SCRIPTS).includes(name);
-	return isScript ? join(DIAGRAMS_SCRIPTS, name) : null;
-}
-
-function findStyleSheet(name: string): string | null {
-	const isSheet = name.endsWith(STYLE_SHEET_TYPE) && readdirSync(STYLE_SHEETS).includes(name);
-	return isSheet ? join(STYLE_SHEETS, name) : null;
-}
-
-const FILE_FOLDERS: [prefix: string, findFile: FindFile][] = [
-	[STYLES_FOLDER_PATH, findStyleSheet],
-	[`${VISION_PATH}/`, findPhoto],
-	[`${DIAGRAMS_PATH}/`, findDiagramImage],
-	[DIAGRAMS_SCRIPT_FOLDER, findDiagramsScript]
-];
-
-function handleFile(response: ServerResponse, pathname: string, product: OpenProduct): boolean {
-	const script = SCRIPT_FILES.get(pathname);
-	if (script) {
-		sendFile(response, script);
-		return true;
+function handleGet(
+	request: IncomingMessage,
+	response: ServerResponse,
+	pathname: string,
+	{ products, events, canOpenAnother, canChoose }: GetState
+): void {
+	const product = products.current();
+	if (handleRead(response, pathname, product, canOpenAnother)) return;
+	if (handleFile(response, pathname, product)) return;
+	if (pathname === EVENTS_PATH) {
+		events.listen(request, response);
+	} else if (pathname === RECENT_PRODUCTS_PATH) {
+		const recent = { products: products.otherRecentProducts(), canChoose };
+		send(response, OK, 'application/json', JSON.stringify(recent));
+	} else {
+		sendNotFound(response);
 	}
-	const folder = FILE_FOLDERS.find(([prefix]) => pathname.startsWith(prefix));
-	if (!folder) return false;
-	const [prefix, findFile] = folder;
-	const path = findFile(decodeURIComponent(pathname.slice(prefix.length)), product);
-	if (path) sendFile(response, path);
-	else sendNotFound(response);
-	return true;
 }
 
 export function startMapServer(options: MapServerOptions): MapServer {
@@ -286,30 +200,18 @@ export function startMapServer(options: MapServerOptions): MapServer {
 	const products = productSwitch(options.productDir, recentProductsFile, events.announce);
 	const canOpenAnother = recentProductsFile !== undefined;
 
+	const getState = { products, events, canOpenAnother, canChoose: !!chooseFolder };
+
 	const allowedOrigins = (): string[] => {
 		const { port: listeningPort } = server.address() as AddressInfo;
 		return [`http://${host}:${listeningPort}`, `http://localhost:${listeningPort}`];
-	};
-
-	const handleGet = (request: IncomingMessage, response: ServerResponse, pathname: string) => {
-		const product = products.current();
-		if (handleRead(response, pathname, product, canOpenAnother)) return;
-		if (handleFile(response, pathname, product)) return;
-		if (pathname === EVENTS_PATH) {
-			events.listen(request, response);
-		} else if (pathname === RECENT_PRODUCTS_PATH) {
-			const recent = { products: products.otherRecentProducts(), canChoose: !!chooseFolder };
-			send(response, OK, 'application/json', JSON.stringify(recent));
-		} else {
-			sendNotFound(response);
-		}
 	};
 
 	const handleRequest = (request: IncomingMessage, response: ServerResponse): void => {
 		const { pathname } = new URL(request.url ?? '/', `http://${host}`);
 		try {
 			if (request.method === 'GET') {
-				handleGet(request, response, pathname);
+				handleGet(request, response, pathname, getState);
 			} else {
 				const change =
 					request.method === 'POST' ? changeAt(pathname, products, chooseFolder) : undefined;

@@ -1,23 +1,20 @@
 import { expect, test } from 'playwright/test';
-import { type PreviewServer, preview } from 'vite';
+import type { PreviewServer } from 'vite';
+import { addressOn, startBuiltSite } from '../support/builtSite.ts';
 
 const PAGES = { 'home page': '', 'get started': 'get-started/', 'web app': 'app/' };
 
 let site: PreviewServer;
 
 test.beforeAll(async () => {
-	site = await preview({
-		configFile: 'vite.web.config.ts',
-		preview: { port: 0, open: false },
-		logLevel: 'error'
-	});
+	site = await startBuiltSite();
 });
 
 test.afterAll(() => site.close());
 
 for (const [name, path] of Object.entries(PAGES)) {
 	test(`site: ${name}`, async ({ page }) => {
-		await page.goto(`${site.resolvedUrls?.local[0] ?? ''}${path}`);
+		await page.goto(addressOn(site, path));
 		await expect(page).toHaveScreenshot([`look - site ${name}.png`], { fullPage: true });
 	});
 }

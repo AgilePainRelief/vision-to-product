@@ -99,7 +99,7 @@ export function splitEntry(entry: unknown): NamedEntry {
 	return { name: first[0], value: first[1] };
 }
 
-export function entriesOf(list: unknown): NamedEntry[] {
+function entriesOf(list: unknown): NamedEntry[] {
 	return Array.isArray(list) ? list.map(splitEntry) : [];
 }
 

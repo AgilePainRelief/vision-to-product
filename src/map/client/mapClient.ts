@@ -84,6 +84,11 @@ function stepLaneTarget(
 	};
 }
 
+function storyIn(sliceName: string, ownColumnCard: HTMLElement | null): string {
+	if (!ownColumnCard) return `a story in ${sliceName}`;
+	return `a story of ${ownColumnCard.dataset.ownColumnTitle ?? ''} in ${sliceName}`;
+}
+
 function cellTarget(
 	cell: HTMLElement,
 	{ draggedCard, id, type, event }: Dragged
@@ -94,10 +99,7 @@ function cellTarget(
 		(card) => card !== draggedCard
 	);
 	const cellType = layerOf(type) === 'story' ? type : 'story';
-	const sliceName = cell.dataset.slice ?? NO_SLICE;
-	const story = isOwnColumn
-		? `a story of ${draggedCard.dataset.ownColumnTitle ?? ''} in ${sliceName}`
-		: `a story in ${sliceName}`;
+	const story = storyIn(cell.dataset.slice ?? NO_SLICE, isOwnColumn ? draggedCard : null);
 	return {
 		element: cell,
 		move: {

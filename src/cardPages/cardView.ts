@@ -7,18 +7,18 @@ import { safeMarkdown } from '../page/safeMarkdown.ts';
 import { type EditableProperty, editableProperties } from './editableProperties.ts';
 import { cardColour, cardHref, statusClass, typeLabel } from './drawCard.ts';
 
-export interface CardProperty {
+interface CardProperty {
 	name: string;
 	text: string;
 	href: string | null;
 }
 
-export interface CardLink {
+interface CardLink {
 	text: string;
 	href: string;
 }
 
-export interface CardSection {
+interface CardSection {
 	name: string;
 	text: string;
 	html: string;

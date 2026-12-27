@@ -19,7 +19,7 @@ export function statusClass(status: string, statuses: string[]): string {
 	return position === -1 ? 'status' : `status colour-${position % STATUS_COLOURS}`;
 }
 
-export function statusLabel(status: string, statuses: string[]): string {
+function statusLabel(status: string, statuses: string[]): string {
 	return `<span class="${statusClass(status, statuses)}">${escapeHtml(status)}</span>`;
 }
 

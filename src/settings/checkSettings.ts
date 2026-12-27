@@ -83,11 +83,23 @@ function checkColourNames(entries: NamedEntry[], palette: string[], report: Repo
 	}
 }
 
-function checkRows(raw: unknown, section: string, words: ListWords, report: Report): string[] {
-	const map = sectionOf(raw, section);
+function checkHoldsOnlyRows(map: unknown, section: string, words: ListWords, report: Report): void {
 	for (const key of isRecord(map) ? Object.keys(map) : []) {
 		if (key !== words.list) report(`"${section}" holds only "${words.list}", not "${key}"`);
 	}
+}
+
+function checkGoals(map: unknown, words: ListWords, report: Report): void {
+	for (const { name, value } of listOf(map, words, report) ?? []) {
+		if (value !== undefined && (typeof value !== 'string' || value.trim() === '')) {
+			report(`the goal for "${String(name)}" must be text`);
+		}
+	}
+}
+
+function checkRows(raw: unknown, section: string, words: ListWords, report: Report): string[] {
+	const map = sectionOf(raw, section);
+	checkHoldsOnlyRows(map, section, words, report);
 	const rows = sectionOf(map, words.list);
 	if (rows === undefined) {
 		report(`"${section}" needs a "${words.list}" entry. Leave it empty for no ${words.list} yet`);
@@ -98,11 +110,7 @@ function checkRows(raw: unknown, section: string, words: ListWords, report: Repo
 		return [];
 	}
 	if (rows === null) return [];
-	for (const { name, value } of listOf(map, words, report) ?? []) {
-		if (value !== undefined && (typeof value !== 'string' || value.trim() === '')) {
-			report(`the goal for "${String(name)}" must be text`);
-		}
-	}
+	checkGoals(map, words, report);
 	return rows.map((row) => String(splitEntry(row).name));
 }
 

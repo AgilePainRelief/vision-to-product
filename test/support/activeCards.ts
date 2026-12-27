@@ -15,6 +15,13 @@ export function activeBacklogCard(
 	return { ...activeCard(id, inBacklog(`${id}.md`), 'story'), slice: null, ...overrides };
 }
 
+export const SIGN_UP_PAY_AND_PLAN: ActiveBacklogCard[] = [
+	activeBacklogCard('sign-up', { type: 'activity', rank: 10 }),
+	activeBacklogCard('pay', { type: 'activity', rank: 20 }),
+	activeBacklogCard('plan', { type: 'activity', rank: 30 }),
+	activeBacklogCard('create-an-account', { type: 'step', parent: 'sign-up', rank: 10 })
+];
+
 export function activeEngineeringCard(
 	id: string,
 	overrides: Partial<ActiveEngineeringCard> = {}

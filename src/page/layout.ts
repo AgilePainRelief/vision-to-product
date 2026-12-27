@@ -10,7 +10,7 @@ export const OPEN_ANOTHER_PRODUCT = 'Open another product';
 export const SAVED_TO_FILES = 'Changes are saved to its files.';
 export const MAP_SERVER_OPEN_PRODUCT_CLASS = 'map-server-open-product';
 export const STYLES_FOLDER_PATH = '/styles/';
-export const STYLE_SHEET_PATH = `${STYLES_FOLDER_PATH}tools.css`;
+const STYLE_SHEET_PATH = `${STYLES_FOLDER_PATH}tools.css`;
 export const CONTENT_ID = 'content';
 export const SKIP_TO_CONTENT = 'Skip to content';
 
@@ -39,7 +39,7 @@ function toolLink({ label, path, section, explanation, icon }: Tool, currentPath
 	return `<li class="tool-item"><a href="${href}" class="sidebar-link"${current} aria-describedby="${tooltipId}">${icon}<span class="label">${label}</span></a>${tooltip}</li>`;
 }
 
-export interface PageSource {
+interface PageSource {
 	name: string;
 	canOpenAnother: boolean;
 }

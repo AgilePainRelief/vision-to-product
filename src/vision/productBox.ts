@@ -7,7 +7,7 @@ export const CHOSEN_PRODUCT_BOX_FILE = 'product-box.md';
 const PRODUCT_BOX_FILE = /^product-box(-[\w-]+)?\.md$/;
 const OLD_PRODUCT_BOX_FILE = /^box(-[\w-]+)?\.md$/;
 const IMAGE = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
-export const PHOTO_TYPES = ['.png', '.jpg', '.jpeg', '.gif', '.webp'];
+const PHOTO_TYPES = ['.png', '.jpg', '.jpeg', '.gif', '.webp'];
 
 export interface ProductBox {
 	path: string;

@@ -37,6 +37,58 @@ export function aboveMiddle(event: DragEvent): IsPast {
 	return (box) => event.clientY < box.top + box.height / 2;
 }
 
+function draggedCardOf(event: DragEvent): HTMLElement | null {
+	if (!(event.target instanceof Element)) return null;
+	return event.target.closest<HTMLElement>('[data-card][draggable="true"]');
+}
+
+function markAsDragged(card: HTMLElement, transfer: DataTransfer): void {
+	transfer.effectAllowed = 'move';
+	transfer.setData('text/plain', card.dataset.card ?? '');
+	card.classList.add('dragging');
+}
+
+function placeHint<Move extends { before: string | null }>(
+	hintBox: HTMLElement,
+	target: DropTarget<Move> | null,
+	event: DragEvent
+): void {
+	const text = target?.refusal ?? target?.hint;
+	hintBox.hidden = !text;
+	hintBox.textContent = text ?? '';
+	hintBox.classList.toggle('refused', Boolean(target?.refusal));
+	hintBox.style.setProperty('--pointer-x', `${event.clientX}px`);
+	hintBox.style.setProperty('--pointer-y', `${event.clientY}px`);
+}
+
+type ShowHint<Move extends { before: string | null }> = (
+	target: DropTarget<Move> | null,
+	event: DragEvent
+) => void;
+
+function hintOnThePage<Move extends { before: string | null }>(): ShowHint<Move> {
+	let highlighted: HTMLElement | null = null;
+	const hintBox = document.querySelector<HTMLElement>(byClass(DROP_HINT_CLASS));
+	return (target, event) => {
+		highlighted?.classList.remove('drop-target');
+		highlighted = target?.element ?? null;
+		highlighted?.classList.add('drop-target');
+		if (hintBox) placeHint(hintBox, target, event);
+	};
+}
+
+function preview<Move extends { before: string | null }>(
+	{ element, move }: DropTarget<Move>,
+	note: HTMLElement
+): void {
+	const before = [...element.children].find(
+		(child) => child instanceof HTMLElement && child.dataset.card === move.before
+	);
+	if (note.parentElement !== element || note.nextElementSibling !== (before ?? null)) {
+		element.insertBefore(note, before ?? null);
+	}
+}
+
 // Returns whether a drag is under way, so a redraw can wait for it.
 export function dragToMove<Move extends { before: string | null }>({
 	movePath,
@@ -45,39 +97,13 @@ export function dragToMove<Move extends { before: string | null }>({
 }: MapDragging<Move>): () => boolean {
 	let dragged: HTMLElement | null = null;
 	let dropped = false;
-	let highlighted: HTMLElement | null = null;
-	const hintBox = document.querySelector<HTMLElement>(byClass(DROP_HINT_CLASS));
-
-	function showHint(target: DropTarget<Move> | null, event: DragEvent): void {
-		highlighted?.classList.remove('drop-target');
-		highlighted = target?.element ?? null;
-		highlighted?.classList.add('drop-target');
-		if (!hintBox) return;
-		const text = target?.refusal ?? target?.hint;
-		hintBox.hidden = !text;
-		hintBox.textContent = text ?? '';
-		hintBox.classList.toggle('refused', Boolean(target?.refusal));
-		hintBox.style.setProperty('--pointer-x', `${event.clientX}px`);
-		hintBox.style.setProperty('--pointer-y', `${event.clientY}px`);
-	}
-
-	function preview({ element, move }: DropTarget<Move>, note: HTMLElement): void {
-		const before = [...element.children].find(
-			(child) => child instanceof HTMLElement && child.dataset.card === move.before
-		);
-		if (note.parentElement !== element || note.nextElementSibling !== (before ?? null)) {
-			element.insertBefore(note, before ?? null);
-		}
-	}
+	const showHint = hintOnThePage<Move>();
 
 	document.addEventListener('dragstart', (event) => {
-		if (!(event.target instanceof Element)) return;
-		dragged = event.target.closest<HTMLElement>('[data-card][draggable="true"]');
+		dragged = draggedCardOf(event);
 		if (!dragged || !event.dataTransfer) return;
 		dropped = false;
-		event.dataTransfer.effectAllowed = 'move';
-		event.dataTransfer.setData('text/plain', dragged.dataset.card ?? '');
-		dragged.classList.add('dragging');
+		markAsDragged(dragged, event.dataTransfer);
 	});
 
 	document.addEventListener('dragover', (event) => {

@@ -11,8 +11,8 @@ import { PRODUCT } from './paths.ts';
 
 /** The day the tests run on, because a map says when a due date has passed. */
 export const TODAY = new Date(2027, 9, 5);
-export const VERSION = '1.2.3';
-export const SOURCE = { name: 'recipe-box', canOpenAnother: true };
+const VERSION = '1.2.3';
+const SOURCE = { name: 'recipe-box', canOpenAnother: true };
 
 type Page = (files: FileStore, undoLabel?: string | null) => string;
 

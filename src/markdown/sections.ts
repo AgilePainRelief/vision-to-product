@@ -15,7 +15,7 @@ export function sectionHeading(name: string): string {
 	return `${SECTION_MARK}${name}`;
 }
 
-export function titleHeading(title: string): string {
+function titleHeading(title: string): string {
 	return `${TITLE_MARK}${title}`;
 }
 

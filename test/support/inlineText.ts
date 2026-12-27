@@ -69,7 +69,7 @@ function joined(nodes: Node[]): string {
 }
 
 /** One node as it reads inside a line, with its spaces kept so that neighbours join correctly. */
-export function inlineText(node: Node): string {
+function inlineText(node: Node): string {
 	if ('value' in node) return node.value.replace(/\s+/g, ' ');
 	if (!isElement(node) || NOT_READ.includes(node.tagName)) return '';
 	const isHidden =

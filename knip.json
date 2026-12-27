@@ -1,0 +1,4 @@
+{
+	"$schema": "https://unpkg.com/knip@6/schema.json",
+	"entry": ["src/cli.ts", "src/index.ts", "playwright.config.ts", "test/approvals/*.spec.ts"]
+}

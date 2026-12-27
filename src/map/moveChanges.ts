@@ -21,7 +21,7 @@ import { folderOf, joinPath } from '../files/fileStore.ts';
 import type { Settings } from '../settings/settings.ts';
 import { cellCardsOf, childrenOf, sliceCardsInOrder } from './storyMap.ts';
 
-export const NEW_STEP_TITLE = 'New step';
+const NEW_STEP_TITLE = 'New step';
 
 export interface Move {
 	card: string;
@@ -94,6 +94,29 @@ function isSteplessActivity(
 	return parent?.type === 'activity' && childrenOf(activeCards, parent.id, 'step').length === 0;
 }
 
+function refuseBadStepTarget(activeCards: ActiveBacklogCard[], move: Move): void {
+	if (!findActive(activeCards, move.parent, 'activity')) {
+		throw new MoveRefused(`No activity "${String(move.parent)}"`);
+	}
+	if (move.slice !== null) throw new MoveRefused('A step has no slice');
+}
+
+function refuseBadStoryTarget(
+	activeCards: ActiveBacklogCard[],
+	moving: ActiveBacklogCard,
+	move: Move,
+	settings: Settings
+): void {
+	if (move.slice !== null && !settings.slices.includes(move.slice)) {
+		throw new MoveRefused(`Unknown slice "${move.slice}"`);
+	}
+	const parent = findActive(activeCards, move.parent);
+	const others = activeCards.filter((card) => card !== moving);
+	if (parent?.type !== 'step' && !isSteplessActivity(others, parent)) {
+		throw new MoveRefused(`A ${move.type}'s parent must be a step, or an activity with no steps`);
+	}
+}
+
 function refuseBadDropTarget(
 	activeCards: ActiveBacklogCard[],
 	moving: ActiveBacklogCard,
@@ -107,21 +130,8 @@ function refuseBadDropTarget(
 		return;
 	}
 	if (move.parent === moving.id) throw new MoveRefused(`A card cannot be its own parent`);
-	if (move.type === 'step') {
-		if (!findActive(activeCards, move.parent, 'activity')) {
-			throw new MoveRefused(`No activity "${String(move.parent)}"`);
-		}
-		if (move.slice !== null) throw new MoveRefused('A step has no slice');
-		return;
-	}
-	if (move.slice !== null && !settings.slices.includes(move.slice)) {
-		throw new MoveRefused(`Unknown slice "${move.slice}"`);
-	}
-	const parent = findActive(activeCards, move.parent);
-	const others = activeCards.filter((card) => card !== moving);
-	if (parent?.type !== 'step' && !isSteplessActivity(others, parent)) {
-		throw new MoveRefused(`A ${move.type}'s parent must be a step, or an activity with no steps`);
-	}
+	if (move.type === 'step') refuseBadStepTarget(activeCards, move);
+	else refuseBadStoryTarget(activeCards, moving, move, settings);
 }
 
 function siblingsAt(
@@ -135,11 +145,45 @@ function siblingsAt(
 	return cellCardsOf(others, move.parent ?? '').filter((card) => card.slice === move.slice);
 }
 
+type Ranks = Map<ActiveBacklogCard, number>;
+
+function fitsBetween(
+	rank: number,
+	above: ActiveBacklogCard | undefined,
+	below: ActiveBacklogCard | undefined
+): boolean {
+	return rank > (above?.rank ?? 0) && rank < (below?.rank ?? Number.POSITIVE_INFINITY);
+}
+
+function ranksJustAbove(
+	slice: ActiveBacklogCard[],
+	moving: ActiveBacklogCard,
+	below: ActiveBacklogCard
+): Ranks {
+	const lower = slice.findLast((card) => card.rank < below.rank);
+	const rank = rankBetween(lower?.rank, below.rank);
+	return rank === null
+		? renumbered(slice, moving, slice.indexOf(below))
+		: new Map([[moving, rank]]);
+}
+
+function ranksJustBelow(
+	slice: ActiveBacklogCard[],
+	moving: ActiveBacklogCard,
+	above: ActiveBacklogCard
+): Ranks {
+	const upper = slice.find((card) => card.rank > above.rank);
+	const rank = rankBetween(above.rank, upper?.rank);
+	return rank === null
+		? renumbered(slice, moving, slice.indexOf(above) + 1)
+		: new Map([[moving, rank]]);
+}
+
 function ranksInCell(
 	activeCards: ActiveBacklogCard[],
 	moving: ActiveBacklogCard,
 	move: Move
-): Map<ActiveBacklogCard, number> {
+): Ranks {
 	const slice = sliceCardsInOrder(
 		activeCards.filter((card) => card !== moving),
 		move.slice
@@ -150,24 +194,11 @@ function ranksInCell(
 	const below = cell[index];
 
 	const staysInSlice = layerOf(moving.type) === 'story' && moving.slice === move.slice;
-	const alreadyFits =
-		moving.rank > (above?.rank ?? 0) && moving.rank < (below?.rank ?? Number.POSITIVE_INFINITY);
-	if (staysInSlice && alreadyFits) return new Map([[moving, moving.rank]]);
-
-	if (below) {
-		const lower = slice.findLast((card) => card.rank < below.rank);
-		const rank = rankBetween(lower?.rank, below.rank);
-		return rank === null
-			? renumbered(slice, moving, slice.indexOf(below))
-			: new Map([[moving, rank]]);
+	if (staysInSlice && fitsBetween(moving.rank, above, below)) {
+		return new Map([[moving, moving.rank]]);
 	}
-	if (above && staysInSlice) {
-		const upper = slice.find((card) => card.rank > above.rank);
-		const rank = rankBetween(above.rank, upper?.rank);
-		return rank === null
-			? renumbered(slice, moving, slice.indexOf(above) + 1)
-			: new Map([[moving, rank]]);
-	}
+	if (below) return ranksJustAbove(slice, moving, below);
+	if (above && staysInSlice) return ranksJustBelow(slice, moving, above);
 	return ranksAfterInsert(slice, moving, null);
 }
 

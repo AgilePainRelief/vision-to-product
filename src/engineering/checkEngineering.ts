@@ -43,6 +43,28 @@ function linkedId(entry: Entry, property: string): string | null {
 	return isSlug(id) ? id : null;
 }
 
+function checkParentLink(entry: Entry, entriesById: Map<string, Entry>, report: Report): void {
+	const parentId = linkedId(entry, 'parent');
+	if (parentId === null) return;
+	const parent = entriesById.get(parentId);
+	if (!parent) {
+		report(`parent "${parentId}" names no card in the engineering folder`);
+	} else if (!parent.card.isDone && parent.type === 'improvement') {
+		report(`an improvement's parent must be a component, and "${parentId}" is an improvement`);
+	}
+}
+
+function checkStoryLink(entry: Entry, backlogById: Map<string, Entry>, report: Report): void {
+	const storyId = linkedId(entry, 'story');
+	if (storyId === null) return;
+	const story = backlogById.get(storyId);
+	if (!story) {
+		report(`story "${storyId}" names no card in the backlog folder`);
+	} else if (story.type && layerOf(story.type) !== 'story') {
+		report(`"story" must link to a story, and "${storyId}" is a ${story.type}`);
+	}
+}
+
 function checkImprovementLinks(
 	entry: Entry,
 	entriesById: Map<string, Entry>,
@@ -50,24 +72,8 @@ function checkImprovementLinks(
 	report: Report
 ): void {
 	if (entry.card.isDone || entry.type !== 'improvement') return;
-	const parentId = linkedId(entry, 'parent');
-	if (parentId !== null) {
-		const parent = entriesById.get(parentId);
-		if (!parent) {
-			report(`parent "${parentId}" names no card in the engineering folder`);
-		} else if (!parent.card.isDone && parent.type === 'improvement') {
-			report(`an improvement's parent must be a component, and "${parentId}" is an improvement`);
-		}
-	}
-	const storyId = linkedId(entry, 'story');
-	if (storyId !== null) {
-		const story = backlogById.get(storyId);
-		if (!story) {
-			report(`story "${storyId}" names no card in the backlog folder`);
-		} else if (story.type && layerOf(story.type) !== 'story') {
-			report(`"story" must link to a story, and "${storyId}" is a ${story.type}`);
-		}
-	}
+	checkParentLink(entry, entriesById, report);
+	checkStoryLink(entry, backlogById, report);
 }
 
 function rankGroup({ frontMatter, type }: Entry): string {

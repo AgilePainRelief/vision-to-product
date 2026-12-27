@@ -1,41 +1,41 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { type Page, expect, test } from 'playwright/test';
-import { type PreviewServer, preview } from 'vite';
+import type { PreviewServer } from 'vite';
+import { addressOn, startBuiltSite } from '../support/builtSite.ts';
+import { saveNewTitle } from '../support/cardDialog.ts';
 import { drag } from '../support/drag.ts';
 import { EXAMPLES } from '../support/backlogCopy.ts';
 
 let site: PreviewServer;
 
 test.beforeAll(async () => {
-	site = await preview({
-		configFile: 'vite.web.config.ts',
-		preview: { port: 0, open: false },
-		logLevel: 'error'
-	});
+	site = await startBuiltSite();
 });
 
 test.afterAll(() => site.close());
 
 async function open(page: Page, path: string): Promise<void> {
-	await page.goto(`${site.resolvedUrls?.local[0] ?? ''}${path}`);
+	await page.goto(addressOn(site, path));
 }
 
 const TO_NEXT = '.cell[data-parent="keep-favourites"][data-slice="next"]';
 const BROWSE = '.note[data-card="browse-by-category"]';
 
-test('a drag in the demo moves the card, and Undo puts it back', async ({ page }) => {
+async function moveBrowseInDemo(page: Page): Promise<void> {
 	await open(page, 'demo/');
 	await drag(page.locator(BROWSE), page.locator(TO_NEXT));
 	await expect(page.locator(TO_NEXT).locator(BROWSE)).toBeVisible();
+}
+
+test('a drag in the demo moves the card, and Undo puts it back', async ({ page }) => {
+	await moveBrowseInDemo(page);
 	await page.getByRole('button', { name: 'Undo move of Browse by category' }).click();
 	await expect(page.locator(TO_NEXT).locator(BROWSE)).toHaveCount(0);
 });
 
 test('the demo keeps a move when the page loads again', async ({ page }) => {
-	await open(page, 'demo/');
-	await drag(page.locator(BROWSE), page.locator(TO_NEXT));
-	await expect(page.locator(TO_NEXT).locator(BROWSE)).toBeVisible();
+	await moveBrowseInDemo(page);
 	await page.reload();
 	await expect(page.locator(TO_NEXT).locator(BROWSE)).toBeVisible();
 });
@@ -104,10 +104,14 @@ function fileInPickedFolder(page: Page, path: string): Promise<string> {
 	}, path.split('/'));
 }
 
-test('the web app opens a project folder and saves a drag to the card file', async ({ page }) => {
+async function openExampleFolder(page: Page): Promise<void> {
 	await open(page, 'app/');
 	await pickExampleFolder(page);
 	await page.getByRole('button', { name: 'Open project folder' }).click();
+}
+
+test('the web app opens a project folder and saves a drag to the card file', async ({ page }) => {
+	await openExampleFolder(page);
 	await expect(page.locator('.sidebar-footer .check')).toContainText('cards follow the rules');
 	await drag(page.locator(BROWSE), page.locator(TO_NEXT));
 	await expect(page.locator(TO_NEXT).locator(BROWSE)).toBeVisible();
@@ -117,14 +121,9 @@ test('the web app opens a project folder and saves a drag to the card file', asy
 });
 
 test('the web app saves an edit to the card file', async ({ page }) => {
-	await open(page, 'app/');
-	await pickExampleFolder(page);
-	await page.getByRole('button', { name: 'Open project folder' }).click();
+	await openExampleFolder(page);
 	await page.locator('.note[data-card="cooking-timers"]').click();
-	const dialog = page.locator('dialog.card');
-	await dialog.getByRole('button', { name: 'Edit' }).click();
-	await dialog.getByLabel('Title').fill('Kitchen timers');
-	await dialog.getByRole('button', { name: 'Save' }).click();
+	await saveNewTitle(page, 'Kitchen timers');
 	await expect(page.locator('.note[data-card="cooking-timers"]')).toContainText('Kitchen timers');
 	await expect
 		.poll(() => fileInPickedFolder(page, 'product/backlog/cooking-timers.md'))
@@ -143,9 +142,7 @@ test('the web app says when a folder holds no product folder', async ({ page }) 
 });
 
 test('the web app says when the folder it opened last time is gone', async ({ page }) => {
-	await open(page, 'app/');
-	await pickExampleFolder(page);
-	await page.getByRole('button', { name: 'Open project folder' }).click();
+	await openExampleFolder(page);
 	await expect(page.locator('.sidebar-footer .check')).toBeVisible();
 	await page.evaluate(async () => {
 		const root = await navigator.storage.getDirectory();

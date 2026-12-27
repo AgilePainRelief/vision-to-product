@@ -45,7 +45,7 @@ function parseTextEdit(body: unknown): TextEdit {
 	return { before, title: title.trim(), sections };
 }
 
-export function parseCardEdit(body: unknown): CardEdit {
+function parseCardEdit(body: unknown): CardEdit {
 	const edit = parseTextEdit(body);
 	const { card, properties = {} } = editFields(body);
 	if (typeof card !== 'string') throw new ChangeRefused('An edit to a card needs the card');
@@ -55,20 +55,21 @@ export function parseCardEdit(body: unknown): CardEdit {
 	return { ...edit, card, properties };
 }
 
-function writeEdit(
-	files: FileStore,
-	path: string,
-	edit: TextEdit,
-	problems: string[],
-	sectionsNow: Section[],
-	withEdit: (text: string) => string
-): FileChange[] {
+interface FileToEdit {
+	path: string;
+	sections: Section[];
+	problems: string[];
+	withEdit: (text: string) => string;
+}
+
+function writeEdit(files: FileStore, edit: TextEdit, file: FileToEdit): FileChange[] {
+	const { path, problems, withEdit } = file;
 	const before = files.read(path);
 	if (before !== edit.before)
 		throw new ChangeRefused('The file changed after you opened it', CONFLICT);
 	if (problems.length > 0) throw new ChangeRefused(problems.join(' '));
 	const sectionNames = (sections: Section[]) => sections.map(({ name }) => name).join('\n');
-	if (sectionNames(edit.sections) !== sectionNames(sectionsNow)) {
+	if (sectionNames(edit.sections) !== sectionNames(file.sections)) {
 		throw new ChangeRefused('An edit keeps the sections the file has');
 	}
 	const after = withEdit(before);
@@ -85,9 +86,13 @@ export function applyCardEdit(product: ProductFolders, files: FileStore, body: u
 	const settings = toSettings(readSettings(product, files));
 	const propertyEdit = planPropertyEdit(card, cards, settings, edit.properties);
 	const problems = [...editProblems(edit), ...propertyEdit.problems];
-	const changes = writeEdit(files, card.path, edit, problems, card.sections, (text) =>
-		withProperties(withTitleAndSections(text, edit.title, edit.sections), propertyEdit.changes)
-	);
+	const changes = writeEdit(files, edit, {
+		path: card.path,
+		sections: card.sections,
+		problems,
+		withEdit: (text) =>
+			withProperties(withTitleAndSections(text, edit.title, edit.sections), propertyEdit.changes)
+	});
 	return { title: edit.title, changes };
 }
 
@@ -95,9 +100,11 @@ export function applyBoardEdit(visionDir: string, files: FileStore, body: unknow
 	const edit = parseTextEdit(body);
 	const board = readBoard(visionDir, files);
 	if (!board) throw new ChangeRefused('There is no vision board', NOT_FOUND);
-	const problems = sectionProblems(edit.sections);
-	const changes = writeEdit(files, board.path, edit, problems, board.sections, (text) =>
-		withBoardText(text, edit.title, edit.sections)
-	);
+	const changes = writeEdit(files, edit, {
+		path: board.path,
+		sections: board.sections,
+		problems: sectionProblems(edit.sections),
+		withEdit: (text) => withBoardText(text, edit.title, edit.sections)
+	});
 	return { title: BOARD_TITLE, changes };
 }

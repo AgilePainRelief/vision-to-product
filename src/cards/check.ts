@@ -9,7 +9,7 @@ import {
 	TEXT_PROPERTIES
 } from './cardFormat.ts';
 import { isSlug, linkTarget } from './cardValues.ts';
-import { readCards } from './cards.ts';
+import { idOf, readCards } from './cards.ts';
 import {
 	type Entry,
 	type FolderRules,
@@ -49,21 +49,21 @@ function backlogRules(lists: SettingsLists | null): FolderRules {
 	};
 }
 
-function checkParent(
-	entry: Entry,
-	entriesById: Map<string, Entry>,
+interface TypedEntry extends Entry {
+	type: string;
+}
+
+function isActiveWithType(entry: Entry): entry is TypedEntry {
+	return !entry.card.isDone && entry.type !== null;
+}
+
+function checkParentType(
+	entry: TypedEntry,
+	parent: TypedEntry,
 	entries: Entry[],
 	report: Report
 ): void {
-	const parentId = linkTarget(entry.frontMatter.parent);
-	if (entry.card.isDone || !isSlug(parentId)) return;
-	if (entry.type === null || entry.type === 'activity') return;
-	const parent = entriesById.get(parentId);
-	if (!parent) {
-		report(`parent "${parentId}" names no card`);
-		return;
-	}
-	if (parent.card.isDone || parent.type === null) return;
+	const parentId = idOf(parent.card.path);
 	if (entry.type === 'step' && parent.type !== 'activity') {
 		report(`a step's parent must be an activity, and "${parentId}" is a ${parent.type}`);
 	}
@@ -76,6 +76,22 @@ function checkParent(
 	if (parent.type === 'activity' && activeChildren(entries, parentId, 'step').length > 0) {
 		report(`activity "${parentId}" has steps, so this ${entry.type}'s parent must be one of them`);
 	}
+}
+
+function checkParent(
+	entry: Entry,
+	entriesById: Map<string, Entry>,
+	entries: Entry[],
+	report: Report
+): void {
+	const parentId = linkTarget(entry.frontMatter.parent);
+	if (!isSlug(parentId) || !isActiveWithType(entry) || entry.type === 'activity') return;
+	const parent = entriesById.get(parentId);
+	if (!parent) {
+		report(`parent "${parentId}" names no card`);
+		return;
+	}
+	if (isActiveWithType(parent)) checkParentType(entry, parent, entries, report);
 }
 
 function rankGroup({ frontMatter, type }: Entry): string {

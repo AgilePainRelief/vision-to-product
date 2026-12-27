@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import eslint from '@eslint/js';
 import svelte from 'eslint-plugin-svelte';
 import tseslint from 'typescript-eslint';
@@ -13,8 +15,72 @@ const FILES_THAT_MOUNT_A_COMPONENT = [
 	'src/cardPages/client/cardPage.ts',
 	'src/page/client/mapServerProductSwitch.ts',
 	'src/vision/client/visionClient.ts',
-	'src/web/app.ts'
+	'src/web/recentFoldersDialog.ts'
 ];
+
+const SRC_FOLDERS = readdirSync(join(import.meta.dirname, 'src'), { withFileTypes: true })
+	.filter((entry) => entry.isDirectory())
+	.map((entry) => entry.name);
+
+const FOLDER_IMPORT_RULES = [
+	{
+		regex: '/map/',
+		importers: ['map', 'list', 'hosts'],
+		message:
+			'Only the product backlog and the hosts import the story map. Shared code goes in src/cardPages/.'
+	},
+	{
+		regex: '/hosts/',
+		importers: ['hosts', 'web'],
+		message: 'Only the command line, the package entry and the website import the hosts.'
+	},
+	{ regex: '/web/', importers: ['web'], message: 'Nothing imports the website code.' },
+	{ regex: '/test/', importers: [], message: 'Source code does not import test code.' }
+];
+
+const BROWSER_CODE_RULE = {
+	regex: '/client/',
+	message: 'Only browser code imports browser code.'
+};
+
+const FOLDERS_OTHERS_BUILD_ON = { files: '', markdown: '', page: '(?!markdown/)' };
+
+function buildsOnNothingElse(folder) {
+	if (!(folder in FOLDERS_OTHERS_BUILD_ON)) return [];
+	return [
+		{
+			regex: `^\\.\\./${FOLDERS_OTHERS_BUILD_ON[folder]}\\w+/`,
+			message: `src/${folder}/ is a folder the others build on. It imports no page or card folder.`
+		}
+	];
+}
+
+function restrictedImports(files, ignores, patterns) {
+	if (patterns.length === 0) return [];
+	return [{ files, ignores, rules: { 'no-restricted-imports': ['error', { patterns }] } }];
+}
+
+function folderImportRules() {
+	const rulesFor = (folder) =>
+		FOLDER_IMPORT_RULES.filter((rule) => !rule.importers.includes(folder));
+	const withoutImporters = (rules) => rules.map(({ regex, message }) => ({ regex, message }));
+	const rootRules = FOLDER_IMPORT_RULES.filter((rule) => rule.regex !== '/hosts/');
+	return [
+		...restrictedImports(['src/*.ts'], [], withoutImporters([...rootRules, BROWSER_CODE_RULE])),
+		...SRC_FOLDERS.flatMap((folder) => [
+			...restrictedImports(
+				[`src/${folder}/**`],
+				[`src/${folder}/client/**`],
+				withoutImporters([
+					...rulesFor(folder),
+					...(folder === 'web' ? [] : [BROWSER_CODE_RULE]),
+					...buildsOnNothingElse(folder)
+				])
+			),
+			...restrictedImports([`src/${folder}/client/**`], [], withoutImporters(rulesFor(folder)))
+		])
+	];
+}
 
 export default tseslint.config(
 	{ ignores: ['dist/', 'site/', 'tmp/', 'node_modules/'] },
@@ -73,5 +139,16 @@ export default tseslint.config(
 		// A stand-in for the browser's folder API, whose methods all return promises.
 		rules: { '@typescript-eslint/require-await': 'off' }
 	},
+	{
+		files: ['src/**', 'scripts/**'],
+		rules: {
+			complexity: ['error', 10],
+			'max-depth': ['error', 3],
+			'max-lines': ['error', { max: 300, skipBlankLines: true, skipComments: true }],
+			'max-lines-per-function': ['error', { max: 40, skipBlankLines: true, skipComments: true }],
+			'max-params': ['error', 5]
+		}
+	},
+	...folderImportRules(),
 	{ files: ['**/*.js'], extends: [tseslint.configs.disableTypeChecked] }
 );

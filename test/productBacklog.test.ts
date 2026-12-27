@@ -9,6 +9,7 @@ import { changeHistory } from '../src/hosts/changeHistory.ts';
 import { LIST_MOVE_PATH } from '../src/page/routes.ts';
 import { buildStoryMap, readStoryMap } from '../src/map/storyMap.ts';
 import { STORY_MAP_SECTION, toSettings } from '../src/settings/settings.ts';
+import { SIGN_UP_PAY_AND_PLAN, activeBacklogCard as builtCard } from './support/activeCards.ts';
 import { copyExampleProduct } from './support/backlogCopy.ts';
 import { inBacklog } from './support/paths.ts';
 import { ANY_VERSION } from './support/pageValues.ts';
@@ -25,16 +26,12 @@ function activeBacklogCard(
 	rank: number,
 	overrides: Partial<ActiveBacklogCard> = {}
 ): ActiveBacklogCard {
-	const unset = { slice: null, status: null, dueDate: null };
-	return { id, path: inBacklog(`${id}.md`), type, title: id, parent, rank, ...unset, ...overrides };
+	return builtCard(id, { type, parent, rank, ...overrides });
 }
 
 const first = { slice: 'first' };
 const activeCards = [
-	activeBacklogCard('sign-up', 'activity', null, 10),
-	activeBacklogCard('pay', 'activity', null, 20),
-	activeBacklogCard('plan', 'activity', null, 30),
-	activeBacklogCard('create-an-account', 'step', 'sign-up', 10),
+	...SIGN_UP_PAY_AND_PLAN,
 	activeBacklogCard('pay-by-card', 'story', 'pay', 10, {
 		...first,
 		dueDate: '2020-01-15',

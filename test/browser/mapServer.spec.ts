@@ -7,6 +7,7 @@ import {
 } from '../../src/diagrams/renderDiagramsPage.ts';
 import { ENGINEERING_DIR_NAME, VISION_DIR_NAME } from '../../src/files/folderNames.ts';
 import { ENGINEERING_PATH, LIST_PATH, MAP_PATH, VISION_PATH } from '../../src/page/tools.ts';
+import { saveNewTitle } from '../support/cardDialog.ts';
 import { drag } from '../support/drag.ts';
 import { type RunningProduct, startBuiltMapServer } from '../support/builtMapServer.ts';
 
@@ -127,10 +128,7 @@ test('a component dropped in the top row of the engineering map moves along it',
 
 test('Save in the card dialog writes the new title to the card file', async ({ page }) => {
 	await open(page, `${MAP_PATH}#card=cooking-timers`);
-	const dialog = page.locator('dialog.card');
-	await dialog.getByRole('button', { name: 'Edit' }).click();
-	await dialog.getByLabel('Title').fill('Kitchen timers');
-	await dialog.getByRole('button', { name: 'Save' }).click();
+	await saveNewTitle(page, 'Kitchen timers');
 	await expect(page.locator('.note[data-card="cooking-timers"]')).toContainText('Kitchen timers');
 	expect(cardFile('cooking-timers')).toContain('title: Kitchen timers');
 });

@@ -36,7 +36,7 @@
 	"scripts": {
 		"build": "rm -rf dist && tsc -p tsconfig.build.json && cp -R src/styles dist/styles && node scripts/build-browser-scripts.ts",
 		"typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.client.json && tsc -p tsconfig.web.json && tsc -p tsconfig.browser-tests.json && svelte-check --tsconfig ./tsconfig.client.json --fail-on-warnings",
-		"lint": "eslint . --max-warnings 0 && stylelint \"**/*.css\" --max-warnings 0 && prettier --check .",
+		"lint": "eslint . --max-warnings 0 && stylelint \"**/*.css\" --max-warnings 0 && knip && jscpd && prettier --check .",
 		"format": "prettier --write .",
 		"test": "vitest run",
 		"test:screenshots": "npm run build && npm run build:web && playwright test",
@@ -60,6 +60,8 @@
 		"@types/node": "^26.6.10",
 		"eslint": "^10.15.0",
 		"eslint-plugin-svelte": "^3.24.1",
+		"jscpd": "^5.4.4",
+		"knip": "^6.57.0",
 		"lucide": "^1.87.0",
 		"mermaid": "^12.4.1",
 		"parse5": "^8.1.1",

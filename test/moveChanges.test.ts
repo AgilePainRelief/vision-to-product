@@ -8,7 +8,7 @@ import {
 	changesForMove
 } from '../src/map/moveChanges.ts';
 import { toSettings, STORY_MAP_SECTION } from '../src/settings/settings.ts';
-import { activeBacklogCard as builtCard } from './support/activeCards.ts';
+import { SIGN_UP_PAY_AND_PLAN, activeBacklogCard as builtCard } from './support/activeCards.ts';
 import { inBacklog } from './support/paths.ts';
 
 const STORY_MAP = { [STORY_MAP_SECTION]: { slices: ['first', 'later'] } };
@@ -25,10 +25,7 @@ function activeBacklogCard(
 }
 
 const activeCards = [
-	activeBacklogCard('sign-up', 'activity', null, 10),
-	activeBacklogCard('pay', 'activity', null, 20),
-	activeBacklogCard('plan', 'activity', null, 30),
-	activeBacklogCard('create-an-account', 'step', 'sign-up', 10),
+	...SIGN_UP_PAY_AND_PLAN,
 	activeBacklogCard('confirm-email', 'step', 'sign-up', 20),
 	activeBacklogCard('one', 'story', 'pay', 10, 'first'),
 	activeBacklogCard('two', 'story', 'pay', 20, 'first'),

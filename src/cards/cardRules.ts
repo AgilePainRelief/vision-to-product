@@ -25,35 +25,74 @@ export interface FolderRules {
 	requiredWhenActive(type: string): string[];
 }
 
-function checkProperties({ card, frontMatter, type }: Entry, rules: FolderRules, report: Report) {
+function checkPropertyNames({ frontMatter, type }: Entry, rules: FolderRules, report: Report) {
 	for (const key of Object.keys(frontMatter)) {
 		if (!rules.properties.includes(key)) report(`property "${key}" is not allowed`);
 		else if (type && rules.notAllowed(type).includes(key)) {
 			report(`property "${key}" is not allowed when the type is ${type}`);
 		}
 	}
+}
+
+function checkRequiredProperties(
+	{ card, frontMatter, type }: Entry,
+	rules: FolderRules,
+	report: Report
+) {
 	const required = card.isDone || !type ? REQUIRED_OF_ANY_CARD : rules.requiredWhenActive(type);
 	for (const key of required) {
 		if (!(key in frontMatter)) report(`property "${key}" is missing`);
 	}
-	for (const key of rules.textProperties) {
-		if (key in frontMatter && !isPlainWords(frontMatter[key])) {
-			report(`"${key}" must be plain words with no : # or quote marks`);
+}
+
+interface ValueRule {
+	properties: readonly string[];
+	isValid: (value: unknown) => boolean;
+	problem: (property: string) => string;
+}
+
+function valueRules(rules: FolderRules): ValueRule[] {
+	return [
+		{
+			properties: rules.textProperties,
+			isValid: isPlainWords,
+			problem: (property) => `"${property}" must be plain words with no : # or quote marks`
+		},
+		{
+			properties: rules.linkProperties,
+			isValid: (value) => isSlug(linkTarget(value)),
+			problem: (property) =>
+				`"${property}" must be a link to a card, written as "[[filename]]" with no .md`
+		},
+		{
+			properties: ['rank'],
+			isValid: (value) => Number.isInteger(value),
+			problem: () => '"rank" must be a whole number, written without quotes'
+		},
+		{
+			properties: DATE_PROPERTIES,
+			isValid: isDate,
+			problem: (property) => `"${property}" must be a date, written as YYYY-MM-DD`
+		}
+	];
+}
+
+function checkPropertyValues(
+	frontMatter: Record<string, unknown>,
+	rules: FolderRules,
+	report: Report
+) {
+	for (const { properties, isValid, problem } of valueRules(rules)) {
+		for (const property of properties) {
+			if (property in frontMatter && !isValid(frontMatter[property])) report(problem(property));
 		}
 	}
-	for (const key of rules.linkProperties) {
-		if (key in frontMatter && !isSlug(linkTarget(frontMatter[key]))) {
-			report(`"${key}" must be a link to a card, written as "[[filename]]" with no .md`);
-		}
-	}
-	if ('rank' in frontMatter && !Number.isInteger(frontMatter.rank)) {
-		report('"rank" must be a whole number, written without quotes');
-	}
-	for (const key of DATE_PROPERTIES) {
-		if (key in frontMatter && !isDate(frontMatter[key])) {
-			report(`"${key}" must be a date, written as YYYY-MM-DD`);
-		}
-	}
+}
+
+function checkProperties(entry: Entry, rules: FolderRules, report: Report) {
+	checkPropertyNames(entry, rules, report);
+	checkRequiredProperties(entry, rules, report);
+	checkPropertyValues(entry.frontMatter, rules, report);
 }
 
 function checkAllowedPropertyValues(

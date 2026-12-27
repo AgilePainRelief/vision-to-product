@@ -11,7 +11,7 @@ import {
 import { isEngineeringType, layerOf } from '../cards/cardTypes.ts';
 import type { Settings } from '../settings/settings.ts';
 
-export interface Choice {
+interface Choice {
 	value: string;
 	label: string;
 }
